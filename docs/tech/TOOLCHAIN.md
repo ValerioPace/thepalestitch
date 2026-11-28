@@ -1,0 +1,91 @@
+# The Pale Stitch — Registro degli strumenti
+
+| | |
+|---|---|
+| Versione del documento | 1.0 |
+| Data | 28 novembre 2026 |
+| Documenti collegati | [Roadmap](../ROADMAP.md) (guardrail G11) · [Architettura](ARCHITECTURE.md) · [Technical Guide](TECHNICAL_GUIDE.md) |
+
+Ogni software usato per costruire, verificare o produrre il gioco è registrato qui, con il motivo per cui c'è. Un software che non compare in questo registro non fa parte del progetto.
+
+## 1. La regola (guardrail G11)
+
+> Ciò che si può fare con Godot si fa solo con Godot. Uno strumento in più si introduce solo se è **indispensabile** per un task preciso, preferibilmente **open source**, e documentato qui prima di usarlo.
+> — committente, 28 novembre 2026
+
+### 1.1 Scheda di adozione
+
+Claude propone uno strumento nuovo compilando questa scheda nel registro (stato *Proposto*); il committente decide; solo allora lo strumento entra nel repository o nella pipeline.
+
+| Campo | Domanda a cui risponde |
+|---|---|
+| Task | Quale voce del backlog non si può chiudere senza? |
+| Perché non basta Godot | Che cosa è stato provato con Godot (o con il codice già presente) e perché non basta |
+| Alternative | Almeno due, con licenza; l'open source è preferito, una licenza commerciale va motivata |
+| Licenza e costi | Licenza, costi, vincoli sulla distribuzione del gioco |
+| Integrazione | Dove si inserisce: editor, pipeline degli asset, verifica, CI; formati di scambio |
+| Riproducibilità | Versione fissata; come lo installa una persona nuova; gira senza finestra in CI? |
+| Uscita | Come lo si toglie se non serve più, senza perdere lavoro |
+| Responsabile | Chi lo usa (committente, artista, Claude) |
+
+### 1.2 Stati
+
+*Proposto* → *Adottato* (decisione del committente, con data) → eventualmente *Dismesso* (con il motivo). Uno strumento *Rifiutato* resta nel registro con il motivo, perché non venga riproposto senza fatti nuovi.
+
+## 2. Strumenti adottati
+
+| Strumento | Versione | Licenza | Uso | Dal |
+|---|---|---|---|---|
+| Godot Engine, edizione .NET | 4.7.2 | MIT | Motore, editor, esecuzione senza finestra per scenari e banco | inizio progetto |
+| .NET SDK | 10 (`global.json`) | MIT | Compilazione C#, test unitari | inizio progetto |
+| git | — | GPL-2.0 | Versionamento | inizio progetto |
+| Font IM Fell English | — | OFL | Tipografia dell'interfaccia | inizio progetto |
+
+Il runner dei test, il banco di scenari, il banco di giocabilità, la mappa di raggiungibilità e il pannello F3 sono **codice del progetto** scritto in C# dentro Godot (ADR-011, ADR-012, ADR-017), non strumenti esterni.
+
+## 3. Strumenti prevedibili
+
+Valutazioni anticipate, per non arrivare impreparati. Nessuno è adottato: ciascuno richiede la sua scheda quando il task arriva.
+
+| Bisogno | Quando | Candidato open source | Alternative | Note |
+|---|---|---|---|---|
+| Modellazione, rigging, animazione | M3 (CR-019, CR-033) | **Blender** (GPL; i file prodotti non sono vincolati dalla licenza) | Maya, 3ds Max (commerciali) | Esportazione glTF 2.0, importata nativamente da Godot. Dipende da D-19 e D-20 |
+| Texture e pittura | M3 | **Krita** (GPL), Blender stesso | Substance Painter (commerciale) | Lo stile low-poly di D-19 riduce molto il bisogno di texture dipinte |
+| Audio: montaggio ed effetti | M2 (CR-007) | **Audacity** (GPL) o **ocenaudio** | Reaper (commerciale, economico) | Godot riproduce WAV/OGG; serve solo per preparare i file |
+| Audio: musica | M2–M5 | **LMMS**, **Ardour** (GPL) | — | Dipende da chi compone (D-20) |
+| Migliaia di partite automatiche | M1–M2 | **Nessuno strumento nuovo**: Godot senza finestra in più processi paralleli, con il banco attuale | — | Vedi §4.1 |
+| Esplorazione automatica di exploit e scorciatoie | M2–M4, se il banco scritto non basta | **Godot RL Agents** (MIT) con Stable-Baselines3 (MIT, Python) | ML-Agents (solo Unity) | Vedi §4.2. Introdurrebbe Python nella verifica: va giustificato |
+| CI | M5 (CR-011 parte 2) | **GitHub Actions** con l'immagine Godot headless | — | Il repository è già su GitHub |
+
+## 4. Valutazioni di fondo
+
+### 4.1 Diecimila partite: basta Godot
+
+Il banco di giocabilità gira già senza finestra e in tempo simulato: una partita del prologo dura circa 50 secondi di gioco e se ne eseguono parecchie al secondo reale. Per arrivare a 10.000 partite servono solo:
+
+- **processi paralleli**: più istanze di Godot con intervalli di semi diversi, e un riassunto unico;
+- **più verifiche per partita**: oggi si registra l'esito; si aggiungono controlli automatici sugli errori tipici, scritti in C#.
+
+| Errore da cercare | Controllo deterministico in Godot |
+|---|---|
+| Attore incastrato | Posizione ferma per N secondi mentre vuole muoversi |
+| Compenetrazione di poligoni | Interrogazioni di sovrapposizione della fisica (`IntersectShape`) a ogni passo, per attori e oggetti mobili |
+| Attore fuori dalla mesh di navigazione o dal perimetro | Mappa di raggiungibilità (già presente) confrontata con le posizioni |
+| Caduta nel vuoto | Quota sotto il pavimento |
+| Stato dell'IA bloccato | Stesso stato oltre un tempo massimo (per esempio indagine infinita, come FIX-015) |
+| Eccezioni ed errori del motore | Il log, come già fa `verify` |
+
+Ogni partita che fallisce un controllo viene salvata con il suo seme e si riproduce identica (D-10). Questo copre la gran parte dei bug di collisione e di comportamento **senza alcun modello appreso**, ed è deterministico, quindi ogni bug trovato diventa un test.
+
+### 4.2 Agenti appresi (rinforzo, JEPA, modelli contrastivi, LLM locali)
+
+Sono strumenti potenti per problemi diversi da quelli di oggi, e vanno introdotti solo quando quel problema si presenta.
+
+| Tecnologia | A che cosa servirebbe qui | Quando avrebbe senso | Oggi |
+|---|---|---|---|
+| **Apprendimento per rinforzo** (Godot RL Agents) | Un agente che *impara* a finire il livello e trova strategie che nessuno ha scritto: scorciatoie, exploit, punti ciechi della guardia | Quando i livelli saranno abbastanza grandi che il percorso di riferimento scritto a mano non basta più a coprire le strade possibili (M2–M4) | Non serve: il prologo ha poche strade e il banco scritto le copre |
+| **Modelli predittivi a embedding congiunti (JEPA) e modelli contrastivi** | Riconoscere "situazioni" di gioco o confrontare stati visivi; in ricerca sono usati per modelli del mondo | Solo se servisse giudicare l'aspetto visivo (per esempio "la spalla illuminata si vede davvero a schermo?") su larga scala | Non serve: la percezione di gioco è calcolata, non visiva (ADR-004) |
+| **LLM locali** (per esempio tramite Ollama) | Generare varianti di dialoghi o descrizioni, assistere il testing esplorativo descrivendo partite fallite | Con la sceneggiatura dei capitoli, se serve produrre molte varianti di testo | Non serve |
+| **Architetture multi-agente e protocolli A2A** | Coordinare più agenti specializzati (uno che gioca, uno che analizza, uno che corregge) | Quando esisteranno almeno due agenti diversi da coordinare | Non serve: il coordinamento oggi è il `verify` |
+
+Se uno di questi diventa indispensabile, Claude lo propone con la scheda del §1.1, partendo dal task che lo richiede.

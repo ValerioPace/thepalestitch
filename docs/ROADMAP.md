@@ -5,7 +5,7 @@
 | Versione del documento | 1.0 |
 | Data | 28 novembre 2026 |
 | Stato del software | 0.0.1 + iterazione 1 (chiusa) + iterazione 2, prima parte (accettata nel playtest) |
-| Documenti collegati | [Piano dei task](PLAN.md) · [Backlog](BACKLOG.md) · [Architettura §13](tech/ARCHITECTURE.md#13-architettura-obiettivo) · [Technical Guide](tech/TECHNICAL_GUIDE.md) · [Design](design/01-prologo-video-schermate.md) |
+| Documenti collegati | [Registro degli strumenti](tech/TOOLCHAIN.md) · [Piano dei task](PLAN.md) · [Backlog](BACKLOG.md) · [Architettura §13](tech/ARCHITECTURE.md#13-architettura-obiettivo) · [Technical Guide](tech/TECHNICAL_GUIDE.md) · [Design](design/01-prologo-video-schermate.md) |
 
 Questo documento dice **dove va il progetto** e **con quali regole ci arriva**. Il [Piano](PLAN.md) traduce i primi passi in task eseguibili; il [Backlog](BACKLOG.md) tiene l'elenco delle voci; l'[Architettura §13](tech/ARCHITECTURE.md#13-architettura-obiettivo) descrive la struttura software verso cui convergiamo.
 
@@ -39,6 +39,7 @@ Regole che valgono per ogni task, in ogni traccia. Una modifica che ne viola una
 | **G8** | **Tutto è riproducibile.** Ogni casualità passa dal seme della partita (`RunSeed`, D-10) | Revisione; scenario di riproducibilità |
 | **G9** | **Budget di prestazioni.** Ogni sistema che cresce con il numero di attori ha un budget misurato (per esempio raycast per attore per passo, millisecondi per 12 guardie) | Scenario di carico con profilatura (CR-035) |
 | **G10** | **Nulla senza documentazione.** Guida, Architettura (con ADR), Backlog e Changelog si aggiornano nello stesso task | Definizione di "fatto" del Piano §1.3 |
+| **G11** | **Prima Godot, poi il resto.** Ciò che si fa con Godot si fa solo con Godot; uno strumento esterno entra solo se indispensabile per un task, preferibilmente open source, con una scheda di adozione approvata dal committente | [Registro degli strumenti](tech/TOOLCHAIN.md) |
 
 ---
 
@@ -53,7 +54,7 @@ Il lavoro procede su sei tracce che avanzano in parallelo. Ogni milestone prende
 | **C · Simulazione sensoriale** | Luce e ombra, propagazione del suono, superfici, tempo fisico | CR-002, CR-017, FIX-007, FIX-013 |
 | **D · Resa grafica** | Poligoni, forme, scheletri, animazioni, materiali, texture, ritratti, leggibilità della vista isometrica | CR-019, CR-033, CR-001 |
 | **E · Contenuti e livelli** | Prologo completo, capitoli, interni, sceneggiatura | CR-003, CR-004, CR-014, CR-007 |
-| **F · Qualità e strumenti** | Test, banco, CI, profilatura, strumenti per il designer | CR-011 (parte 2), CR-027, CR-035 |
+| **F · Qualità e strumenti** | Test, banco, CI, profilatura, strumenti per il designer; partite automatiche su larga scala con controlli di collisione, incastri e stati bloccati | CR-011 (parte 2), CR-027, CR-035, CR-037 |
 
 ### Punti di contatto principali
 

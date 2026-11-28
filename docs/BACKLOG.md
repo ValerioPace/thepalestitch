@@ -75,6 +75,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-034 | Dinamiche di gruppo: allarme e inquietudine condivisi | CR | P2 | M | Aperta |
 | CR-035 | Budget di prestazioni e scenario di carico | CR | P2 | S | Aperta |
 | CR-036 | Il bestiario: nuovi archetipi sugli stessi componenti | CR | P2 | XL | Aperta |
+| CR-037 | Partite automatiche su larga scala con controlli di integrità | CR | P2 | M | Aperta |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | Aperta |
@@ -656,6 +657,16 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 | Berserk | Sensi ridotti | Carica (`ChargeState`), poca furtività propria, molto rumoroso |
 | Zombie | Locomozione, udito potenziato | Niente vista a distanza, presenza molto ampia, sciame (`SwarmState`) |
 | Negromante | Tutti i sensi, potenziati | Evocazione (`SummonState`), comando sugli altri attori, comportamento a obiettivi (rivalutare D-16) |
+
+### CR-037 · Partite automatiche su larga scala con controlli di integrità
+
+| Tipo | Priorità | Stima | Origine |
+|---|---|---|---|
+| CR | P2 | M | Committente, 28 novembre 2026 (10.000 partite per bug, compenetrazioni, fallimenti di gameplay) |
+
+**Proposta.** Solo Godot (guardrail G11, [Registro degli strumenti §4.1](tech/TOOLCHAIN.md)): il banco gira in più processi paralleli per intervalli di semi; a ogni passo controlli deterministici su attori incastrati, compenetrazioni (`IntersectShape`), uscita dalla mesh di navigazione o dal perimetro, cadute, stati dell'IA bloccati, errori nel log. Ogni partita sospetta si salva con il seme e diventa un caso riproducibile. Rapporto riassuntivo con frequenze per tipo di errore e per zona del livello.
+
+**Criteri di accettazione.** 10.000 partite del prologo in un tempo ragionevole su un PC normale; un difetto introdotto apposta (una cassa che compenetra un muro, una guardia senza uscita dall'indagine) viene trovato e riprodotto dal seme.
 
 ### CR-016 · Mesh di navigazione calcolata nell'editor
 
