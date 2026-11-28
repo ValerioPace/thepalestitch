@@ -55,6 +55,7 @@ Compila, esegue i test unitari e gli scenari di gioco senza finestra, e termina 
 | [Nota di ripresa](docs/HANDOFF.md) | Stato corrente e prossima azione, da leggere a inizio sessione |
 | [Registro degli strumenti](docs/tech/TOOLCHAIN.md) | Software usati dal progetto e regola per introdurne di nuovi (G11) |
 | [Roadmap](docs/ROADMAP.md) | Milestone, tracce parallele, guardrail di progetto e architettura |
+| [Briefing](docs/BRIEFING.md) | Stato, pregi, difetti e miglioramenti alla pausa prima di M1.6 |
 | [Piano dei task](docs/PLAN.md) | Milestone e task con quadro di avanzamento, ciclo di lavoro agentico, registro delle decisioni |
 | [Backlog](docs/BACKLOG.md) | Difetti, change request e integrazioni nice to have, con priorità e stime |
 | [Changelog](CHANGELOG.md) | Storia delle versioni |

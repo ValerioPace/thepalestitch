@@ -11,14 +11,16 @@ Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di o
 | Integrazione | Il committente ha integrato M0 (iterazioni 1 e 2) in `feature/prologue` |
 | Branch | `milestone/m1-fondamenta-modulari` (M1.1–M1.4, ex `feature/iterazione-3`, cancellato) e un branch per task, `task/m1.<k>-<nome>`, nato dalla milestone (Guida §28.1). Il committente unisce il task alla milestone dopo il playtest. Commit e push dal clone nel container (il push dal device dà 403) |
 | M0 · Furtività credibile | Accettata nel playtest del 28 novembre 2026; le voci dell'iterazione 2 restano *In verifica* fino alla chiusura di M1 |
-| M1 · Fondamenta modulari | **In corso**: M1.1 e M1.2 chiusi (playtest del 28 novembre 2026), M1.3 chiuso; M1.4 e M1.5 consegnati (*In verifica*), M1.5 è la consegna per il playtest di controllo; prossimo M1.6 |
+| M1 · Fondamenta modulari | **In corso**: M1.1 e M1.2 chiusi (playtest del 28 novembre 2026), M1.1–M1.5 **chiusi** (playtest del 28 novembre 2026); **prossimo M1.6**. Sessione chiusa in pausa con il [Briefing](BRIEFING.md) |
 | Verifica | `tools\verify.ps1` / `tools/verify.sh`: VERIFY GREEN, 127 test (18 d'architettura), 89 controlli negli scenari, partite di riferimento identiche |
 | D-09 | Rispettata: percorso di riferimento (sequenza del committente) al **92 %** su 50 semi; D-15 chiusa senza ritocchi |
 
 ## Prossima azione
 
+0. Leggere il [Briefing](BRIEFING.md) (stato, pregi, difetti, miglioramenti). Il committente deve cancellare `feature/iterazione-3` dal remoto (da qui il 403 lo impedisce). Su Windows: chiudere Godot prima di cambiare branch, poi martello.
+
 1. Leggere la [Roadmap](ROADMAP.md): principio guida, guardrail G1–G11, milestone, organizzazione per specialità. Decisioni D-16…D-19 e D-21 prese; **D-20 aperta** (chi produce gli asset). Gli agenti specializzati e i subagenti paralleli si creano **dopo la chiusura di M1** (Roadmap §6).
-2. M1 «Fondamenta modulari» secondo [PLAN.md](PLAN.md), **nell'ordine**: M1.1 partite di riferimento (chiuso) → M1.2 test d'architettura e cartelle (chiuso) → M1.3 attore a componenti (chiuso) → M1.4 archetipi come `.tres` (*In verifica*) → M1.5 `IPerceivable` e `GameEvents` (*In verifica*, branch `task/m1.5-percezione-per-contratto`) → **M1.6** allerta e ronda estesa, primo cambio di gameplay di M1 (branch `task/m1.6-allerta-e-ronda-estesa`) → M1.5 contratti ed eventi (M1.3…M1.5 rifacimenti puri: partite identiche seme per seme; dopo M1.5 consegna per playtest) → M1.6 allerta CR-025 e ronda estesa (cambio di gameplay: `--update-golden`, banco a 50 semi, playtest) → M1.7 due guardie e variante solo-dati → M1.8 kit di livello e FIX-007. Banco completo: `--scenario=playability_reference --runs=50`.
+2. M1 «Fondamenta modulari» secondo [PLAN.md](PLAN.md), **nell'ordine**: M1.1 partite di riferimento (chiuso) → M1.2 test d'architettura e cartelle (chiuso) → M1.3 attore a componenti (chiuso) → M1.4 archetipi come `.tres` (chiuso) → M1.5 `IPerceivable` e `GameEvents` (chiuso, branch `task/m1.5-percezione-per-contratto`, da unire alla milestone se il committente non l'ha già fatto) → **M1.6** allerta e ronda estesa, primo cambio di gameplay di M1 (branch `task/m1.6-allerta-e-ronda-estesa`) → M1.5 contratti ed eventi (M1.3…M1.5 rifacimenti puri: partite identiche seme per seme; dopo M1.5 consegna per playtest) → M1.6 allerta CR-025 e ronda estesa (cambio di gameplay: `--update-golden`, banco a 50 semi, playtest) → M1.7 due guardie e variante solo-dati → M1.8 kit di livello e FIX-007. Banco completo: `--scenario=playability_reference --runs=50`.
 3. Il prossimo playtest del committente decide se le soglie di percezione (in `Rules/PerceptionRules` e nell'Inspector della guardia) vanno ritoccate.
 
 ## Regole di lavoro concordate

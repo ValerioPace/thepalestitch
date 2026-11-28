@@ -49,7 +49,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-007 | Sistema audio | CR | P2 | L | Aperta |
 | CR-008 | Costanti uniche per i layer fisici | CR | P3 | S | Chiusa |
 | CR-009 | Catalogo del personaggio come risorse dell'editor, con validazione | CR | P3 | M | Aperta |
-| CR-010 | Disaccoppiare HUD, giocatore e mondo | CR | P3 | M | In verifica |
+| CR-010 | Disaccoppiare HUD, giocatore e mondo | CR | P3 | M | Chiusa |
 | CR-011 | Test automatici e integrazione continua | CR | P2 | M | In corso (parte 1 chiusa) |
 | CR-012 | Fissare la versione dell'SDK | CR | P3 | XS | Chiusa |
 | CR-013 | Gamepad e navigazione dei menu da tastiera | CR | P3 | M | Aperta |
@@ -70,7 +70,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-028 | Partite di riferimento seme per seme | CR | P1 | S | Chiusa |
 | CR-029 | Test d'architettura sulle dipendenze | CR | P1 | S | Chiusa |
 | CR-030 | Attore a componenti e cervello a stati | CR | P1 | L | Chiusa |
-| CR-031 | Archetipi e profili dei sensi come risorse | CR | P1 | M | In verifica |
+| CR-031 | Archetipi e profili dei sensi come risorse | CR | P1 | M | Chiusa |
 | CR-032 | Separare il condiviso dalle scene | CR | P1 | M | Chiusa |
 | CR-033 | Punti percepibili agganciati allo scheletro | CR | P2 | M | Decisione richiesta |
 | CR-034 | Dinamiche di gruppo: allarme e inquietudine condivisi | CR | P2 | M | Aperta |
@@ -429,7 +429,7 @@ Le opzioni 2 e 3 sono complementari (la 3 serve comunque per gli interni del mer
 - Interfacce piccole al posto dei tipi concreti: `ISurfaceSink` implementata dal giocatore, `IPerceivable` per tutto ciò che una guardia può vedere (giocatore, corpi, porte aperte).
 - Obiettivo: nessun ciclo tra namespace, HUD dipendente solo dagli eventi.
 
-**Esito** (M1, task M1.5, 28 novembre 2026; *In verifica*). `IPerceivable` (in `Senses`, estende `IBodyPoints`; gruppo `perceivable`) implementata dal giocatore: la percezione delle guardie non conosce più `PlayerController`. `GameEvents` in `Core` (stato del giocatore per l'HUD, sospetto, allarme, attore uscito): l'HUD dipende solo da `Core`, il livello riceve l'allarme da qualunque attore. `ISurfaceWalker` in `LevelKit`: il ciclo `Player` ↔ `LevelKit` non esiste più; nessun ciclo tra namespace. Otto regole d'architettura nuove sui confini dentro `shared/`; scenario `hud_follows_game_events`. Verifica: partite di riferimento identiche, banco a 50 semi 46/50 (92 %), `verify` verde (127 test, 89 controlli). `ObjectiveTracker` e gli obiettivi come eventi restano a CR-014 (M1.8).
+**Esito** (M1, task M1.5, 28 novembre 2026; **Chiusa** il 28 novembre 2026, dopo il playtest del committente). `IPerceivable` (in `Senses`, estende `IBodyPoints`; gruppo `perceivable`) implementata dal giocatore: la percezione delle guardie non conosce più `PlayerController`. `GameEvents` in `Core` (stato del giocatore per l'HUD, sospetto, allarme, attore uscito): l'HUD dipende solo da `Core`, il livello riceve l'allarme da qualunque attore. `ISurfaceWalker` in `LevelKit`: il ciclo `Player` ↔ `LevelKit` non esiste più; nessun ciclo tra namespace. Otto regole d'architettura nuove sui confini dentro `shared/`; scenario `hud_follows_game_events`. Verifica: partite di riferimento identiche, banco a 50 semi 46/50 (92 %), `verify` verde (127 test, 89 controlli). `ObjectiveTracker` e gli obiettivi come eventi restano a CR-014 (M1.8).
 
 ### CR-011 · Test automatici e integrazione continua
 
@@ -633,7 +633,7 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 
 **Proposta.** `SenseProfile`, `AwarenessProfile`, `GazeProfile`, `ArchetypeDef` come risorse dell'editor (D-17). L'istanza in scena dice solo quale archetipo è e dove agisce. Una variante è una copia della risorsa.
 
-**Esito** (M1, task M1.4, 28 novembre 2026; *In verifica*). `shared/actors/archetypes/`: classi `SenseProfile`, `AwarenessProfile`, `GazeProfile`, `ArchetypeDef` senza valori predefiniti nel codice; file `watch_senses.tres`, `watch_awareness.tres`, `watch_gaze.tres`, `watchman.tres` con i valori di prima; `Actor.Archetype`; componenti e cervello leggono dal vivo dai profili. Validazione all'avvio (`ArchetypeDef.Validate`, errori nel pannello Output) e scenario `archetypes_are_valid`. Test: `ArchetypeTests` (tabella ufficiale dei valori) e una regola d'architettura che vieta numeri esportati nei componenti. Verifica: partite di riferimento identiche, banco a 50 semi 46/50 (92 %). La prima parte di CR-009 (catalogo del personaggio come risorse) non è stata toccata: segue lo stesso schema quando si farà.
+**Esito** (M1, task M1.4, 28 novembre 2026; **Chiusa** il 28 novembre 2026, dopo il playtest del committente). `shared/actors/archetypes/`: classi `SenseProfile`, `AwarenessProfile`, `GazeProfile`, `ArchetypeDef` senza valori predefiniti nel codice; file `watch_senses.tres`, `watch_awareness.tres`, `watch_gaze.tres`, `watchman.tres` con i valori di prima; `Actor.Archetype`; componenti e cervello leggono dal vivo dai profili. Validazione all'avvio (`ArchetypeDef.Validate`, errori nel pannello Output) e scenario `archetypes_are_valid`. Test: `ArchetypeTests` (tabella ufficiale dei valori) e una regola d'architettura che vieta numeri esportati nei componenti. Verifica: partite di riferimento identiche, banco a 50 semi 46/50 (92 %). La prima parte di CR-009 (catalogo del personaggio come risorse) non è stata toccata: segue lo stesso schema quando si farà.
 
 ### CR-032 · Separare il condiviso dalle scene
 
