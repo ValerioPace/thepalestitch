@@ -22,7 +22,10 @@ Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di o
 2. **PM:** scrivere gli ordini di lavoro dai modelli di `docs/tasks/_modelli/`, ciascuno sul branch del suo task nato dalla milestone:
    - **M1.6** allerta a livelli e ronda estesa (CR-025, resto di CR-026, D-07, soglia di FIX-013): Team Leader in modalità **sequenziale**, perché è un cambio di gameplay (`--update-golden` su Windows, banco a 50 semi, playtest);
    - **M1.8** kit di livello e tempo fisico (CR-014 parte 1, FIX-007): modalità **parallela** con `kit-di-livello` e `qualita`, come pilota per misurare tempi e costi dei subagenti.
-3. **Verifica dei branch (concordata il 28 novembre 2026, da formalizzare con G11):** GitHub Actions come verifica ufficiale a ogni push di `task/…` (CR-011 parte 2: build, test, scenari, partite di riferimento Linux; solo runner Linux; Godot e .NET in cache), con `tools/setup-cloud.sh` come ripiego per le verifiche puntuali del PM. La sessione PM successiva prepara la scheda di adozione nel Registro degli strumenti e il file del workflow; il committente approva; il primo ordine di lavoro del Team Leader include la messa in funzione. Condizioni: piano GitHub Free con limite di spesa 0 (da confermare dal committente in Settings → Billing; quota di 2.000 minuti al mese per i repository privati) e repository autorizzato nella sessione PM (il 28 novembre push e `gh` erano negati). Se una delle due manca: script di installazione e verifica divisa (verify completo del Team Leader, il PM controlla diff e rapporto e installa gli strumenti solo a fine milestone o per i cambi di gameplay). Banco a 50 semi a mano, a fine task di gameplay.
+3. **Verifica dei branch: modalità 2 (decisione del committente, 28 novembre 2026).** GitHub Actions **scartato**: anche con quota gratuita e limite di spesa a 0, sui repository privati resta una possibilità di addebito, e il committente non ne accetta nessuna. CR-011 parte 2 (CI) resta ferma finché non c'è un'opzione senza alcun addebito possibile. La verifica si divide:
+   - **Team Leader:** `verify` completo sul PC a ogni consegna, con le partite di riferimento Windows: è la verifica ufficiale del branch;
+   - **PM:** controlla diff e rapporto a ogni consegna; installa .NET SDK 10 e Godot 4.7.2 con `tools/setup-cloud.sh` (un comando, versioni esatte, senza finestra) e rilancia il `verify` con le partite Linux **solo quando serve davvero**: cambi di gameplay (M1.6, M1.7) e chiusura di milestone;
+   - la prossima sessione PM scrive e collauda `tools/setup-cloud.sh` (strumenti già nello stack: nessuna scheda G11), poi l'ordine di lavoro di M1.6. Il repository va autorizzato nella sessione PM per clone e push (il 28 novembre il push era negato).
 4. Dopo M1.6: M1.7 due guardie e variante solo-dati. Chiusura di M1 e rilascio `0.3.0` quando valgono i criteri di uscita della [Roadmap §4](ROADMAP.md).
 5. **D-20 aperta** (chi produce gli asset), da preparare per M3; D-01 e D-11 per M2.
 
@@ -36,7 +39,7 @@ Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di o
 
 Canale: il repository ([`docs/tasks/`](tasks/README.md)); il Claude Code locale non vede il Project. Partite di riferimento su due piattaforme: il Team Leader rigenera `dev/golden/windows`, il PM `dev/golden/linux`.
 
-**Verifica del PM.** Ogni sessione cloud riparte da un ambiente vuoto: .NET SDK 10 e Godot 4.7.2 .NET non ci sono (non c'erano neanche il 28 novembre). Finché non c'è la verifica su GitHub Actions (punto 3), vanno installati a ogni sessione (nuget.org resta bloccato, i test usano `MiniTest`, ADR-011). Se non è possibile, la verifica si limita alla revisione del diff e al rapporto del Team Leader, e lo si dice al committente.
+**Verifica del PM.** Ogni sessione cloud riparte da un ambiente vuoto: .NET SDK 10 e Godot 4.7.2 .NET non ci sono (non c'erano neanche il 28 novembre). Quando servono (punto 3) si installano con `tools/setup-cloud.sh` (nuget.org resta bloccato, i test usano `MiniTest`, ADR-011). Se non è possibile, la verifica si limita alla revisione del diff e al rapporto del Team Leader, e lo si dice al committente.
 
 ## Regole di lavoro concordate
 
