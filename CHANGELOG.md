@@ -11,6 +11,7 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 ## [Unreleased]
 
 ### Aggiunto
+- **Partite di riferimento** (CR-028, D-21): il banco salva esito e storia di ogni seme in `dev/golden/<piattaforma>/`; il `verify` le confronta seme per seme sulla stessa piattaforma, per percentuale tra piattaforme diverse; `--update-golden` per registrarle.
 - **Percezione per parti del corpo** (CR-023, D-05): sette punti che seguono la postura, luce misurata punto per punto. Busto illuminato nel cono entro 10 m: allarme immediato. Spalla, braccio o gamba illuminati: forte sospetto (almeno 0,6, mai oltre 0,9), la guardia si ferma e fissa il punto.
 - **Periferia, presenza e sguardi** (CR-024, D-06): periferia di ±90° e 6 m che fa voltare la guardia; presenza percepita da ogni lato entro 2,5 m in piedi e 1 m in furtivo; sguardi spontanei imprevedibili (media 10 s, metà verso i nascondigli). Ogni reazione ha un preavviso di 0,6 s: la guardia si ferma, alza la lanterna, compare un `?` ocra, poi si volta di scatto.
 - **Perlustrazione** (CR-026, prima parte): dopo un'indagine con sospetto alto la guardia controlla fino a tre nascondigli vicini, entrando nei vicoli. Undici nascondigli marcati nel prologo (`SearchPoints`, D-08).
@@ -46,6 +47,7 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Backlog: CR-021 chiusa, aggiunta NTH-010 (saltare il prologo), CR-003 non più in attesa della premessa.
 - README: prerequisiti (.NET SDK 10) e indice dei documenti.
 ### Corretto
+- Lo stesso seme ora ripete sempre la stessa partita: tremolio di torce e lanterna legato al seme e al passo fisico; scenari indipendenti dall'ordine di esecuzione (FIX-016).
 - La guardia non resta più incastrata contro gli spigoli quando va a indagare (FIX-015).
 - Giocatore e guardia non si attraversano più (FIX-001).
 - Movimento fluido sui monitor oltre 60 Hz grazie all'interpolazione fisica (FIX-002).

@@ -1629,9 +1629,32 @@ Nella verifica ogni percorso gira 10 volte; per la misura completa di D-09 (50 t
 godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/ScenarioRunner.tscn -- --scenario=playability_reference --runs=50
 ```
 
+### 29.4 Partite di riferimento e determinismo
+
+Il banco salva, per ogni percorso e seme, esito, durata e storia del tentativo in `dev/golden/<piattaforma>/<percorso>.json` (CR-028). Il `verify` li confronta:
+
+| Caso | Confronto |
+|---|---|
+| Esiste il file della piattaforma su cui gira il `verify` | **Identiche seme per seme** (D-21): è la prova che un rifacimento non ha cambiato la guardia |
+| Esiste solo il file di un'altra piattaforma | Solo la percentuale di riuscita, entro 5 punti o una partita, perché i calcoli in virgola mobile possono differire tra sistemi |
+
+Dopo un cambiamento di gameplay **accettato**, si registrano di nuovo:
+
+```
+godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/ScenarioRunner.tscn -- --scenario=playability --update-golden
+```
+
+e il commit dice perché sono cambiate. Sul PC Windows si può eseguire la stessa riga una volta, per avere il confronto stretto anche lì (`dev/golden/windows/`).
+
+Perché una partita dipenda **solo dal seme** valgono tre regole, scoperte costruendo le partite di riferimento:
+
+1. **Ogni casualità passa da `RunSeed`**, anche quella "decorativa": il tremolio delle torce cambia la luce, quindi la visibilità (FIX-016).
+2. **Ciò che influisce sul gioco avanza nel passo fisico** (`_PhysicsProcess`), non nel disegno (`_Process`), la cui frequenza dipende dal monitor.
+3. **Gli scenari caricano il livello sempre nello stesso punto del ciclo** tra fotogrammi disegnati e passi fisici (12 fotogrammi a 144 fps = 5 passi a 60 Hz), e il giocatore automatico ragiona in passi fisici. Altrimenti l'esito dipenderebbe da quali scenari sono girati prima.
+
 Il rapporto elenca, per ogni seme, la storia del tentativo e, se fallisce, dove e perché ("preso: Riconosciuto, in *dietro i barili*…"). Ogni fallimento si riproduce con il suo seme.
 
-**Stato al 28 novembre 2026:** i tre percorsi negligenti falliscono 10 volte su 10; quello di riferimento riesce nel **94 %** dei 50 tentativi (90 % sui 10 della verifica). D-09 è rispettata.
+**Stato al 28 novembre 2026:** i tre percorsi negligenti falliscono 10 volte su 10; quello di riferimento riesce nel **92 %** dei 50 tentativi (90 % sui 10 della verifica), con le torce ormai deterministiche (FIX-016). D-09 è rispettata.
 
 Il primo percorso di riferimento, scritto da Claude (seguire la ronda e nascondersi dietro i barili), si fermava al 58 %: i barili sono un nascondiglio che la guardia controlla con lo sguardo. La sequenza trovata giocando dal committente è migliore, ed è diventata il riferimento. Nota per leggere il numero: il giocatore automatico conosce sempre lo stato della guardia, quindi il 94 % è il tetto di un giocatore esperto, non la media di un principiante.
 

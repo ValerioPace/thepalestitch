@@ -150,7 +150,28 @@ Le schede dei task sono nel [Piano, iterazione 3](PLAN.md#iterazione-3--fondamen
 
 ---
 
-## 6. Rischi strategici
+## 6. Organizzazione per specialità (proposta)
+
+Per ridurre il tempo di arrivo sul mercato, il lavoro si può distribuire tra **agenti specializzati**, coordinati da Claude come agente principale. Ogni specialità ha un perimetro, i documenti che "possiede" e i guardrail che deve far rispettare.
+
+| Specialità | Perimetro | Possiede | Tracce |
+|---|---|---|---|
+| **Architettura** | Struttura del codice, componenti, contratti, test d'architettura, ADR | Architettura, G4–G6 | A |
+| **Gameplay e IA** | Stati e cervelli, percezione, allerta, archetipi, banco di giocabilità | Guida §18–§23, regole in `Rules/` | B |
+| **Teoria degli algoritmi di IA** | Modelli di percezione e decisione (macchine a stati, behavior tree, utility AI, apprendimento per rinforzo), confronto con la letteratura, proposte motivate | Note di ricerca, schede di adozione | B, F |
+| **Simulazione sensoriale** | Luce, ombra, suono, superfici, tempo fisico | Guida §20–§21 | C |
+| **Rendering e direzione artistica** | Modelli, scheletri, animazioni, materiali, stile (D-19), leggibilità isometrica | Pipeline degli asset, Registro degli strumenti | D |
+| **Storia e sceneggiatura** | Trama, capitoli, dialoghi, testi localizzati, regola del volto | Documenti di design | E |
+| **Regia delle scene** | Video in-engine, inquadrature, sequenze scriptate, prima persona | Guida §16 | E, D |
+| **Qualità e beta-test** | Scenari, partite di riferimento, CR-037, prestazioni, futuro agente beta-tester | Guida §29, G1–G2, G9 | F |
+
+**Come si realizza.** Come agenti di Claude Code definiti nel repository (`.claude/agents/`, uno per specialità, con il loro perimetro e i guardrail), più alcune **skill** con le procedure ricorrenti (per esempio "nuovo archetipo con i suoi scenari", "rifacimento con partite di riferimento", "consegna per il playtest"). Ogni agente lavora sul suo branch e consegna con `verify` verde; Claude principale integra, controlla i punti di contatto (§3) e risponde al committente.
+
+**Quando.** Un agente in più costa contesto e coordinamento: conviene quando ci sono task davvero indipendenti da fare insieme. Il primo momento utile è l'iterazione 3, quando T-3.8 (kit di livello) può procedere in parallelo a T-3.3…T-3.5 (attori). Gli agenti si creano su richiesta del committente, a partire da quelli che servono subito (Architettura, Gameplay e IA, Qualità); gli altri all'avvio delle milestone M2 e M3.
+
+---
+
+## 7. Rischi strategici
 
 | Rischio | Effetto | Mitigazione |
 |---|---|---|

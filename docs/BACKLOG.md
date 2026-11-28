@@ -39,6 +39,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | FIX-013 | Percorso della guardia ricalcolato a ogni passo fisico | FIX | P4 | S | Aperta |
 | FIX-014 | Il livello si ricarica sopra il menu dopo la cattura | FIX | P2 | XS | Chiusa |
 | FIX-015 | La guardia resta incastrata negli angoli del percorso | FIX | P2 | XS | In verifica |
+| FIX-016 | Partite non ripetibili con lo stesso seme | FIX | P1 | S | In verifica |
 | CR-001 | Edifici che coprono il personaggio | CR | P1 | M | Decisione richiesta |
 | CR-002 | Suono che gira gli angoli e passa dalle porte | CR | P2 | L | Aperta |
 | CR-003 | Interno della casa del mercante (prologo D–G) | CR | P1 | L | Aperta |
@@ -66,11 +67,11 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-025 | Allerta che cresce con il tempo | CR | P1 | M | Aperta |
 | CR-026 | Ronda adattiva e ricerca nei vicoli | CR | P1 | M | In corso (perlustrazione in verifica) |
 | CR-027 | Test di giocabilità automatici | CR | P1 | M | In verifica |
-| CR-028 | Partite di riferimento seme per seme | CR | P1 | S | Aperta |
-| CR-029 | Test d'architettura sulle dipendenze | CR | P1 | S | Decisione richiesta |
-| CR-030 | Attore a componenti e cervello a stati | CR | P1 | L | Decisione richiesta |
-| CR-031 | Archetipi e profili dei sensi come risorse | CR | P1 | M | Decisione richiesta |
-| CR-032 | Separare il condiviso dalle scene | CR | P1 | M | Decisione richiesta |
+| CR-028 | Partite di riferimento seme per seme | CR | P1 | S | In verifica |
+| CR-029 | Test d'architettura sulle dipendenze | CR | P1 | S | Aperta |
+| CR-030 | Attore a componenti e cervello a stati | CR | P1 | L | Aperta |
+| CR-031 | Archetipi e profili dei sensi come risorse | CR | P1 | M | Aperta |
+| CR-032 | Separare il condiviso dalle scene | CR | P1 | M | Aperta |
 | CR-033 | Punti percepibili agganciati allo scheletro | CR | P2 | M | Decisione richiesta |
 | CR-034 | Dinamiche di gruppo: allarme e inquietudine condivisi | CR | P2 | M | Aperta |
 | CR-035 | Budget di prestazioni e scenario di carico | CR | P2 | S | Aperta |
@@ -297,6 +298,20 @@ La pianificazione in iterazioni, con le decisioni da prendere prima di ciascuna,
 **Causa.** I punti del percorso calcolato stanno circa 0,5 m sopra il pavimento (altezza delle celle della mesh di navigazione). L'agente misura la distanza dagli angoli in 3D: con 0,5 m di dislivello non scende mai sotto la soglia di 0,5 m, quindi un angolo non risulta mai raggiunto e la guardia vi si appoggia contro.
 
 **Esito** (iterazione 2, 28 novembre 2026; stato *In verifica*). `path_height_offset = 0,5` sull'agente: le distanze tornano orizzontali. Verifica: scenario `far_glimpse_lengthens_the_round` (la guardia raggiunge il punto d'indagine e i nascondigli).
+
+---
+
+### FIX-016 · Partite non ripetibili con lo stesso seme
+
+| Tipo | Priorità | Stima | Componenti |
+|---|---|---|---|
+| FIX | P1 | S | `TorchFlicker.cs`, `ScenarioContext.cs`, `PlayabilityBench.cs` |
+
+**Problema.** Trovato costruendo le partite di riferimento (CR-028): due esecuzioni del banco con gli stessi semi davano storie diverse e, in un caso, esito opposto. D-10 promette che lo stesso seme ripete la stessa partita.
+
+**Cause.** (1) Il tremolio delle torce e della lanterna usava un generatore casuale non legato al seme (`GD.Randf`, identificativo dell'istanza) e avanzava con i fotogrammi disegnati: la luce, che è gameplay, cambiava a ogni esecuzione e con la frequenza del monitor. (2) Negli scenari, il punto del ciclo tra fotogrammi disegnati e passi fisici al momento del caricamento dipendeva dagli scenari eseguiti prima.
+
+**Esito** (28 novembre 2026; *In verifica*). Tremolio dal seme della partita (`RunSeed.For(percorso del nodo)`) e nel passo fisico; caricamento degli scenari allineato al ciclo di 12 fotogrammi; giocatore automatico che ragiona in passi fisici. Due `verify` completi consecutivi: partite identiche. Banco a 50 semi: 92 % (prima 94 %, con le torce casuali). Regole scritte nella Guida §29.4.
 
 ---
 
@@ -581,6 +596,8 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 **Proposta.** Il banco di giocabilità salva per ogni percorso e seme l'esito e la storia del tentativo (`dev/golden/*.json`, versionati). Il `verify` confronta: in un rifacimento puro devono essere identici (D-21); un cambiamento voluto si accetta rigenerando i file, con il commit che lo dichiara.
 
 **Criteri di accettazione.** Cambiare di proposito una soglia della percezione fa fallire il confronto e indica quali semi sono cambiati.
+
+**Esito** (iterazione 3, T-3.1, 28 novembre 2026; *In verifica*). `dev/GoldenRuns.cs`; file in `dev/golden/<piattaforma>/`; confronto stretto sulla stessa piattaforma, statistico tra piattaforme diverse; `--update-golden` per registrarle. Collaudo: alzando apposta di 0,03 la soglia di luce, il `verify` segnala i semi cambiati (2 su 10 nel riferimento, 10 su 10 nei negligenti). Ha fatto emergere FIX-016.
 
 ### CR-029 · Test d'architettura sulle dipendenze
 

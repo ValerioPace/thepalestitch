@@ -56,6 +56,7 @@ Valutazioni anticipate, per non arrivare impreparati. Nessuno è adottato: ciasc
 | Migliaia di partite automatiche | M1–M2 | **Nessuno strumento nuovo**: Godot senza finestra in più processi paralleli, con il banco attuale | — | Vedi §4.1 |
 | Esplorazione automatica di exploit e scorciatoie | M2–M4, se il banco scritto non basta | **Godot RL Agents** (MIT) con Stable-Baselines3 (MIT, Python) | ML-Agents (solo Unity) | Vedi §4.2. Introdurrebbe Python nella verifica: va giustificato |
 | CI | M5 (CR-011 parte 2) | **GitHub Actions** con l'immagine Godot headless | — | Il repository è già su GitHub |
+| Agente beta-tester separato dallo sviluppo | Non prioritario; dopo CR-037 | Da valutare: agente decisionale basato su modelli contrastivi o JEPA, collegato con un protocollo di orchestrazione tipo A2A | Godot RL Agents (§4.2) | Vedi §5. Idea del committente, 28 novembre 2026 |
 
 ## 4. Valutazioni di fondo
 
@@ -89,3 +90,14 @@ Sono strumenti potenti per problemi diversi da quelli di oggi, e vanno introdott
 | **Architetture multi-agente e protocolli A2A** | Coordinare più agenti specializzati (uno che gioca, uno che analizza, uno che corregge) | Quando esisteranno almeno due agenti diversi da coordinare | Non serve: il coordinamento oggi è il `verify` |
 
 Se uno di questi diventa indispensabile, Claude lo propone con la scheda del §1.1, partendo dal task che lo richiede.
+
+## 5. Agente beta-tester (idea del committente, non prioritaria)
+
+| | |
+|---|---|
+| Stato | *Idea registrata* (28 novembre 2026). Non prioritaria: si riprende dopo CR-037 |
+| Obiettivo | Separare il **testing automatico delle partite** dallo **sviluppo**: un agente decisionale dedicato esplora percorsi e azioni possibili, segnala bug, compenetrazioni, incastri e fallimenti di gameplay; lo sviluppo (Claude) riceve rapporti e casi riproducibili invece di farsi carico dell'esplorazione |
+| Architettura immaginata | Agente beta-tester con un modello decisionale proprio (modello contrastivo o JEPA; alcune varianti potrebbero essere a pagamento: da verificare al momento della scheda) che gioca il gioco senza finestra; protocollo di orchestrazione tipo **A2A** tra agente beta-tester e agente sviluppatore: richiesta di campagna di test, avanzamento, rapporto con semi e posizioni |
+| Interfacce già pronte nel progetto | Esecuzione senza finestra; seme della partita (D-10); input simulato con i tasti veri; controlli d'integrità di CR-037; rapporti degli scenari |
+| Prerequisiti | CR-037 (controlli d'integrità in Godot); un formato di rapporto stabile (JSON) e un comando per lanciare campagne di semi; livelli abbastanza grandi da rendere l'esplorazione scritta a mano insufficiente |
+| Quando proporre la scheda | Con la milestone M2 o M4, se il banco scritto e CR-037 non bastano più a coprire le strade possibili |

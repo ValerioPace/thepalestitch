@@ -72,7 +72,7 @@ Un task è chiuso quando:
 | **0** | Documentazione e perimetro del prologo | CR-021 | — | — (completata) |
 | **1** | Correttezza, comandi e strumenti di verifica | FIX-001, 003, 004, 006, 008, 009, 010, 011, 012 · CR-022 · CR-012, CR-008, CR-011, CR-020 · FIX-002 | 5–6 giornate | nessuna |
 | **2** | "Nessuna stupidità": guardie credibili | CR-023, 024, 027, CR-026 (perlustrazione) · FIX-015 | 8–10 giornate | — (accettata nel playtest del 28 novembre 2026) |
-| **3** | **Fondamenta modulari** (milestone M1) | CR-028…CR-032, CR-010, CR-025, CR-026 (resto), CR-034 (prima parte), CR-035, CR-014 (parte), FIX-007, FIX-013 | 3–4 settimane | D-16, D-17, D-18, D-21 |
+| **3** | **Fondamenta modulari** (milestone M1) — *in corso* | CR-028…CR-032, CR-010, CR-025, CR-026 (resto), CR-034 (prima parte), CR-035, CR-014 (parte), FIX-007, FIX-013 | 3–4 settimane | nessuna (D-16…D-19, D-21 prese il 28 novembre 2026) |
 | **4** | Prologo completo (M2) | CR-001, CR-014 (resto), CR-003, CR-004, CR-002, CR-007 (prima parte) | 4–6 settimane | D-01, D-11 |
 | **5** | Corpi veri (M3), in parallelo alla 4 | CR-019, CR-033 | dipende dagli asset | D-19, D-20 |
 | **6** | Il bestiario (M4) | CR-036, CR-005, CR-018, CR-015 (resto), CR-034 (resto) | da dettagliare | da definire a fine iterazione 4 |
@@ -264,6 +264,57 @@ Fuori piano: FIX-015 (navigazione) trovato e corretto; lanterna della guardia ri
 
 ### Iterazione 3 — Fondamenta modulari
 
+#### Dichiarazione di avvio (28 novembre 2026)
+
+**Obiettivi.**
+1. Il comportamento della guardia diventa una **composizione di componenti riusabili** con un cervello a stati (D-16), e i suoi numeri diventano **dati** (D-17).
+2. Il codice condiviso è **separato** dal prologo e la separazione è **verificata** a ogni `verify` (D-18).
+3. Ogni rifacimento è **dimostrabilmente innocuo**: le partite di riferimento restano identiche (D-21).
+4. Sopra le fondamenta tornano il gameplay (allerta a livelli, ronda estesa) e la prima prova di riuso (due guardie, una sentinella solo-dati).
+
+**Aspettative (che cosa vedrai alla fine).**
+
+| Per te | Come lo verifichi |
+|---|---|
+| Il prologo si gioca **esattamente come oggi** fino a T-3.5 | Partite di riferimento identiche; un playtest veloce |
+| Una guardia più "nervosa" quando ha avuto motivo di esserlo (T-3.6) | Playtest; banco a 50 semi ancora ≥ 80 % |
+| Una scena di prova con due guardie che si passano l'allarme e una sentinella (T-3.7) | F3 nella scena di prova |
+| Nell'Inspector, un file `watchman.tres` con tutti i numeri della guardia | Lo apri e cambi un valore |
+| Cartelle `shared/` e `levels/prologue/` | FileSystem dell'editor |
+
+Cosa **non** vedrai: nessun cambio grafico, nessun cambio al livello del prologo, nessun nuovo nemico giocabile.
+
+**Macro-attività e parallelismo.**
+
+```mermaid
+flowchart LR
+    A1["T-3.1 Partite di riferimento"] --> A2["T-3.2 Test d'architettura<br/>e cartelle"]
+    A2 --> A3["T-3.3 Attore a componenti"]
+    A2 --> A8["T-3.8 Kit di livello<br/>e FIX-007"]
+    A3 --> A4["T-3.4 Archetipi come dati"]
+    A3 --> A5["T-3.5 IPerceivable ed eventi"]
+    A4 --> A6["T-3.6 Allerta e ronda estesa"]
+    A5 --> A7["T-3.7 Due guardie e sentinella"]
+    A6 --> A7
+```
+
+| Corsia | Task | Può andare in parallelo con |
+|---|---|---|
+| Fondamenta | T-3.1 → T-3.2 | — (blocca il resto: sono le protezioni) |
+| Attori | T-3.3 → T-3.4 | T-3.8 (tocca il livello, non gli attori) |
+| Contratti | T-3.5 | T-3.4 (file diversi, stessa base T-3.3) |
+| Livello | T-3.8 | T-3.3…T-3.5 |
+| Gameplay | T-3.6 → T-3.7 | — (cambiano le partite: si fanno da sole, dopo i rifacimenti) |
+| Documentazione | Guida §22, §26, Architettura §6–§13 | ogni task, nello stesso commit |
+
+Consegne intermedie per il playtest: dopo T-3.5 (verifica che nulla sia cambiato) e dopo T-3.7 (gameplay nuovo).
+
+**Avanzamento.**
+
+| Task | Stato | Note |
+|---|---|---|
+| T-3.1 Partite di riferimento | In verifica (28 novembre 2026) | Ha fatto emergere FIX-016 (torce non deterministiche, fase dei fotogrammi negli scenari), corretto. Banco: 92 % su 50 semi |
+
 **Perché adesso.** CR-025 (allerta) e il resto di CR-026 (ronda estesa) sono esattamente il codice che il rifacimento sposta nei componenti: scriverli prima dentro `Watchman.cs` vorrebbe dire scriverli due volte (Roadmap §5). L'ordine dei task è vincolante: **prima le protezioni (T-3.1, T-3.2), poi i rifacimenti (T-3.3…T-3.5), poi il gameplay nuovo (T-3.6, T-3.7)**.
 
 **Regola dell'iterazione.** I task T-3.2…T-3.5 sono rifacimenti puri: le partite di riferimento devono restare **identiche, seme per seme** (G2). Se un task cambia anche una sola partita, o il cambiamento è un difetto, o diventa un task di gameplay a parte, consegnato e spiegato.
@@ -387,6 +438,8 @@ Prese il 21 novembre 2026 con le raccomandazioni indicate (vedi "Decisioni prese
 
 ### Decisioni per l'iterazione 3 e per la roadmap
 
+D-16, D-17, D-18, D-19 e D-21 sono state prese il 28 novembre 2026 con le raccomandazioni (vedi "Decisioni prese"). **D-20 resta aperta.**
+
 | Id | Decisione | Opzioni | Raccomandazione | Voci |
 |---|---|---|---|---|
 | **D-16** | Modello del comportamento | (a) macchina a stati gerarchica con stati come classi C#; (b) behavior tree (scritto da noi o con un'estensione come LimboAI); (c) utility AI (punteggi per azione) | **(a)**: è l'evoluzione diretta di ciò che funziona oggi, testabile, senza dipendenze. Si rivaluta (b) o (c) con il Negromante, se servirà un comportamento a obiettivi multipli | CR-030 |
@@ -427,6 +480,12 @@ Prese il 21 novembre 2026 con le raccomandazioni indicate (vedi "Decisioni prese
 | — | Iterazione 1 | Accettata nel playtest, voci chiuse | 28 novembre 2026 |
 | D-15 | Taratura per D-09 | Nessun ritocco: il percorso di riferimento è la sequenza del committente, 94 % su 50 semi | 28 novembre 2026 |
 | — | Principio guida | Il gameplay conta più dei dettagli; ogni miglioramento deve esaltare i precedenti. Roadmap con milestone, tracce parallele e guardrail G1–G10 | 28 novembre 2026 |
+| — | Strumenti (G11) | Prima Godot; strumenti esterni solo se indispensabili, preferibilmente open source, con scheda di adozione. Agente beta-tester tipo A2A registrato come idea non prioritaria | 28 novembre 2026 |
+| D-16 | Modello del comportamento | Macchina a stati gerarchica con stati come classi C#; behavior tree o utility AI da rivalutare con il Negromante | 28 novembre 2026 |
+| D-17 | Numeri degli archetipi | Risorse Godot `.tres` modificabili nell'editor | 28 novembre 2026 |
+| D-18 | Separazione dei moduli | Un solo progetto C# con cartelle e namespace, verificati da test d'architettura | 28 novembre 2026 |
+| D-19 | Stile e pipeline grafica | Low-poly stilizzato, colori smorzati, look da incisione; Blender → glTF; scheletro umanoide standard di Godot. Blender va adottato con la sua scheda all'avvio di M3 | 28 novembre 2026 |
+| D-21 | Partite di riferimento | Identiche seme per seme nei rifacimenti; ±5 punti sul banco nei cambi di gameplay voluti | 28 novembre 2026 |
 
 ---
 
