@@ -33,18 +33,18 @@ public static partial class Scenarios
     }
 
     private static async Task PlayabilityReference(ScenarioContext c) =>
-        await Measure(c, "reference route", ReferenceRoute, expectSuccess: true);
+        await Measure(c, "reference", "reference route", ReferenceRoute, expectSuccess: true);
 
     private static async Task PlayabilityStandingNearGuard(ScenarioContext c) =>
-        await Measure(c, "careless: standing in the street near the round", StandInTheStreet, expectSuccess: false);
+        await Measure(c, "careless_standing", "careless: standing in the street near the round", StandInTheStreet, expectSuccess: false);
 
     private static async Task PlayabilityWalkingStraight(ScenarioContext c) =>
-        await Measure(c, "careless: walking straight to the door", WalkStraight, expectSuccess: false);
+        await Measure(c, "careless_walking", "careless: walking straight to the door", WalkStraight, expectSuccess: false);
 
     private static async Task PlayabilityDawdlingInLight(ScenarioContext c) =>
-        await Measure(c, "careless: crouched under the street torch", CrouchUnderTorch, expectSuccess: false);
+        await Measure(c, "careless_torch", "careless: crouched under the street torch", CrouchUnderTorch, expectSuccess: false);
 
-    private static async Task Measure(ScenarioContext c, string label, Func<ScenarioContext, int, Task<Attempt>> route, bool expectSuccess)
+    private static async Task Measure(ScenarioContext c, string key, string label, Func<ScenarioContext, int, Task<Attempt>> route, bool expectSuccess)
     {
         int runs = Runs();
         var attempts = new List<Attempt>();
@@ -69,6 +69,8 @@ public static partial class Scenarios
             c.Check($"{label}: succeeds in ≥ {ReferenceTarget:P0} of attempts (D-09)", rate >= ReferenceTarget, $"{ok}/{runs}");
         else
             c.Check($"{label}: succeeds in ≤ {CarelessCeiling:P0} of attempts (D-09)", rate <= CarelessCeiling, $"{ok}/{runs}");
+
+        GoldenRuns.Verify(c, key, attempts.ConvertAll(a => new GoldenRuns.Game(a.Seed, a.Succeeded, a.Seconds, a.Story)));
     }
 
     // ------------------------------------------------------------------ bot
@@ -101,9 +103,10 @@ public static partial class Scenarios
             _story.Add($"{Time:0}s {what}");
         }
 
+        /// <summary>Three physics steps (0.05 s): the bot thinks in simulated time, not in drawn frames.</summary>
         public async Task Tick()
         {
-            await C.Wait(0.05);
+            await C.Frames(3);
             Time += 0.05;
         }
 
@@ -159,7 +162,7 @@ public static partial class Scenarios
     private static async Task<Bot> Begin(ScenarioContext c, int seed)
     {
         await c.Load(SceneRouter.Prologue, seed);
-        await c.Wait(0.2);
+        await c.Frames(12);
         return new Bot(c);
     }
 

@@ -43,6 +43,12 @@ public sealed class ScenarioContext
         Input.ActionRelease("sneak");
         foreach (StringName action in InputMap.GetActions()) Input.ActionRelease(action);
         Tree.Paused = false;
+        // At --fixed-fps 144 and 60 physics steps per second, drawn frames and
+        // physics steps line up every 12 frames. Loading always at the same
+        // point of that cycle makes a game depend only on its seed, not on
+        // what ran before it (CR-028).
+        while (Engine.GetProcessFrames() % 12 != 0)
+            await _host.ToSignal(Tree, SceneTree.SignalName.ProcessFrame);
         Tree.ChangeSceneToFile(path);
         await Frames(4);
     }

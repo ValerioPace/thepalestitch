@@ -1,8 +1,16 @@
 using Godot;
+using ThePaleStitch.Core;
 
 namespace ThePaleStitch.World;
 
-/// <summary>Makes a light breathe like a flame. Attach to an OmniLight3D.</summary>
+/// <summary>
+/// Makes a light breathe like a flame. Attach to an OmniLight3D.
+///
+/// The flicker is gameplay, not decoration: the light sensor reads it. So it
+/// is driven by the seed of the attempt (D-10) and advanced in the physics
+/// step, never by the frame rate: the same seed gives the same flames on any
+/// machine (FIX-016).
+/// </summary>
 public partial class TorchFlicker : OmniLight3D
 {
     /// <summary>How deep the flame dips, as a fraction of its energy.</summary>
@@ -16,11 +24,12 @@ public partial class TorchFlicker : OmniLight3D
     public override void _Ready()
     {
         _baseEnergy = LightEnergy;
-        _noise = new FastNoiseLite { Seed = (int)(GetInstanceId() % 10000), Frequency = 0.35f };
-        _time = GD.Randf() * 100f;
+        System.Random rng = RunSeed.For(GetPath());
+        _noise = new FastNoiseLite { Seed = rng.Next(10000), Frequency = 0.35f };
+        _time = (float)(rng.NextDouble() * 100.0);
     }
 
-    public override void _Process(double delta)
+    public override void _PhysicsProcess(double delta)
     {
         _time += (float)delta * Speed;
         float n = _noise.GetNoise1D(_time); // -1..1

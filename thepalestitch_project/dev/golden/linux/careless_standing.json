@@ -1,0 +1,67 @@
+{
+  "Route": "careless_standing",
+  "Platform": "linux",
+  "Godot": "4.7.2-stable (official)",
+  "Games": [
+    {
+      "Seed": 1000,
+      "Succeeded": false,
+      "Seconds": 3.9,
+      "Story": " \u2717 preso: Shape, sospetto 1.00 in standing a (-6.3, 0.2), guardia a (4.7, 1.6) Alert"
+    },
+    {
+      "Seed": 8919,
+      "Succeeded": false,
+      "Seconds": 3.9,
+      "Story": " \u2717 preso: Shape, sospetto 1.00 in standing a (-6.3, 0.2), guardia a (4.7, 1.6) Alert"
+    },
+    {
+      "Seed": 16838,
+      "Succeeded": false,
+      "Seconds": 4,
+      "Story": " \u2717 preso: Shape, sospetto 1.00 in standing a (-6.2, 0.2), guardia a (5.3, 1.6) Alert"
+    },
+    {
+      "Seed": 24757,
+      "Succeeded": false,
+      "Seconds": 3.9,
+      "Story": " \u2717 preso: Shape, sospetto 1.00 in standing a (-6.3, 0.2), guardia a (4.7, 1.6) Alert"
+    },
+    {
+      "Seed": 32676,
+      "Succeeded": false,
+      "Seconds": 3.9,
+      "Story": " \u2717 preso: Shape, sospetto 1.00 in standing a (-6.3, 0.2), guardia a (4.7, 1.6) Alert"
+    },
+    {
+      "Seed": 40595,
+      "Succeeded": false,
+      "Seconds": 3.9,
+      "Story": " \u2717 preso: Shape, sospetto 1.00 in standing a (-6.3, 0.2), guardia a (4.7, 1.6) Alert"
+    },
+    {
+      "Seed": 48514,
+      "Succeeded": false,
+      "Seconds": 3.9,
+      "Story": " \u2717 preso: Shape, sospetto 1.00 in standing a (-6.3, 0.2), guardia a (4.7, 1.6) Alert"
+    },
+    {
+      "Seed": 56433,
+      "Succeeded": false,
+      "Seconds": 4,
+      "Story": " \u2717 preso: Shape, sospetto 1.00 in standing a (-6.2, 0.2), guardia a (5.3, 1.6) Alert"
+    },
+    {
+      "Seed": 64352,
+      "Succeeded": false,
+      "Seconds": 3.9,
+      "Story": " \u2717 preso: Shape, sospetto 1.00 in standing a (-6.3, 0.2), guardia a (4.7, 1.6) Alert"
+    },
+    {
+      "Seed": 72271,
+      "Succeeded": false,
+      "Seconds": 3.9,
+      "Story": " \u2717 preso: Shape, sospetto 1.00 in standing a (-6.3, 0.2), guardia a (4.7, 1.6) Alert"
+    }
+  ]
+}

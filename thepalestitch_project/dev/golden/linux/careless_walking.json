@@ -1,0 +1,67 @@
+{
+  "Route": "careless_walking",
+  "Platform": "linux",
+  "Godot": "4.7.2-stable (official)",
+  "Games": [
+    {
+      "Seed": 1000,
+      "Succeeded": false,
+      "Seconds": 4,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1.00 in walking down the street a (-6.0, 0.9), guardia a (4.6, 1.6) Alert"
+    },
+    {
+      "Seed": 8919,
+      "Succeeded": false,
+      "Seconds": 4,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1.00 in walking down the street a (-6.0, 0.9), guardia a (4.6, 1.6) Alert"
+    },
+    {
+      "Seed": 16838,
+      "Succeeded": false,
+      "Seconds": 4,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1.00 in walking down the street a (-5.9, 0.9), guardia a (5.3, 1.6) Alert"
+    },
+    {
+      "Seed": 24757,
+      "Succeeded": false,
+      "Seconds": 4,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1.00 in walking down the street a (-6.0, 0.9), guardia a (4.6, 1.6) Alert"
+    },
+    {
+      "Seed": 32676,
+      "Succeeded": false,
+      "Seconds": 4,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1.00 in walking down the street a (-6.0, 0.9), guardia a (4.6, 1.6) Alert"
+    },
+    {
+      "Seed": 40595,
+      "Succeeded": false,
+      "Seconds": 4,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1.00 in walking down the street a (-6.0, 0.9), guardia a (4.6, 1.6) Alert"
+    },
+    {
+      "Seed": 48514,
+      "Succeeded": false,
+      "Seconds": 4,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1.00 in walking down the street a (-6.0, 0.9), guardia a (4.6, 1.6) Alert"
+    },
+    {
+      "Seed": 56433,
+      "Succeeded": false,
+      "Seconds": 4,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1.00 in walking down the street a (-5.9, 0.9), guardia a (5.3, 1.6) Alert"
+    },
+    {
+      "Seed": 64352,
+      "Succeeded": false,
+      "Seconds": 4,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1.00 in walking down the street a (-6.0, 0.9), guardia a (4.6, 1.6) Alert"
+    },
+    {
+      "Seed": 72271,
+      "Succeeded": false,
+      "Seconds": 4,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1.00 in walking down the street a (-6.0, 0.9), guardia a (4.6, 1.6) Alert"
+    }
+  ]
+}
