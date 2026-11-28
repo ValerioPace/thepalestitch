@@ -8,7 +8,7 @@ Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di o
 |---|---|
 | Repository | `X:\Projects\thepalestitch` (sul device dell'utente; remote `github.com/ValerioPace/thepalestitch`) |
 | Pianificazione | **Per milestone e task** (scelta del committente, 28 novembre 2026). Quadro di avanzamento nel [Piano §2.1](PLAN.md#21-quadro-di-avanzamento) |
-| Branch | `milestone/m1-fondamenta-modulari` (M1.1–M1.5, punta `164dbb0`) e un branch per task, `task/m1.<k>-<nome>`, nato dalla milestone (Guida §28.1). Il committente unisce il task alla milestone dopo il playtest. Il PM committa e fa il push dal clone nel container (il push dal device dà 403) |
+| Branch | `milestone/m1-fondamenta-modulari` (M1.1–M1.5, punta `164dbb0`) con i task `task/m1.<k>-<nome>` e i passi `sub/m1.<k>/<agente>-<p>` (Guida §28.1). Il PM unisce i passi nel task e i task completi nella milestone; il committente la milestone nelle feature e in `develop`. Il PM committa e fa il push dal clone nel container (il push dal device dà 403) |
 | `develop`, `feature/prologue` | Allineati al merge dell'impianto `9d6448d` per scelta del committente (28 novembre 2026): punto di partenza «t0» prima del lavoro del Team Leader. Non è un'anomalia |
 | M0 · Furtività credibile | Accettata nel playtest del 28 novembre 2026; le voci dell'iterazione 2 restano *In verifica* fino alla chiusura di M1 |
 | M1 · Fondamenta modulari | **In corso**: M1.1–M1.5 **chiusi** (playtest del 28 novembre 2026); **prossimo M1.6**, il primo eseguito dal Team Leader. Fotografia alla pausa nel [Briefing](BRIEFING.md) |
@@ -33,8 +33,8 @@ Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di o
 
 | Ruolo | Chi | Responsabilità |
 |---|---|---|
-| Committente e Architetto primario | Valerio | Decisioni di alto livello, approvazioni, playtest, merge. Tutti gli rendono conto |
-| Project Manager | Ogni sessione di Claude su claude.ai (Project) | Ordini di lavoro, verifica indipendente dei branch consegnati, Piano, Backlog, Changelog, nota di ripresa, briefing periodici al committente. Stack e software aggiuntivo si decidono solo tra committente e PM |
+| Committente e Architetto primario | Valerio | Decisioni di alto livello, approvazioni, playtest; merge delle milestone nelle feature pubblicate e in `develop`, rilasci. Tutti gli rendono conto |
+| Project Manager | Ogni sessione di Claude su claude.ai (Project) | Ordini di lavoro, revisione e merge dei `sub/…` nel task e dei task nella milestone, verifica del task integrato, Piano, Backlog, Changelog, nota di ripresa, briefing periodici al committente. Stack e software aggiuntivo si decidono solo tra committente e PM |
 | Team Leader | Claude Code locale, attivato dal committente, con i subagenti `gameplay-ia`, `kit-di-livello`, `qualita`, ciascuno nel suo worktree | Fa eseguire i passi dell'ordine: ogni subagente pusha un branch `sub/m<n>.<k>/<agente>-<p>` con il suo briefing (righe del Changelog comprese), `qualita` verifica ogni passo; il rapporto va su `sub/m<n>.<k>/team-leader`. Mero esecutore: niente nuovi strumenti, niente decisioni, niente merge |
 
 **Merge (decisione del committente, 28 novembre 2026):** il PM rivede e unisce i `sub/…` nel task (`merge --no-ff`, nell'ordine del rapporto), rilancia il `verify` sul task integrato, consolida il Changelog dai briefing, e unisce il task alla milestone quando tutti i passi sono uniti e verificabili. Merge e push dal cloud: il repository va autorizzato nella sessione PM all'avvio. Le milestone nelle feature pubblicate e in `develop`: **solo il committente**. Gameplay primario: lo sviluppano i Team Leader; il PM rivede su richiesta le partite automatiche e manda osservazioni critiche (urgenti subito, come nuovo passo; le altre in un backlog da concordare). Schema completo in `docs/tasks/README.md` e Guida §28.1.
@@ -55,7 +55,7 @@ Canale: il repository ([`docs/tasks/`](tasks/README.md)); il Claude Code locale 
 - **Stile:** rientri a 4 spazi (Guida §28.4); il committente ha impostato Godot su spazi e IDE esterno.
 - **Processo:** ciclo e definizione di "fatto" del Piano §1. Verify verde prima di ogni consegna; documentazione aggiornata nello stesso task e copiata anche nel Project claude.ai (`claude/PLAN.md`, `claude/BACKLOG.md`, `claude/CHANGELOG.md`, `claude/HANDOFF.md`, `tech/*`, `design/*`).
 - **Scene:** modifiche puntuali ai `.tscn`, mai rigenerati per intero.
-- **Commit:** su branch dedicati, sempre compilabili, Id del backlog nel messaggio, identità dell'ultimo autore del repository (`git -c user.name=… -c user.email=…`). Push solo dei branch `task/…` (e `milestone/…` dal PM); mai merge (li fa il committente). Permesso di cancellazione nella cartella del repository da richiedere a inizio sessione (git crea e rimuove file di blocco).
+- **Commit:** su branch dedicati, sempre compilabili, Id del backlog nel messaggio, identità dell'ultimo autore del repository (`git -c user.name=… -c user.email=…`). Il PM crea i `task/…`, unisce i `sub/…` e i task e fa il push di `task/…` e `milestone/…`; subagenti e Team Leader pushano solo i `sub/…`; feature, `develop` e `main` solo il committente. Permesso di cancellazione nella cartella del repository da richiedere a inizio sessione (git crea e rimuove file di blocco).
 - **Lingua:** documentazione in italiano; commenti nel codice in inglese (XML doc).
 
 ## Note tecniche per l'ambiente del PM
