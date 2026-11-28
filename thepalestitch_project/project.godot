@@ -12,16 +12,16 @@ config_version=5
 
 config/name="The Pale Stitch"
 config/version="0.0.1"
-run/main_scene="res://scenes/boot/Boot.tscn"
+run/main_scene="res://frontend/boot/Boot.tscn"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 boot_splash/bg_color=Color(0, 0, 0, 1)
 config/icon="res://icon.svg"
 
 [autoload]
 
-GameState="*res://scripts/core/GameState.cs"
-SceneRouter="*res://scripts/core/SceneRouter.cs"
-DebugOverlay="*res://scripts/dev/DebugOverlay.cs"
+GameState="*res://shared/core/GameState.cs"
+SceneRouter="*res://shared/core/SceneRouter.cs"
+DebugOverlay="*res://dev/DebugOverlay.cs"
 
 [display]
 
@@ -38,7 +38,7 @@ project/assembly_name="The Pale Stitch"
 
 [gui]
 
-theme/custom="res://ui/theme/pale_theme.tres"
+theme/custom="res://shared/ui/theme/pale_theme.tres"
 
 [input]
 

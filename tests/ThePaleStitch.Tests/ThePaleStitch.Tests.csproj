@@ -2,7 +2,7 @@
   <!--
     Unit tests for the engine-independent code of The Pale Stitch.
 
-    The game's pure sources (scripts/rules, scripts/core/PhysicsLayers.cs) are
+    The game's pure sources (shared/rules, shared/core/PhysicsLayers.cs) are
     compiled in by link, so the tests never load Godot. The project has no
     package dependencies: it runs with a minimal xUnit-style runner
     (Framework/), and can move to xUnit unchanged when CI is in place (CR-011).
@@ -20,7 +20,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../thepalestitch_project/scripts/rules/**/*.cs" Link="Game/Rules/%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="../../thepalestitch_project/scripts/core/PhysicsLayers.cs" Link="Game/Core/PhysicsLayers.cs" />
+    <Compile Include="../../thepalestitch_project/shared/rules/**/*.cs" Link="Game/Rules/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../thepalestitch_project/shared/core/PhysicsLayers.cs" Link="Game/Core/PhysicsLayers.cs" />
   </ItemGroup>
 </Project>

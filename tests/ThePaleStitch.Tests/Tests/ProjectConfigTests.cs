@@ -23,7 +23,7 @@ public class ProjectConfigTests
     public void Every_InputActions_name_is_in_the_input_map()
     {
         var input = GodotFiles.Section(Project, "input");
-        string code = Repo.Read("thepalestitch_project", "scripts", "core", "InputActions.cs");
+        string code = Repo.Read("thepalestitch_project", "shared", "core", "InputActions.cs");
         var missing = Regex.Matches(code, "StringName \\w+ = \"(\\w+)\"")
             .Select(m => m.Groups[1].Value)
             .Where(action => !input.ContainsKey(action));
@@ -49,8 +49,8 @@ public class ProjectConfigTests
     [Fact]
     public void Player_and_guard_collide()   // FIX-001
     {
-        var player = GodotFiles.Node(Repo.Read("thepalestitch_project", "scenes", "player", "Player.tscn"), "Player");
-        var guard = GodotFiles.Node(Repo.Read("thepalestitch_project", "scenes", "ai", "Watchman.tscn"), "Watchman");
+        var player = GodotFiles.Node(Repo.Read("thepalestitch_project", "shared", "player", "Player.tscn"), "Player");
+        var guard = GodotFiles.Node(Repo.Read("thepalestitch_project", "shared", "actors", "Watchman.tscn"), "Watchman");
         Assert.Equal(PhysicsLayers.Player, GodotFiles.UInt(player, "collision_layer", 1));
         Assert.Equal(PhysicsLayers.PlayerMask, GodotFiles.UInt(player, "collision_mask", 1));
         Assert.Equal(PhysicsLayers.Guards, GodotFiles.UInt(guard, "collision_layer", 1));
@@ -60,7 +60,7 @@ public class ProjectConfigTests
     [Fact]
     public void Prologue_zones_and_door_use_the_right_layers()
     {
-        string level = Repo.Read("thepalestitch_project", "thepalestitch_prologue.tscn");
+        string level = Repo.Read("thepalestitch_project", "levels", "prologue", "thepalestitch_prologue.tscn");
         foreach (string zone in new[] { "Straw", "GravelStreet", "GravelYard", "YardPlanks", "AlleyMud" })
         {
             var props = GodotFiles.Node(level, zone, "Surfaces");

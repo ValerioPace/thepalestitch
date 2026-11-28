@@ -1,0 +1,146 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using ThePaleStitch.Tests.Framework;
+using Xunit;
+
+namespace ThePaleStitch.Tests;
+
+/// <summary>
+/// Architecture rules (CR-029, decision D-18, guardrails G4–G5). The game is a
+/// single C# project, so its module boundaries are checked here, by reading
+/// sources and scenes, at every verify. The rules are the ones of
+/// docs/tech/ARCHITECTURE.md §13:
+///
+///   shared/   reusable across scenes; knows no screen, no level, no dev tool
+///   frontend/ the screens of the game shell (boot, intro, menu, character)
+///   levels/   one folder per level; uses shared/, never frontend/ or another level
+///   dev/      verification tools; may use everything
+///   shared/rules  pure .NET: no Godot at all
+/// </summary>
+public class ArchitectureTests
+{
+    private static readonly string Project = Repo.Project;
+
+    /// <summary>Namespace that each folder must declare.</summary>
+    private static readonly (string Folder, string Namespace)[] Modules =
+    {
+        ("shared/actors", "ThePaleStitch.Actors"),
+        ("shared/senses", "ThePaleStitch.Senses"),
+        ("shared/player", "ThePaleStitch.Player"),
+        ("shared/character", "ThePaleStitch.Character"),
+        ("shared/core", "ThePaleStitch.Core"),
+        ("shared/rules", "ThePaleStitch.Rules"),
+        ("shared/level_kit", "ThePaleStitch.LevelKit"),
+        ("shared/ui", "ThePaleStitch.UI"),
+        ("frontend", "ThePaleStitch.Frontend"),
+        ("dev", "ThePaleStitch.Dev"),
+    };
+
+    private static readonly string[] Roots = { "shared", "frontend", "levels", "dev" };
+
+    private static IEnumerable<string> Files(string pattern) =>
+        Directory.EnumerateFiles(Project, pattern, SearchOption.AllDirectories)
+            .Where(f => !Rel(f).StartsWith(".godot/"));
+
+    private static string Rel(string path) => Path.GetRelativePath(Project, path).Replace('\\', '/');
+
+    private static string ExpectedNamespace(string rel)
+    {
+        if (rel.StartsWith("levels/"))
+        {
+            string level = rel.Split('/')[1];
+            return "ThePaleStitch.Levels." + string.Concat(level.Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+        }
+        foreach (var (folder, ns) in Modules)
+            if (rel.StartsWith(folder + "/")) return ns;
+        return null;
+    }
+
+    private static string Namespace(string code) =>
+        Regex.Match(code, @"^namespace\s+([\w.]+)\s*;", RegexOptions.Multiline).Groups[1].Value;
+
+    [Fact]
+    public void Every_script_lives_in_a_known_module()
+    {
+        var stray = Files("*.cs").Select(Rel).Where(r => !Roots.Any(root => r.StartsWith(root + "/"))).ToList();
+        Assert.True(stray.Count == 0, "scripts outside shared/, frontend/, levels/, dev/: " + string.Join(", ", stray));
+    }
+
+    [Fact]
+    public void Every_script_declares_the_namespace_of_its_folder()
+    {
+        var wrong = new List<string>();
+        foreach (string file in Files("*.cs"))
+        {
+            string rel = Rel(file);
+            string expected = ExpectedNamespace(rel);
+            string actual = Namespace(File.ReadAllText(file));
+            if (expected != null && actual != expected) wrong.Add($"{rel}: {actual} (expected {expected})");
+        }
+        Assert.True(wrong.Count == 0, string.Join("; ", wrong));
+    }
+
+    [Fact]
+    public void Rules_are_pure_dotnet()
+    {
+        var impure = Files("*.cs").Where(f => Rel(f).StartsWith("shared/rules/"))
+            .Where(f => Regex.IsMatch(File.ReadAllText(f), @"\busing\s+Godot\b|\bGodot\."))
+            .Select(Rel).ToList();
+        Assert.True(impure.Count == 0, "Godot used in rules: " + string.Join(", ", impure));
+    }
+
+    [Fact]
+    public void Shared_code_knows_no_screen_no_level_and_no_dev_tool()
+    {
+        var violations = new List<string>();
+        foreach (string file in Files("*.cs").Where(f => Rel(f).StartsWith("shared/")))
+        {
+            string code = File.ReadAllText(file);
+            foreach (string forbidden in new[] { "ThePaleStitch.Frontend", "ThePaleStitch.Levels", "ThePaleStitch.Dev", "res://frontend/", "res://levels/", "res://dev/" })
+                if (code.Contains(forbidden)) violations.Add($"{Rel(file)} → {forbidden}");
+        }
+        Assert.True(violations.Count == 0, string.Join("; ", violations));
+    }
+
+    [Fact]
+    public void Shared_scenes_and_resources_reference_only_shared_files()
+    {
+        var violations = new List<string>();
+        foreach (string file in Files("*.tscn").Concat(Files("*.tres")).Where(f => Rel(f).StartsWith("shared/")))
+        {
+            string text = File.ReadAllText(file);
+            foreach (Match m in Regex.Matches(text, @"res://([\w./-]+)"))
+                if (!m.Groups[1].Value.StartsWith("shared/")) violations.Add($"{Rel(file)} → {m.Value}");
+        }
+        Assert.True(violations.Count == 0, string.Join("; ", violations));
+    }
+
+    [Fact]
+    public void Levels_use_shared_code_but_not_the_frontend_nor_other_levels()
+    {
+        var violations = new List<string>();
+        foreach (string file in Files("*.cs").Concat(Files("*.tscn")).Where(f => Rel(f).StartsWith("levels/")))
+        {
+            string rel = Rel(file);
+            string own = rel.Split('/')[1];
+            string text = File.ReadAllText(file);
+            if (text.Contains("ThePaleStitch.Frontend") || text.Contains("res://frontend/") || text.Contains("ThePaleStitch.Dev") || text.Contains("res://dev/"))
+                violations.Add($"{rel} → frontend or dev");
+            foreach (Match m in Regex.Matches(text, @"res://levels/(\w+)/"))
+                if (m.Groups[1].Value != own) violations.Add($"{rel} → {m.Value}");
+        }
+        Assert.True(violations.Count == 0, string.Join("; ", violations));
+    }
+
+    [Fact]
+    public void The_frontend_does_not_depend_on_dev_tools()
+    {
+        var bad = Files("*.cs").Concat(Files("*.tscn")).Where(f => Rel(f).StartsWith("frontend/"))
+            .Where(f => File.ReadAllText(f).Contains("ThePaleStitch.Dev") || File.ReadAllText(f).Contains("res://dev/"))
+            .Select(Rel).ToList();
+        Assert.True(bad.Count == 0, string.Join(", ", bad));
+    }
+}

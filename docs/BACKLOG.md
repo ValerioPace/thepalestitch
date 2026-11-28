@@ -14,7 +14,7 @@ Elenco unico di tutto il lavoro da fare sul software, nato dall'analisi della bo
 | Campo | Valori |
 |---|---|
 | **Tipo** | **FIX** difetto del codice esistente · **CR** change request: evoluzione necessaria per il gioco o per la qualità del software · **NTH** nice to have: integrazione desiderabile, non indispensabile |
-| **Priorità** | **P1** blocca o falsa il gameplay, da fare subito · **P2** prossima iterazione · **P3** pianificabile · **P4** quando capita |
+| **Priorità** | **P1** blocca o falsa il gameplay, da fare subito · **P2** prossima milestone · **P3** pianificabile · **P4** quando capita |
 | **Stima** | **XS** < 1 h · **S** ≤ ½ giornata · **M** 1–3 giornate · **L** 1–2 settimane · **XL** oltre |
 | **Stato** | Aperta · Decisione richiesta · In corso · **In verifica** (implementata e coperta dalla verifica automatica, in attesa del playtest del committente) · Chiusa |
 
@@ -68,10 +68,10 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-026 | Ronda adattiva e ricerca nei vicoli | CR | P1 | M | In corso (perlustrazione in verifica) |
 | CR-027 | Test di giocabilità automatici | CR | P1 | M | In verifica |
 | CR-028 | Partite di riferimento seme per seme | CR | P1 | S | In verifica |
-| CR-029 | Test d'architettura sulle dipendenze | CR | P1 | S | Aperta |
+| CR-029 | Test d'architettura sulle dipendenze | CR | P1 | S | In verifica |
 | CR-030 | Attore a componenti e cervello a stati | CR | P1 | L | Aperta |
 | CR-031 | Archetipi e profili dei sensi come risorse | CR | P1 | M | Aperta |
-| CR-032 | Separare il condiviso dalle scene | CR | P1 | M | Aperta |
+| CR-032 | Separare il condiviso dalle scene | CR | P1 | M | In verifica |
 | CR-033 | Punti percepibili agganciati allo scheletro | CR | P2 | M | Decisione richiesta |
 | CR-034 | Dinamiche di gruppo: allarme e inquietudine condivisi | CR | P2 | M | Aperta |
 | CR-035 | Budget di prestazioni e scenario di carico | CR | P2 | S | Aperta |
@@ -90,7 +90,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 
 ## Ordine di lavoro
 
-La pianificazione in iterazioni, con le decisioni da prendere prima di ciascuna, è nel [Piano dei task](PLAN.md).
+La pianificazione per milestone e task, con le decisioni da prendere prima di ciascuna milestone e il quadro di avanzamento, è nel [Piano dei task](PLAN.md). Le voci chiuse prima del 28 novembre 2026 citano le iterazioni 1 e 2 (milestone M0).
 
 ---
 
@@ -100,7 +100,7 @@ La pianificazione in iterazioni, con le decisioni da prendere prima di ciascuna,
 
 | Tipo | Priorità | Stima | Componenti |
 |---|---|---|---|
-| FIX | P1 | XS | `scenes/player/Player.tscn`, `scenes/ai/Watchman.tscn` |
+| FIX | P1 | XS | `shared/player/Player.tscn`, `shared/actors/Watchman.tscn` |
 
 **Problema.** Il giocatore può camminare attraverso la guardia, e la guardia attraverso il giocatore.
 
@@ -291,7 +291,7 @@ La pianificazione in iterazioni, con le decisioni da prendere prima di ciascuna,
 
 | Tipo | Priorità | Stima | Componenti |
 |---|---|---|---|
-| FIX | P2 | XS | `scenes/ai/Watchman.tscn` (`NavAgent`) |
+| FIX | P2 | XS | `shared/actors/Watchman.tscn` (`NavAgent`) |
 
 **Problema.** Trovato dagli scenari dell'iterazione 2: andando a indagare oltre la pila di casse, la guardia restava ferma contro lo spigolo, per sempre.
 
@@ -585,7 +585,7 @@ Le opzioni 2 e 3 sono complementari (la 3 serve comunque per gli interni del mer
 
 Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. Fa parte della verifica di ogni modifica all'IA. Si appoggia a CR-011 e riprende gli scenari già usati nelle analisi del 21 novembre 2026.
 
-**Esito** (28 novembre 2026, *In verifica*). Banco attivo (`scripts/dev/PlayabilityBench.cs`, Guida §29.3). I tre percorsi negligenti falliscono 10 su 10. Il percorso di riferimento è la sequenza trovata dal committente nel playtest (cassa, cambio di lato, corsa finale): riesce nel **94 %** dei 50 tentativi, D-09 rispettata, nessun ritocco a guardia o livello (D-15). La prima strategia scritta da Claude (barili) si fermava al 58 %.
+**Esito** (28 novembre 2026, *In verifica*). Banco attivo (`dev/PlayabilityBench.cs`, Guida §29.3). I tre percorsi negligenti falliscono 10 su 10. Il percorso di riferimento è la sequenza trovata dal committente nel playtest (cassa, cambio di lato, corsa finale): riesce nel **94 %** dei 50 tentativi, D-09 rispettata, nessun ritocco a guardia o livello (D-15). La prima strategia scritta da Claude (barili) si fermava al 58 %.
 
 ### CR-028 · Partite di riferimento seme per seme
 
@@ -597,7 +597,7 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 
 **Criteri di accettazione.** Cambiare di proposito una soglia della percezione fa fallire il confronto e indica quali semi sono cambiati.
 
-**Esito** (iterazione 3, T-3.1, 28 novembre 2026; *In verifica*). `dev/GoldenRuns.cs`; file in `dev/golden/<piattaforma>/`; confronto stretto sulla stessa piattaforma, statistico tra piattaforme diverse; `--update-golden` per registrarle. Collaudo: alzando apposta di 0,03 la soglia di luce, il `verify` segnala i semi cambiati (2 su 10 nel riferimento, 10 su 10 nei negligenti). Ha fatto emergere FIX-016.
+**Esito** (M1, task M1.1, 28 novembre 2026; *In verifica*). `dev/GoldenRuns.cs`; file in `dev/golden/<piattaforma>/`; confronto stretto sulla stessa piattaforma, statistico tra piattaforme diverse; `--update-golden` per registrarle. Collaudo: alzando apposta di 0,03 la soglia di luce, il `verify` segnala i semi cambiati (2 su 10 nel riferimento, 10 su 10 nei negligenti). Ha fatto emergere FIX-016.
 
 ### CR-029 · Test d'architettura sulle dipendenze
 
@@ -606,6 +606,8 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 | CR | P1 | S | Roadmap, guardrail G5 |
 
 **Proposta.** Test unitari che scandiscono sorgenti e scene: `Rules` non usa Godot; nulla sotto `shared/` usa namespace o percorsi `res://` di `levels/`; i componenti non conoscono `PlayerController` (dopo CR-010). Regole elencate in un solo file, leggibili.
+
+**Esito** (M1, task M1.2, 28 novembre 2026; *In verifica*). `tests/ThePaleStitch.Tests/Tests/ArchitectureTests.cs`, sette regole (Architettura §3): ogni script in un modulo noto; namespace uguale alla cartella; `Rules` senza Godot; `shared/` senza `Frontend`, `Levels`, `Dev` né i loro percorsi; scene e risorse di `shared/` che puntano solo a `shared/`; livelli indipendenti dal front end, dagli strumenti e tra loro; front end senza strumenti di sviluppo. La regola sui componenti e `PlayerController` arriva con M1.5 (CR-010), quando esisterà `IPerceivable`.
 
 ### CR-030 · Attore a componenti e cervello a stati
 
@@ -632,6 +634,8 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 | CR | P1 | M | Committente, 28 novembre 2026 |
 
 **Proposta.** Struttura `shared/` e `levels/` dell'Architettura §13.9, verificata da CR-029 (D-18). Lo spostamento conserva i `.uid` e non cambia nessuna partita.
+
+**Esito** (M1, task M1.2, 28 novembre 2026; *In verifica*). 57 file spostati con `git mv` (con `.uid` e `.import`) in `shared/`, `frontend/`, `levels/prologue/`, `dev/`; namespace rinominati (`AI` → `Actors`, `Stealth` → `Senses`, `World` → `LevelKit` e `Levels.Prologue`, `Intro` e le schermate di `UI` → `Frontend`). I percorsi delle schermate passano da `SceneRouter` a `Frontend.Routes`; il condiviso esce con `SceneRouter.GoHome()` e `Restart()`. Verifica: `verify` verde (82 test, 81 controlli), **partite di riferimento identiche** seme per seme, nessun errore all'importazione.
 
 ### CR-033 · Punti percepibili agganciati allo scheletro
 
@@ -669,7 +673,7 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 
 | Archetipo | Riusa | Aggiunge |
 |---|---|---|
-| Sentinella | Tutto della guardia | Non lascia il posto (`SentryBrain`, solo dati e `Decide`); prova già nell'iterazione 3 |
+| Sentinella | Tutto della guardia | Non lascia il posto (`SentryBrain`, solo dati e `Decide`); prova già in M1 (M1.7) |
 | Mercenario | Sensi e consapevolezza della guardia | Combattimento, inseguimento, nessuna lanterna, più tenace nella ricerca |
 | Berserk | Sensi ridotti | Carica (`ChargeState`), poca furtività propria, molto rumoroso |
 | Zombie | Locomozione, udito potenziato | Niente vista a distanza, presenza molto ampia, sciame (`SwarmState`) |
@@ -743,7 +747,7 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 3. fessura di 2 m tra la casa centrale e quella a est;
 4. fianchi del cortile, chiusi solo da muretti corti di 1,6 m che lasciavano passare ai lati.
 
-**Soluzione.** In `thepalestitch_prologue.tscn`, sotto `World`: tre nuovi corpi (`WestOutbuilding`, `AlleyEnd`, `LeanTo`) e due muri del cortile ridisegnati alti 3,5 m (`YardWallWest` da 0,5 × 5 m a 2 × 8 m, `YardWallEast` da 0,5 × 5 m a 2 × 13 m, fino al muro di testa est).
+**Soluzione.** In `levels/prologue/thepalestitch_prologue.tscn`, sotto `World`: tre nuovi corpi (`WestOutbuilding`, `AlleyEnd`, `LeanTo`) e due muri del cortile ridisegnati alti 3,5 m (`YardWallWest` da 0,5 × 5 m a 2 × 8 m, `YardWallEast` da 0,5 × 5 m a 2 × 13 m, fino al muro di testa est).
 
 **Verifica.**
 - Area raggiungibile dopo la modifica: 382 m², solo strada, vicolo cieco e cortile, con il cortile raggiungibile solo dal cancello.

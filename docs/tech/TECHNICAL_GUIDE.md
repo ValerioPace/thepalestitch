@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Versione del documento | 1.0 |
-| Versione del software descritta | 0.0.1 + iterazioni 1 e 2 (prima parte, branch `feature/iterazione-2`) |
+| Versione del software descritta | 0.0.1 + M0 + M1 fino a M1.2 (branch `feature/iterazione-3`) |
 | Data | 21 novembre 2026 |
 | Destinatario | Ingegnere del software senza esperienza di sviluppo di videogiochi |
 | Documenti collegati | [Architettura](ARCHITECTURE.md) · [Backlog](../BACKLOG.md) · [Changelog](../../CHANGELOG.md) |
@@ -111,7 +111,7 @@ Node                          nodo base: logica, nessuna posizione
 
 Un nodo da solo fa poco. La potenza viene dalla **composizione**: un personaggio non è una classe enorme, ma un albero di nodi specializzati (corpo fisico + forma di collisione + modello + camera + sensore).
 
-> **Nel progetto.** Apri `scenes/player/Player.tscn`: il giocatore è un `CharacterBody3D` con figli `CollisionShape3D` (la capsula che urta), `Visual` (il modello), `Head/FirstPersonCamera` (gli occhi), `LightSensor` e `InteractProbe` (un'`Area3D` che rileva gli oggetti vicini). L'albero completo è nell'[Architettura §7](ARCHITECTURE.md#7-composizione-delle-scene).
+> **Nel progetto.** Apri `shared/player/Player.tscn`: il giocatore è un `CharacterBody3D` con figli `CollisionShape3D` (la capsula che urta), `Visual` (il modello), `Head/FirstPersonCamera` (gli occhi), `LightSensor` e `InteractProbe` (un'`Area3D` che rileva gli oggetti vicini). L'albero completo è nell'[Architettura §7](ARCHITECTURE.md#7-composizione-delle-scene).
 
 ### 3.2 La scena
 
@@ -153,7 +153,7 @@ Godot usa due radici di percorso:
 
 | Prefisso | Che cosa indica | Esempio |
 |---|---|---|
-| `res://` | La cartella del progetto (sola lettura nel gioco esportato) | `res://scenes/player/Player.tscn` |
+| `res://` | La cartella del progetto (sola lettura nel gioco esportato) | `res://shared/player/Player.tscn` |
 | `user://` | Una cartella scrivibile dell'utente, per salvataggi e impostazioni | `user://settings.cfg` → su Windows `%APPDATA%\Godot\app_userdata\The Pale Stitch\` |
 
 ---
@@ -176,7 +176,7 @@ Il motivo dell'ordine di `_Ready` è pratico: quando il padre è pronto, può co
 
 Per distruggere un nodo si chiama `QueueFree()`: il nodo viene rimosso alla fine del frame, non subito, così il codice in esecuzione non si trova un oggetto sparito a metà.
 
-> **Nel progetto.** `Watchman` si iscrive ai rumori in `_EnterTree` e si disiscrive in `_ExitTree` (`scripts/ai/Watchman.cs`, righe 62–63). `PlayerController._Ready` cerca i propri figli (`GetNode<Node3D>("Head")`, righe 72–83). Il movimento sta in `_PhysicsProcess`, l'aggiornamento dell'HUD in `_Process`.
+> **Nel progetto.** `Watchman` si iscrive ai rumori in `_EnterTree` e si disiscrive in `_ExitTree` (`shared/actors/Watchman.cs`, righe 62–63). `PlayerController._Ready` cerca i propri figli (`GetNode<Node3D>("Head")`, righe 72–83). Il movimento sta in `_PhysicsProcess`, l'aggiornamento dell'HUD in `_Process`.
 
 ---
 
@@ -437,7 +437,7 @@ Input.GetVector(left, right, up, down)  // vettore 2D di movimento, lunghezza ma
 
 Il primo e il terzo **interrogano lo stato**; il quarto **reagisce a un evento**. Si usa lo stato per azioni continue (camminare, correre tenendo Shift, tenere premuto per scassinare), l'evento per azioni puntuali e per gli interruttori (aprire la pausa, ruotare la camera, attivare il furtivo).
 
-> **Nel progetto.** I nomi delle azioni sono raccolti in `scripts/core/InputActions.cs` come `StringName` statici: un errore di battitura diventa un errore di compilazione invece di un tasto che non risponde.
+> **Nel progetto.** I nomi delle azioni sono raccolti in `shared/core/InputActions.cs` come `StringName` statici: un errore di battitura diventa un errore di compilazione invece di un tasto che non risponde.
 
 ---
 
@@ -621,7 +621,7 @@ Ogni capitolo segue lo stesso schema: **a che cosa serve**, **dove sta il codice
 
 ## 13. Avvio e cambi di scena
 
-**Codice:** `scripts/intro/Boot.cs`, `scripts/core/SceneRouter.cs`. **Scena:** `scenes/boot/Boot.tscn`.
+**Codice:** `frontend/boot/Boot.cs`, `shared/core/SceneRouter.cs`. **Scena:** `frontend/boot/Boot.tscn`.
 
 ### 13.1 Che cosa succede quando premi F5
 
@@ -659,7 +659,7 @@ Il metodo è `async void`: chi lo chiama prosegue subito, e un'eccezione al suo 
 
 ## 14. Stato globale e impostazioni
 
-**Codice:** `scripts/core/GameState.cs`.
+**Codice:** `shared/core/GameState.cs`.
 
 `GameState` tiene tre informazioni:
 
@@ -710,7 +710,7 @@ Il CSV va salvato in UTF-8. I testi che contengono virgole vanno tra virgolette 
 
 ## 16. Il video iniziale
 
-**Codice:** `scripts/intro/IntroCinematic.cs`, `scripts/intro/IntroShot.cs`. **Scena:** `scenes/intro/IntroCinematic.tscn`.
+**Codice:** `frontend/intro/IntroCinematic.cs`, `frontend/intro/IntroShot.cs`. **Scena:** `frontend/intro/IntroCinematic.tscn`.
 
 ### 16.1 Struttura
 
@@ -770,7 +770,7 @@ Esaurite le inquadrature parte la **fase del titolo** (8 s): la cucitura si chiu
 
 ## 17. La creazione del personaggio
 
-**Codice:** `scripts/character/CharacterCatalog.cs`, `CharacterProfile.cs`, `scripts/ui/CharacterCreation.cs`, `PortraitCard.cs`, `PipBar.cs`. **Scena:** `scenes/character/CharacterCreation.tscn`.
+**Codice:** `shared/character/CharacterCatalog.cs`, `CharacterProfile.cs`, `frontend/character/CharacterCreation.cs`, `PortraitCard.cs`, `PipBar.cs`. **Scena:** `frontend/character/CharacterCreation.tscn`.
 
 ### 17.1 Il modello dei dati
 
@@ -831,7 +831,7 @@ L'anteprima 3D del manichino è un `SubViewport` con un proprio mondo (`own_worl
 
 ## 18. Il giocatore
 
-**Codice:** `scripts/player/PlayerController.cs`. **Scena:** `scenes/player/Player.tscn`.
+**Codice:** `shared/player/PlayerController.cs`. **Scena:** `shared/player/Player.tscn`.
 
 ### 18.1 Il ciclo di un passo fisico
 
@@ -910,7 +910,7 @@ Visibility = clamp(Exposure × VisibilityMultiplier × fattoreAndatura, 0, 1)
 
 ## 19. La camera
 
-**Codice:** `scripts/player/CameraRig.cs`.
+**Codice:** `shared/player/CameraRig.cs`.
 
 ### 19.1 La vista isometrica
 
@@ -954,7 +954,7 @@ Il mouse ruota la testa: 0,0025 radianti per pixel (400 pixel ≈ 57°), con lim
 
 ## 20. Luce e ombra
 
-**Codice:** `scripts/stealth/LightSensor.cs`, `scripts/world/TorchFlicker.cs`, `scripts/ui/LightGem.cs`.
+**Codice:** `shared/senses/LightSensor.cs`, `shared/level_kit/TorchFlicker.cs`, `shared/ui/LightGem.cs`.
 
 ### 20.1 L'idea
 
@@ -1026,7 +1026,7 @@ Nel vicolo buio, lontano dalle torce e coperto dalla luna, resta solo la luce mi
 
 ## 21. Il suono
 
-**Codice:** `scripts/stealth/NoiseBus.cs`, `NoiseRingSpawner.cs`, `scripts/world/SurfaceZone.cs`.
+**Codice:** `shared/senses/NoiseBus.cs`, `NoiseRingSpawner.cs`, `shared/level_kit/SurfaceZone.cs`.
 
 ### 21.1 Il modello
 
@@ -1112,9 +1112,9 @@ AmbientMask = clamp(min(4t, 3(1 − t)), 0, 1)
 
 ## 22. La guardia
 
-**Codice:** `scripts/ai/Watchman.cs`. **Scena:** `scenes/ai/Watchman.tscn`.
+**Codice:** `shared/actors/Watchman.cs`. **Scena:** `shared/actors/Watchman.tscn`.
 
-Iterazione 2 (CR-023, CR-024): la guardia non guarda più "il giocatore" come un punto solo, ma le sue parti del corpo; vede anche di lato, sente una presenza vicina, si volta di scatto e si guarda attorno da sola. Le regole numeriche stanno in `Rules/PerceptionRules`, pure e coperte dai test; `Watchman` le applica alla scena.
+Dall'iterazione 2 di M0 (CR-023, CR-024) la guardia non guarda più "il giocatore" come un punto solo, ma le sue parti del corpo; vede anche di lato, sente una presenza vicina, si volta di scatto e si guarda attorno da sola. Le regole numeriche stanno in `Rules/PerceptionRules`, pure e coperte dai test; `Watchman` le applica alla scena.
 
 ### 22.1 La macchina a stati
 
@@ -1246,7 +1246,7 @@ Un rumore porta il sospetto almeno a 0,4 (indagine), fino a 0,7 se è molto vici
 
 ## 23. Il livello del prologo
 
-**Codice:** `scripts/world/PrologueLevel.cs`. **Scena:** `thepalestitch_prologue.tscn`.
+**Codice:** `levels/prologue/PrologueLevel.cs`. **Scena:** `levels/prologue/thepalestitch_prologue.tscn`.
 
 `PrologueLevel` è il **regista** del livello: non contiene meccaniche, collega quelle degli altri e decide quando il livello finisce.
 
@@ -1299,7 +1299,7 @@ I ritardi di 4 e 7 secondi usano un `Timer` **figlio del livello** (metodo `Afte
 
 ## 24. HUD e pausa
 
-**Codice:** `scripts/ui/Hud.cs`, `PauseMenu.cs`. **Scena:** `scenes/ui/Hud.tscn`.
+**Codice:** `shared/ui/Hud.cs`, `PauseMenu.cs`. **Scena:** `shared/ui/Hud.tscn`.
 
 ### 24.1 L'HUD
 
@@ -1348,7 +1348,7 @@ Esc apre il menu di pausa (`PauseMenu`), che imposta `GetTree().Paused = true`. 
 
 ## 25. Shader e controlli disegnati
 
-### 25.1 La nebbia dei menu (`ui/shaders/fog_backdrop.gdshader`)
+### 25.1 La nebbia dei menu (`shared/ui/shaders/fog_backdrop.gdshader`)
 
 Lo shader colora ogni pixel del `ColorRect` di sfondo. L'idea è il **rumore frattale** (*fbm, fractional Brownian motion*):
 
@@ -1385,9 +1385,23 @@ Un controllo disegnato si ridisegna solo quando chiama `QueueRedraw()`: tutti e 
 
 Ogni ricetta indica i passi nell'editor e le eventuali modifiche al codice. Dopo ogni modifica: salva la scena (Ctrl+S), premi F5 o F6, verifica.
 
+### 26.0 Dove mettere un file nuovo
+
+La cartella decide il modulo e il namespace; il test d'architettura (`ArchitectureTests`, a ogni `verify`) rifiuta un file nel posto sbagliato. Regole complete: Architettura §3.
+
+| Il file serve… | Cartella | Namespace |
+|---|---|---|
+| a più scene (attori, sensi, giocatore, oggetti di livello, HUD) | `shared/<area>/`, scena e script insieme | `ThePaleStitch.<Area>` (es. `shared/level_kit` → `LevelKit`) |
+| come formula pura, senza Godot | `shared/rules/` (la compilano anche i test) | `ThePaleStitch.Rules` |
+| a una schermata del guscio (menu, video, creazione) | `frontend/<schermata>/` | `ThePaleStitch.Frontend` |
+| a un solo livello | `levels/<livello>/` | `ThePaleStitch.Levels.<Livello>` |
+| solo allo sviluppo (scenari, banco, pannello) | `dev/` | `ThePaleStitch.Dev` |
+
+Il codice di `shared/` non scrive mai il percorso di una schermata o di un livello: per uscire da un livello usa `SceneRouter.Instance.GoHome()` o `Restart()`. I percorsi delle schermate stanno solo in `frontend/Routes.cs`. Per spostare un file usa il FileSystem dell'editor, oppure `git mv` insieme al suo `.uid`.
+
 ### 26.1 Aggiungere una torcia
 
-1. Apri `thepalestitch_prologue.tscn`, seleziona `Torches/TorchStreet`, premi **Ctrl+D** per duplicarla.
+1. Apri `levels/prologue/thepalestitch_prologue.tscn`, seleziona `Torches/TorchStreet`, premi **Ctrl+D** per duplicarla.
 2. Spostala nella vista 3D (o scrivi la posizione in Inspector → Transform). Tienila a circa 0,4 m da un muro, non dentro: il raycast dal personaggio verso la luce colpirebbe il muro prima di arrivarci, e la torcia non illuminerebbe mai nessuno.
 3. Regola `Light Energy`, `Omni Range`, `Depth` del tremolio.
 
@@ -1407,7 +1421,7 @@ Per un **nuovo tipo** di superficie (ad esempio "foglie"):
 
 ### 26.3 Aggiungere una guardia
 
-1. Trascina `scenes/ai/Watchman.tscn` dal FileSystem nella scena del livello.
+1. Trascina `shared/actors/Watchman.tscn` dal FileSystem nella scena del livello.
 2. Crea un `Node3D` (ad esempio `PatrolRound2`) con dei `Marker3D` figli: sono le tappe, in ordine.
 3. Seleziona la nuova guardia e in Inspector imposta `Patrol Path` sul nodo appena creato.
 
@@ -1420,7 +1434,7 @@ Ricorda FIX-001: oggi il giocatore attraversa le guardie.
 
 ### 26.4 Aggiungere un costume o una tinta
 
-In `scripts/character/CharacterCatalog.cs`, dentro `Costumes`:
+In `shared/character/CharacterCatalog.cs`, dentro `Costumes`:
 
 ```csharp
 new("sexton", Visibility: 0.90f, Noise: 0.95f, BeltSlots: 4, new[]
@@ -1518,8 +1532,8 @@ Vedi §16.3.
 |---|---|
 | `main` | Versioni stabili, una per release, con tag `v0.0.1`, `v0.1.0`… |
 | `develop` | Integrazione del lavoro in corso |
-| `feature/iterazione-<n>` | Il lavoro di un'iterazione del [Piano](../PLAN.md), un commit per task; si integra in `develop` dopo il playtest |
-| `feature/<id>-<nome>` | Una voce isolata del backlog, fuori da un'iterazione: `fix/FIX-013-meta-guardia` |
+| `feature/m<n>-<nome>` | Il lavoro di una milestone del [Piano](../PLAN.md) (es. `feature/m2-prologo-completo`), un commit per task con l'identificativo `M<n>.<k>` nel messaggio; si integra in `develop` dopo il playtest. M1 usa ancora il nome storico `feature/iterazione-3`, come M0 usava `feature/iterazione-1` e `-2` |
+| `feature/<id>-<nome>` | Una voce isolata del backlog, fuori da una milestone: `fix/FIX-013-meta-guardia` |
 
 ### 28.2 Che cosa versionare
 
@@ -1562,7 +1576,7 @@ powershell -ExecutionPolicy Bypass -File tools\verify.ps1
 
 ### 29.1 Test unitari
 
-Coprono il codice **puro**, senza Godot: le cartelle `scripts/rules/` e `scripts/core/PhysicsLayers.cs` vengono compilate direttamente nel progetto di test. In più, i test leggono i file di testo del progetto e controllano che siano coerenti con il codice:
+Coprono il codice **puro**, senza Godot: le cartelle `shared/rules/` e `shared/core/PhysicsLayers.cs` vengono compilate direttamente nel progetto di test. In più, i test leggono i file di testo del progetto e controllano che siano coerenti con il codice:
 
 | Classe | Che cosa garantisce |
 |---|---|
@@ -1577,7 +1591,7 @@ Per aggiungere un test: un metodo `public void` con `[Fact]` in una classe della
 
 ### 29.2 Scenari di gioco
 
-Gli scenari stanno in `scripts/dev/Scenarios.cs` e girano con `dev/ScenarioRunner.tscn`:
+Gli scenari stanno in `dev/Scenarios.cs` e girano con `dev/ScenarioRunner.tscn`:
 
 ```
 godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/ScenarioRunner.tscn -- [--scenario=nome] [--report=cartella]
@@ -1608,13 +1622,13 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `search_points_are_reachable` | D-08 | Ogni nascondiglio è su terreno calpestabile |
 | `playability_*` | CR-027, D-09 | Banco di giocabilità (§29.3) |
 
-La **mappa di raggiungibilità** (`scripts/dev/ReachabilityMap.cs`) è lo strumento del principio di level design "il perimetro si verifica, non si presume": calcola una mesh di navigazione grande quanto il giocatore e conta l'area raggiungibile dal punto di partenza. Ogni livello futuro avrà il suo scenario con l'area attesa.
+La **mappa di raggiungibilità** (`dev/ReachabilityMap.cs`) è lo strumento del principio di level design "il perimetro si verifica, non si presume": calcola una mesh di navigazione grande quanto il giocatore e conta l'area raggiungibile dal punto di partenza. Ogni livello futuro avrà il suo scenario con l'area attesa.
 
 Per aggiungere uno scenario: un metodo `async Task Nome(ScenarioContext c)` in `Scenarios.cs` (o in un altro file della stessa classe `partial`) e una riga nella lista `All`. Gli scenari usano un seme fisso (`ScenarioContext.DefaultSeed`), quindi sono ripetibili.
 
 ### 29.3 Il banco di giocabilità
 
-La regola "difficile, non impossibile" si misura (CR-027, D-09). Un **giocatore automatico** (`scripts/dev/PlayabilityBench.cs`) gioca il prologo con i tasti veri, guardando la guardia e la campana come farebbe una persona attenta, una volta per seme. Quattro percorsi:
+La regola "difficile, non impossibile" si misura (CR-027, D-09). Un **giocatore automatico** (`dev/PlayabilityBench.cs`) gioca il prologo con i tasti veri, guardando la guardia e la campana come farebbe una persona attenta, una volta per seme. Quattro percorsi:
 
 | Percorso | Che cosa fa | Soglia D-09 |
 |---|---|---|
@@ -1658,7 +1672,7 @@ Il rapporto elenca, per ogni seme, la storia del tentativo e, se fallisce, dove 
 
 Il primo percorso di riferimento, scritto da Claude (seguire la ronda e nascondersi dietro i barili), si fermava al 58 %: i barili sono un nascondiglio che la guardia controlla con lo sguardo. La sequenza trovata giocando dal committente è migliore, ed è diventata il riferimento. Nota per leggere il numero: il giocatore automatico conosce sempre lo stato della guardia, quindi il 94 % è il tetto di un giocatore esperto, non la media di un principiante.
 
-Il codice di `scripts/dev/` (pannello F3 e banco di scenari) è compilato nel gioco ma si attiva solo nelle build di debug; andrà escluso dalle esportazioni quando ci saranno (CR-011, seconda parte).
+Il codice di `dev/` (pannello F3 e banco di scenari) è compilato nel gioco ma si attiva solo nelle build di debug; andrà escluso dalle esportazioni quando ci saranno (CR-011, seconda parte).
 
 ---
 

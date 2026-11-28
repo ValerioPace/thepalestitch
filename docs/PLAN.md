@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Versione del documento | 1.3 |
-| Data | 21 novembre 2026 |
-| Stato del software | 0.0.1 + iterazione 1 (integrata dal committente in `feature/prologue`) + iterazione 2, prima parte (branch `feature/iterazione-2`, in playtest) |
+| Versione del documento | 1.4 |
+| Data | 28 novembre 2026 |
+| Stato del software | 0.0.1 + M0 (iterazioni 1 e 2, integrate in `feature/prologue`) + M1 in corso (branch `feature/iterazione-3`) |
 | Documenti collegati | [Roadmap](ROADMAP.md) · [Backlog](BACKLOG.md) · [Architettura](tech/ARCHITECTURE.md) · [Technical Guide](tech/TECHNICAL_GUIDE.md) · [Design](design/01-prologo-video-schermate.md) · [Changelog](../CHANGELOG.md) |
 
 Il [Backlog](BACKLOG.md) dice **che cosa** c'è da fare. Questo piano dice **in che ordine**, **come** viene eseguito ogni task da Claude in modo agentico, e **quali decisioni** servono dal committente prima di ciascun blocco di lavoro.
@@ -37,7 +37,7 @@ flowchart LR
     G -->|osservazioni| C
 ```
 
-1. **Cancello decisioni.** Se il task dipende da una decisione aperta (§4), Claude non parte finché non c'è la risposta. Le decisioni di un'iterazione vengono chieste tutte insieme, all'inizio dell'iterazione.
+1. **Cancello decisioni.** Se il task dipende da una decisione aperta (§4), Claude non parte finché non c'è la risposta. Le decisioni di una milestone vengono chieste tutte insieme, all'inizio della milestone.
 2. **Analisi.** Prima di cambiare il comportamento, Claude lo misura (scenari automatici, mappe di raggiungibilità, valori dal vivo). Il rapporto di consegna riporta il prima e il dopo.
 3. **Implementazione** su un branch `feature/<id>` o `fix/<id>`, toccando solo ciò che il task richiede.
 4. **Verifica automatica.** Compilazione senza errori né avvisi, test unitari, scenari di gioco senza finestra, test di giocabilità (dall'iterazione 2). Un task non si consegna con una verifica rossa.
@@ -65,31 +65,49 @@ Un task è chiuso quando:
 
 ---
 
-## 2. Iterazioni
+## 2. Milestone e task
 
-| Iterazione | Obiettivo | Voci | Stima | Decisioni ancora aperte |
-|---|---|---|---|---|
-| **0** | Documentazione e perimetro del prologo | CR-021 | — | — (completata) |
-| **1** | Correttezza, comandi e strumenti di verifica | FIX-001, 003, 004, 006, 008, 009, 010, 011, 012 · CR-022 · CR-012, CR-008, CR-011, CR-020 · FIX-002 | 5–6 giornate | nessuna |
-| **2** | "Nessuna stupidità": guardie credibili | CR-023, 024, 027, CR-026 (perlustrazione) · FIX-015 | 8–10 giornate | — (accettata nel playtest del 28 novembre 2026) |
-| **3** | **Fondamenta modulari** (milestone M1) — *in corso* | CR-028…CR-032, CR-010, CR-025, CR-026 (resto), CR-034 (prima parte), CR-035, CR-014 (parte), FIX-007, FIX-013 | 3–4 settimane | nessuna (D-16…D-19, D-21 prese il 28 novembre 2026) |
-| **4** | Prologo completo (M2) | CR-001, CR-014 (resto), CR-003, CR-004, CR-002, CR-007 (prima parte) | 4–6 settimane | D-01, D-11 |
-| **5** | Corpi veri (M3), in parallelo alla 4 | CR-019, CR-033 | dipende dagli asset | D-19, D-20 |
-| **6** | Il bestiario (M4) | CR-036, CR-005, CR-018, CR-015 (resto), CR-034 (resto) | da dettagliare | da definire a fine iterazione 4 |
-| **7** | Prodotto (M5) | CR-006, CR-009, CR-011 (parte 2), CR-013, CR-016, CR-017, NTH-001, NTH-002, NTH-010 | da stimare | D-12, D-13, D-14 |
+**Dal 28 novembre 2026 il lavoro si pianifica per milestone e task, non più per iterazioni** (scelta del committente: dà un controllo più fine sullo stato di avanzamento). Una **milestone** è un obiettivo verificabile della [Roadmap](ROADMAP.md) §4, con un criterio di uscita; un **task** è un'unità di lavoro consegnabile da sola, con stato, stima e verifica. Gli identificativi dei task sono `M<milestone>.<numero>` (es. M1.2). Le iterazioni 1 e 2, già chiuse, restano nel registro con i loro task T-1.x e T-2.x e formano la milestone M0.
 
-Dal 28 novembre 2026 le iterazioni seguono le milestone e le tracce parallele della [Roadmap](ROADMAP.md), con i guardrail G1–G10. Le stime sono giornate di lavoro di sviluppo, esclusi asset artistici e audio. Le iterazioni dalla 4 in poi si dettagliano alla fine della precedente.
+| Milestone | Obiettivo | Voci | Stima | Decisioni ancora aperte | Stato |
+|---|---|---|---|---|---|
+| **M0** | Furtività credibile (ex iterazioni 0, 1, 2) | CR-021 · FIX-001…012 · CR-022, CR-012, CR-008, CR-011, CR-020 · CR-023, 024, 027, CR-026 (perlustrazione) · FIX-015 | — | — | Accettata nel playtest del 28 novembre 2026; le voci dell'iterazione 2 si chiudono con M1 |
+| **M1** | **Fondamenta modulari** | CR-028…CR-032, CR-010, CR-025, CR-026 (resto), CR-034 (prima parte), CR-035, CR-014 (parte), FIX-007, FIX-013 | 3–4 settimane | nessuna (D-16…D-19, D-21 prese il 28 novembre 2026) | **In corso** — quadro in §2.1 |
+| **M2** | Prologo completo | CR-001, CR-014 (resto), CR-003, CR-004, CR-002, CR-007 (prima parte) | 4–6 settimane | D-01, D-11 | Da dettagliare a fine M1 |
+| **M3** | Corpi veri, in parallelo a M2 | CR-019, CR-033 | dipende dagli asset | D-19, D-20 | Da dettagliare a fine M1 |
+| **M4** | Il bestiario | CR-036, CR-005, CR-018, CR-015 (resto), CR-034 (resto) | da dettagliare | da definire a fine M2 | — |
+| **M5** | Prodotto | CR-006, CR-009, CR-011 (parte 2), CR-013, CR-016, CR-017, NTH-001, NTH-002, NTH-010 | da stimare | D-12, D-13, D-14 | — |
+
+Le milestone seguono le tracce parallele della Roadmap, con i guardrail G1–G11. Le stime sono giornate di lavoro di sviluppo, esclusi asset artistici e audio. I task di una milestone si dettagliano alla fine della precedente.
 
 ```mermaid
 flowchart LR
-    I1["1 · correttezza<br/>e verifica"] --> I2["2 · guardie<br/>credibili"]
-    I2 --> I3["3 · fondamenta<br/>modulari (M1)"]
-    I3 --> I4["4 · prologo<br/>completo (M2)"]
-    I3 --> I5["5 · corpi veri (M3)"]
-    I4 --> I6["6 · bestiario (M4)"]
-    I5 --> I6
-    I6 --> I7["7 · prodotto (M5)"]
+    M0["M0 · furtività<br/>credibile"] --> M1["M1 · fondamenta<br/>modulari"]
+    M1 --> M2["M2 · prologo<br/>completo"]
+    M1 --> M3["M3 · corpi veri"]
+    M2 --> M4["M4 · bestiario"]
+    M3 --> M4
+    M4 --> M5["M5 · prodotto"]
 ```
+
+### 2.1 Quadro di avanzamento
+
+Stati di un task: **Da fare** → **In corso** → **In verifica** (consegnato, verify verde, attende il playtest) → **Chiuso** (accettato dal committente). Un task *Bloccato* indica in nota la decisione o il task che lo blocca. Il quadro si aggiorna nello stesso commit del task.
+
+**M1 · Fondamenta modulari** — aggiornato al 28 novembre 2026
+
+| Task | Titolo | Stato | Stima | Consegna | Note |
+|---|---|---|---|---|---|
+| M1.1 | Partite di riferimento | In verifica | ½ g | 28 nov 2026 · `33e1d35` | Ha fatto emergere FIX-016, corretto. Banco: 92 % su 50 semi |
+| M1.2 | Test d'architettura e cartelle | In verifica | 1½ g | 28 nov 2026 | 7 regole d'architettura nel verify; partite di riferimento identiche |
+| M1.3 | Attore a componenti | Da fare | 4 g | — | Rifacimento puro |
+| M1.4 | Archetipi come dati | Da fare | 1½ g | — | Rifacimento puro |
+| M1.5 | Percezione per contratto ed eventi | Da fare | 2 g | — | Rifacimento puro; poi **consegna per playtest** (nulla deve essere cambiato) |
+| M1.6 | Allerta a livelli e ronda estesa | Da fare | 3 g | — | Cambia il gameplay: nuove partite di riferimento, banco a 50 semi |
+| M1.7 | Due guardie e variante solo-dati | Da fare | 2½ g | — | Poi **consegna per playtest** (gameplay nuovo) |
+| M1.8 | Kit di livello e tempo fisico | Da fare | 2 g | — | Parallelo a M1.3…M1.5 |
+
+Avanzamento: **2 di 8 task consegnati** (0 chiusi), circa 2 giornate su 17 stimate.
 
 ---
 
@@ -250,9 +268,9 @@ Il committente ha chiesto di partire da CR-023 e CR-024, aggiungendo dal playtes
 |---|---|---|
 | T-2.1 Banco di giocabilità | In verifica | Quattro percorsi. Fatto dopo T-2.2 e T-2.3 invece che prima: la strategia di riferimento dipende dalla percezione nuova. Il riferimento è la sequenza del committente: 94 % su 50 semi |
 | T-2.2 Percezione per parti del corpo | In verifica | Regola D-05 completa |
-| T-2.3 Periferia, sguardi e allerta | In verifica, senza l'allerta | Periferia, presenza, sguardi con preavviso e seme. Il livello di allerta (CR-025, D-07) passa a T-3.6, sopra la nuova struttura |
-| T-2.4 Ronda adattiva | In parte | Perlustrazione dei nascondigli dopo un'indagine. Ronda estesa → T-3.6, FIX-013 → T-3.3 |
-| T-2.5 Tempo fisico e taratura | Spostato | La taratura per D-09 non serve più (D-15); FIX-007 passa a T-3.8, la ritaratura a T-3.6 |
+| T-2.3 Periferia, sguardi e allerta | In verifica, senza l'allerta | Periferia, presenza, sguardi con preavviso e seme. Il livello di allerta (CR-025, D-07) passa a M1.6, sopra la nuova struttura |
+| T-2.4 Ronda adattiva | In parte | Perlustrazione dei nascondigli dopo un'indagine. Ronda estesa → M1.6, FIX-013 → M1.3 |
+| T-2.5 Tempo fisico e taratura | Spostato | La taratura per D-09 non serve più (D-15); FIX-007 passa a M1.8, la ritaratura a M1.6 |
 
 Fuori piano: FIX-015 (navigazione) trovato e corretto; lanterna della guardia ridotta a una lanterna a candela (raggio 4,5 m, energia 1,3), perché a 6,5 m illuminava chiunque le stesse attorno a 4–5 m.
 
@@ -262,7 +280,7 @@ Fuori piano: FIX-015 (navigazione) trovato e corretto; lanterna della guardia ri
 
 ---
 
-### Iterazione 3 — Fondamenta modulari
+### M1 — Fondamenta modulari
 
 #### Dichiarazione di avvio (28 novembre 2026)
 
@@ -276,9 +294,9 @@ Fuori piano: FIX-015 (navigazione) trovato e corretto; lanterna della guardia ri
 
 | Per te | Come lo verifichi |
 |---|---|
-| Il prologo si gioca **esattamente come oggi** fino a T-3.5 | Partite di riferimento identiche; un playtest veloce |
-| Una guardia più "nervosa" quando ha avuto motivo di esserlo (T-3.6) | Playtest; banco a 50 semi ancora ≥ 80 % |
-| Una scena di prova con due guardie che si passano l'allarme e una sentinella (T-3.7) | F3 nella scena di prova |
+| Il prologo si gioca **esattamente come oggi** fino a M1.5 | Partite di riferimento identiche; un playtest veloce |
+| Una guardia più "nervosa" quando ha avuto motivo di esserlo (M1.6) | Playtest; banco a 50 semi ancora ≥ 80 % |
+| Una scena di prova con due guardie che si passano l'allarme e una sentinella (M1.7) | F3 nella scena di prova |
 | Nell'Inspector, un file `watchman.tres` con tutti i numeri della guardia | Lo apri e cambi un valore |
 | Cartelle `shared/` e `levels/prologue/` | FileSystem dell'editor |
 
@@ -288,38 +306,34 @@ Cosa **non** vedrai: nessun cambio grafico, nessun cambio al livello del prologo
 
 ```mermaid
 flowchart LR
-    A1["T-3.1 Partite di riferimento"] --> A2["T-3.2 Test d'architettura<br/>e cartelle"]
-    A2 --> A3["T-3.3 Attore a componenti"]
-    A2 --> A8["T-3.8 Kit di livello<br/>e FIX-007"]
-    A3 --> A4["T-3.4 Archetipi come dati"]
-    A3 --> A5["T-3.5 IPerceivable ed eventi"]
-    A4 --> A6["T-3.6 Allerta e ronda estesa"]
-    A5 --> A7["T-3.7 Due guardie e sentinella"]
+    A1["M1.1 Partite di riferimento"] --> A2["M1.2 Test d'architettura<br/>e cartelle"]
+    A2 --> A3["M1.3 Attore a componenti"]
+    A2 --> A8["M1.8 Kit di livello<br/>e FIX-007"]
+    A3 --> A4["M1.4 Archetipi come dati"]
+    A3 --> A5["M1.5 IPerceivable ed eventi"]
+    A4 --> A6["M1.6 Allerta e ronda estesa"]
+    A5 --> A7["M1.7 Due guardie e sentinella"]
     A6 --> A7
 ```
 
 | Corsia | Task | Può andare in parallelo con |
 |---|---|---|
-| Fondamenta | T-3.1 → T-3.2 | — (blocca il resto: sono le protezioni) |
-| Attori | T-3.3 → T-3.4 | T-3.8 (tocca il livello, non gli attori) |
-| Contratti | T-3.5 | T-3.4 (file diversi, stessa base T-3.3) |
-| Livello | T-3.8 | T-3.3…T-3.5 |
-| Gameplay | T-3.6 → T-3.7 | — (cambiano le partite: si fanno da sole, dopo i rifacimenti) |
+| Fondamenta | M1.1 → M1.2 | — (blocca il resto: sono le protezioni) |
+| Attori | M1.3 → M1.4 | M1.8 (tocca il livello, non gli attori) |
+| Contratti | M1.5 | M1.4 (file diversi, stessa base M1.3) |
+| Livello | M1.8 | M1.3…M1.5 |
+| Gameplay | M1.6 → M1.7 | — (cambiano le partite: si fanno da sole, dopo i rifacimenti) |
 | Documentazione | Guida §22, §26, Architettura §6–§13 | ogni task, nello stesso commit |
 
-Consegne intermedie per il playtest: dopo T-3.5 (verifica che nulla sia cambiato) e dopo T-3.7 (gameplay nuovo).
+Consegne intermedie per il playtest: dopo M1.5 (verifica che nulla sia cambiato) e dopo M1.7 (gameplay nuovo).
 
-**Avanzamento.**
+**Avanzamento.** Nel [quadro di avanzamento](#21-quadro-di-avanzamento).
 
-| Task | Stato | Note |
-|---|---|---|
-| T-3.1 Partite di riferimento | In verifica (28 novembre 2026) | Ha fatto emergere FIX-016 (torce non deterministiche, fase dei fotogrammi negli scenari), corretto. Banco: 92 % su 50 semi |
+**Perché adesso.** CR-025 (allerta) e il resto di CR-026 (ronda estesa) sono esattamente il codice che il rifacimento sposta nei componenti: scriverli prima dentro `Watchman.cs` vorrebbe dire scriverli due volte (Roadmap §5). L'ordine dei task è vincolante: **prima le protezioni (M1.1, M1.2), poi i rifacimenti (M1.3…M1.5), poi il gameplay nuovo (M1.6, M1.7)**.
 
-**Perché adesso.** CR-025 (allerta) e il resto di CR-026 (ronda estesa) sono esattamente il codice che il rifacimento sposta nei componenti: scriverli prima dentro `Watchman.cs` vorrebbe dire scriverli due volte (Roadmap §5). L'ordine dei task è vincolante: **prima le protezioni (T-3.1, T-3.2), poi i rifacimenti (T-3.3…T-3.5), poi il gameplay nuovo (T-3.6, T-3.7)**.
+**Regola della milestone.** I task M1.2…M1.5 sono rifacimenti puri: le partite di riferimento devono restare **identiche, seme per seme** (G2). Se un task cambia anche una sola partita, o il cambiamento è un difetto, o diventa un task di gameplay a parte, consegnato e spiegato.
 
-**Regola dell'iterazione.** I task T-3.2…T-3.5 sono rifacimenti puri: le partite di riferimento devono restare **identiche, seme per seme** (G2). Se un task cambia anche una sola partita, o il cambiamento è un difetto, o diventa un task di gameplay a parte, consegnato e spiegato.
-
-#### T-3.1 · Partite di riferimento
+#### M1.1 · Partite di riferimento
 
 | | |
 |---|---|
@@ -329,77 +343,77 @@ Consegne intermedie per il playtest: dopo T-3.5 (verifica che nulla sia cambiato
 
 **Passi.** Il banco salva, per ogni percorso e seme, l'esito e la "storia" del tentativo (fasi, tempi arrotondati, causa) in `dev/golden/*.json` nel repository; il `verify` li confronta. Un comando rigenera i file quando un cambiamento di gameplay è voluto e accettato.
 
-#### T-3.2 · Test d'architettura e struttura delle cartelle
+#### M1.2 · Test d'architettura e struttura delle cartelle
 
 | | |
 |---|---|
 | Voci | CR-029, CR-032 |
-| Dipende da | D-18, T-3.1 |
+| Dipende da | D-18, M1.1 |
 | Stima | 1½ giornate |
 
 **Passi.** Test che scandisce sorgenti e scene: `Rules` senza Godot; `shared/` senza riferimenti a `levels/`; nessun `res://levels/` usato da `shared/`. Spostamento dei file nella struttura dell'Architettura §13.9, conservando i `.uid`. Aggiornamento della Guida (§26 ricette, percorsi).
 
-#### T-3.3 · L'attore a componenti
+#### M1.3 · L'attore a componenti
 
 | | |
 |---|---|
 | Voci | CR-030, FIX-013 |
-| Dipende da | D-16, T-3.2 |
+| Dipende da | D-16, M1.2 |
 | Stima | 4 giornate |
 
 **Passi.** `Actor` e i componenti dell'Architettura §13.3; `Brain` con metodo modello; stati `Patrol`, `Investigate`, `Search`, `Alarm` come classi; `WatchBrain`. `Watchman.tscn` diventa una composizione. La meta di navigazione si aggiorna solo quando cambia (FIX-013, che non cambia le partite se fatto con la soglia giusta: altrimenti va separato). Guida §22 riscritta per componenti.
 
-#### T-3.4 · Archetipi come dati
+#### M1.4 · Archetipi come dati
 
 | | |
 |---|---|
 | Voci | CR-031 (e prima parte di CR-009 per lo schema delle risorse) |
-| Dipende da | D-17, T-3.3 |
+| Dipende da | D-17, M1.3 |
 | Stima | 1½ giornate |
 
 **Passi.** `SenseProfile`, `GazeProfile`, `ArchetypeDef` come `[GlobalClass]`; `watchman.tres` con i valori di oggi; validazione all'avvio; test che confronta i valori della risorsa con quelli documentati.
 
-#### T-3.5 · Percezione per contratto ed eventi
+#### M1.5 · Percezione per contratto ed eventi
 
 | | |
 |---|---|
 | Voci | CR-010 |
-| Dipende da | T-3.3 |
+| Dipende da | M1.3 |
 | Stima | 2 giornate |
 
 **Passi.** `IPerceivable` al posto del riferimento diretto a `PlayerController`; `GameEvents` tipizzati (sospetto cambiato, sguardo iniziato, allarme, obiettivo); l'HUD ascolta gli eventi invece di interrogare; si rompe il ciclo `Player` ↔ `World`.
 
-#### T-3.6 · Allerta a livelli e ronda estesa
+#### M1.6 · Allerta a livelli e ronda estesa
 
 | | |
 |---|---|
 | Voci | CR-025, CR-026 (resto) |
-| Dipende da | T-3.3, T-3.4 |
+| Dipende da | M1.3, M1.4 |
 | Stima | 3 giornate |
 
 **Passi.** `AwarenessComponent` con i quattro livelli di D-07 e le regole in `Rules/AwarenessRules` (test); l'allerta governa frequenza degli sguardi, coni, tappe aggiuntive della ronda, ingresso nei vicoli. **È un cambiamento di gameplay**: partite di riferimento rigenerate, banco rimisurato a 50 semi, playtest del committente.
 
-#### T-3.7 · Due guardie, allarme condiviso, una variante solo-dati
+#### M1.7 · Due guardie, allarme condiviso, una variante solo-dati
 
 | | |
 |---|---|
 | Voci | CR-034 (prima parte), CR-035 |
-| Dipende da | T-3.5, T-3.6 |
+| Dipende da | M1.5, M1.6 |
 | Stima | 2½ giornate |
 
 **Passi.** `AlertNetwork` (grida sul `NoiseBus`, contagio dell'inquietudine); `SentryBrain` e `sentry.tres` come prova di variante; scena di prova `dev/` con due guardie e una sentinella (il prologo non cambia senza una decisione di level design); scenario di carico con 12 guardie e budget di prestazioni.
 
-#### T-3.8 · Kit di livello e tempo fisico
+#### M1.8 · Kit di livello e tempo fisico
 
 | | |
 |---|---|
 | Voci | CR-014 (prima parte), FIX-007 |
-| Dipende da | T-3.2 |
+| Dipende da | M1.2 |
 | Stima | 2 giornate |
 
 **Passi.** `PatrolRoute`, `SearchPointSet`, `AmbientNoiseSource` (la campana), `TutorialTrigger`, `LockInteraction`; `PrologueLevel` ridotto a collegarli. Serratura e rumori nel passo fisico (FIX-007).
 
-**Fine iterazione 3:** rilascio `0.3.0`; milestone M1 raggiunta se valgono i criteri di uscita della Roadmap §4.
+**Chiusura di M1:** rilascio `0.3.0` quando valgono i criteri di uscita della Roadmap §4 e tutti i task sono *Chiusi*.
 
 ---
 
@@ -436,7 +450,7 @@ Prese il 21 novembre 2026 con le raccomandazioni indicate (vedi "Decisioni prese
 |---|---|---|---|---|
 | **D-15** | Come portare il percorso di riferimento dal 58 % all'80 % (D-09) | (a) ammorbidire la guardia; (b) ritoccare il livello; (c) abbassare la soglia; (d) prima misurare la sequenza trovata dal committente | **Chiusa il 28 novembre 2026 con (d):** la sequenza del committente riesce nel 94 %; nessun ritocco | CR-027, T-2.5 |
 
-### Decisioni per l'iterazione 3 e per la roadmap
+### Decisioni per M1 e per la roadmap
 
 D-16, D-17, D-18, D-19 e D-21 sono state prese il 28 novembre 2026 con le raccomandazioni (vedi "Decisioni prese"). **D-20 resta aperta.**
 
@@ -449,14 +463,14 @@ D-16, D-17, D-18, D-19 e D-21 sono state prese il 28 novembre 2026 con le raccom
 | **D-20** | Chi produce modelli, animazioni e suoni | (a) il committente; (b) artista esterno; (c) asset acquistati e adattati; (d) misto | Da discutere: la Roadmap non lo presuppone. Claude può preparare graybox articolati (corpo con spalle, braccia, gambe separate) che fanno già da contratto per il gameplay | CR-019 |
 | **D-21** | Quanto devono essere identiche le partite di riferimento | (a) identiche seme per seme nei rifacimenti, tolleranza statistica (±5 punti sul banco) nei cambi di gameplay voluti; (b) solo statistiche | **(a)**: è l'unico modo di dimostrare che un rifacimento non ha cambiato la guardia che hai approvato | CR-028 |
 
-### Decisioni per le iterazioni successive
+### Decisioni per le milestone successive
 
 | Id | Decisione | Opzioni | Raccomandazione | Quando |
 |---|---|---|---|---|
-| **D-01** | Edifici che coprono il personaggio | Sagoma attraverso i muri; muri trasparenti attorno al giocatore; tetti e facciate che si scoperchiano negli interni; combinazione | **Sagoma + tetti che si scoperchiano negli interni** | Inizio iterazione 3 |
-| **D-11** | Sceneggiatura degli interni del mercante (momenti D–G) | Approvazione di uno storyboard che Claude prepara all'inizio dell'iterazione 3 | — | Inizio iterazione 3 |
-| **D-12** | Salvataggio | Libero; solo a punti di controllo | **Punti di controllo**: in un gioco di furtività il salvataggio libero annulla il rischio | Iterazione 5 |
-| **D-13** | Il volto cambia le reazioni dei personaggi? | Solo estetico; reazioni diverse | Da discutere quando esisteranno personaggi non ostili | Iterazione 5 |
+| **D-01** | Edifici che coprono il personaggio | Sagoma attraverso i muri; muri trasparenti attorno al giocatore; tetti e facciate che si scoperchiano negli interni; combinazione | **Sagoma + tetti che si scoperchiano negli interni** | Inizio M2 |
+| **D-11** | Sceneggiatura degli interni del mercante (momenti D–G) | Approvazione di uno storyboard che Claude prepara prima di M2 | — | Inizio M2 |
+| **D-12** | Salvataggio | Libero; solo a punti di controllo | **Punti di controllo**: in un gioco di furtività il salvataggio libero annulla il rischio | M5 |
+| **D-13** | Il volto cambia le reazioni dei personaggi? | Solo estetico; reazioni diverse | Da discutere quando esisteranno personaggi non ostili | M5 |
 | **D-14** | Il giocatore esperto può saltare il prologo? | Sì, dal menu; sì, dopo averlo completato una volta; no | **Sì, dopo averlo completato una volta** | A prologo completo |
 
 ### Decisioni prese

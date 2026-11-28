@@ -4,7 +4,7 @@
 |---|---|
 | Versione del documento | 1.0 |
 | Data | 28 novembre 2026 |
-| Stato del software | 0.0.1 + iterazione 1 (chiusa) + iterazione 2, prima parte (accettata nel playtest) |
+| Stato del software | 0.0.1 + M0 (accettata nel playtest) + M1 in corso |
 | Documenti collegati | [Registro degli strumenti](tech/TOOLCHAIN.md) · [Piano dei task](PLAN.md) · [Backlog](BACKLOG.md) · [Architettura §13](tech/ARCHITECTURE.md#13-architettura-obiettivo) · [Technical Guide](tech/TECHNICAL_GUIDE.md) · [Design](design/01-prologo-video-schermate.md) |
 
 Questo documento dice **dove va il progetto** e **con quali regole ci arriva**. Il [Piano](PLAN.md) traduce i primi passi in task eseguibili; il [Backlog](BACKLOG.md) tiene l'elenco delle voci; l'[Architettura §13](tech/ARCHITECTURE.md#13-architettura-obiettivo) descrive la struttura software verso cui convergiamo.
@@ -75,7 +75,7 @@ Le milestone sono **obiettivi verificabili**, non date. Le stime sono di svilupp
 
 ```mermaid
 flowchart LR
-    M0["M0 · Furtività credibile<br/>(iterazioni 1–2)"] --> M1["M1 · Fondamenta modulari"]
+    M0["M0 · Furtività credibile<br/>(ex iterazioni 1–2)"] --> M1["M1 · Fondamenta modulari"]
     M1 --> M2["M2 · Il prologo completo"]
     M1 --> M3["M3 · Corpi veri"]
     M2 --> M4["M4 · Il bestiario"]
@@ -88,10 +88,10 @@ flowchart LR
 | | |
 |---|---|
 | Obiettivo | La guardia non è mai stupida; il prologo è difficile ma non impossibile, misurato |
-| Fatto | Iterazione 1; CR-023, CR-024, perlustrazione, banco con D-09 rispettata (94 %) |
+| Fatto | Iterazioni 1 e 2 (task T-1.x, T-2.x); CR-023, CR-024, perlustrazione, banco con D-09 rispettata (94 %) |
 | Resta | CR-025 allerta a livelli, resto di CR-026, FIX-013, FIX-007: si realizzano **sopra** le fondamenta di M1, non prima (vedi §5) |
 
-### M1 · Fondamenta modulari — *prossima*
+### M1 · Fondamenta modulari — *in corso*
 
 | | |
 |---|---|
@@ -135,7 +135,7 @@ Salvataggio, opzioni, gamepad, rimappatura, CI su GitHub, esportazione. Voci CR-
 
 ## 5. Obiettivi a breve termine
 
-La prossima iterazione cambia ordine rispetto al Piano precedente: **prima le fondamenta, poi l'allerta**. Il motivo è pratico: CR-025 (allerta a livelli) e il resto di CR-026 (ronda estesa) sono proprio il codice che il rifacimento sposta nei componenti. Scriverli oggi dentro `Watchman.cs` (già 570 righe, con percezione, reazioni, stati, movimento e lanterna nella stessa classe) significherebbe scriverli due volte.
+M1 cambia ordine rispetto al Piano precedente: **prima le fondamenta, poi l'allerta**. Il motivo è pratico: CR-025 (allerta a livelli) e il resto di CR-026 (ronda estesa) sono proprio il codice che il rifacimento sposta nei componenti. Scriverli oggi dentro `Watchman.cs` (già 570 righe, con percezione, reazioni, stati, movimento e lanterna nella stessa classe) significherebbe scriverli due volte.
 
 | Ordine | Obiettivo | Perché adesso |
 |---|---|---|
@@ -146,7 +146,7 @@ La prossima iterazione cambia ordine rispetto al Piano precedente: **prima le fo
 | 5 | **CR-025 e resto di CR-026** sopra la nuova struttura | Torna il gameplay, nel posto giusto |
 | 6 | **Due guardie e allarme condiviso** (CR-034, prima parte) e **una variante solo-dati** | Prova che riuso e polimorfismo funzionano davvero |
 
-Le schede dei task sono nel [Piano, iterazione 3](PLAN.md#iterazione-3--fondamenta-modulari).
+Le schede dei task (M1.1…M1.8) e il quadro di avanzamento sono nel [Piano](PLAN.md#21-quadro-di-avanzamento). Dal 28 novembre 2026 il lavoro si pianifica per **milestone e task**: le iterazioni 1 e 2 sono la storia di M0.
 
 ---
 
@@ -167,7 +167,7 @@ Per ridurre il tempo di arrivo sul mercato, il lavoro si può distribuire tra **
 
 **Come si realizza.** Come agenti di Claude Code definiti nel repository (`.claude/agents/`, uno per specialità, con il loro perimetro e i guardrail), più alcune **skill** con le procedure ricorrenti (per esempio "nuovo archetipo con i suoi scenari", "rifacimento con partite di riferimento", "consegna per il playtest"). Ogni agente lavora sul suo branch e consegna con `verify` verde; Claude principale integra, controlla i punti di contatto (§3) e risponde al committente.
 
-**Quando.** Un agente in più costa contesto e coordinamento: conviene quando ci sono task davvero indipendenti da fare insieme. Il primo momento utile è l'iterazione 3, quando T-3.8 (kit di livello) può procedere in parallelo a T-3.3…T-3.5 (attori). Gli agenti si creano su richiesta del committente, a partire da quelli che servono subito (Architettura, Gameplay e IA, Qualità); gli altri all'avvio delle milestone M2 e M3.
+**Quando.** Un agente in più costa contesto e coordinamento: conviene quando ci sono task davvero indipendenti da fare insieme. Il committente ha deciso (28 novembre 2026) di creare gli agenti e di coordinare i task in subagenti paralleli **dopo la chiusura di M1**. Si parte da quelli che servono subito (Architettura, Gameplay e IA, Qualità); gli altri all'avvio delle milestone M2 e M3. Dentro M1 i task restano in sequenza, salvo M1.8 (kit di livello), che non tocca gli attori.
 
 ---
 

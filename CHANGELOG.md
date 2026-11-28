@@ -11,6 +11,7 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 ## [Unreleased]
 
 ### Aggiunto
+- **Test d'architettura** (CR-029, M1.2): sette regole sulle dipendenze tra moduli, verificate a ogni `verify` (82 test unitari).
 - **Partite di riferimento** (CR-028, D-21): il banco salva esito e storia di ogni seme in `dev/golden/<piattaforma>/`; il `verify` le confronta seme per seme sulla stessa piattaforma, per percentuale tra piattaforme diverse; `--update-golden` per registrarle.
 - **Percezione per parti del corpo** (CR-023, D-05): sette punti che seguono la postura, luce misurata punto per punto. Busto illuminato nel cono entro 10 m: allarme immediato. Spalla, braccio o gamba illuminati: forte sospetto (almeno 0,6, mai oltre 0,9), la guardia si ferma e fissa il punto.
 - **Periferia, presenza e sguardi** (CR-024, D-06): periferia di ±90° e 6 m che fa voltare la guardia; presenza percepita da ogni lato entro 2,5 m in piedi e 1 m in furtivo; sguardi spontanei imprevedibili (media 10 s, metà verso i nascondigli). Ogni reazione ha un preavviso di 0,6 s: la guardia si ferma, alza la lanterna, compare un `?` ocra, poi si volta di scatto.
@@ -31,6 +32,8 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Questo changelog.
 
 ### Modificato
+- **Struttura del progetto per moduli** (CR-032, M1.2, D-18): il codice è diviso in `shared/` (condiviso), `frontend/` (schermate), `levels/prologue/` e `dev/`, una cartella per namespace (`Actors`, `Senses`, `LevelKit`, `Levels.Prologue`, `Frontend`…). I percorsi delle schermate stanno in `Frontend.Routes`; il condiviso torna al menu con `SceneRouter.GoHome()`. Nessun cambiamento di gioco: partite di riferimento identiche.
+- **Pianificazione per milestone e task** al posto delle iterazioni (Piano §2, con quadro di avanzamento); i task di M1 si chiamano M1.1…M1.8.
 - Iterazione 1 chiusa dopo il playtest del 28 novembre 2026.
 - Il cono visivo della guardia arriva a 20 m (prima 14): da lontano un corpo illuminato fa salire il sospetto, non scatta subito l'allarme.
 - Una figura scura si nota tanto più quanto stacca dal buio e il doppio se si muove; ferma nell'ombra profonda quasi non si vede.

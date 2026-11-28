@@ -2,7 +2,7 @@
 
 Videogioco stealth fantasy-noir ambientato in una cittadina inglese medievale. Il protagonista è un ladro e assassino a pagamento che finisce invischiato in una catena di intrighi, fino allo scontro con un negromante. Il gioco ruota attorno a due cose: la luce in cui ci si nasconde e il rumore che si fa.
 
-Versione corrente: **0.0.1** (graybox del prologo) + iterazione 1 in verifica. Motore: Godot 4.7.2 .NET (C#), rendering Forward+.
+Versione corrente: **0.0.1** (graybox del prologo) + milestone M0 accettata, M1 «Fondamenta modulari» in corso. Motore: Godot 4.7.2 .NET (C#), rendering Forward+.
 
 ## Prerequisiti
 
@@ -18,7 +18,7 @@ Versione corrente: **0.0.1** (graybox del prologo) + iterazione 1 in verifica. M
 2. Compilare il C#: icona del martello in alto a destra.
 3. Premere **F5**.
 
-Per provare subito il livello senza passare da menu e video: aprire `thepalestitch_prologue.tscn` e premere **F6**.
+Per provare subito il livello senza passare da menu e video: aprire `levels/prologue/thepalestitch_prologue.tscn` e premere **F6**.
 
 Se il gioco resta fermo sulla prima schermata, il C# non è compilato: vedi [Technical Guide §27](docs/tech/TECHNICAL_GUIDE.md#27-diagnosi-dei-problemi).
 
@@ -55,7 +55,7 @@ Compila, esegue i test unitari e gli scenari di gioco senza finestra, e termina 
 | [Nota di ripresa](docs/HANDOFF.md) | Stato corrente e prossima azione, da leggere a inizio sessione |
 | [Registro degli strumenti](docs/tech/TOOLCHAIN.md) | Software usati dal progetto e regola per introdurne di nuovi (G11) |
 | [Roadmap](docs/ROADMAP.md) | Milestone, tracce parallele, guardrail di progetto e architettura |
-| [Piano dei task](docs/PLAN.md) | Iterazioni, ciclo di lavoro agentico, registro delle decisioni |
+| [Piano dei task](docs/PLAN.md) | Milestone e task con quadro di avanzamento, ciclo di lavoro agentico, registro delle decisioni |
 | [Backlog](docs/BACKLOG.md) | Difetti, change request e integrazioni nice to have, con priorità e stime |
 | [Changelog](CHANGELOG.md) | Storia delle versioni |
 | [Design: prologo, video, schermate](docs/design/01-prologo-video-schermate.md) | Premessa narrativa, flusso delle schermate, creazione del personaggio, prologo |

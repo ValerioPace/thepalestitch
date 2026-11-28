@@ -36,12 +36,12 @@ Avvio (Boot) ──► Video iniziale ──► Menu principale ──► Creazi
 
 | Schermata | Scena | Stato |
 |---|---|---|
-| Avvio | `scenes/boot/Boot.tscn` | Fatta: riga di avvertimento su nero, poi prosegue da sola |
-| Video iniziale | `scenes/intro/IntroCinematic.tscn` | Fatta in graybox: 5 inquadrature + titolo, saltabile |
-| Menu principale | `scenes/menu/MainMenu.tscn` | Fatta. "Riprendi" è presente ma disattivato (manca il salvataggio) |
-| Creazione personaggio | `scenes/character/CharacterCreation.tscn` | Fatta e funzionante, con anteprime segnaposto |
-| Prologo | `thepalestitch_prologue.tscn` | Graybox giocabile fino alla porta del mercante |
-| HUD e pausa | `scenes/ui/Hud.tscn` | Fatti |
+| Avvio | `frontend/boot/Boot.tscn` | Fatta: riga di avvertimento su nero, poi prosegue da sola |
+| Video iniziale | `frontend/intro/IntroCinematic.tscn` | Fatta in graybox: 5 inquadrature + titolo, saltabile |
+| Menu principale | `frontend/menu/MainMenu.tscn` | Fatta. "Riprendi" è presente ma disattivato (manca il salvataggio) |
+| Creazione personaggio | `frontend/character/CharacterCreation.tscn` | Fatta e funzionante, con anteprime segnaposto |
+| Prologo | `levels/prologue/thepalestitch_prologue.tscn` | Graybox giocabile fino alla porta del mercante |
+| HUD e pausa | `shared/ui/Hud.tscn` | Fatti |
 
 Ogni cambio scena passa da `SceneRouter` (dissolvenza al nero). Il personaggio scelto vive in `GameState`.
 
@@ -49,9 +49,9 @@ Ogni cambio scena passa da `SceneRouter` (dissolvenza al nero). Il personaggio s
 
 - Fondo quasi nero con nebbia lenta (shader), mai immagini luminose.
 - Tre colori soltanto: osso (`#d9d2c0`) per il testo, sangue rappreso (`#6e1414`) per la selezione, ottone spento per le righe "di sapore".
-- Carattere IM Fell English (licenza OFL, incluso in `ui/fonts`): un tondo, un corsivo, un maiuscoletto.
+- Carattere IM Fell English (licenza OFL, incluso in `shared/ui/fonts`): un tondo, un corsivo, un maiuscoletto.
 - Il motivo ricorrente è la **cucitura**: sotto il titolo, nei punti delle abilità (croci di filo), nella sequenza finale del video.
-- Tutto lo stile sta in un solo file: `ui/theme/pale_theme.tres`.
+- Tutto lo stile sta in un solo file: `shared/ui/theme/pale_theme.tres`.
 
 ---
 
@@ -300,18 +300,18 @@ Si cambiano da Progetto > Impostazioni > Mappa input.
 
 ```
 thepalestitch_project/
-  thepalestitch_prologue.tscn    livello del prologo
-  scenes/      boot, intro, menu, character, player, ai, ui
-  scripts/
-    core/      GameState, SceneRouter, InputActions
-    character/ CharacterCatalog (mestieri, vesti, volti), CharacterProfile (numeri derivati)
-    stealth/   LightSensor, NoiseBus, NoiseRingSpawner
-    player/    PlayerController, CameraRig, Mannequin
-    ai/        Watchman
-    world/     PrologueLevel, SurfaceZone, Interactable, TorchFlicker
-    intro/     Boot, IntroCinematic, IntroShot
-    ui/        MainMenu, CharacterCreation, Hud, PauseMenu, LightGem, PipBar, PortraitCard, StitchLine
-  ui/          theme, fonts, shaders
+  shared/        tutto ciò che serve a più scene
+    core/        GameState, SceneRouter, InputActions, PhysicsLayers, RunSeed
+    rules/       formule pure (senza Godot)
+    character/   CharacterCatalog (mestieri, vesti, volti), CharacterProfile (numeri derivati)
+    senses/      LightSensor, NoiseBus, NoiseRingSpawner
+    player/      PlayerController, CameraRig, Mannequin e le loro scene
+    actors/      Watchman e la sua scena
+    level_kit/   SurfaceZone, Interactable, TorchFlicker
+    ui/          Hud, PauseMenu, LightGem, PipBar, StitchLine; theme, fonts, shaders
+  frontend/      boot, intro, menu, character (schermate del guscio) e Routes
+  levels/prologue/  thepalestitch_prologue.tscn e PrologueLevel
+  dev/           pannello F3, banco di scenari, partite di riferimento
   localization/strings.csv       tutti i testi, colonne en e it
 ```
 
@@ -321,10 +321,10 @@ Dove si cambia cosa:
 
 | Voglio cambiare | File |
 |---|---|
-| Mestieri, vesti, tinte, volti, soprannomi | `scripts/character/CharacterCatalog.cs` |
-| Quanto pesano abilità e vesti | `scripts/character/CharacterProfile.cs` |
+| Mestieri, vesti, tinte, volti, soprannomi | `shared/character/CharacterCatalog.cs` |
+| Quanto pesano abilità e vesti | `shared/character/CharacterProfile.cs` |
 | Qualsiasi testo | `localization/strings.csv` |
-| Rumorosità delle superfici | `scripts/world/SurfaceZone.cs` |
+| Rumorosità delle superfici | `shared/level_kit/SurfaceZone.cs` |
 | Velocità e rumore delle andature | proprietà del nodo `Player` |
 | Sensi della guardia | proprietà del nodo `Watchman` |
 | Inquadrature del video | marcatori sotto `Shots` in `IntroCinematic.tscn` |

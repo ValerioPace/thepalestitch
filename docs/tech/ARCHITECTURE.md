@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Versione del documento | 1.3 |
-| Versione del software descritta | 0.0.1 + iterazioni 1 e 2 (prima parte, branch `feature/iterazione-2`) |
+| Versione del software descritta | 0.0.1 + M0 + M1 fino a M1.2 (branch `feature/iterazione-3`) |
 | Data | 28 novembre 2026 |
 | Documenti collegati | [Technical Guide](TECHNICAL_GUIDE.md) · [Backlog](../BACKLOG.md) · [Changelog](../../CHANGELOG.md) · [Design: prologo, video, schermate](../design/01-prologo-video-schermate.md) |
 
@@ -39,71 +39,92 @@ The Pale Stitch è un gioco stealth in 3D con camera isometrica e passaggi in pr
 | Rendering | Forward+, Direct3D 12 su Windows | `rendering_device/driver.windows="d3d12"` |
 | Risoluzione di riferimento | 1920×1080, finestra iniziale 1600×900 | Stretch `canvas_items`, aspect `expand` |
 | Localizzazione | CSV → file `.translation` | Inglese e italiano |
-| Font | IM Fell English (OFL) | 3 varianti in `ui/fonts` |
+| Font | IM Fell English (OFL) | 3 varianti in `shared/ui/fonts` |
 | Versionamento | git, branch `main` e `develop` | Remote `github.com/ValerioPace/thepalestitch` |
 
 ---
 
 ## 3. Vista d'insieme
 
-Il codice del gioco è diviso in nove namespace, uno per cartella sotto `scripts/`, più un decimo (`Dev`) per gli strumenti di sviluppo. Si possono leggere come strati, dal più generico al più specifico:
+Dal 28 novembre 2026 (M1.2, CR-032) il codice è diviso in **quattro moduli**, cartelle alla radice del progetto Godot, e ogni cartella è un namespace. Le regole di dipendenza tra moduli sono verificate a ogni `verify` dal test d'architettura (CR-029, §13.10).
+
+| Modulo | Cartella | Namespace | Che cosa contiene |
+|---|---|---|---|
+| **Condiviso** | `shared/` | `Core`, `Rules`, `Character`, `Senses`, `Player`, `Actors`, `LevelKit`, `UI` | Tutto ciò che serve a più scene. Non nomina alcuna schermata, livello o strumento di sviluppo |
+| **Front end** | `frontend/` | `Frontend` | Le schermate del guscio: avvio, video iniziale, menu, creazione del personaggio; `Routes` con i percorsi di schermate e livelli |
+| **Livelli** | `levels/<livello>/` | `Levels.<Livello>` | Una cartella per livello (oggi `levels/prologue`): scena e orchestrazione specifica |
+| **Sviluppo** | `dev/` | `Dev` | Pannello F3, banco di scenari, partite di riferimento, mappa di raggiungibilità |
 
 ```mermaid
 flowchart TB
-    subgraph Presentazione
-        UI["UI<br/>Hud, MainMenu, CharacterCreation,<br/>PauseMenu, controlli disegnati"]
-        Intro["Intro<br/>Boot, IntroCinematic, IntroShot"]
+    subgraph Frontend["frontend/"]
+        FE["Frontend<br/>Boot, IntroCinematic, IntroShot, MainMenu,<br/>CharacterCreation, PortraitCard, Routes"]
     end
-    subgraph Gioco
-        World["World<br/>PrologueLevel, SurfaceZone,<br/>Interactable, TorchFlicker"]
+    subgraph Levels["levels/"]
+        Prologue["Levels.Prologue<br/>PrologueLevel + scena del prologo"]
+    end
+    subgraph Shared["shared/"]
+        UI["UI<br/>Hud, PauseMenu, LightGem, PipBar,<br/>StitchLine, tema, font, shader"]
+        Actors["Actors<br/>Watchman"]
+        LevelKit["LevelKit<br/>SurfaceZone, Interactable, TorchFlicker"]
         Player["Player<br/>PlayerController, CameraRig, Mannequin"]
-        AI["AI<br/>Watchman"]
-    end
-    subgraph Sistemi
-        Stealth["Stealth<br/>LightSensor, NoiseBus, NoiseRingSpawner"]
-    end
-    subgraph Dominio
+        Senses["Senses<br/>LightSensor, NoiseBus, NoiseRingSpawner"]
         Character["Character<br/>CharacterCatalog, CharacterProfile"]
-        Rules["Rules (puro, senza Godot)<br/>StealthRules, CharacterRules,<br/>PerceptionRules"]
-    end
-    subgraph Infrastruttura
         Core["Core (autoload)<br/>GameState, SceneRouter, InputActions,<br/>PhysicsLayers, RunSeed"]
+        Rules["Rules (puro, senza Godot)<br/>StealthRules, CharacterRules, PerceptionRules"]
     end
+    Dev["dev/ · Dev (solo sviluppo)<br/>DebugOverlay, ScenarioRunner, Scenarios,<br/>PerceptionScenarios, PlayabilityBench, GoldenRuns"]
 
-    UI --> Core & Character & Player & AI & World
-    Intro --> Core & UI
-    World --> Core & Player & AI & Stealth & UI
-    Player --> Core & Character & Stealth & World
-    AI --> Player & Stealth
-    Core --> Character
+    FE --> UI & Player & Character & Core
+    Prologue --> UI & Actors & LevelKit & Player & Senses & Core
+    UI --> Actors & LevelKit & Player & Senses & Core
+    Actors --> Player & Senses & Core & Rules
+    LevelKit --> Player & Core
+    Player --> LevelKit & Senses & Character & Core & Rules
+    Senses --> Core & Rules
     Character --> Rules
-    Stealth --> Rules
-    AI --> Rules
-    Dev["Dev (solo debug)<br/>DebugOverlay, ScenarioRunner,<br/>Scenarios, ReachabilityMap"] -.-> World & Player & AI & UI & Stealth
+    Core --> Character
+    Dev -.-> FE & Prologue & Shared
 ```
+
+### Regole di dipendenza tra moduli
+
+Verificate da `tests/ThePaleStitch.Tests/Tests/ArchitectureTests.cs`:
+
+| Regola | Perché |
+|---|---|
+| Ogni script sta in `shared/`, `frontend/`, `levels/` o `dev/` e dichiara il namespace della sua cartella | La cartella dice a che cosa serve un file; il namespace lo conferma nel codice |
+| `shared/rules` non usa Godot | Le formule si provano con test unitari senza motore (§12) |
+| `shared/` non nomina `Frontend`, `Levels`, `Dev` né percorsi `res://frontend/`, `res://levels/`, `res://dev/` | Il condiviso si riusa in ogni scena (G5) |
+| Scene e risorse di `shared/` puntano solo a file di `shared/` | Una scena condivisa (guardia, giocatore, HUD) si istanzia ovunque |
+| Un livello usa il condiviso, mai il front end, gli strumenti di sviluppo o un altro livello | I livelli sono indipendenti tra loro |
+| Il front end non dipende dagli strumenti di sviluppo | Il gioco esportato non porta con sé il banco |
+
+**Come il condiviso esce da un livello senza conoscere il menu.** `SceneRouter` ha `HomeScene`, impostata dal front end all'avvio (`Boot` → `Routes.MainMenu`), e i metodi `GoHome()` e `Restart()`. La pausa e la fine del prologo usano questi, non un percorso. Un livello lanciato da solo (F6) torna alla scena principale del progetto.
 
 ### Dipendenze effettive tra namespace
 
-Ricavate dalle direttive `using` e dai tipi usati nel codice:
+Ricavate dalle direttive `using` (28 novembre 2026):
 
-| Namespace | Dipende da | Usato da |
-|---|---|---|
-| `Core` | `Character` | tutti tranne `Stealth` e `Character` |
-| `Character` | — (solo Godot) | `Core`, `Player`, `UI` |
-| `Stealth` | — (solo Godot) | `Player`, `AI`, `World` |
-| `Player` | `Core`, `Character`, `Stealth`, `World` | `AI`, `World`, `UI` |
-| `AI` | `Player`, `Stealth` | `World`, `UI` |
-| `World` | `Core`, `Player`, `AI`, `Stealth`, `UI` | `Player` |
-| `UI` | `Core`, `Character`, `Player`, `AI`, `World` | `Intro`, `World` |
-| `Intro` | `Core`, `UI` | — |
-| `Rules` | — (solo .NET, nessun tipo Godot) | `Character`, `Stealth`, `Player`, `AI`, test unitari |
-| `Dev` | tutti | — (si attiva solo nelle build di debug) |
+| Namespace | Dipende da |
+|---|---|
+| `Rules` | — (solo .NET) |
+| `Character` | `Rules` |
+| `Core` | `Character` |
+| `Senses` | `Core`, `Rules` |
+| `Player` | `Core`, `Character`, `Senses`, `LevelKit`, `Rules` |
+| `LevelKit` | `Core`, `Player` |
+| `Actors` | `Core`, `Player`, `Senses`, `Rules` |
+| `UI` | `Core`, `Player`, `Actors`, `Senses`, `LevelKit` |
+| `Frontend` | `Core`, `Character`, `Player`, `UI` |
+| `Levels.Prologue` | `Core`, `Player`, `Actors`, `Senses`, `LevelKit`, `UI` |
+| `Dev` | tutti |
 
-**Punti di forza.** `Stealth` e `Character` non dipendono da nulla del gioco. Le formule del gameplay stanno in `Rules`, che non dipende nemmeno da Godot: i test unitari ne compilano i sorgenti direttamente, senza caricare il motore. `Core` è piccolo e stabile; `PhysicsLayers` (in `Core`) è anch'esso puro.
+**Punti di forza.** `Senses` e `Character` dipendono solo da `Core` e `Rules`. Le formule del gameplay stanno in `Rules`, che non dipende nemmeno da Godot: i test unitari ne compilano i sorgenti direttamente, senza caricare il motore. `Core` è piccolo e stabile; `PhysicsLayers` (in `Core`) è anch'esso puro.
 
 **Punti deboli** (dettagli e proposte nel [Backlog](../BACKLOG.md)):
 
-1. **Ciclo `Player` ↔ `World`.** `PlayerController` conosce `SurfaceZone` e `Interactable`; `SurfaceZone` conosce `PlayerController`. Oggi è innocuo, ma rende impossibile spostare uno dei due in un assembly separato. → CR-010.
+1. **Ciclo `Player` ↔ `LevelKit`.** `PlayerController` conosce `SurfaceZone` e `Interactable`; `SurfaceZone` conosce `PlayerController`. Oggi è innocuo, ma rende impossibile spostare uno dei due in un assembly separato. → CR-010.
 2. **L'HUD interroga tutti.** `Hud` legge ogni frame lo stato del giocatore e di ogni guardia (polling). Funziona con una guardia; con molte, e con più tipi di nemico, l'HUD diventa il punto in cui tutto si accoppia. → CR-010.
 3. **`PrologueLevel` è un orchestratore specifico.** Contiene la logica di tutorial, campana, serratura, allarme e fine livello. Ogni nuovo livello oggi richiederebbe una nuova classe simile. → CR-014.
 
@@ -128,26 +149,26 @@ thepalestitch/                         radice del repository git
 └── thepalestitch_project/             il progetto Godot (res://)
     ├── project.godot                  configurazione del motore
     ├── The Pale Stitch.csproj / .sln  progetto C#
-    ├── thepalestitch_prologue.tscn    livello del prologo
     ├── icon.svg
-    ├── dev/ScenarioRunner.tscn        banco di scenari (solo sviluppo)
-    ├── scenes/                        scene (.tscn), una cartella per area
-    │   ├── ai/Watchman.tscn
-    │   ├── boot/Boot.tscn
-    │   ├── character/CharacterCreation.tscn
-    │   ├── intro/IntroCinematic.tscn
-    │   ├── menu/MainMenu.tscn
-    │   ├── player/Player.tscn, Mannequin.tscn
-    │   └── ui/Hud.tscn
-    ├── scripts/                       codice C#, una cartella = un namespace
-    │   ├── ai/  character/  core/  intro/  player/  stealth/  ui/  world/
+    ├── shared/                        condiviso tra le scene (§3)
+    │   ├── actors/                    Watchman.cs, Watchman.tscn
+    │   ├── character/                 catalogo e profilo del personaggio
+    │   ├── core/                      autoload e infrastruttura
+    │   ├── level_kit/                 SurfaceZone, Interactable, TorchFlicker
+    │   ├── player/                    PlayerController, CameraRig, Mannequin + scene
     │   ├── rules/                     formule pure, senza Godot, coperte da test
-    │   └── dev/                       pannello F3, banco di scenari, mappa di raggiungibilità
+    │   ├── senses/                    LightSensor, NoiseBus, NoiseRingSpawner
+    │   └── ui/                        Hud.tscn, pausa, controlli disegnati,
+    │       ├── fonts/                 IM Fell English + licenza OFL
+    │       ├── shaders/               fog_backdrop, first_person_vignette
+    │       └── theme/pale_theme.tres  stile di tutta l'interfaccia
+    ├── frontend/                      schermate del guscio + Routes.cs
+    │   ├── boot/  intro/  menu/  character/
+    ├── levels/
+    │   └── prologue/                  levels/prologue/thepalestitch_prologue.tscn, PrologueLevel.cs
+    ├── dev/                           ScenarioRunner.tscn, pannello F3, scenari,
+    │   └── golden/<piattaforma>/      partite di riferimento
     ├── localization/strings.csv       tutti i testi (+ .translation generati)
-    ├── ui/
-    │   ├── fonts/                     IM Fell English + licenza OFL
-    │   ├── shaders/                   fog_backdrop, first_person_vignette
-    │   └── theme/pale_theme.tres      stile di tutta l'interfaccia
     └── .godot/                        cache dell'editor e build C# (NON versionata)
 ```
 
@@ -155,7 +176,8 @@ thepalestitch/                         radice del repository git
 
 | Convenzione | Regola |
 |---|---|
-| Namespace | `ThePaleStitch.<Cartella>`, con la cartella in PascalCase (`scripts/ai` → `ThePaleStitch.AI`) |
+| Namespace | `ThePaleStitch.<Cartella>`, con la cartella in PascalCase (`shared/level_kit` → `ThePaleStitch.LevelKit`; `levels/prologue` → `ThePaleStitch.Levels.Prologue`); tutto `frontend/` è `ThePaleStitch.Frontend`. Verificato dal test d'architettura |
+| Scena e script insieme | La scena (`.tscn`) sta nella stessa cartella del suo script |
 | Una classe per file | Il file si chiama come la classe principale (`Watchman.cs` → `Watchman`) |
 | Classi Godot | Sempre `partial` (richiesto dai generatori di codice di Godot) |
 | File `.uid` | Generati da Godot accanto a ogni script e shader: identificano la risorsa anche se viene spostata. **Vanno versionati** |
@@ -172,7 +194,7 @@ thepalestitch/                         radice del repository git
 
 ### 5.1 Avvio
 
-All'avvio Godot legge `project.godot` e, prima di qualsiasi scena, crea i tre **autoload** sotto la radice dell'albero (`/root`). Poi carica la scena principale `scenes/boot/Boot.tscn`.
+All'avvio Godot legge `project.godot` e, prima di qualsiasi scena, crea i tre **autoload** sotto la radice dell'albero (`/root`). Poi carica la scena principale `frontend/boot/Boot.tscn`.
 
 ```
 /root
@@ -202,7 +224,7 @@ stateDiagram-v2
     Prologue --> MainMenu: Pausa → Abbandona la notte
 ```
 
-Ogni freccia passa da `SceneRouter.GoTo(path)`. I percorsi sono costanti in `SceneRouter` (`Intro`, `MainMenu`, `CharacterCreation`, `Prologue`).
+Ogni freccia passa da `SceneRouter.GoTo(path)`. I percorsi sono costanti in `Frontend.Routes` (`Boot`, `Intro`, `MainMenu`, `CharacterCreation`, `Prologue`); il codice condiviso usa `SceneRouter.GoHome()` e `Restart()` (§3).
 
 ### 5.3 Sequenza di un cambio scena
 
@@ -328,7 +350,7 @@ Scelte di progetto:
 - Tutto il bilanciamento che dipende dal personaggio passa da tre proprietà di `CharacterProfile`, che delegano a `Rules/CharacterRules`. → Guida §17.
 - La tinta di un costume si chiama `DyeDef` (prima `VariantDef`, rinominata con FIX-012 perché `Variant` è anche un tipo del motore).
 
-### 6.3 Stealth — sistemi di furtività
+### 6.3 Senses — sistemi di furtività (`shared/senses`, ex `Stealth`)
 
 | Classe | Tipo | Responsabilità |
 |---|---|---|
@@ -350,7 +372,7 @@ Scelte di progetto:
 
 Stato esposto da `PlayerController` e letto da altri: `Visibility`, `NoiseLevel`, `LastNoiseRadius`, `CurrentStance` (furtivo, al passo, di corsa, immobile), `SneakToggled`, `CurrentSurface`, `Focus`, `InputLocked`, `Profile`, `Sensor`, `Head`, `FirstPersonCamera`, `Visual`. `InputLocked` è scritto da `CameraRig` e `PrologueLevel` per congelare il personaggio. → Guida §18–19.
 
-### 6.5 AI — le guardie
+### 6.5 Actors — le guardie (`shared/actors`, ex `AI`)
 
 | Classe | Tipo | Responsabilità |
 |---|---|---|
@@ -358,7 +380,7 @@ Stato esposto da `PlayerController` e letto da altri: `Visibility`, `NoiseLevel`
 
 Espone `Suspicion` (0–1), `Current` (stato), `Look` e `LookPoint` (sguardo), `LastVerdict`, `PartZones`, `SearchPoints`, `Glances`, il metodo `PostAt` (sentinella) e l'evento C# `RaisedAlarm`. → Guida §22.
 
-### 6.6 World — il livello e i suoi oggetti
+### 6.6 LevelKit e Levels.Prologue — il livello e i suoi oggetti (ex `World`)
 
 | Classe | Tipo | Responsabilità |
 |---|---|---|
@@ -369,15 +391,15 @@ Espone `Suspicion` (0–1), `Current` (stato), `Look` e `LookPoint` (sguardo), `
 
 → Guida §23.
 
-### 6.7 UI e Intro — presentazione
+### 6.7 UI e Frontend — presentazione (`shared/ui`, `frontend/`)
 
 | Classe | Scena | Responsabilità |
 |---|---|---|
-| `Boot` | `boot/Boot.tscn` | Avvertimento iniziale, poi video o menu |
-| `IntroCinematic`, `IntroShot` | `intro/IntroCinematic.tscn` | Film iniziale: inquadrature, sottotitoli, titolo |
-| `MainMenu` | `menu/MainMenu.tscn` | Menu principale, cambio lingua |
-| `CharacterCreation` | `character/CharacterCreation.tscn` | Creazione personaggio in tre passi, costruita dinamicamente dal catalogo |
-| `Hud` | `ui/Hud.tscn` | Schermata di gioco: occhio, rumore, obiettivo, suggerimenti, allerta, prompt, banner |
+| `Boot` | `frontend/boot/Boot.tscn` | Avvertimento iniziale, poi video o menu |
+| `IntroCinematic`, `IntroShot` | `frontend/intro/IntroCinematic.tscn` | Film iniziale: inquadrature, sottotitoli, titolo |
+| `MainMenu` | `frontend/menu/MainMenu.tscn` | Menu principale, cambio lingua |
+| `CharacterCreation` | `frontend/character/CharacterCreation.tscn` | Creazione personaggio in tre passi, costruita dinamicamente dal catalogo |
+| `Hud` | `shared/ui/Hud.tscn` | Schermata di gioco: occhio, rumore, obiettivo, suggerimenti, allerta, prompt, banner |
 | `PauseMenu` | dentro `Hud.tscn` | Pausa del gioco |
 | `LightGem`, `PipBar`, `StitchLine`, `PortraitCard` | — | Controlli disegnati via codice con `_Draw()` |
 
@@ -414,7 +436,7 @@ Watchman (CharacterBody3D, Watchman)         layer 3 "guards", mask 3 "world" + 
 └── Mark (Label3D)                           "?" o "!" sopra la testa
 ```
 
-### 7.3 `thepalestitch_prologue.tscn`
+### 7.3 `levels/prologue/thepalestitch_prologue.tscn`
 
 ```
 Prologue (Node3D, PrologueLevel)
@@ -571,7 +593,7 @@ sequenceDiagram
 
 | Sezione | Chiave | Valore | Perché |
 |---|---|---|---|
-| application | `run/main_scene` | `res://scenes/boot/Boot.tscn` | Prima scena |
+| application | `run/main_scene` | `res://frontend/boot/Boot.tscn` | Prima scena |
 | application | `config/version` | `0.0.1` | Mostrata nel menu |
 | autoload | `GameState`, `SceneRouter`, `DebugOverlay` | script C# con `*` | `*` = crea il nodo e lo rende globale |
 | display | viewport 1920×1080, finestra 1600×900 | | Risoluzione di progetto e finestra di sviluppo |
@@ -591,7 +613,7 @@ L'editor riscrive `project.godot` quando salva: cambiano formattazione e ordine,
 
 ```mermaid
 flowchart LR
-    A["scripts/**/*.cs"] --> B["dotnet build<br/>(The Pale Stitch.csproj)"]
+    A["shared, frontend, levels, dev<br/>**/*.cs"] --> B["dotnet build<br/>(The Pale Stitch.csproj)"]
     S["Godot.NET.Sdk 4.7.2<br/>da NuGet"] --> B
     G["Godot.SourceGenerators"] --> B
     B --> C[".godot/mono/temp/bin/Debug/<br/>The Pale Stitch.dll"]
@@ -643,7 +665,7 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 | ADR-016 | Casualità delle guardie da un seme per tentativo (`RunSeed`), un generatore per attore | Sguardi imprevedibili per il giocatore ma ripetibili per i test e per riprodurre un caso segnalato (D-10) | Ogni nuova fonte di casualità di gioco deve passare da `RunSeed.For`, mai da `GD.Randf` |
 | ADR-017 | Banco di giocabilità con un giocatore automatico che usa l'input vero | La difficoltà si misura (D-09) invece di giudicarla a sensazione | Il percorso di riferimento è una strategia scritta: va aggiornato quando cambia il livello |
 | ADR-018 (proposta) | Attori a componenti, cervello con metodo modello e stati polimorfici, archetipi come risorse (§13) | Varianti e nuovi nemici senza copiare l'intelligenza; numeri nell'editor | Rifacimento di `Watchman` protetto dalle partite di riferimento; decisioni D-16, D-17 |
-| ADR-019 (proposta) | Separazione `shared/` e `levels/` verificata da test | Riuso tra scene; il prologo non contamina il condiviso | Spostamento dei file e test d'architettura (CR-029, CR-032); decisione D-18 |
+| ADR-019 | Separazione `shared/`, `frontend/`, `levels/`, `dev/` verificata da test | Riuso tra scene; il prologo non contamina il condiviso | Fatta in M1.2 (CR-029, CR-032); decisione D-18 |
 
 ---
 
@@ -651,9 +673,9 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 
 | Attributo | Stato | Riferimenti |
 |---|---|---|
-| Correttezza | Iterazione 1: 12 difetti corretti, compreso FIX-014 trovato dal banco di scenari. Iterazione 2: FIX-015 (navigazione) trovato e corretto; restano FIX-007 e FIX-013 | [Backlog](../BACKLOG.md) |
+| Correttezza | M0, iterazione 1: 12 difetti corretti, compreso FIX-014 trovato dal banco di scenari. Iterazione 2: FIX-015 (navigazione) trovato e corretto; restano FIX-007 e FIX-013 | [Backlog](../BACKLOG.md) |
 | Testabilità | 75 test unitari; 77 controlli in 23 scenari, compreso il banco di giocabilità; un comando di verifica unico (circa 30 s) | CR-011, CR-027, Guida §29 |
-| Manutenibilità | Codice documentato; formule e layer centralizzati; resta il ciclo Player↔World | CR-010 |
+| Manutenibilità | Codice documentato; formule e layer centralizzati; resta il ciclo Player↔LevelKit | CR-010 |
 | Prestazioni | Nessun problema con un livello piccolo. Punti da sorvegliare: 7 punti × luci nel sensore, fino a 9 raycast per guardia per tick, percorso della guardia ricalcolato a ogni tick, navmesh all'avvio | FIX-013, CR-016, CR-017 |
 | Fluidità visiva | Interpolazione fisica attiva, misurata dallo scenario `motion_is_smooth_at_144hz` | FIX-002 |
 | Portabilità | Windows verificato; Linux verificato in fase di sviluppo; Web non supportato da Godot .NET | — |
@@ -864,23 +886,24 @@ thepalestitch_project/
 │   ├── senses/                  LightSensor, NoiseBus, IPerceivable
 │   ├── level_kit/               PatrolRoute, SearchPointSet, trigger, …
 │   ├── player/                  PlayerController, CameraRig
-│   ├── ui/                      HUD, menu, temi, shader
+│   ├── rules/                   regole pure (compilate anche dai test)
+│   ├── ui/                      HUD, pausa, temi, shader
 │   └── core/                    GameState, SceneRouter, RunSeed, GameEvents
 ├── levels/
 │   └── prologue/                scena, PrologueLevel, marcatori, sceneggiatura
-├── scripts/rules/               regole pure (compilate anche dai test)
+├── frontend/                    schermate del guscio, Routes
 ├── dev/                         banco, scenari, pannello F3
 └── localization/
 ```
 
-Lo spostamento si fa con l'editor di Godot (che aggiorna i riferimenti) o mantenendo i file `.uid`, così le scene non si rompono.
+**Stato (28 novembre 2026, M1.2).** Le cartelle `shared/`, `frontend/`, `levels/prologue/` e `dev/` esistono e sono verificate. Mancano `shared/actors/archetypes/` (M1.4) e `shared/actors/bodies/` (M3); `GameEvents` arriva con M1.5. Lo spostamento è stato fatto con `git mv`, conservando i file `.uid`, così le scene non si sono rotte.
 
 ### 13.10 Come si verifica
 
 | Livello | Strumento |
 |---|---|
 | Regole pure | Test unitari (`tests/`), compresi `AwarenessRules` e i profili predefiniti |
-| Dipendenze | Test d'architettura: scansione delle direttive `using` e dei percorsi `res://` per cartella (CR-029) |
+| Dipendenze | Test d'architettura (`ArchitectureTests`, 7 regole, §3): scansione dei namespace, delle direttive `using` e dei percorsi `res://` per cartella (CR-029) |
 | Comportamento | Scenari esistenti, invariati, più scenari per stato (`SearchState` da solo) |
 | Gameplay | Banco di giocabilità (D-09) e **partite di riferimento** seme per seme (CR-028) |
 | Prestazioni | Scenario di carico con N attori e budget (CR-035) |

@@ -7,17 +7,18 @@ Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di o
 | | |
 |---|---|
 | Repository | `X:\Projects\thepalestitch` (sul device dell'utente; remote `github.com/ValerioPace/thepalestitch`) |
-| Integrazione | Il committente ha integrato l'iterazione 1 in `feature/prologue` (fast-forward). Lì sta anche il commit delle decisioni D-06…D-10 |
-| Branch di lavoro | `feature/iterazione-2`, creato da `feature/prologue` il 28 novembre 2026; **non pushato** |
-| Iterazione 1 | Integrata e **chiusa** il 28 novembre 2026 |
-| Iterazione 2 | **Prima parte accettata nel playtest** del 28 novembre 2026 (CR-023, CR-024, perlustrazione, banco CR-027, FIX-015, lanterna); le voci restano *In verifica* fino a fine iterazione |
-| Verifica | `tools\verify.ps1` / `tools/verify.sh`: VERIFY GREEN, 75 test, 77 controlli in 23 scenari, circa 30 s |
-| D-09 | Rispettata: percorso di riferimento (sequenza del committente) al **94 %** su 50 semi; D-15 chiusa senza ritocchi |
+| Pianificazione | **Per milestone e task**, non più per iterazioni (scelta del committente, 28 novembre 2026). Quadro di avanzamento nel [Piano §2.1](PLAN.md#21-quadro-di-avanzamento): aggiornarlo nello stesso commit di ogni task |
+| Integrazione | Il committente ha integrato M0 (iterazioni 1 e 2) in `feature/prologue` |
+| Branch di lavoro | `feature/iterazione-3` (nome storico; è il branch di **M1**), pushato su GitHub. Commit e push si fanno dal clone nel container (il push dal device dà 403) |
+| M0 · Furtività credibile | Accettata nel playtest del 28 novembre 2026; le voci dell'iterazione 2 restano *In verifica* fino alla chiusura di M1 |
+| M1 · Fondamenta modulari | **In corso**: M1.1 e M1.2 consegnati (*In verifica*), prossimo M1.3 |
+| Verifica | `tools\verify.ps1` / `tools/verify.sh`: VERIFY GREEN, 82 test (7 d'architettura), 81 controlli negli scenari, partite di riferimento identiche |
+| D-09 | Rispettata: percorso di riferimento (sequenza del committente) al **92 %** su 50 semi; D-15 chiusa senza ritocchi |
 
 ## Prossima azione
 
-1. Leggere la [Roadmap](ROADMAP.md): principio guida, guardrail G1–G11, milestone, organizzazione per specialità. Decisioni D-16…D-19 e D-21 prese; **D-20 aperta** (chi produce gli asset). Chiedere se creare gli agenti specializzati (Roadmap §6).
-2. Iterazione 3 «Fondamenta modulari» secondo [PLAN.md](PLAN.md), **nell'ordine**: T-3.1 partite di riferimento (**fatto**, in verifica) → T-3.2 test d'architettura e cartelle → T-3.3…T-3.5 rifacimenti puri (partite identiche seme per seme) → T-3.6 allerta CR-025 e ronda estesa (cambio di gameplay: banco a 50 semi e playtest) → T-3.7 due guardie e variante solo-dati → T-3.8 kit di livello e FIX-007. Lanciare sempre il banco completo: `--scenario=playability_reference --runs=50`.
+1. Leggere la [Roadmap](ROADMAP.md): principio guida, guardrail G1–G11, milestone, organizzazione per specialità. Decisioni D-16…D-19 e D-21 prese; **D-20 aperta** (chi produce gli asset). Gli agenti specializzati e i subagenti paralleli si creano **dopo la chiusura di M1** (Roadmap §6).
+2. M1 «Fondamenta modulari» secondo [PLAN.md](PLAN.md), **nell'ordine**: M1.1 partite di riferimento (*In verifica*) → M1.2 test d'architettura e cartelle (*In verifica*) → **M1.3** attore a componenti → M1.4 archetipi → M1.5 contratti ed eventi (M1.3…M1.5 rifacimenti puri: partite identiche seme per seme; dopo M1.5 consegna per playtest) → M1.6 allerta CR-025 e ronda estesa (cambio di gameplay: `--update-golden`, banco a 50 semi, playtest) → M1.7 due guardie e variante solo-dati → M1.8 kit di livello e FIX-007. Banco completo: `--scenario=playability_reference --runs=50`.
 3. Il prossimo playtest del committente decide se le soglie di percezione (in `Rules/PerceptionRules` e nell'Inspector della guardia) vanno ritoccate.
 
 ## Regole di lavoro concordate
