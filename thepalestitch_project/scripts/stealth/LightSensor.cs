@@ -3,8 +3,22 @@ using ThePaleStitch.Core;
 
 namespace ThePaleStitch.Stealth;
 
+/// <summary>A body whose light is measured point by point (CR-023).</summary>
+public interface IBodyPoints
+{
+    int BodyPointCount { get; }
+
+    /// <summary>World position of point <paramref name="index"/>, following posture and facing.</summary>
+    Vector3 BodyPointWorld(int index);
+}
+
 /// <summary>
 /// Measures how lit its parent is, from 0 (pitch dark) to 1 (standing in a torch).
+///
+/// If the parent is an <see cref="IBodyPoints"/> (the player), the light is
+/// measured on each of its body points, which the guards read one by one
+/// (<see cref="PointLight"/>); otherwise on <see cref="SampleHeights"/>.
+/// <see cref="Exposure"/> is the mean of the points.
 ///
 /// Every Light3D in the group "stealth_light" counts. A light contributes only
 /// if nothing on the world layer stands between it and the sample points, so
@@ -25,21 +39,29 @@ public partial class LightSensor : Node3D
     [Export] public float LocalLightWeight = 0.5f;
     /// <summary>Weight of directional lights (the moon).</summary>
     [Export] public float SkyLightWeight = 0.5f;
-    /// <summary>Heights above the parent's origin that are tested: shins, chest, head.</summary>
+    /// <summary>Heights tested when the parent has no body points: shins, chest, head.</summary>
     [Export] public float[] SampleHeights = { 0.3f, 1.0f, 1.6f };
     /// <summary>Physics frames between two measurements.</summary>
     [Export] public int UpdateEvery = 3;
     [Export] public float Smoothing = 6f;
 
-    /// <summary>Smoothed exposure, 0..1.</summary>
+    /// <summary>Smoothed exposure, 0..1: the mean over the points.</summary>
     public float Exposure { get; private set; }
+
+    /// <summary>Number of measured points.</summary>
+    public int PointCount => _light.Length;
+
+    /// <summary>Smoothed light on point <paramref name="index"/>, 0..1.</summary>
+    public float PointLight(int index) => _light[index];
 
     /// <summary>When true, the rays of each measurement are kept in <see cref="Rays"/> (debug overlay).</summary>
     public bool RecordRays { get; set; }
 
     public System.Collections.Generic.List<LightRay> Rays { get; } = new();
 
-    private float _target;
+    private float[] _light = System.Array.Empty<float>();
+    private float[] _target = System.Array.Empty<float>();
+    private IBodyPoints _body;
     private int _frame;
     private readonly Godot.Collections.Array<Rid> _exclude = new();
 
@@ -47,37 +69,45 @@ public partial class LightSensor : Node3D
     {
         if (GetParent() is CollisionObject3D body)
             _exclude.Add(body.GetRid());
+        _body = GetParent() as IBodyPoints;
+        int count = _body?.BodyPointCount ?? SampleHeights.Length;
+        _light = new float[count];
+        _target = new float[count];
     }
 
     public override void _PhysicsProcess(double delta)
     {
         if (++_frame % Mathf.Max(1, UpdateEvery) == 0)
-            _target = Measure();
-        Exposure = Mathf.Lerp(Exposure, _target, 1f - Mathf.Exp(-Smoothing * (float)delta));
+            Measure();
+
+        float k = 1f - Mathf.Exp(-Smoothing * (float)delta);
+        float total = 0f;
+        for (int i = 0; i < _light.Length; i++)
+        {
+            _light[i] = Mathf.Lerp(_light[i], _target[i], k);
+            total += _light[i];
+        }
+        Exposure = _light.Length > 0 ? total / _light.Length : 0f;
     }
 
-    private float Measure()
+    private void Measure()
     {
         var space = GetWorld3D().DirectSpaceState;
         Vector3 origin = GetParent<Node3D>().GlobalPosition;
-        float total = 0f;
         if (RecordRays) Rays.Clear();
 
-        foreach (float height in SampleHeights)
+        var lights = GetTree().GetNodesInGroup(LightGroup);
+        for (int i = 0; i < _target.Length; i++)
         {
-            Vector3 point = origin + Vector3.Up * height;
+            Vector3 point = _body != null ? _body.BodyPointWorld(i) : origin + Vector3.Up * SampleHeights[i];
             float sum = AmbientFloor;
-
-            foreach (Node node in GetTree().GetNodesInGroup(LightGroup))
+            foreach (Node node in lights)
             {
                 if (node is not Light3D light || !light.IsVisibleInTree()) continue;
                 sum += Contribution(space, light, point);
             }
-
-            total += Mathf.Clamp(sum, 0f, 1f);
+            _target[i] = Mathf.Clamp(sum, 0f, 1f);
         }
-
-        return total / SampleHeights.Length;
     }
 
     private float Contribution(PhysicsDirectSpaceState3D space, Light3D light, Vector3 point)
@@ -126,9 +156,13 @@ public partial class LightSensor : Node3D
         return t * t;
     }
 
+    private PhysicsRayQueryParameters3D _ray;
+
     private bool Blocked(PhysicsDirectSpaceState3D space, Vector3 from, Vector3 to)
     {
-        var query = PhysicsRayQueryParameters3D.Create(from, to, PhysicsLayers.OccluderMask, _exclude);
-        return space.IntersectRay(query).Count > 0;
+        _ray ??= PhysicsRayQueryParameters3D.Create(from, to, PhysicsLayers.OccluderMask, _exclude);
+        _ray.From = from;
+        _ray.To = to;
+        return space.IntersectRay(_ray).Count > 0;
     }
 }

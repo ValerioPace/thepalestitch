@@ -14,7 +14,7 @@ namespace ThePaleStitch.Dev;
 /// sets up a situation in a real scene, lets simulated time pass and checks
 /// what the game did. Names refer to backlog items where they guard a fix.
 /// </summary>
-public static class Scenarios
+public static partial class Scenarios
 {
     public sealed record Entry(string Name, string Covers, Func<ScenarioContext, Task> Run);
 
@@ -31,6 +31,18 @@ public static class Scenarios
         new("debug_overlay_toggles", "CR-020", DebugOverlayToggles),
         new("scene_requests_are_not_lost", "FIX-008", SceneRequestsAreNotLost),
         new("motion_is_smooth_at_144hz", "FIX-002", MotionIsSmooth),
+        new("standing_beside_guard_is_caught", "CR-024 (playtest)", StandingBesideGuardIsCaught),
+        new("standing_behind_crate_is_caught", "CR-024 (playtest)", StandingBehindCrateIsCaught),
+        new("crouched_behind_crate_survives", "CR-024", CrouchedBehindCrateSurvives),
+        new("lit_torso_in_cone_is_instant_alarm", "CR-023, D-05", LitTorsoIsInstantAlarm),
+        new("lit_shoulder_is_strong_suspicion", "CR-023, D-05", LitShoulderIsStrongSuspicion),
+        new("far_glimpse_lengthens_the_round", "CR-024, CR-026", FarGlimpseLengthensTheRound),
+        new("glances_are_warned_and_seeded", "CR-024, D-06, D-10", GlancesAreWarnedAndSeeded),
+        new("search_points_are_reachable", "D-08", SearchPointsAreReachable),
+        new("playability_reference", "CR-027, D-09", PlayabilityReference),
+        new("playability_careless_standing", "CR-027, D-09", PlayabilityStandingNearGuard),
+        new("playability_careless_walking", "CR-027, D-09", PlayabilityWalkingStraight),
+        new("playability_careless_torch", "CR-027, D-09", PlayabilityDawdlingInLight),
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).

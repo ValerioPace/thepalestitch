@@ -34,8 +34,12 @@ public sealed class ScenarioContext
     public Watchman Guard => Tree.GetFirstNodeInGroup(Watchman.Group) as Watchman;
     public Hud Hud => Scene?.GetNodeOrNull<Hud>("Hud");
 
-    public async Task Load(string path)
+    /// <summary>Seed every attempt uses unless a scenario sets another (D-10: reproducible runs).</summary>
+    public const int DefaultSeed = 20261128;
+
+    public async Task Load(string path, int seed = DefaultSeed)
     {
+        Core.RunSeed.Forced = seed;
         Input.ActionRelease("sneak");
         foreach (StringName action in InputMap.GetActions()) Input.ActionRelease(action);
         Tree.Paused = false;

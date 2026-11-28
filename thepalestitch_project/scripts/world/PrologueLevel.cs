@@ -55,6 +55,18 @@ public partial class PrologueLevel : Node3D
         (15f, "HINT_DOOR"),
     };
 
+    /// <summary>A new seed for every attempt (D-10), before the guards are ready.</summary>
+    public override void _EnterTree() => RunSeed.Begin();
+
+    /// <summary>True once the merchant's lock has given (playability bench).</summary>
+    public bool DoorOpened { get; private set; }
+
+    /// <summary>True while the abbey bell is tolling.</summary>
+    public bool BellRinging => _bellLeft > 0f;
+
+    /// <summary>Seconds until the next toll starts (0 while it rings).</summary>
+    public float SecondsToBell => _bellLeft > 0f ? 0f : Mathf.Max(0f, _bellTimer);
+
     public override void _Ready()
     {
         NoiseBus.Reset();
@@ -162,6 +174,7 @@ public partial class PrologueLevel : Node3D
 
     private void Finish()
     {
+        DoorOpened = true;
         _over = true;
         _picking = false;
         _door.Enabled = false;

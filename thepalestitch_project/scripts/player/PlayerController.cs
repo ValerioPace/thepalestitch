@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Godot;
 using ThePaleStitch.Character;
 using ThePaleStitch.Core;
+using ThePaleStitch.Rules;
 using ThePaleStitch.Stealth;
 using ThePaleStitch.World;
 
@@ -16,7 +17,7 @@ namespace ThePaleStitch.Player;
 /// the legs are locked by an action (a lock, first person) the stance is
 /// <see cref="Stance.Busy"/>, which does not touch the chosen one.
 /// </summary>
-public partial class PlayerController : CharacterBody3D
+public partial class PlayerController : CharacterBody3D, IBodyPoints
 {
     public const string Group = "player";
 
@@ -60,8 +61,31 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>The creeping toggle chosen by the player. Survives runs and actions.</summary>
     public bool SneakToggled { get; private set; }
 
-    /// <summary>0 = unseen, 1 = fully lit. Light, garb, trade and stance together.</summary>
+    /// <summary>0 = unseen, 1 = fully lit. Light, garb, trade and stance together (HUD eye: mean of the body).</summary>
     public float Visibility { get; private set; }
+
+    /// <summary>Visibility factor of the current stance (0.75 creeping … 1.15 running).</summary>
+    public float StanceVisibility { get; private set; } = 1f;
+
+    /// <summary>Horizontal speed, m/s: movement catches the eye.</summary>
+    public float GroundSpeed => new Vector2(Velocity.X, Velocity.Z).Length();
+
+    /// <summary>True while creeping: the body points and the felt presence shrink.</summary>
+    public bool Crouched => CurrentStance == Stance.Sneak;
+
+    public int BodyPointCount => PerceptionRules.Body.Length;
+
+    /// <summary>World position of body point <paramref name="index"/> (CR-023), following posture and facing.</summary>
+    public Vector3 BodyPointWorld(int index)
+    {
+        BodyPoint point = PerceptionRules.Body[index];
+        Vector3 right = Visual != null ? Visual.GlobalBasis.X.Normalized() : Vector3.Right;
+        return GlobalPosition + Vector3.Up * PerceptionRules.PointHeight(point, Crouched) + right * point.Side;
+    }
+
+    /// <summary>How bright body point <paramref name="index"/> looks to a guard, 0..1 (D-05).</summary>
+    public float PointSalience(int index) =>
+        PerceptionRules.Salience(_sensor.PointLight(index), Profile.VisibilityMultiplier, StanceVisibility);
 
     /// <summary>0..1, how loud the last footsteps were. Decays; drives the HUD.</summary>
     public float NoiseLevel { get; private set; }
@@ -193,14 +217,14 @@ public partial class PlayerController : CharacterBody3D
 
     private void UpdateVisibility()
     {
-        float stance = CurrentStance switch
+        StanceVisibility = CurrentStance switch
         {
             Stance.Sneak => SneakVisibility,
             Stance.Run => RunVisibility,
             Stance.Busy => BusyVisibility,
             _ => WalkVisibility,
         };
-        Visibility = Mathf.Clamp(_sensor.Exposure * Profile.VisibilityMultiplier * stance, 0f, 1f);
+        Visibility = Mathf.Clamp(_sensor.Exposure * Profile.VisibilityMultiplier * StanceVisibility, 0f, 1f);
     }
 
     private void UpdateFocus()

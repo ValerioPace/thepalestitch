@@ -70,6 +70,16 @@ public partial class ScenarioRunner : Node
             file.StoreString(report.ToString());
 
         GD.Print($"Scenarios: {passed} passed, {failed} failed. Report: {path}");
+
+        // Release the managed wrappers of engine objects before quitting, or the
+        // engine reports them as leaked (they are only waiting for the GC).
+        host.GetTree().UnloadCurrentScene();
+        for (int i = 0; i < 3; i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
         host.GetTree().Quit(failed == 0 ? 0 : 1);
     }
 
