@@ -23,6 +23,18 @@ Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di o
 2. M1 «Fondamenta modulari» secondo [PLAN.md](PLAN.md), **nell'ordine**: M1.1 partite di riferimento (chiuso) → M1.2 test d'architettura e cartelle (chiuso) → M1.3 attore a componenti (chiuso) → M1.4 archetipi come `.tres` (chiuso) → M1.5 `IPerceivable` e `GameEvents` (chiuso, branch `task/m1.5-percezione-per-contratto`, da unire alla milestone se il committente non l'ha già fatto) → **M1.6** allerta e ronda estesa, primo cambio di gameplay di M1 (branch `task/m1.6-allerta-e-ronda-estesa`) → M1.5 contratti ed eventi (M1.3…M1.5 rifacimenti puri: partite identiche seme per seme; dopo M1.5 consegna per playtest) → M1.6 allerta CR-025 e ronda estesa (cambio di gameplay: `--update-golden`, banco a 50 semi, playtest) → M1.7 due guardie e variante solo-dati → M1.8 kit di livello e FIX-007. Banco completo: `--scenario=playability_reference --runs=50`.
 3. Il prossimo playtest del committente decide se le soglie di percezione (in `Rules/PerceptionRules` e nell'Inspector della guardia) vanno ritoccate.
 
+## Organizzazione agentica (decisa il 28 novembre 2026)
+
+| Ruolo | Chi | Responsabilità |
+|---|---|---|
+| Committente e Architetto primario | Valerio | Decisioni di alto livello, approvazioni, playtest, merge. Tutti gli rendono conto |
+| Project Manager | Ogni sessione di Claude su claude.ai (Project) | Ordini di lavoro (`docs/tasks/M<n>.<k>.md`), verifica indipendente dei branch consegnati, Piano, Backlog, Changelog, nota di ripresa, briefing periodici al committente. Stack e software aggiuntivo si decidono solo tra committente e PM |
+| Team Leader | Claude Code locale, attivato dal committente, con subagent specializzati | Esegue l'ordine di lavoro sul branch `task/…`, `verify` verde, aggiorna Guida e Architettura per il codice che cambia, consegna `docs/tasks/M<n>.<k>-report.md`. Mero esecutore: niente nuovi strumenti, niente decisioni, niente merge; se serve una scelta si ferma e la scrive nel rapporto |
+
+Canale: il repository (il Claude Code locale non vede il Project). Partite di riferimento su due piattaforme: il Team Leader rigenera `dev/golden/windows`, il PM `dev/golden/linux`.
+
+**Prossima sessione (PM):** preparare l'impianto da far approvare al committente (`CLAUDE.md`, modelli di ordine di lavoro e rapporto, agenti Gameplay e IA, Kit di livello, Qualità in `.claude/agents/`, permessi in `.claude/settings.json`), poi gli ordini di lavoro di M1.6 (Team Leader da solo: cambio di gameplay) e M1.8 (subagent in parallelo: pilota per misurare tempi e costi).
+
 ## Regole di lavoro concordate
 
 - **Strumenti (G11):** prima Godot; uno strumento esterno solo se indispensabile per un task, preferibilmente open source, proposto al committente con la scheda del [Registro degli strumenti](tech/TOOLCHAIN.md). Il committente vuole essere coinvolto e può fornire i software necessari.
