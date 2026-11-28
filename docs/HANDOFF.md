@@ -9,7 +9,7 @@ Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di o
 | Repository | `X:\Projects\thepalestitch` (sul device dell'utente; remote `github.com/ValerioPace/thepalestitch`) |
 | Pianificazione | **Per milestone e task**, non più per iterazioni (scelta del committente, 28 novembre 2026). Quadro di avanzamento nel [Piano §2.1](PLAN.md#21-quadro-di-avanzamento): aggiornarlo nello stesso commit di ogni task |
 | Integrazione | Il committente ha integrato M0 (iterazioni 1 e 2) in `feature/prologue` |
-| Branch di lavoro | `feature/iterazione-3` (nome storico; è il branch di **M1**), pushato su GitHub. Commit e push si fanno dal clone nel container (il push dal device dà 403) |
+| Branch | `milestone/m1-fondamenta-modulari` (M1.1–M1.4, ex `feature/iterazione-3`, cancellato) e un branch per task, `task/m1.<k>-<nome>`, nato dalla milestone (Guida §28.1). Il committente unisce il task alla milestone dopo il playtest. Commit e push dal clone nel container (il push dal device dà 403) |
 | M0 · Furtività credibile | Accettata nel playtest del 28 novembre 2026; le voci dell'iterazione 2 restano *In verifica* fino alla chiusura di M1 |
 | M1 · Fondamenta modulari | **In corso**: M1.1 e M1.2 chiusi (playtest del 28 novembre 2026), M1.3 chiuso, M1.4 consegnato (*In verifica*), prossimo M1.5 |
 | Verifica | `tools\verify.ps1` / `tools/verify.sh`: VERIFY GREEN, 120 test (10 d'architettura), 84 controlli negli scenari, partite di riferimento identiche |
@@ -34,7 +34,7 @@ Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di o
 - **Determinismo degli attori:** i componenti non hanno `_PhysicsProcess` propri; l'ordine di `Brain.Tick` è il contratto delle partite di riferimento. Ogni casualità da `Actor.Random`.
 - **Processo:** ciclo e definizione di "fatto" del Piano §1. Verify verde prima di ogni consegna; documentazione (Technical Guide, Architettura, Backlog, Changelog, README, Piano) aggiornata nello stesso task e copiata anche nel Project claude.ai (`claude/PLAN.md`, `claude/BACKLOG.md`, `claude/CHANGELOG.md`, `claude/HANDOFF.md`, `tech/*`, `design/*`).
 - **Scene:** modifiche puntuali ai `.tscn`, mai rigenerati per intero.
-- **Commit:** su branch dedicati, sempre compilabili, Id del backlog nel messaggio, identità dell'ultimo autore del repository (`git -c user.name=… -c user.email=…`), mai push. Permesso di cancellazione nella cartella del repository da richiedere a inizio sessione (git crea e rimuove file di blocco).
+- **Commit:** su branch dedicati, sempre compilabili, Id del backlog nel messaggio, identità dell'ultimo autore del repository (`git -c user.name=… -c user.email=…`). Push solo dei branch `milestone/…` e `task/…`; mai merge (li fa il committente). Permesso di cancellazione nella cartella del repository da richiedere a inizio sessione (git crea e rimuove file di blocco).
 - **Lingua:** documentazione in italiano; commenti nel codice in inglese (XML doc).
 
 ## Note tecniche per l'ambiente di Claude

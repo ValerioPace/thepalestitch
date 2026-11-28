@@ -39,7 +39,7 @@ flowchart LR
 
 1. **Cancello decisioni.** Se il task dipende da una decisione aperta (§4), Claude non parte finché non c'è la risposta. Le decisioni di una milestone vengono chieste tutte insieme, all'inizio della milestone.
 2. **Analisi.** Prima di cambiare il comportamento, Claude lo misura (scenari automatici, mappe di raggiungibilità, valori dal vivo). Il rapporto di consegna riporta il prima e il dopo.
-3. **Implementazione** su un branch `feature/<id>` o `fix/<id>`, toccando solo ciò che il task richiede.
+3. **Implementazione** sul branch del task, `task/m<n>.<k>-<nome>`, nato dalla milestone `milestone/m<n>-<nome>` (Guida §28.1), toccando solo ciò che il task richiede.
 4. **Verifica automatica.** Compilazione senza errori né avvisi, test unitari, scenari di gioco senza finestra, test di giocabilità (dall'iterazione 2). Un task non si consegna con una verifica rossa.
 5. **Documentazione nello stesso task:** Technical Guide e Architettura se cambia un algoritmo o la struttura, stato della voce nel Backlog, riga nel Changelog. La documentazione non resta indietro rispetto al codice.
 6. **Consegna:** riepilogo breve, numeri misurati, istruzioni di playtest (che cosa provare, che cosa aspettarsi).
@@ -91,6 +91,8 @@ flowchart LR
 ```
 
 ### 2.1 Quadro di avanzamento
+
+Ogni task ha il suo branch `task/m<n>.<k>-<nome>`; dopo il playtest il committente lo unisce a `milestone/m<n>-<nome>` (Guida §28.1).
 
 Stati di un task: **Da fare** → **In corso** → **In verifica** (consegnato, verify verde, attende il playtest) → **Chiuso** (accettato dal committente). Un task *Bloccato* indica in nota la decisione o il task che lo blocca. Il quadro si aggiorna nello stesso commit del task.
 
@@ -481,7 +483,7 @@ D-16, D-17, D-18, D-19 e D-21 sono state prese il 28 novembre 2026 con le raccom
 | — | Nessuna scorciatoia che aggiri la sfida; perimetro chiuso con muri | Adottato come principio di level design (CR-021) | 21 novembre 2026 |
 | — | Furtivo a interruttore, corsa tenuta premuta | Requisito (CR-022) | 21 novembre 2026 |
 | — | "Difficile, non impossibile, nessuna stupidità degli avversari" | Principio della furtività (Design §6) | 21 novembre 2026 |
-| D-02 | Commit git | Claude committa su branch dedicati (in pratica uno per iterazione, con commit sempre compilabili: vedi l'avanzamento dell'iterazione 1); il committente fa il merge dopo il playtest. Serve il permesso di cancellazione nella cartella del progetto, da chiedere all'avvio dell'iterazione 1 | 21 novembre 2026 |
+| D-02 | Commit git | Claude committa su branch dedicati: dal 28 novembre 2026 `milestone/m<n>-<nome>` e `task/m<n>.<k>-<nome>` (Guida §28.1); prima uno per iterazione, con commit sempre compilabili: vedi l'avanzamento dell'iterazione 1); il committente fa il merge dopo il playtest. Serve il permesso di cancellazione nella cartella del progetto, da chiedere all'avvio dell'iterazione 1 | 21 novembre 2026 |
 | D-03 | Visibilità durante un'azione in prima persona | Neutra (×1,0): il rischio viene dal rumore degli attrezzi e dal tempo | 21 novembre 2026 |
 | D-04 | Furtivo e corsa | Tenendo Shift si corre; al rilascio si torna nel furtivo scelto | 21 novembre 2026 |
 | D-05 | Che cosa succede quando la guardia coglie il personaggio in luce | **Busto in luce nel cono: allarme istantaneo** (con il volto riconosciuto, è game over). **Spalla, braccio o gamba in luce: forte sospetto, non certezza.** La guardia ha un tempo di reazione reale, perché non sa se ha visto un ladro o un bagliore; ma è in tensione, perché deve sorvegliare e non c'è nulla che la distragga. Il sospetto cambia i suoi schemi di ronda, con brusche girate di testa verso vicoli e nascondigli | 21 novembre 2026 |

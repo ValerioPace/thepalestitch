@@ -33,6 +33,7 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 
 ### Modificato
 - **I numeri della guardia sono un archetipo** (CR-031, M1.4, D-17): `shared/actors/archetypes/watchman.tres` con tre profili riusabili (sensi, consapevolezza, sguardo). Si modificano nell'Inspector aprendo il file; una variante è una copia. Validazione all'avvio. Nessun cambiamento di gioco: partite di riferimento identiche.
+- Branch per milestone e task (`milestone/m<n>-<nome>`, `task/m<n>.<k>-<nome>`, Guida §28.1); `feature/iterazione-3` diventa `milestone/m1-fondamenta-modulari`.
 - Stile dei sorgenti: `.editorconfig` alla radice (4 spazi, LF) e verifica che fallisce sui rientri a tabulazione (Guida §28.4).
 - **La guardia è un attore a componenti** (CR-030, M1.3, D-16): sensi, consapevolezza, sguardo, movimento, lanterna e segno sono nodi figli di `Watchman.tscn`, ciascuno con i suoi numeri nell'Inspector; il modo di pensare è un cervello (`WatchBrain`) con metodo modello e stati come classi. Nessun cambiamento di gioco: partite di riferimento identiche, banco al 92 % come prima.
 - Il percorso della guardia si ricalcola solo quando cambia la meta, non più 60 volte al secondo durante la ronda (FIX-013, prima parte).

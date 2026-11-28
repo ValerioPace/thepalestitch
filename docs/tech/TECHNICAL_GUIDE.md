@@ -1571,12 +1571,21 @@ Vedi §16.3.
 
 ### 28.1 Branch
 
-| Branch | Uso |
-|---|---|
-| `main` | Versioni stabili, una per release, con tag `v0.0.1`, `v0.1.0`… |
-| `develop` | Integrazione del lavoro in corso |
-| `feature/m<n>-<nome>` | Il lavoro di una milestone del [Piano](../PLAN.md) (es. `feature/m2-prologo-completo`), un commit per task con l'identificativo `M<n>.<k>` nel messaggio; si integra in `develop` dopo il playtest. M1 usa ancora il nome storico `feature/iterazione-3`, come M0 usava `feature/iterazione-1` e `-2` |
-| `feature/<id>-<nome>` | Una voce isolata del backlog, fuori da una milestone: `fix/FIX-013-meta-guardia` |
+Dal 28 novembre 2026 (M1.5 in poi) i branch seguono **milestone e task** del [Piano](../PLAN.md) (scelta del committente).
+
+```
+main ← develop ← milestone/m<n>-<nome> ← task/m<n>.<k>-<nome>
+```
+
+| Branch | Uso | Chi fa il merge |
+|---|---|---|
+| `main` | Versioni stabili, una per release, con tag `v0.0.1`, `v0.1.0`… | committente |
+| `develop` | Integrazione del lavoro in corso | committente |
+| `milestone/m<n>-<nome>` | Una milestone (es. `milestone/m1-fondamenta-modulari`): raccoglie i task già accettati. Nasce da `develop` all'avvio della milestone; va in `develop` quando la milestone è chiusa | committente, a milestone chiusa |
+| `task/m<n>.<k>-<nome>` | Un task (es. `task/m1.5-percezione-per-contratto`): nasce dalla punta della milestone, contiene i commit del task con l'Id `M<n>.<k>` nel messaggio, si consegna con `verify` verde | committente, dopo il playtest del task |
+| `fix/<id>-<nome>` | Una voce isolata del backlog, fuori da una milestone: `fix/FIX-013-meta-guardia` | committente |
+
+Un task che parte prima che il precedente sia accettato nasce dal branch del task precedente; dopo il merge si allinea (`rebase`) sulla milestone. I branch `feature/iterazione-1` e `-2` restano come storia di M0; `feature/iterazione-3` è diventato `milestone/m1-fondamenta-modulari` (M1.1–M1.4).
 
 ### 28.2 Che cosa versionare
 
