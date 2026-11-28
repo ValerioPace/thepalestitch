@@ -9,6 +9,7 @@ Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di o
 | Repository | `X:\Projects\thepalestitch` (sul device dell'utente; remote `github.com/ValerioPace/thepalestitch`) |
 | Pianificazione | **Per milestone e task** (scelta del committente, 28 novembre 2026). Quadro di avanzamento nel [Piano §2.1](PLAN.md#21-quadro-di-avanzamento) |
 | Branch | `milestone/m1-fondamenta-modulari` (M1.1–M1.5, punta `164dbb0`) e un branch per task, `task/m1.<k>-<nome>`, nato dalla milestone (Guida §28.1). Il committente unisce il task alla milestone dopo il playtest. Il PM committa e fa il push dal clone nel container (il push dal device dà 403) |
+| `develop`, `feature/prologue` | Allineati al merge dell'impianto `9d6448d` per scelta del committente (28 novembre 2026): punto di partenza «t0» prima del lavoro del Team Leader. Non è un'anomalia |
 | M0 · Furtività credibile | Accettata nel playtest del 28 novembre 2026; le voci dell'iterazione 2 restano *In verifica* fino alla chiusura di M1 |
 | M1 · Fondamenta modulari | **In corso**: M1.1–M1.5 **chiusi** (playtest del 28 novembre 2026); **prossimo M1.6**, il primo eseguito dal Team Leader. Fotografia alla pausa nel [Briefing](BRIEFING.md) |
 | Impianto del Team Leader | **Unito alla milestone** il 28 novembre 2026 (`9d6448d`): `CLAUDE.md`, `.claude/agents/`, `.claude/settings.json`, `docs/tasks/` con i modelli |
