@@ -1,24 +1,25 @@
 # The Pale Stitch — Nota di ripresa
 
-Ultimo aggiornamento: 21 novembre 2026. Da leggere **per primo** all'inizio di ogni sessione di lavoro di Claude, poi aggiornare a fine sessione.
+Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di ogni sessione di lavoro di Claude, poi aggiornare a fine sessione.
 
 ## Dove siamo
 
 | | |
 |---|---|
 | Repository | `X:\Projects\thepalestitch` (sul device dell'utente; remote `github.com/ValerioPace/thepalestitch`) |
-| Branch di lavoro | `feature/iterazione-1`, creato da `feature/prologue` (`ba2a633`); **non pushato**, merge a cura del committente dopo il playtest (D-02) |
-| Commit | `af2be33` codice (T-1.1, 1.2, 1.4, 1.5) · `7580d8d` verifica automatica (T-1.3) · ultimo commit `docs:` (documentazione e decisioni) |
-| Iterazione 1 | Completata e consegnata: tutte le voci *In verifica* nel Backlog. Il committente sta facendo playtest |
-| Iterazione 2 | **Approvata, si parte la settimana del 23 novembre 2026.** Decisioni D-06…D-10 prese con le raccomandazioni del Piano |
-| Verifica | `tools\verify.ps1` (Windows) / `tools/verify.sh`: VERIFY GREEN, 44 test, 37 controlli in 11 scenari |
+| Integrazione | Il committente ha integrato l'iterazione 1 in `feature/prologue` (fast-forward). Lì sta anche il commit delle decisioni D-06…D-10 |
+| Branch di lavoro | `feature/iterazione-2`, creato da `feature/prologue` il 28 novembre 2026; **non pushato** |
+| Iterazione 1 | Integrata. Le voci restano *In verifica* nel Backlog finché il committente non conferma di chiuderle |
+| Iterazione 2 | **Prima parte consegnata per il playtest** (28 novembre 2026): CR-023 e CR-024 *In verifica*, perlustrazione (CR-026, prima parte), banco di giocabilità (CR-027) attivo, FIX-015 corretto, lanterna ridotta |
+| Verifica | `tools\verify.ps1` / `tools/verify.sh`: VERIFY GREEN, 75 test, 77 controlli in 23 scenari, circa 30 s |
+| Aperto | Percorso di riferimento al **58 %** su 50 semi contro l'80 % di D-09 → decisione **D-15** (raccomandata: ritoccare il livello, non la guardia) |
 
 ## Prossima azione
 
-1. Chiedere al committente l'esito del playtest dell'iterazione 1. Osservazioni → correzioni sul branch `feature/iterazione-1`; se accettata, le voci *In verifica* diventano *Chiuse* e si rilascia `0.1.0` (dopo il suo merge).
-2. Aprire `feature/iterazione-2` dal punto concordato (da `feature/iterazione-1` se non ancora mergiato, altrimenti da `develop`).
-3. Eseguire l'iterazione 2 secondo [PLAN.md](PLAN.md) §3, **iniziando da T-2.1** (banco di giocabilità, CR-027), lanciato anche sull'IA attuale per avere i numeri "prima". Il primo percorso negligente da far fallire è quello del playtest: fermo, in piedi e in luce a ~2 m di fianco alla guardia durante la campana.
-4. Ordine: T-2.1 → T-2.2 (CR-023, regola D-05) → T-2.3 (CR-024, CR-025) → T-2.4 (CR-026, FIX-013) → T-2.5 (FIX-007 e taratura). Soglie D-09: 80 % / 10 % su 50 semi.
+1. Chiedere al committente l'esito del playtest dell'iterazione 2 (guardia "sveglia", preavviso, F3) e la risposta a D-15.
+2. Se l'iterazione 1 è accettata, passare le sue voci da *In verifica* a *Chiuse*.
+3. Proseguire l'iterazione 2 secondo [PLAN.md](PLAN.md): CR-025 allerta a quattro livelli (D-07, nessun indicatore nell'HUD per D-07b) che governa sguardi e ronda estesa; resto di CR-026; FIX-013; T-2.5 (FIX-007 e taratura secondo D-15), finché il banco rispetta D-09. Lanciare sempre il banco completo: `--scenario=playability_reference --runs=50`.
+4. Il prossimo playtest del committente decide se le soglie di percezione (in `Rules/PerceptionRules` e nell'Inspector della guardia) vanno ritoccate.
 
 ## Regole di lavoro concordate
 
@@ -33,5 +34,8 @@ Ultimo aggiornamento: 21 novembre 2026. Da leggere **per primo** all'inizio di o
 
 - Lavorare su una copia nel container, verificare, poi copiare sul device i soli file cambiati controllando prima `git status` e gli md5 del device (l'utente può aver modificato scene nell'editor).
 - Nel container nuget.org è bloccato: i test usano il runner `tests/ThePaleStitch.Tests/Framework/MiniTest.cs` in stile xUnit (ADR-011).
-- Godot nel container: `godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/ScenarioRunner.tscn -- --report=<dir>`; il verify fallisce anche su ogni riga `ERROR`/`WARNING` del log.
+- Godot nel container: `godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/ScenarioRunner.tscn -- --report=<dir>`; il verify fallisce anche su ogni riga `ERROR`/`WARNING` del log (anche gli oggetti "leaked at exit": niente allocazioni per tick, query di raycast riusate).
+- Sul device il committente può avere `project.godot` modificato dall'editor (solo riordino di righe): non sovrascriverlo se non serve.
 - Sul PC dell'utente: .NET SDK 10 (10.0.404), Godot in `X:\Installations\Godot_v4.7.2-stable_mono_win64\`.
+
+- Sul PC dell'utente i file di testo possono comparire con fine riga CRLF: il `.gitattributes` alla radice li normalizza a LF. Prima di ogni commit controllare `git status` e usare `git add` solo sui file previsti, mai `git add -A` alla cieca.

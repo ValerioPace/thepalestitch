@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Versione del documento | 1.0 |
-| Versione del software descritta | 0.0.1 + iterazione 1 (branch `feature/iterazione-1`) |
+| Versione del software descritta | 0.0.1 + iterazioni 1 e 2 (prima parte, branch `feature/iterazione-2`) |
 | Data | 21 novembre 2026 |
 | Destinatario | Ingegnere del software senza esperienza di sviluppo di videogiochi |
 | Documenti collegati | [Architettura](ARCHITECTURE.md) · [Backlog](../BACKLOG.md) · [Changelog](../../CHANGELOG.md) |
@@ -900,7 +900,7 @@ La superficie è quella della `SurfaceZone` con priorità più alta tra quelle i
 Visibility = clamp(Exposure × VisibilityMultiplier × fattoreAndatura, 0, 1)
 ```
 
-`Exposure` viene dal `LightSensor` (§20). Il fattore d'andatura vale 0,75 in furtivo, 1,0 al passo, 1,15 di corsa e 1,0 da *Immobile*, cioè durante un'azione come la serratura (neutro per decisione D-03). I quattro valori si regolano nell'Inspector del nodo `Player`, gruppo "Visibility by stance". `Visibility` è il numero che legge la guardia e che l'occhio dell'HUD mostra.
+`Exposure` viene dal `LightSensor` (§20). Il fattore d'andatura vale 0,75 in furtivo, 1,0 al passo, 1,15 di corsa e 1,0 da *Immobile*, cioè durante un'azione come la serratura (neutro per decisione D-03). I quattro valori si regolano nell'Inspector del nodo `Player`, gruppo "Visibility by stance". `Visibility` è il numero che l'occhio dell'HUD mostra: una media del corpo. Le guardie, dall'iterazione 2, leggono invece la salienza di ogni parte del corpo (`PointSalience`, §22.2), con lo stesso fattore d'andatura.
 
 ### 18.4 L'interazione
 
@@ -962,16 +962,23 @@ Il motore sa disegnare luci e ombre, ma non sa dire alla logica di gioco "quanto
 
 ### 20.2 L'algoritmo
 
-Ogni 3 passi fisici (20 volte al secondo):
+Ogni 3 passi fisici (20 volte al secondo), la luce si misura su **sette punti del corpo** (CR-023): testa, petto, spalla sinistra e destra, anca, ginocchio sinistro e destro. I punti seguono la postura: in furtivo le altezze scendono all'82 %, come il modello; le spalle e le ginocchia stanno ai lati del corpo secondo la direzione in cui il personaggio è girato. La tabella dei punti è in `Rules/PerceptionRules.Body`; il giocatore li fornisce al sensore tramite l'interfaccia `IBodyPoints`.
+
+| Punto | Altezza in piedi | Di lato | Parte del busto? |
+|---|---|---|---|
+| Testa | 1,60 m | — | sì |
+| Petto | 1,20 m | — | sì |
+| Spalla sinistra / destra | 1,40 m | ∓ 0,24 m | no |
+| Anca | 0,90 m | — | no |
+| Ginocchio sinistro / destro | 0,45 m | ∓ 0,12 m | no |
 
 ```
-per ciascuna altezza h in {0,3 m; 1,0 m; 1,6 m}:        stinchi, petto, testa
-    punto = posizione del giocatore + (0, h, 0)
+per ciascun punto del corpo:
     somma = 0,04                                          luce ambiente minima
     per ogni luce del gruppo "stealth_light" visibile:
         somma += contributo(luce, punto)
-    somma = min(somma, 1)
-esposizione_obiettivo = media delle tre somme
+    luce_del_punto = min(somma, 1)                        poi smorzata nel tempo
+esposizione = media dei sette punti                       (l'occhio dell'HUD)
 ```
 
 Il contributo dipende dal tipo di luce:
@@ -984,9 +991,7 @@ Il contributo dipende dal tipo di luce:
 
 `d` è la distanza dal punto alla luce; `(1 − d/raggio)²` è un'attenuazione quadratica che vale 1 sopra la luce e 0 al bordo del suo raggio. Il raycast usa solo il layer 1, quindi solo i muri fanno ombra: il corpo del giocatore e le guardie no.
 
-L'esposizione mostrata (`Exposure`) insegue quella obiettivo con smorzamento k = 6.
-
-Con tre punti di campionamento il personaggio è "mezzo nascosto" quando, ad esempio, un muretto copre le gambe ma non la testa.
+La luce di ogni punto insegue il valore misurato con smorzamento k = 6. L'HUD mostra la media (`Exposure`); le guardie invece leggono **ogni punto da solo** (§22): una spalla che sporge nella luce conta anche se il resto del corpo è al buio.
 
 ### 20.3 Un esempio con i numeri
 
@@ -1109,75 +1114,113 @@ AmbientMask = clamp(min(4t, 3(1 − t)), 0, 1)
 
 **Codice:** `scripts/ai/Watchman.cs`. **Scena:** `scenes/ai/Watchman.tscn`.
 
+Iterazione 2 (CR-023, CR-024): la guardia non guarda più "il giocatore" come un punto solo, ma le sue parti del corpo; vede anche di lato, sente una presenza vicina, si volta di scatto e si guarda attorno da sola. Le regole numeriche stanno in `Rules/PerceptionRules`, pure e coperte dai test; `Watchman` le applica alla scena.
+
 ### 22.1 La macchina a stati
 
 ```mermaid
 stateDiagram-v2
     [*] --> Ronda
-    Ronda --> Indagine: sospetto ≥ 0,4 vedendo il giocatore
+    Ronda --> Indagine: sospetto ≥ 0,4 per ciò che vede o sente
     Ronda --> Indagine: sente un rumore
-    Indagine --> Indagine: sente un altro rumore (nuova meta)
-    Indagine --> Ronda: arrivata, guardato attorno 3,5 s e sospetto < 0,4
+    Indagine --> Indagine: nuovo indizio (nuova meta)
+    Indagine --> Perlustrazione: guardato attorno 3,5 s, ma il sospetto era salito oltre 0,5
+    Indagine --> Ronda: guardato attorno 3,5 s, sospetto basso
+    Perlustrazione --> Indagine: nuovo indizio
+    Perlustrazione --> Ronda: controllati fino a 3 nascondigli
     Ronda --> Allarme: sospetto = 1
     Indagine --> Allarme: sospetto = 1
+    Perlustrazione --> Allarme: sospetto = 1
     Allarme --> [*]: il livello ricomincia
 ```
 
+Sopra gli stati c'è lo **sguardo** (`LookPhase`), che può interrompere qualsiasi stato tranne l'allarme:
+
+| Fase | Durata | Che cosa fa la guardia | Che cosa vede il giocatore |
+|---|---|---|---|
+| Preavviso (`Warning`) | 0,6 s (D-06, `ReactionTime`) | Si ferma e alza la lanterna | Il segno `?` ocra sopra la testa, la luce che sale |
+| Scatto (`Turning`) | finché è girata verso il punto | Ruota a 9 rad/s (circa 500°/s) | La guardia si volta di colpo |
+| Fissa | 1,5 s (1,2 s per gli sguardi spontanei) | Resta girata e guarda; ogni nuovo indizio prolunga | — |
+
 A ogni passo fisico la guardia:
 
-1. se non è in allarme, esegue `Sense` (vista e sospetto);
-2. esegue il comportamento dello stato e ottiene una velocità;
+1. se non è in allarme, esegue `Sense` (vista, periferia, presenza) e il timer degli sguardi spontanei;
+2. se uno sguardo è in corso lo esegue, altrimenti esegue il comportamento dello stato;
 3. si muove con `MoveAndSlide`;
-4. aggiorna il segno sopra la testa: niente, `?` sopra 0,25 di sospetto, `!` rosso in allarme.
+4. aggiorna lanterna e segno sopra la testa: niente, `?` sopra 0,25 di sospetto o durante il preavviso, `!` rosso in allarme.
 
 L'udito non è nel ciclo: arriva come evento dal `NoiseBus` (`OnNoise`).
 
-### 22.2 La vista: `Sight(player)` → da 0 a 1
+### 22.2 Il campo visivo: cono focale e periferia
+
+| Zona | Ampiezza | Profondità | Che cosa produce |
+|---|---|---|---|
+| **Focale** | 38° per lato (76° in tutto) | 20 m (prima 14) | Il giudizio vero e proprio, parte per parte (§22.3) |
+| **Periferia** | fino a 90° per lato | 6 m | Una parte illuminata, o un'ombra **che si muove**, lo fa voltare (sguardo); il sospetto sale almeno a 0,3. Mai l'allarme |
+| **Presenza** | tutto attorno | 2,5 m in piedi, 1,0 m in furtivo | Chi gli sta così vicino viene "sentito" (respiro, stoffa, un'ombra): sospetto che cresce e scatto verso di lui, a meno che un muro li separi |
+| **Contatto** | tutto attorno | 1,3 m | Come prima: ci sbatte contro, il sospetto sale di 1,6 al secondo qualunque sia la luce |
+
+La periferia si ferma a 90° perché la guardia porta un elmo con il nasale. Per ogni punto del corpo il calcolo è:
 
 ```
-occhi   = nodo Eyes (1,62 m)
-bersaglio = giocatore + 1 m in alto
-d = distanza(occhi, bersaglio)
-se d > 14 m: 0
-se d < 1,3 m ("ci sbatte contro"): salta luce e cono
-altrimenti:
-    se visibilità del giocatore < 0,08: 0
-    se l'angolo orizzontale tra lo sguardo e il giocatore > 38°: 0
-se un muro (layer 1) sta tra occhi e bersaglio: 0
-se ci sbatte contro: 1
-vicinanza = 0,25 + 0,75 × (1 − d / 14)
-risultato = visibilità × vicinanza
+angolo = angolo orizzontale tra lo sguardo e il punto
+zona = Focale se angolo ≤ 38° e distanza ≤ 20 m
+       Periferia se angolo ≤ 90° e distanza ≤ 6 m
+       altrimenti Fuori
+se un muro sta tra gli occhi e il punto: Fuori
+salienza = luce del punto × fattore del personaggio × fattore dell'andatura     (0..1)
 ```
 
-Il cono è largo 76° in tutto e lungo 14 m; il fattore di vicinanza va da 1 (a contatto) a 0,25 (al limite del cono).
+La **salienza** è "quanto spicca" quella parte: la luce che la colpisce (§20), il costume e l'Ombra del personaggio (§17.2), l'andatura (0,75 in furtivo, 1 al passo, 1,15 di corsa, 1 durante un'azione).
 
-### 22.3 Il sospetto
+### 22.3 Il giudizio della vista focale (regola D-05)
 
-`Sense` integra il sospetto nel tempo:
+Tra le parti visibili nel cono focale si prendono la salienza più alta del **busto** (testa e petto) e quella più alta degli **arti** (spalle, anca, ginocchia):
 
-```
-se vede (risultato > 0):
-    sospetto += risultato × 1,6 × dt
-    ricorda la posizione del giocatore
-    se sospetto ≥ 0,4 e in Ronda: passa a Indagine
-altrimenti:
-    sospetto −= 0,22 × dt
-se sospetto ≥ 1: Allarme, evento RaisedAlarm (una volta sola)
-```
+| Verdetto | Quando | Effetto sul sospetto |
+|---|---|---|
+| **Riconosciuto** | busto con salienza ≥ 0,30 entro 10 m | **Allarme immediato**: ha visto la faccia |
+| Busto in luce lontano | busto ≥ 0,30 oltre 10 m | Sale di salienza × vicinanza × 1,6 al secondo; l'allarme arriva se resta in vista |
+| **Arto in luce** | solo arti ≥ 0,30 | Sale **subito ad almeno 0,6** (forte sospetto) e poi cresce, ma **mai oltre 0,9**: senza il busto niente allarme. La guardia si ferma e fissa quel punto (tempo di reazione: è un ladro o un bagliore?) |
+| Ombra | tutto sotto 0,30 ma qualcosa sopra 0,08 | Sale lentamente, tanto più quanto la figura "stacca" dal buio e **il doppio se si muove** |
+| Niente | tutto sotto 0,08 | Il sospetto cala di 0,22 al secondo (0,066 durante la perlustrazione) |
 
-Con i numeri del §20.3 (visibilità 0,66 al passo vicino alla torcia) e la guardia a 7 m:
+La vicinanza è la stessa di prima: `0,25 + 0,75 × (1 − d / 20)`, da 1 a contatto a 0,25 in fondo al cono.
 
-| Passaggio | Valore |
+Il "distacco dal buio" di un'ombra (`ShapeContrast`) vale 0 a salienza 0,08 e 1 a salienza 0,30. Così una figura immobile nell'ombra profonda (salienza 0,11) praticamente non si nota, mentre una figura al chiaro di luna (0,25) sì:
+
+| Figura nel cono, a 5 m (vicinanza 0,81) | Salienza | Distacco | Sospetto al secondo |
+|---|---|---|---|
+| Accovacciata nell'ombra di una casa, ferma | 0,11 | 0,14 | 0,11 × 0,14 × 0,81 × 1,6 ≈ **0,02** |
+| In furtivo al chiaro di luna, ferma | 0,25 | 0,77 | 0,25 × 0,77 × 0,81 × 1,6 ≈ **0,25** |
+| Come sopra, ma in movimento | 0,25 | 0,77 | **0,50** |
+
+Tempi misurati dagli scenari automatici:
+
+| Situazione | Esito |
 |---|---|
-| Vicinanza | 0,25 + 0,75 × 0,5 = 0,625 |
-| Risultato della vista | 0,66 × 0,625 ≈ 0,41 |
-| Velocità di crescita del sospetto | 0,41 × 1,6 ≈ 0,66 al secondo |
-| Inizia a indagare (0,4) | dopo circa **0,6 s** |
-| Allarme (1,0) | dopo circa **1,5 s** di esposizione continua |
+| In piedi, fermo, a 2 m di fianco alla guardia nella luce della sua lanterna (playtest del 21 novembre) | Allarme dopo **0,65 s**: presenza → preavviso di 0,6 s → scatto → busto riconosciuto |
+| In piedi dietro la pila di casse, la guardia dall'altra parte (playtest del 28 novembre) | Allarme dopo **0,95 s**: presenza, scatto, la testa sporge sopra le casse ed è illuminata |
+| Accovacciato nello stesso punto | Nessun allarme in 30 s, anche con gli sguardi: in furtivo il corpo resta sotto il bordo delle casse e la presenza si sente solo entro 1 m |
+| Busto illuminato dalla torcia a 7 m, nel cono | Allarme in **0,05 s** |
+| Solo la spalla sinistra illuminata che sporge dall'imbocco del vicolo, a 8,5 m | Sospetto **0,85** dopo 0,6 s, nessun allarme, la guardia fissa il punto |
+| In piena luce a 16 m | Nessun allarme immediato; il sospetto supera 0,5 in circa 1,6 s, poi indagine e perlustrazione dei nascondigli |
 
-In furtivo (visibilità 0,49) servono circa 2 s per l'allarme. Nel vicolo buio (0,03) la guardia non vede nulla.
+### 22.4 Sguardi spontanei (CR-024, D-06, D-10)
 
-### 22.4 L'udito
+Durante la ronda la guardia si guarda attorno da sola. L'attesa fino al prossimo sguardo è casuale con distribuzione **esponenziale**: non ha memoria, quindi non si può "contare" il ritmo della guardia.
+
+```
+media = 10 s (5 s se il sospetto è ≥ 0,25)
+attesa = −media × ln(1 − u)          u casuale in [0, 1)
+attesa limitata tra 2,5 s e 2,5 × media
+```
+
+Lo sguardo va, metà delle volte, verso uno dei **nascondigli** entro 12 m che la guardia non sta già guardando (vicoli, dietro il carro, i lati delle casse e dei barili: i marcatori sotto `SearchPoints`, D-08); altrimenti alle spalle o di lato (180° o ±90°, con ±20° di variazione). Ogni sguardo ha il preavviso di 0,6 s: è ciò che rende la difficoltà leggibile.
+
+Il generatore casuale è uno per guardia, derivato dal **seme della partita** (`Core/RunSeed`): un seme nuovo a ogni tentativo, stampato nel pannello Output (`[run] seed …`) e mostrato dal pannello F3. Con lo stesso seme la partita si ripete identica: per riprodurre un caso segnalato si imposta `RunSeed.Forced`.
+
+### 22.5 L'udito
 
 ```
 OnNoise(rumore):
@@ -1185,16 +1228,19 @@ OnNoise(rumore):
     vicinanza = 1 − distanza(rumore, orecchie) / raggio del rumore
     sospetto = max(sospetto, min(0,9; 0,4 + 0,3 × vicinanza))
     vai a indagare nel punto del rumore
+    scatto della testa verso il rumore (preavviso compreso)
 ```
 
-Un rumore porta il sospetto almeno a 0,4 (indagine), fino a 0,7 se è molto vicino. Da solo non fa mai scattare l'allarme: il contributo dell'udito si ferma a 0,9. E non **abbassa** mai un sospetto già più alto (prima di FIX-003 lo riportava a 0,9). La distanza si misura dalle orecchie (il nodo `Eyes`), lo stesso punto usato per decidere se il rumore si sente. La formula è `StealthRules.SuspicionAfterHearing`, con test unitari.
+Un rumore porta il sospetto almeno a 0,4 (indagine), fino a 0,7 se è molto vicino. Da solo non fa mai scattare l'allarme: il contributo dell'udito si ferma a 0,9. E non **abbassa** mai un sospetto già più alto (FIX-003). La formula è `StealthRules.SuspicionAfterHearing`, con test unitari. Dall'iterazione 2 la guardia, oltre ad andare a vedere, si volta subito verso il rumore: chi si avvicina camminando alle sue spalle viene sentito, guardato e, se è in luce, riconosciuto.
 
-### 22.5 Movimento e navigazione
+### 22.6 Movimento, perlustrazione e navigazione
 
-- **Ronda:** le tappe sono i figli del nodo indicato da `PatrolPath` (in ordine). Arrivata entro 0,4 m da una tappa, aspetta 1,5 s e passa alla successiva, ciclicamente. Velocità 1,5 m/s.
-- **Indagine:** va al punto d'interesse a 2,4 m/s. Arrivata entro 1,2 m, ruota di 70°/s cambiando verso periodicamente, come se spazzasse con la lanterna, per 3,5 s. Se poi il sospetto è sceso sotto 0,4, torna alla ronda dalla tappa dove l'aveva lasciata.
-- **Percorso:** il nodo `World` del livello è una `NavigationRegion3D`. All'avvio `PrologueLevel` calcola (*bake*) la **mesh di navigazione**: l'insieme dei poligoni del pavimento su cui un agente di raggio 0,5 m può camminare, ricavato dai corpi statici. Il `NavigationAgent3D` della guardia, data una meta, restituisce il prossimo punto del percorso (`GetNextPathPosition()`), che aggira i muri. Finché la mappa non è pronta la guardia va in linea retta.
-- **Orientamento:** si gira verso la direzione di marcia con smorzamento k = 6. In allarme si volta verso il giocatore.
+- **Ronda:** le tappe sono i figli del nodo indicato da `PatrolPath` (in ordine). Arrivata entro 0,4 m da una tappa, aspetta 1,5 s e passa alla successiva, ciclicamente. Velocità 1,5 m/s. Con `Sentry` attivo la guardia resta di piantone dov'è (si guarda comunque attorno).
+- **Indagine:** va al punto d'interesse a 2,4 m/s. Arrivata entro 1,2 m, ruota di 70°/s cambiando verso periodicamente, come se spazzasse con la lanterna, per 3,5 s.
+- **Perlustrazione** (prima parte di CR-026): se durante l'indagine il sospetto aveva superato 0,5, la guardia non torna subito alla ronda. Prende fino a **3 nascondigli** entro 12 m dal punto dell'indizio, in ordine di distanza, ci va e ci spazza la lanterna per 2 s ciascuno, entrando nei vicoli. Poi riprende la ronda. È la "ronda che si allunga" quando la guardia è insospettita.
+- **Percorso:** il nodo `World` del livello è una `NavigationRegion3D`. All'avvio `PrologueLevel` calcola (*bake*) la **mesh di navigazione**. Il `NavigationAgent3D` della guardia, data una meta, restituisce il prossimo punto del percorso (`GetNextPathPosition()`), che aggira gli ostacoli. Il percorso calcolato sta circa 0,5 m sopra il pavimento: l'agente ha `path_height_offset = 0,5`, altrimenti misura le distanze dagli angoli in diagonale e non li considera mai raggiunti (FIX-015: la guardia restava incastrata contro la pila di casse).
+- **Orientamento:** si gira verso la direzione di marcia con smorzamento k = 6; negli sguardi ruota invece a velocità fissa, di scatto. In allarme si volta verso il giocatore.
+- **La lanterna** è una luce come le altre (gruppo `stealth_light`): chi le sta vicino viene illuminato. Dall'iterazione 2 è una lanterna a candela, raggio 4,5 m ed energia 1,3 (prima 6,5 m e 1,6): illumina bene entro circa 2–3 m.
 
 ---
 
@@ -1209,7 +1255,7 @@ Un rumore porta il sospetto almeno a 0,4 (indagine), fino a 0,7 se è molto vici
 1. Azzera il mascheramento del suono (`NoiseBus.Reset()`), che è statico e potrebbe essere rimasto da una partita precedente.
 2. Imposta il primo rintocco della campana a metà intervallo (16 s).
 3. Recupera giocatore, rig, HUD e porta dai `NodePath` esportati.
-4. Calcola la mesh di navigazione (§22.5).
+4. Calcola la mesh di navigazione (§22.6).
 5. Si collega a: segnale `Interacted` della porta, segnale `ViewChanged` del rig, evento `RaisedAlarm` di ogni guardia del gruppo `guards`.
 6. Mostra il primo obiettivo.
 
@@ -1365,6 +1411,9 @@ Per un **nuovo tipo** di superficie (ad esempio "foglie"):
 2. Crea un `Node3D` (ad esempio `PatrolRound2`) con dei `Marker3D` figli: sono le tappe, in ordine.
 3. Seleziona la nuova guardia e in Inspector imposta `Patrol Path` sul nodo appena creato.
 
+4. Per i nascondigli che deve perlustrare e verso cui si volta: un `Node3D` con dei `Marker3D` figli, collegato a `Search Path`. Lo scenario `search_points_are_reachable` controlla che siano su terreno calpestabile.
+5. Per una sentinella ferma: spunta `Sentry`.
+
 Il livello e l'HUD la trovano da soli tramite il gruppo `guards`. Attenzione: il livello si collega all'allarme delle guardie in `_Ready`, quindi le guardie devono essere nella scena fin dall'inizio, non create dopo.
 
 Ricorda FIX-001: oggi il giocatore attraversa le guardie.
@@ -1410,7 +1459,9 @@ Per nominare un tasto in un testo si scrive il nome dell'azione tra graffe, ad e
 | Che cosa | Dove | Come |
 |---|---|---|
 | Velocità, rumore e cadenza delle andature | Nodo `Player` (Inspector) | Gruppi "Speed", "Footstep noise radius", "Seconds between footsteps" |
-| Sensi e velocità della guardia | Nodo `Watchman` (Inspector) | Gruppo "Senses" e velocità |
+| Sensi e velocità della guardia | Nodo `Watchman` (Inspector) | Gruppi "Senses" (coni, presenza, guadagni), "Reactions" (preavviso, scatto, sguardi), "Search" |
+| Soglie della percezione (luce, riconoscimento, presenza) | `Rules/PerceptionRules` (codice, con test) | `LitAt` 0,30, `RecognizeRange` 10 m, `PresenceStanding` 2,5 m… |
+| Lanterna della guardia | `Watchman.tscn`, nodo `Lantern` | Energia e raggio |
 | Peso di luci, luna, luce minima | Nodo `Player/LightSensor` (Inspector) | `Local Light Weight`, `Sky Light Weight`, `Ambient Floor` |
 | Campana, rumore della serratura | Nodo `Prologue` (Inspector) | Gruppi "Abbey bell", "Lock" |
 | Rumorosità delle superfici | `SurfaceZone.Loudness` (codice) | |
@@ -1451,7 +1502,7 @@ Vedi §16.3.
 
 - **Output e Debugger**: ogni errore a runtime ha uno stack; cliccandolo si apre il file alla riga giusta.
 - **`GD.Print($"sospetto {Suspicion}")`**: stampa nel pannello Output. Utile, ma da togliere prima del commit.
-- **Pannello di debug, F3** (CR-020, solo nelle build di debug, quindi anche avviando dall'editor). Nel mondo disegna: il cono visivo di ogni guardia (bianco in ronda, arancio in indagine, rosso in allarme) e il cerchio di contatto di 1,3 m; la linea di vista verso il personaggio (verde libera, rossa bloccata); ogni raggio di luce che il sensore ha testato (giallo se illumina, rosso scuro se un muro lo blocca). A schermo mostra andatura, esposizione, fattore del personaggio, visibilità, raggio dell'ultimo passo, campana e, per ogni guardia, stato, sospetto, valore della vista e distanza. È il modo più rapido per vedere al lavoro gli algoritmi dei capitoli 20–22.
+- **Pannello di debug, F3** (CR-020, solo nelle build di debug, quindi anche avviando dall'editor). Nel mondo disegna, per ogni guardia: il cono focale (lungo), l'arco della periferia (largo e corto) e il cerchio della presenza per la postura attuale, colorati per stato (bianco ronda, giallo indagine, arancio perlustrazione, rosso allarme); i nascondigli (croci viola); la linea verso il punto che sta guardando durante uno sguardo. Sul personaggio: i sette punti del corpo come crocette (bianche se nascoste, grigie se viste ma scure, gialle se illuminate, rosse se illuminate e nel cono focale) e ogni raggio di luce testato dal sensore. A schermo: seme della partita, campana, andatura, esposizione, salienza di ogni parte con `F` (focale) o `p` (periferia), e per ogni guardia stato, fase dello sguardo, sospetto, verdetto della vista, distanza e numero di occhiate.
 - **Albero remoto** (§10.3): valori dal vivo di qualsiasi nodo del gioco in esecuzione.
 - **Menu Debug dell'editor**: *Forme di collisione visibili* mostra le capsule e i box fisici; *Navigazione visibile* mostra la mesh di navigazione. Entrambi si attivano prima di premere F5.
 - **Profiler** (Debugger → Profiler): tempo speso per funzione e per frame.
@@ -1547,10 +1598,40 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `debug_overlay_toggles` | CR-020 | F3 accende e spegne il pannello |
 | `scene_requests_are_not_lost` | FIX-008 | Due cambi scena ravvicinati portano al secondo |
 | `motion_is_smooth_at_144hz` | FIX-002 | Movimento a schermo uniforme con l'interpolazione |
+| `standing_beside_guard_is_caught` | CR-024 | Il caso del playtest: in piedi accanto alla guardia, nella sua luce → allarme dopo il preavviso |
+| `standing_behind_crate_is_caught` | CR-024 | In piedi dietro le casse a portata di mano → allarme |
+| `crouched_behind_crate_survives` | CR-024 | Accovacciato nello stesso punto → nessun allarme in 30 s, pur con gli sguardi |
+| `lit_torso_in_cone_is_instant_alarm` | CR-023, D-05 | Busto illuminato a 7 m nel cono → allarme immediato |
+| `lit_shoulder_is_strong_suspicion` | CR-023, D-05 | Solo una spalla illuminata → forte sospetto, niente allarme, la guardia fissa il punto |
+| `far_glimpse_lengthens_the_round` | CR-024, CR-026 | Intravisto a 16 m → indagine, poi perlustrazione dei nascondigli, poi ritorno alla ronda |
+| `glances_are_warned_and_seeded` | D-06, D-10 | Ogni sguardo ha il preavviso di 0,6 s; stesso seme, stessi sguardi |
+| `search_points_are_reachable` | D-08 | Ogni nascondiglio è su terreno calpestabile |
+| `playability_*` | CR-027, D-09 | Banco di giocabilità (§29.3) |
 
 La **mappa di raggiungibilità** (`scripts/dev/ReachabilityMap.cs`) è lo strumento del principio di level design "il perimetro si verifica, non si presume": calcola una mesh di navigazione grande quanto il giocatore e conta l'area raggiungibile dal punto di partenza. Ogni livello futuro avrà il suo scenario con l'area attesa.
 
-Per aggiungere uno scenario: un metodo `async Task Nome(ScenarioContext c)` in `Scenarios.cs` e una riga nella lista `All`.
+Per aggiungere uno scenario: un metodo `async Task Nome(ScenarioContext c)` in `Scenarios.cs` (o in un altro file della stessa classe `partial`) e una riga nella lista `All`. Gli scenari usano un seme fisso (`ScenarioContext.DefaultSeed`), quindi sono ripetibili.
+
+### 29.3 Il banco di giocabilità
+
+La regola "difficile, non impossibile" si misura (CR-027, D-09). Un **giocatore automatico** (`scripts/dev/PlayabilityBench.cs`) gioca il prologo con i tasti veri, guardando la guardia e la campana come farebbe una persona attenta, una volta per seme. Quattro percorsi:
+
+| Percorso | Che cosa fa | Soglia D-09 |
+|---|---|---|
+| Di riferimento | Aspetta al buio in fondo alla strada; segue la ronda alle spalle a 6 m (camminando se lontano, in furtivo se vicino), si ferma durante gli sguardi; quando la guardia gira a nord si accovaccia dietro i barili e la lascia tornare a ovest; poi cancello e serratura | riesce in almeno l'80 % dei tentativi |
+| Fermo in strada | Si pianta in piedi sul percorso della ronda | riesce al massimo nel 10 % |
+| Dritto alla porta | Cammina senza precauzioni | riesce al massimo nel 10 % |
+| Sotto la torcia | Accovacciato nella luce della torcia di metà strada | riesce al massimo nel 10 % |
+
+Nella verifica ogni percorso gira 10 volte; per la misura completa di D-09 (50 tentativi):
+
+```
+godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/ScenarioRunner.tscn -- --scenario=playability_reference --runs=50
+```
+
+Il rapporto elenca, per ogni seme, la storia del tentativo e, se fallisce, dove e perché ("preso: Riconosciuto, in *dietro i barili*…"). Ogni fallimento si riproduce con il suo seme.
+
+**Stato al 28 novembre 2026:** i tre percorsi negligenti falliscono 10 volte su 10; quello di riferimento riesce nel **58 %** dei 50 tentativi (70 % sui 10 della verifica). L'obiettivo dell'80 % è il compito della taratura T-2.5; fino ad allora la verifica impone solo che il riferimento non sia impossibile (almeno 30 %) e riporta lo scarto dall'obiettivo.
 
 Il codice di `scripts/dev/` (pannello F3 e banco di scenari) è compilato nel gioco ma si attiva solo nelle build di debug; andrà escluso dalle esportazioni quando ci saranno (CR-011, seconda parte).
 
@@ -1585,7 +1666,9 @@ Il codice di `scripts/dev/` (pannello F3 e banco di scenari) è compilato nel gi
 | **Raycast** | Interrogazione fisica: il segmento da A a B tocca qualcosa? |
 | **Risorsa** | Dato condiviso salvato su file (mesh, materiale, tema, traduzione) |
 | **Scena** | Albero di nodi salvato su file `.tscn`, istanziabile |
+| **Salienza** | Quanto spicca una parte del corpo agli occhi di una guardia: luce × costume e Ombra × andatura (§22.2) |
 | **Scenario** | Prova automatica che avvia una scena vera, simula input e tempo e controlla il risultato (§29.2) |
+| **Seme** | Numero da cui parte il generatore casuale: stesso seme, stessa partita (§22.4) |
 | **Segnale** | Evento dichiarato da un nodo a cui altri si collegano |
 | **Shader** | Programma eseguito dalla scheda video per ogni pixel o vertice |
 | **Smorzamento esponenziale** | Avvicinamento graduale indipendente dagli FPS: `Lerp(a, b, 1 − e^(−k·dt))` |

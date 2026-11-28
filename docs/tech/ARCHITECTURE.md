@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Versione del documento | 1.1 |
-| Versione del software descritta | 0.0.1 + iterazione 1 (branch `feature/iterazione-1`) |
-| Data | 21 novembre 2026 |
+| Versione del documento | 1.2 |
+| Versione del software descritta | 0.0.1 + iterazioni 1 e 2 (prima parte, branch `feature/iterazione-2`) |
+| Data | 28 novembre 2026 |
 | Documenti collegati | [Technical Guide](TECHNICAL_GUIDE.md) · [Backlog](../BACKLOG.md) · [Changelog](../../CHANGELOG.md) · [Design: prologo, video, schermate](../design/01-prologo-video-schermate.md) |
 
 Questo documento descrive **com'è fatto** il software oggi: moduli, dipendenze, flussi a runtime, dati e decisioni. Il **perché funziona così**, cioè i concetti di Godot e gli algoritmi spiegati passo passo, è nella Technical Guide. Se non hai mai lavorato con un motore di gioco, leggi prima la Parte I della guida (capitoli 1–12): qui i termini *nodo*, *scena*, *segnale*, *autoload* e *layer di collisione* sono dati per noti.
@@ -20,7 +20,7 @@ The Pale Stitch è un gioco stealth in 3D con camera isometrica e passaggi in pr
 | Flusso schermate (avvio, video, menu, creazione personaggio, livello, pausa) | Completo |
 | Sistema luce/ombra (esposizione del personaggio) | Prima versione funzionante |
 | Sistema suono (propagazione del rumore) | Prima versione funzionante, solo in linea retta |
-| IA della guardia (ronda, indagine, allarme) | Prima versione funzionante |
+| IA della guardia | Seconda versione: percezione per parti del corpo, periferia, presenza, sguardi con preavviso, perlustrazione dei nascondigli (CR-023, CR-024, CR-026 prima parte) |
 | Prologo | Giocabile fino alla serratura del mercante |
 | Salvataggio, audio, modelli definitivi, abilità Lama/Veleno/Nerbo | Assenti |
 
@@ -64,10 +64,10 @@ flowchart TB
     end
     subgraph Dominio
         Character["Character<br/>CharacterCatalog, CharacterProfile"]
-        Rules["Rules (puro, senza Godot)<br/>StealthRules, CharacterRules"]
+        Rules["Rules (puro, senza Godot)<br/>StealthRules, CharacterRules,<br/>PerceptionRules"]
     end
     subgraph Infrastruttura
-        Core["Core (autoload)<br/>GameState, SceneRouter, InputActions"]
+        Core["Core (autoload)<br/>GameState, SceneRouter, InputActions,<br/>PhysicsLayers, RunSeed"]
     end
 
     UI --> Core & Character & Player & AI & World
@@ -96,7 +96,7 @@ Ricavate dalle direttive `using` e dai tipi usati nel codice:
 | `World` | `Core`, `Player`, `AI`, `Stealth`, `UI` | `Player` |
 | `UI` | `Core`, `Character`, `Player`, `AI`, `World` | `Intro`, `World` |
 | `Intro` | `Core`, `UI` | — |
-| `Rules` | — (solo .NET, nessun tipo Godot) | `Character`, `Stealth`, `AI`, test unitari |
+| `Rules` | — (solo .NET, nessun tipo Godot) | `Character`, `Stealth`, `Player`, `AI`, test unitari |
 | `Dev` | tutti | — (si attiva solo nelle build di debug) |
 
 **Punti di forza.** `Stealth` e `Character` non dipendono da nulla del gioco. Le formule del gameplay stanno in `Rules`, che non dipende nemmeno da Godot: i test unitari ne compilano i sorgenti direttamente, senza caricare il motore. `Core` è piccolo e stabile; `PhysicsLayers` (in `Core`) è anch'esso puro.
@@ -245,6 +245,7 @@ Per ogni componente: responsabilità, interfaccia verso gli altri, dati che poss
 | `InputActions` | classe statica | Nomi delle azioni della Input Map come `StringName` | campi statici `MoveLeft`, `Interact`, … |
 | `PhysicsLayers` | classe statica pura | Layer fisici e maschere come costanti nominate (CR-008) | `World`, `Player`, `Guards`, `PlayerMask`, `OccluderMask`, … |
 | `Mouse` | classe statica | Cambia la modalità del mouse solo se c'è un display (niente errori senza finestra) | `SetMode()` |
+| `RunSeed` | classe statica | Seme della partita (D-10): nuovo a ogni tentativo, stampato e mostrato in F3; forzabile per riprodurre una partita | `Begin()`, `Current`, `Forced`, `For(attore)` |
 
 Persistenza (`user://settings.cfg`, formato INI di Godot):
 
@@ -331,7 +332,8 @@ Scelte di progetto:
 
 | Classe | Tipo | Responsabilità |
 |---|---|---|
-| `LightSensor` | `Node3D`, figlio del giocatore | Misura l'esposizione alla luce da 0 a 1 con raycast verso ogni luce del gruppo `stealth_light`; a richiesta conserva i raggi testati per il pannello F3 |
+| `LightSensor` | `Node3D`, figlio del giocatore | Misura la luce da 0 a 1 su ogni punto del corpo (sette, dall'interfaccia `IBodyPoints`) con raycast verso ogni luce del gruppo `stealth_light`; `Exposure` è la media; a richiesta conserva i raggi testati per il pannello F3 |
+| `IBodyPoints` | interfaccia | Un corpo i cui punti vanno misurati uno per uno (implementata da `PlayerController`) |
 | `NoiseBus` | classe statica | Canale globale dei rumori: `Emit()` pubblica un `NoiseEvent` e restituisce il raggio emesso, `Masked()` applica il mascheramento, `AudibleRadius()` calcola l'attenuazione dei muri, `AmbientMask` riduce tutti i rumori (campana). Le formule sono in `Rules/StealthRules` |
 | `NoiseEvent` | `record struct` | Origine, raggio, tipo (`NoiseKind`), sorgente |
 | `NoiseRingSpawner` | `Node3D` | Si iscrive a `NoiseBus.Emitted` e disegna un anello a terra per ogni rumore |
@@ -342,7 +344,7 @@ Scelte di progetto:
 
 | Classe | Tipo | Responsabilità |
 |---|---|---|
-| `PlayerController` | `CharacterBody3D` | Movimento relativo alla camera, andature, passi rumorosi, visibilità finale, oggetto interattivo a portata |
+| `PlayerController` | `CharacterBody3D`, `IBodyPoints` | Movimento relativo alla camera, andature, passi rumorosi, visibilità media (HUD) e salienza per parte del corpo (guardie), oggetto interattivo a portata |
 | `CameraRig` | `Node3D` | Camera isometrica ortografica che segue il giocatore e ruota a scatti di 90°; passaggio in prima persona |
 | `Mannequin` | `Node3D` | Corpo segnaposto che si colora secondo la tinta scelta |
 
@@ -352,9 +354,9 @@ Stato esposto da `PlayerController` e letto da altri: `Visibility`, `NoiseLevel`
 
 | Classe | Tipo | Responsabilità |
 |---|---|---|
-| `Watchman` | `CharacterBody3D` | Macchina a stati Ronda → Indagine → Allarme; vista a cono con raycast; udito tramite `NoiseBus`; navigazione con `NavigationAgent3D` |
+| `Watchman` | `CharacterBody3D` | Macchina a stati Ronda → Indagine → Perlustrazione → Allarme; sopra, lo sguardo con preavviso (preavviso → scatto → fissa); vista per parti del corpo in cono focale e periferia, presenza ravvicinata, sguardi spontanei con il generatore del seme; udito tramite `NoiseBus`; navigazione con `NavigationAgent3D`. Le regole numeriche sono in `Rules/PerceptionRules` |
 
-Espone `Suspicion` (0–1), `Current` (stato) e l'evento C# `RaisedAlarm`. → Guida §22.
+Espone `Suspicion` (0–1), `Current` (stato), `Look` e `LookPoint` (sguardo), `LastVerdict`, `PartZones`, `SearchPoints`, `Glances`, il metodo `PostAt` (sentinella) e l'evento C# `RaisedAlarm`. → Guida §22.
 
 ### 6.6 World — il livello e i suoi oggetti
 
@@ -494,7 +496,7 @@ Nel progetto convivono cinque meccanismi. Sapere quale si usa dove è la chiave 
 | **Eventi C#** (`event Action<T>`) | `NoiseBus.Emitted` (statico), `Watchman.RaisedAlarm` | Tipizzati, non visibili nell'editor; quello statico va disiscritto a mano |
 | **Gruppi** | `"player"`, `"guards"`, `"stealth_light"` | Ricerca per categoria (`GetNodesInGroup`), senza conoscere la posizione nell'albero |
 | **Singleton** (`static Instance`) | `GameState`, `SceneRouter` (autoload), `CameraRig.Current` (scena) | Accesso globale; `CameraRig.Current` vale solo finché il livello è caricato |
-| **Polling** (lettura ogni frame) | `Hud` legge giocatore e guardie; `Watchman` legge `player.Visibility`; `PlayerController` legge `CameraRig.Current.Yaw` | Semplice; scala male al crescere degli attori |
+| **Polling** (lettura ogni frame) | `Hud` legge giocatore e guardie; `Watchman` legge i punti del corpo e la loro salienza; `PlayerController` legge `CameraRig.Current.Yaw` | Semplice; scala male al crescere degli attori |
 
 ### 9.1 Un frame di gioco nel prologo
 
@@ -520,7 +522,7 @@ sequenceDiagram
     NB->>NR: Emitted(evento) → crea un anello
     P->>LS: legge Exposure (calcolata dal sensore)
     LS->>LS: ogni 3 tick: raycast verso ogni luce
-    W->>P: legge Visibility, raycast di vista
+    W->>P: legge i 7 punti del corpo e la loro salienza, un raycast per punto
     W->>W: sospetto ↑ o ↓, eventuale RaisedAlarm
     W-->>L: RaisedAlarm (evento .NET)
 
@@ -637,6 +639,9 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 | ADR-012 | Banco di scenari in C# dentro il progetto Godot, eseguito senza finestra a `--fixed-fps 144` | Prova il comportamento reale delle scene, in tempo simulato e in modo deterministico | Il codice `Dev` è compilato nel gioco: si attiva solo in debug, va escluso dalle esportazioni |
 | ADR-013 | Interpolazione fisica attiva; i nodi mossi a ogni frame la disattivano | Movimento fluido a qualsiasi frequenza dello schermo | Ogni nuovo nodo mosso in `_Process` deve impostare `PhysicsInterpolationMode = Off` |
 | ADR-014 | Timer legati alla scena (`Timer` figlio) invece di `SceneTree.CreateTimer` per le azioni di un livello | Un timer dell'albero sopravvive al livello e può agire su una scena sbagliata (FIX-014) | Usare il metodo `After` o un `Timer` figlio |
+| ADR-015 | Percezione per parti del corpo, con soglie e verdetti in `Rules/PerceptionRules` | La regola D-05 distingue busto e arti; i numeri vanno testati e documentati in un solo punto | Fino a nove raycast per guardia per tick: query riusata, nessuna allocazione; da misurare con più guardie (CR-017) |
+| ADR-016 | Casualità delle guardie da un seme per tentativo (`RunSeed`), un generatore per attore | Sguardi imprevedibili per il giocatore ma ripetibili per i test e per riprodurre un caso segnalato (D-10) | Ogni nuova fonte di casualità di gioco deve passare da `RunSeed.For`, mai da `GD.Randf` |
+| ADR-017 | Banco di giocabilità con un giocatore automatico che usa l'input vero | La difficoltà si misura (D-09) invece di giudicarla a sensazione | Il percorso di riferimento è una strategia scritta: va aggiornato quando cambia il livello |
 
 ---
 
@@ -644,10 +649,10 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 
 | Attributo | Stato | Riferimenti |
 |---|---|---|
-| Correttezza | Iterazione 1: 12 difetti corretti, compreso FIX-014 trovato dal banco di scenari; restano FIX-007 e FIX-013 (iterazione 2) | [Backlog](../BACKLOG.md) |
-| Testabilità | 44 test unitari sul codice puro e sulla coerenza di configurazione, testi e scene; 37 controlli in 11 scenari di gioco; un comando di verifica unico | CR-011, Guida §29 |
+| Correttezza | Iterazione 1: 12 difetti corretti, compreso FIX-014 trovato dal banco di scenari. Iterazione 2: FIX-015 (navigazione) trovato e corretto; restano FIX-007 e FIX-013 | [Backlog](../BACKLOG.md) |
+| Testabilità | 75 test unitari; 77 controlli in 23 scenari, compreso il banco di giocabilità; un comando di verifica unico (circa 30 s) | CR-011, CR-027, Guida §29 |
 | Manutenibilità | Codice documentato; formule e layer centralizzati; resta il ciclo Player↔World | CR-010 |
-| Prestazioni | Nessun problema con un livello piccolo. Punti da sorvegliare: raycast di luce per ogni luce, percorso della guardia ricalcolato a ogni tick, navmesh all'avvio | FIX-013, CR-016, CR-017 |
+| Prestazioni | Nessun problema con un livello piccolo. Punti da sorvegliare: 7 punti × luci nel sensore, fino a 9 raycast per guardia per tick, percorso della guardia ricalcolato a ogni tick, navmesh all'avvio | FIX-013, CR-016, CR-017 |
 | Fluidità visiva | Interpolazione fisica attiva, misurata dallo scenario `motion_is_smooth_at_144hz` | FIX-002 |
 | Portabilità | Windows verificato; Linux verificato in fase di sviluppo; Web non supportato da Godot .NET | — |
 | Accessibilità | Nessun supporto gamepad, nessuna rimappatura tasti, nessuna opzione di testo | CR-013, NTH-001, NTH-002 |

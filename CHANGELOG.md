@@ -11,6 +11,13 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 ## [Unreleased]
 
 ### Aggiunto
+- **Percezione per parti del corpo** (CR-023, D-05): sette punti che seguono la postura, luce misurata punto per punto. Busto illuminato nel cono entro 10 m: allarme immediato. Spalla, braccio o gamba illuminati: forte sospetto (almeno 0,6, mai oltre 0,9), la guardia si ferma e fissa il punto.
+- **Periferia, presenza e sguardi** (CR-024, D-06): periferia di ±90° e 6 m che fa voltare la guardia; presenza percepita da ogni lato entro 2,5 m in piedi e 1 m in furtivo; sguardi spontanei imprevedibili (media 10 s, metà verso i nascondigli). Ogni reazione ha un preavviso di 0,6 s: la guardia si ferma, alza la lanterna, compare un `?` ocra, poi si volta di scatto.
+- **Perlustrazione** (CR-026, prima parte): dopo un'indagine con sospetto alto la guardia controlla fino a tre nascondigli vicini, entrando nei vicoli. Undici nascondigli marcati nel prologo (`SearchPoints`, D-08).
+- **Seme della partita** (D-10): nuovo a ogni tentativo, stampato nell'Output e mostrato in F3; forzabile per riprodurre una partita.
+- **Banco di giocabilità** (CR-027, D-09): un giocatore automatico gioca il prologo con molti semi; percorso di riferimento e tre percorsi negligenti.
+- Guardia "di piantone" (`Sentry`, `PostAt`) per livelli e scenari.
+- Pannello F3: cono focale, periferia, cerchio della presenza, nascondigli, punti del corpo colorati, sguardo in corso, seme.
 - **Verifica automatica** (CR-011 parte 1, CR-012): `tools/verify.ps1` e `tools/verify.sh` eseguono compilazione con avvisi trattati come errori, test unitari, importazione e scenari di gioco; esito VERIFY GREEN o RED con rapporto in `verify-report/`. `global.json` impone il .NET SDK 10.
 - **Test unitari** (`tests/ThePaleStitch.Tests`, 44 casi): formule di furtività e personaggio, coerenza di layer, azioni di input, scene, interpolazione e testi localizzati.
 - **Banco di scenari** (`dev/ScenarioRunner.tscn`, 11 scenari, 37 controlli): il gioco gira senza finestra a 144 fps simulati e verifica collisioni, udito della guardia, suggerimenti, furtivo, uscita al menu, cambi scena, fluidità e perimetro del prologo con la **mappa di raggiungibilità**.
@@ -23,6 +30,10 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Questo changelog.
 
 ### Modificato
+- Il cono visivo della guardia arriva a 20 m (prima 14): da lontano un corpo illuminato fa salire il sospetto, non scatta subito l'allarme.
+- Una figura scura si nota tanto più quanto stacca dal buio e il doppio se si muove; ferma nell'ombra profonda quasi non si vede.
+- La guardia si volta di scatto anche verso i rumori che sente.
+- Lanterna della guardia più realistica, a candela: raggio 4,5 m ed energia 1,3 (prima 6,5 m e 1,6).
 - **Furtivo a interruttore** (CR-022): C o Ctrl attivano il furtivo, una seconda pressione lo disattiva. Shift tenuto premuto corre; al rilascio si torna all'andatura scelta (D-04).
 - I suggerimenti del tutorial nominano i tasti tramite segnaposto riempiti con i tasti reali della Input Map (FIX-009); i testi nominano C prima di Ctrl.
 - Rinominati `VariantDef`, `Variant()`, `VariantId` in `DyeDef`, `Dye()`, `DyeId` (FIX-012).
@@ -34,6 +45,7 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Backlog: CR-021 chiusa, aggiunta NTH-010 (saltare il prologo), CR-003 non più in attesa della premessa.
 - README: prerequisiti (.NET SDK 10) e indice dei documenti.
 ### Corretto
+- La guardia non resta più incastrata contro gli spigoli quando va a indagare (FIX-015).
 - Giocatore e guardia non si attraversano più (FIX-001).
 - Movimento fluido sui monitor oltre 60 Hz grazie all'interpolazione fisica (FIX-002).
 - Un rumore non abbassa più il sospetto della guardia; la distanza si misura dalle orecchie (FIX-003).

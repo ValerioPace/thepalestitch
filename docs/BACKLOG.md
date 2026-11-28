@@ -38,6 +38,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | FIX-012 | `CharacterProfile.Variant` oscura il tipo `Godot.Variant` | FIX | P4 | XS | In verifica |
 | FIX-013 | Percorso della guardia ricalcolato a ogni passo fisico | FIX | P4 | S | Aperta |
 | FIX-014 | Il livello si ricarica sopra il menu dopo la cattura | FIX | P2 | XS | In verifica |
+| FIX-015 | La guardia resta incastrata negli angoli del percorso | FIX | P2 | XS | In verifica |
 | CR-001 | Edifici che coprono il personaggio | CR | P1 | M | Decisione richiesta |
 | CR-002 | Suono che gira gli angoli e passa dalle porte | CR | P2 | L | Aperta |
 | CR-003 | Interno della casa del mercante (prologo D–G) | CR | P1 | L | Aperta |
@@ -60,11 +61,11 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-020 | Pannello di debug della furtività | CR | P2 | S | In verifica |
 | CR-021 | Chiudere i percorsi che aggirano la ronda del prologo | CR | P1 | S | Chiusa |
 | CR-022 | Furtivo a interruttore | CR | P1 | XS | In verifica |
-| CR-023 | Percezione per parti del corpo | CR | P1 | M | Aperta |
-| CR-024 | Visione periferica e sguardi della guardia | CR | P1 | M | Decisione richiesta |
-| CR-025 | Allerta che cresce con il tempo | CR | P1 | M | Decisione richiesta |
-| CR-026 | Ronda adattiva e ricerca nei vicoli | CR | P1 | M | Decisione richiesta |
-| CR-027 | Test di giocabilità automatici | CR | P1 | M | Aperta |
+| CR-023 | Percezione per parti del corpo | CR | P1 | M | In verifica |
+| CR-024 | Visione periferica e sguardi della guardia | CR | P1 | M | In verifica |
+| CR-025 | Allerta che cresce con il tempo | CR | P1 | M | Aperta |
+| CR-026 | Ronda adattiva e ricerca nei vicoli | CR | P1 | M | In corso (perlustrazione in verifica) |
+| CR-027 | Test di giocabilità automatici | CR | P1 | M | In corso (banco attivo, soglia D-09 non ancora raggiunta) |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | Aperta |
@@ -275,6 +276,20 @@ La pianificazione in iterazioni, con le decisioni da prendere prima di ciascuna,
 
 ---
 
+### FIX-015 · La guardia resta incastrata negli angoli del percorso
+
+| Tipo | Priorità | Stima | Componenti |
+|---|---|---|---|
+| FIX | P2 | XS | `scenes/ai/Watchman.tscn` (`NavAgent`) |
+
+**Problema.** Trovato dagli scenari dell'iterazione 2: andando a indagare oltre la pila di casse, la guardia restava ferma contro lo spigolo, per sempre.
+
+**Causa.** I punti del percorso calcolato stanno circa 0,5 m sopra il pavimento (altezza delle celle della mesh di navigazione). L'agente misura la distanza dagli angoli in 3D: con 0,5 m di dislivello non scende mai sotto la soglia di 0,5 m, quindi un angolo non risulta mai raggiunto e la guardia vi si appoggia contro.
+
+**Esito** (iterazione 2, 28 novembre 2026; stato *In verifica*). `path_height_offset = 0,5` sull'agente: le distanze tornano orizzontali. Verifica: scenario `far_glimpse_lengthens_the_round` (la guardia raggiunge il punto d'indagine e i nascondigli).
+
+---
+
 ## CR — Change request
 
 ### CR-001 · Edifici che coprono il personaggio
@@ -481,6 +496,8 @@ Le opzioni 2 e 3 sono complementari (la 3 serve comunque per gli interni del mer
 
 **Criteri di accettazione.** Scenari automatici: busto in luce a 6 m davanti → allarme; solo spalla in luce dietro uno spigolo → sospetto e rotazione verso lo spigolo; tutto in ombra e accovacciato → nessuna reazione.
 
+**Esito** (iterazione 2, T-2.2, 28 novembre 2026; stato *In verifica*). Sette punti del corpo che seguono la postura (`Rules/PerceptionRules.Body`); il sensore misura la luce per punto; la guardia giudica busto e arti separatamente: busto illuminato (salienza ≥ 0,30) entro 10 m nel cono focale → allarme immediato; arto illuminato → sospetto subito ad almeno 0,6, mai oltre 0,9, la guardia si ferma e fissa il punto; ombre scure → sospetto lento, proporzionale al distacco dal buio e doppio se in movimento. Verifica: test `PerceptionRulesTests`, scenari `lit_torso_in_cone_is_instant_alarm` (allarme in 0,05 s a 7 m) e `lit_shoulder_is_strong_suspicion` (solo la spalla: sospetto 0,85, nessun allarme).
+
 ### CR-024 · Visione periferica e sguardi della guardia
 
 | Tipo | Priorità | Stima | Origine |
@@ -496,6 +513,8 @@ Le opzioni 2 e 3 sono complementari (la 3 serve comunque per gli interni del mer
 - Stare in piedi e illuminati a pochi metri da una guardia non è mai sicuro; accovacciati nell'ombra lo è per poco.
 
 **Criteri di accettazione.** Scenario: giocatore fermo e in piedi a 2 m dietro la guardia, nel cono della lanterna → scoperto entro un tempo massimo da definire (D-06); stesso scenario accovacciato nell'ombra → sopravvive almeno al primo sguardo, se si allontana nel preavviso.
+
+**Esito** (iterazione 2, T-2.3, 28 novembre 2026; stato *In verifica*). Cono focale allungato a 20 m; periferia di ±90° (elmo con nasale) e 6 m, che fa voltare senza allarmare; **presenza** ravvicinata da ogni lato (2,5 m in piedi, 1,0 m in furtivo, non attraverso i muri); sguardi spontanei esponenziali, media 10 s (5 s se insospettita), limitati tra 2,5 e 25 s, metà verso i nascondigli; ogni sguardo e ogni reazione con preavviso di 0,6 s (si ferma, alza la lanterna, `?` ocra), poi scatto a 9 rad/s (D-06). Seme per tentativo (`Core/RunSeed`, D-10). I due casi dei playtest del 21 e 28 novembre ora finiscono con l'allarme (0,65 s e 0,95 s); accovacciati dietro le casse si resta nascosti. Verifica: scenari `standing_beside_guard_is_caught`, `standing_behind_crate_is_caught`, `crouched_behind_crate_survives`, `glances_are_warned_and_seeded`. La frequenza degli sguardi legata al sospetto è provvisoria: la governerà il livello di allerta di CR-025.
 
 ### CR-025 · Allerta che cresce con il tempo
 
@@ -527,6 +546,8 @@ Le opzioni 2 e 3 sono complementari (la 3 serve comunque per gli interni del mer
 
 **Criteri di accettazione.** Nel prologo, con allerta *in caccia*, la guardia percorre il vicolo fino al fondo; con allerta *calmo* non ci entra mai.
 
+**Prima parte** (iterazione 2, 28 novembre 2026; *In verifica*): stato *Perlustrazione*. Se durante un'indagine il sospetto ha superato 0,5, la guardia visita fino a 3 nascondigli entro 12 m dall'indizio (marcatori `SearchPoints` disposti a mano, D-08: imbocco e fondo del vicolo, lati del carro, delle casse e dei barili, cancello e cortile), entrando nei vicoli e spazzando con la lanterna, poi torna alla ronda. Verifica: scenari `far_glimpse_lengthens_the_round` e `search_points_are_reachable`. **Resta** la ronda estesa per livello di allerta (con CR-025).
+
 ### CR-027 · Test di giocabilità automatici
 
 | Tipo | Priorità | Stima |
@@ -538,6 +559,8 @@ Le opzioni 2 e 3 sono complementari (la 3 serve comunque per gli interni del mer
 - **percorsi negligenti** (in piedi nella luce, troppo lento, dentro il cono): devono fallire quasi sempre.
 
 Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. Fa parte della verifica di ogni modifica all'IA. Si appoggia a CR-011 e riprende gli scenari già usati nelle analisi del 21 novembre 2026.
+
+**Stato** (28 novembre 2026, *In corso*). Banco attivo (`scripts/dev/PlayabilityBench.cs`, Guida §29.3). I tre percorsi negligenti falliscono 10 su 10. Il percorso di riferimento riesce nel **58 %** dei 50 tentativi: sotto l'80 % di D-09. Cause dei fallimenti, dai rapporti: sguardi all'indietro mentre si segue la ronda a 6 m al chiaro di luna; sguardi verso i barili quando ci si nasconde lì (sono un nascondiglio noto); il cancello illuminato dalla torcia mentre la guardia si volta. La verifica impone per ora solo «non impossibile» (≥ 30 %) e riporta lo scarto; la taratura è il task T-2.5 (decisione D-15).
 
 ### CR-016 · Mesh di navigazione calcolata nell'editor
 

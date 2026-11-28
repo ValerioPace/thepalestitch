@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Versione del documento | 1.1 |
+| Versione del documento | 1.2 |
 | Data | 21 novembre 2026 |
-| Stato del software | 0.0.1 + CR-021 + iterazione 1 (branch `feature/iterazione-1`, in playtest) |
+| Stato del software | 0.0.1 + iterazione 1 (integrata dal committente in `feature/prologue`) + iterazione 2, prima parte (branch `feature/iterazione-2`, in playtest) |
 | Documenti collegati | [Backlog](BACKLOG.md) · [Architettura](tech/ARCHITECTURE.md) · [Technical Guide](tech/TECHNICAL_GUIDE.md) · [Design](design/01-prologo-video-schermate.md) · [Changelog](../CHANGELOG.md) |
 
 Il [Backlog](BACKLOG.md) dice **che cosa** c'è da fare. Questo piano dice **in che ordine**, **come** viene eseguito ogni task da Claude in modo agentico, e **quali decisioni** servono dal committente prima di ciascun blocco di lavoro.
@@ -71,7 +71,7 @@ Un task è chiuso quando:
 |---|---|---|---|---|
 | **0** | Documentazione e perimetro del prologo | CR-021 | — | — (completata) |
 | **1** | Correttezza, comandi e strumenti di verifica | FIX-001, 003, 004, 006, 008, 009, 010, 011, 012 · CR-022 · CR-012, CR-008, CR-011, CR-020 · FIX-002 | 5–6 giornate | nessuna |
-| **2** | "Nessuna stupidità": guardie credibili | CR-023, 024, 025, 026, 027 · FIX-005, 007, 013 | 8–10 giornate | D-06, D-07, D-07b, D-08, D-09, D-10 |
+| **2** | "Nessuna stupidità": guardie credibili | CR-023, 024, 025, 026, 027 · FIX-005, 007, 013 | 8–10 giornate | nessuna (prese il 21 novembre 2026); avvio la settimana del 23 novembre 2026 |
 | **3** | Prologo completo | CR-001, CR-014, CR-003, CR-004, CR-007 (prima parte) | 3–4 settimane | D-01, D-11 |
 | **4** | Il mestiere dell'assassino | CR-005, CR-018, CR-015 (resto), CR-002 | 3–4 settimane | da definire alla fine dell'iterazione 3 |
 | **5** | Prodotto e scala | CR-006, CR-009, CR-010, CR-013, CR-016, CR-017, CR-019, NTH-001, NTH-002, NTH-010 | da stimare | D-12, D-13, D-14 |
@@ -176,6 +176,8 @@ flowchart LR
 | T-1.4 | In verifica | |
 | T-1.5 | In verifica | Il banco ha trovato un difetto nuovo, FIX-014, corretto nello stesso task |
 
+**Osservazione del primo playtest (21 novembre 2026).** Personaggio fermo, in piedi e in luce a circa 2 m di fianco alla guardia, durante la campana: non viene scoperto. È lo scarto già misurato prima dell'iterazione (fuori dal cono di 76°, oltre 1,3 m, fermo e quindi silenzioso, passi comunque coperti dalla campana). Non è una regressione: lo correggono CR-023…CR-026 nell'iterazione 2, ed è il primo percorso negligente che il banco di giocabilità (T-2.1) deve far fallire.
+
 Esito della verifica: **VERIFY GREEN**, compilazione senza avvisi, 44 test unitari, 37 controlli in 11 scenari, nessun errore o avviso del motore nel log. Le modifiche dei cinque task toccano in parte gli stessi file (`Hud`, `PlayerController`, `PrologueLevel`): spezzarli per task avrebbe prodotto commit intermedi che non compilano. Sul branch dell'iterazione ci sono quindi tre commit, ciascuno compilabile: il codice di gioco (T-1.1, T-1.2, T-1.4, T-1.5), la verifica automatica (T-1.3) e la documentazione, con gli Id di tutte le voci nei messaggi. Il rilascio `0.1.0` segue il playtest e il merge del committente.
 
 ### Iterazione 2 — "Nessuna stupidità": guardie credibili
@@ -236,6 +238,22 @@ Esito della verifica: **VERIFY GREEN**, compilazione senza avvisi, 44 test unita
 
 **Fine iterazione 2:** rilascio `0.2.0`.
 
+#### Avanzamento dell'iterazione 2 (28 novembre 2026)
+
+Il committente ha chiesto di partire da CR-023 e CR-024, aggiungendo dal playtest: cono più lungo, ronda che si allunga quando la guardia è insospettita, e il caso "in piedi a pochi centimetri dietro la cassa".
+
+| Task | Stato | Note |
+|---|---|---|
+| T-2.1 Banco di giocabilità | In corso | Banco attivo con quattro percorsi. Fatto dopo T-2.2 e T-2.3 invece che prima: la strategia di riferimento dipende dalla percezione nuova |
+| T-2.2 Percezione per parti del corpo | In verifica | Regola D-05 completa |
+| T-2.3 Periferia, sguardi e allerta | In verifica, senza l'allerta | Periferia, presenza, sguardi con preavviso e seme. Il livello di allerta (CR-025, D-07) resta da fare: oggi la frequenza degli sguardi si dimezza con il sospetto |
+| T-2.4 Ronda adattiva | In parte | Perlustrazione dei nascondigli dopo un'indagine; manca la ronda estesa per livello di allerta. FIX-013 aperto |
+| T-2.5 Tempo fisico e taratura | Da fare | Serve la decisione D-15 |
+
+Fuori piano: FIX-015 (navigazione) trovato e corretto; lanterna della guardia ridotta a una lanterna a candela (raggio 4,5 m, energia 1,3), perché a 6,5 m illuminava chiunque le stesse attorno a 4–5 m.
+
+**Numeri.** Prima: un personaggio fermo accanto alla guardia o dietro la cassa non veniva mai scoperto. Dopo: allarme in 0,65 s e 0,95 s, sempre preceduto dal preavviso di 0,6 s. Banco di giocabilità: percorsi negligenti 0 su 10 ciascuno; percorso di riferimento **58 % su 50 semi**, contro l'80 % richiesto da D-09.
+
 ---
 
 ## 4. Registro delle decisioni
@@ -254,6 +272,8 @@ Le decisioni D-02, D-03 e D-04 sono state prese il 21 novembre 2026 (vedi "Decis
 
 ### Decisioni per l'iterazione 2
 
+Prese il 21 novembre 2026 con le raccomandazioni indicate (vedi "Decisioni prese"). La tabella resta come motivazione.
+
 | Id | Decisione | Opzioni | Raccomandazione | Voci |
 |---|---|---|---|---|
 | **D-06** | Sguardi spontanei | Preavviso: 0,4 / 0,6 / 0,8 s. Frequenza media da calma: uno ogni 15 / 10 / 6 s, che si dimezza a ogni livello di allerta | **Preavviso 0,6 s, uno ogni 10 s da calma** come punto di partenza, poi taratura con il banco di giocabilità | CR-024 |
@@ -262,6 +282,12 @@ Le decisioni D-02, D-03 e D-04 sono state prese il 21 novembre 2026 (vedi "Decis
 | **D-08** | Ronda estesa e punti di perlustrazione | (a) marcatori disposti a mano nel livello; (b) calcolati dalla mappa della luce (le zone più buie vicino al percorso) | **(a) per il prologo**: controllo totale del level design; (b) valutabile in seguito per livelli grandi | CR-026 |
 | **D-09** | Soglie di "difficile, non impossibile" | Percorso di riferimento riuscito in almeno: 70 / 80 / 90 % dei tentativi; percorsi negligenti riusciti al massimo nel 10 % | **80 % e 10 %**, su 50 tentativi con semi diversi | CR-027 |
 | **D-10** | Casualità delle guardie | (a) seme nuovo a ogni tentativo; (b) seme fisso per livello: ogni tentativo identico | **(a)**, con il seme registrato in modo che ogni partita sia riproducibile nei test | CR-024, CR-027 |
+
+### Decisione per la taratura (T-2.5)
+
+| Id | Decisione | Opzioni | Raccomandazione | Voci |
+|---|---|---|---|---|
+| **D-15** | Come portare il percorso di riferimento dal 58 % all'80 % (D-09) | (a) **ammorbidire la guardia**: sguardi più radi, ombre meno evidenti; (b) **ritoccare il livello**: un riparo buio vicino all'angolo est della ronda, i barili non più nascondiglio "noto", meno luce della torcia sul cancello; (c) abbassare la soglia D-09 al 60 % | **(b)**, dopo il tuo playtest: la guardia resta "senza stupidità" e la difficoltà si regola con la luce e i ripari, che il giocatore può leggere. (a) contraddice il principio; (c) misura una strategia scritta da me, che un giocatore umano può migliorare | CR-027, T-2.5 |
 
 ### Decisioni per le iterazioni successive
 
@@ -285,6 +311,12 @@ Le decisioni D-02, D-03 e D-04 sono state prese il 21 novembre 2026 (vedi "Decis
 | D-03 | Visibilità durante un'azione in prima persona | Neutra (×1,0): il rischio viene dal rumore degli attrezzi e dal tempo | 21 novembre 2026 |
 | D-04 | Furtivo e corsa | Tenendo Shift si corre; al rilascio si torna nel furtivo scelto | 21 novembre 2026 |
 | D-05 | Che cosa succede quando la guardia coglie il personaggio in luce | **Busto in luce nel cono: allarme istantaneo** (con il volto riconosciuto, è game over). **Spalla, braccio o gamba in luce: forte sospetto, non certezza.** La guardia ha un tempo di reazione reale, perché non sa se ha visto un ladro o un bagliore; ma è in tensione, perché deve sorvegliare e non c'è nulla che la distragga. Il sospetto cambia i suoi schemi di ronda, con brusche girate di testa verso vicoli e nascondigli | 21 novembre 2026 |
+| D-06 | Sguardi spontanei | Preavviso 0,6 s; in media uno sguardo ogni 10 s da calma, frequenza dimezzata a ogni livello di allerta; poi taratura con il banco di giocabilità | 21 novembre 2026 |
+| D-07 | Modello dell'allerta | Quattro livelli: *calmo*, *inquieto*, *sospettoso*, *in caccia* | 21 novembre 2026 |
+| D-07b | Allerta nell'HUD | No: si legge solo dal comportamento della guardia e dal segno sopra la testa | 21 novembre 2026 |
+| D-08 | Ronda estesa e punti di perlustrazione | Marcatori disposti a mano nel livello (per il prologo) | 21 novembre 2026 |
+| D-09 | Soglie di "difficile, non impossibile" | Percorso di riferimento riuscito in almeno l'80 % dei tentativi, percorsi negligenti al massimo nel 10 %, su 50 tentativi | 21 novembre 2026 |
+| D-10 | Casualità delle guardie | Seme nuovo a ogni tentativo, registrato per riprodurre la partita | 21 novembre 2026 |
 
 ---
 

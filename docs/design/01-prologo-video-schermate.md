@@ -232,11 +232,16 @@ Limite noto: il suono viaggia in linea retta e non gira gli angoli. Una porta ap
 
 ### La guardia (`Watchman.cs`)
 
-- **Vista**: cono di 76°, 14 metri. Il sospetto cresce con la visibilità del giocatore e con la vicinanza. Sotto 0,08 di visibilità non vede nulla, a meno di andarci a sbattere.
-- **Udito**: sente i rumori il cui raggio, dopo i muri, lo raggiunge. Va a controllare nel punto del rumore.
-- **Stati**: ronda → indagine (a sospetto 0,4) → allarme (a sospetto 1).
-- Il sospetto cala di 0,22 al secondo quando non vede nulla.
-- La sua lanterna è una luce come le altre: passandoti accanto ti illumina.
+Dall'iterazione 2 (28 novembre 2026):
+
+- **Vista per parti del corpo**: la guardia guarda testa, petto, spalle, anca e ginocchia una per una. Busto illuminato nel suo cono entro 10 m: ti riconosce, è finita. Una spalla, un braccio o una gamba illuminati: forte sospetto, si ferma e fissa il punto. Una figura scura: la nota tanto più quanto stacca dal buio, e molto di più se si muove.
+- **Cono lungo, periferia larga**: guarda davanti a sé fino a 20 m (76°); con la coda dell'occhio, fino a 90° per lato e 6 m, nota la luce e il movimento e si volta.
+- **Presenza**: chi le sta in piedi entro 2,5 m, da qualunque lato, viene sentito. Accovacciati, solo entro 1 m.
+- **Si guarda attorno**: in media ogni 10 secondi, quando meno te lo aspetti, spesso verso i nascondigli. Prima di voltarsi si ferma un attimo e alza la lanterna (un `?` ocra sopra la testa): è il tuo mezzo secondo.
+- **Udito**: sente i rumori il cui raggio, dopo i muri, lo raggiunge; si volta di scatto e va a controllare.
+- **Perlustrazione**: se qualcosa l'ha davvero insospettita, dopo aver controllato il punto passa in rassegna i nascondigli vicini, vicolo compreso.
+- **Stati**: ronda → indagine (a sospetto 0,4) → perlustrazione → allarme (a sospetto 1).
+- La sua lanterna è una lanterna a candela: passandoti a due o tre metri ti illumina.
 - La rete di navigazione si calcola da sola all'avvio del livello, a partire dai muri.
 
 ### Il principio della furtività
@@ -252,7 +257,7 @@ Regole che ne derivano, e che ogni modifica all'IA deve rispettare:
 4. **Ogni minaccia si legge.** Prima di voltarsi la guardia dà un preavviso; un sospetto si vede dal segno sopra la testa e dal suo comportamento. Il giocatore perde per un errore suo, mai per un dado truccato.
 5. **La riuscita si misura.** Esiste sempre un percorso, eseguito bene e con la tempistica giusta, che porta a termine il livello; un giocatore automatico lo verifica a ogni modifica (CR-027).
 
-**Stato attuale rispetto al principio** (prove del 21 novembre 2026): avvicinarsi camminando funziona come deve, perché la guardia sente i passi a circa 4,5 m e scopre il giocatore in mezzo secondo. Ma un personaggio **fermo** di fianco o dietro la guardia, anche in piedi e illuminato dalla lanterna, resta invisibile per sempre: oltre 1,3 m la guardia vede solo nel cono frontale di 76°, e chi è fermo non fa rumore. Le voci CR-022…CR-027 del backlog correggono questo scarto.
+**Stato rispetto al principio.** Il 21 novembre un personaggio fermo di fianco o dietro la guardia, anche in piedi e illuminato dalla lanterna, restava invisibile per sempre. Dal 28 novembre (CR-023, CR-024) viene scoperto in meno di un secondo, dopo il preavviso; accovacciato e coperto resta nascosto. Il banco di giocabilità misura la seconda metà della regola, «non impossibile»: il percorso di riferimento riesce oggi nel 58 % dei tentativi, la taratura per arrivare all'80 % è il task T-2.5.
 
 ---
 
