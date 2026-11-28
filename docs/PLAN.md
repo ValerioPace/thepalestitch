@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Versione del documento | 1.4 |
+| Versione del documento | 1.5 |
 | Data | 28 novembre 2026 |
-| Stato del software | 0.0.1 + M0 (iterazioni 1 e 2, integrate in `feature/prologue`) + M1 in corso (branch `feature/iterazione-3`) |
+| Stato del software | 0.0.1 + M0 (iterazioni 1 e 2, integrate in `feature/prologue`) + M1 in corso (branch `milestone/m1-fondamenta-modulari`) |
 | Documenti collegati | [Roadmap](ROADMAP.md) · [Backlog](BACKLOG.md) · [Architettura](tech/ARCHITECTURE.md) · [Technical Guide](tech/TECHNICAL_GUIDE.md) · [Design](design/01-prologo-video-schermate.md) · [Changelog](../CHANGELOG.md) |
 
 Il [Backlog](BACKLOG.md) dice **che cosa** c'è da fare. Questo piano dice **in che ordine**, **come** viene eseguito ogni task da Claude in modo agentico, e **quali decisioni** servono dal committente prima di ciascun blocco di lavoro.
@@ -17,8 +17,11 @@ Il [Backlog](BACKLOG.md) dice **che cosa** c'è da fare. Questo piano dice **in 
 
 | Ruolo | Chi | Responsabilità |
 |---|---|---|
-| Committente | Valerio | Decisioni di design e di prodotto, playtest, accettazione, merge su `develop` e `main` |
-| Esecutore | Claude | Analisi, implementazione, test automatici, documentazione, rapporto di consegna |
+| Committente e Architetto primario | Valerio | Decisioni di design, di prodotto e di stack, playtest, accettazione, **tutti i merge**. Tutti gli rendono conto |
+| Project Manager | Claude su claude.ai (Project) | Ordini di lavoro, verifica indipendente dei branch consegnati (anche le partite di riferimento Linux), Piano, Backlog, Changelog, nota di ripresa, briefing al committente. Stack e software aggiuntivo si decidono solo tra committente e PM |
+| Team Leader | Claude Code sul PC del committente, con i subagenti di `.claude/agents/` (`gameplay-ia`, `kit-di-livello`, `qualita`) | Esegue l'ordine di lavoro sul branch del task, `verify` verde, aggiorna Guida e Architettura per il codice che cambia, consegna il rapporto. Non decide, non introduce strumenti, non unisce branch: se serve una scelta si ferma e la scrive nel rapporto. Regole in [`CLAUDE.md`](../CLAUDE.md) |
+
+Dal 28 novembre 2026 (M1.6 in poi) il **canale** tra Project Manager e Team Leader è il repository: ordine in `docs/tasks/M<n>.<k>/ORDINE.md`, rapporto in `docs/tasks/M<n>.<k>/RAPPORTO.md`, sullo stesso branch del task ([come funziona](tasks/README.md)). I permessi del Team Leader sono in `.claude/settings.json`.
 
 ### 1.2 Ciclo di un task
 
@@ -41,7 +44,7 @@ flowchart LR
 2. **Analisi.** Prima di cambiare il comportamento, Claude lo misura (scenari automatici, mappe di raggiungibilità, valori dal vivo). Il rapporto di consegna riporta il prima e il dopo.
 3. **Implementazione** sul branch del task, `task/m<n>.<k>-<nome>`, nato dalla milestone `milestone/m<n>-<nome>` (Guida §28.1), toccando solo ciò che il task richiede.
 4. **Verifica automatica.** Compilazione senza errori né avvisi, test unitari, scenari di gioco senza finestra, test di giocabilità (dall'iterazione 2). Un task non si consegna con una verifica rossa.
-5. **Documentazione nello stesso task:** Technical Guide e Architettura se cambia un algoritmo o la struttura, stato della voce nel Backlog, riga nel Changelog. La documentazione non resta indietro rispetto al codice.
+5. **Documentazione nello stesso task:** Technical Guide e Architettura se cambia un algoritmo o la struttura (Team Leader), stato della voce nel Backlog, riga nel Changelog, quadro di avanzamento (Project Manager, dalle proposte del rapporto). La documentazione non resta indietro rispetto al codice.
 6. **Consegna:** riepilogo breve, numeri misurati, istruzioni di playtest (che cosa provare, che cosa aspettarsi).
 7. **Playtest e accettazione** del committente. Le osservazioni diventano correzioni nello stesso task o nuove voci di backlog.
 

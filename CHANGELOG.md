@@ -11,6 +11,7 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 ## [Unreleased]
 
 ### Aggiunto
+- **Impianto del Team Leader** (organizzazione agentica del 28 novembre 2026): `CLAUDE.md` con ruolo e regole di Claude Code sul PC; subagenti `gameplay-ia`, `kit-di-livello` e `qualita` in `.claude/agents/`; permessi in `.claude/settings.json` (niente merge, push protetti, niente nuovi strumenti, documenti di governo in sola lettura); canale degli ordini di lavoro e dei rapporti in `docs/tasks/` con i due modelli.
 - **Test d'architettura** (CR-029, M1.2): sette regole sulle dipendenze tra moduli, verificate a ogni `verify` (82 test unitari).
 - **Partite di riferimento** (CR-028, D-21): il banco salva esito e storia di ogni seme in `dev/golden/<piattaforma>/`; il `verify` le confronta seme per seme sulla stessa piattaforma, per percentuale tra piattaforme diverse; `--update-golden` per registrarle.
 - **Percezione per parti del corpo** (CR-023, D-05): sette punti che seguono la postura, luce misurata punto per punto. Busto illuminato nel cono entro 10 m: allarme immediato. Spalla, braccio o gamba illuminati: forte sospetto (almeno 0,6, mai oltre 0,9), la guardia si ferma e fissa il punto.

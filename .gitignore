@@ -5,6 +5,9 @@ verify-report/
 tests/**/bin/
 tests/**/obj/
 
+# Claude Code: personal permissions of the local session
+.claude/settings.local.json
+
 # IDEs
 .vs/
 .vscode/
