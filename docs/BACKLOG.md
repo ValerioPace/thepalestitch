@@ -36,10 +36,10 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | FIX-010 | Animazioni dei suggerimenti sovrapposte | FIX | P4 | XS | Chiusa |
 | FIX-011 | Codice inutilizzato | FIX | P4 | XS | Chiusa |
 | FIX-012 | `CharacterProfile.Variant` oscura il tipo `Godot.Variant` | FIX | P4 | XS | Chiusa |
-| FIX-013 | Percorso della guardia ricalcolato a ogni passo fisico | FIX | P4 | S | Aperta |
+| FIX-013 | Percorso della guardia ricalcolato a ogni passo fisico | FIX | P4 | S | In verifica (prima parte) |
 | FIX-014 | Il livello si ricarica sopra il menu dopo la cattura | FIX | P2 | XS | Chiusa |
 | FIX-015 | La guardia resta incastrata negli angoli del percorso | FIX | P2 | XS | In verifica |
-| FIX-016 | Partite non ripetibili con lo stesso seme | FIX | P1 | S | In verifica |
+| FIX-016 | Partite non ripetibili con lo stesso seme | FIX | P1 | S | Chiusa |
 | CR-001 | Edifici che coprono il personaggio | CR | P1 | M | Decisione richiesta |
 | CR-002 | Suono che gira gli angoli e passa dalle porte | CR | P2 | L | Aperta |
 | CR-003 | Interno della casa del mercante (prologo D–G) | CR | P1 | L | Aperta |
@@ -67,11 +67,11 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-025 | Allerta che cresce con il tempo | CR | P1 | M | Aperta |
 | CR-026 | Ronda adattiva e ricerca nei vicoli | CR | P1 | M | In corso (perlustrazione in verifica) |
 | CR-027 | Test di giocabilità automatici | CR | P1 | M | In verifica |
-| CR-028 | Partite di riferimento seme per seme | CR | P1 | S | In verifica |
-| CR-029 | Test d'architettura sulle dipendenze | CR | P1 | S | In verifica |
-| CR-030 | Attore a componenti e cervello a stati | CR | P1 | L | Aperta |
+| CR-028 | Partite di riferimento seme per seme | CR | P1 | S | Chiusa |
+| CR-029 | Test d'architettura sulle dipendenze | CR | P1 | S | Chiusa |
+| CR-030 | Attore a componenti e cervello a stati | CR | P1 | L | In verifica |
 | CR-031 | Archetipi e profili dei sensi come risorse | CR | P1 | M | Aperta |
-| CR-032 | Separare il condiviso dalle scene | CR | P1 | M | In verifica |
+| CR-032 | Separare il condiviso dalle scene | CR | P1 | M | Chiusa |
 | CR-033 | Punti percepibili agganciati allo scheletro | CR | P2 | M | Decisione richiesta |
 | CR-034 | Dinamiche di gruppo: allarme e inquietudine condivisi | CR | P2 | M | Aperta |
 | CR-035 | Budget di prestazioni e scenario di carico | CR | P2 | S | Aperta |
@@ -271,6 +271,8 @@ La pianificazione per milestone e task, con le decisioni da prendere prima di ci
 
 **Proposta.** Assegnare la meta solo quando cambia di più di 0,5 m.
 
+**Esito, prima parte** (M1, task M1.3, 28 novembre 2026; *In verifica*). `LocomotionComponent` riassegna la meta solo quando cambia (`RetargetDistance` = 0): l'agente di Godot ricalcola il percorso a ogni assegnazione, anche dello stesso punto, quindi in ronda e in perlustrazione il calcolo passa da 60 al secondo a uno per tratto. Partite di riferimento identiche. Con la soglia di 0,5 m cambia un seme su dieci di `careless_torch` (misurato): la seconda parte si valuta in M1.6, quando le partite si rigenerano comunque.
+
 ---
 
 ### FIX-014 · Il livello si ricarica sopra il menu dopo la cattura
@@ -311,7 +313,7 @@ La pianificazione per milestone e task, con le decisioni da prendere prima di ci
 
 **Cause.** (1) Il tremolio delle torce e della lanterna usava un generatore casuale non legato al seme (`GD.Randf`, identificativo dell'istanza) e avanzava con i fotogrammi disegnati: la luce, che è gameplay, cambiava a ogni esecuzione e con la frequenza del monitor. (2) Negli scenari, il punto del ciclo tra fotogrammi disegnati e passi fisici al momento del caricamento dipendeva dagli scenari eseguiti prima.
 
-**Esito** (28 novembre 2026; *In verifica*). Tremolio dal seme della partita (`RunSeed.For(percorso del nodo)`) e nel passo fisico; caricamento degli scenari allineato al ciclo di 12 fotogrammi; giocatore automatico che ragiona in passi fisici. Due `verify` completi consecutivi: partite identiche. Banco a 50 semi: 92 % (prima 94 %, con le torce casuali). Regole scritte nella Guida §29.4.
+**Esito** (28 novembre 2026; **Chiusa** il 28 novembre 2026, dopo il playtest del committente). Tremolio dal seme della partita (`RunSeed.For(percorso del nodo)`) e nel passo fisico; caricamento degli scenari allineato al ciclo di 12 fotogrammi; giocatore automatico che ragiona in passi fisici. Due `verify` completi consecutivi: partite identiche. Banco a 50 semi: 92 % (prima 94 %, con le torce casuali). Regole scritte nella Guida §29.4.
 
 ---
 
@@ -597,7 +599,7 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 
 **Criteri di accettazione.** Cambiare di proposito una soglia della percezione fa fallire il confronto e indica quali semi sono cambiati.
 
-**Esito** (M1, task M1.1, 28 novembre 2026; *In verifica*). `dev/GoldenRuns.cs`; file in `dev/golden/<piattaforma>/`; confronto stretto sulla stessa piattaforma, statistico tra piattaforme diverse; `--update-golden` per registrarle. Collaudo: alzando apposta di 0,03 la soglia di luce, il `verify` segnala i semi cambiati (2 su 10 nel riferimento, 10 su 10 nei negligenti). Ha fatto emergere FIX-016.
+**Esito** (M1, task M1.1, 28 novembre 2026; **Chiusa** il 28 novembre 2026, dopo il playtest del committente). `dev/GoldenRuns.cs`; file in `dev/golden/<piattaforma>/`; confronto stretto sulla stessa piattaforma, statistico tra piattaforme diverse; `--update-golden` per registrarle. Collaudo: alzando apposta di 0,03 la soglia di luce, il `verify` segnala i semi cambiati (2 su 10 nel riferimento, 10 su 10 nei negligenti). Ha fatto emergere FIX-016.
 
 ### CR-029 · Test d'architettura sulle dipendenze
 
@@ -607,7 +609,7 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 
 **Proposta.** Test unitari che scandiscono sorgenti e scene: `Rules` non usa Godot; nulla sotto `shared/` usa namespace o percorsi `res://` di `levels/`; i componenti non conoscono `PlayerController` (dopo CR-010). Regole elencate in un solo file, leggibili.
 
-**Esito** (M1, task M1.2, 28 novembre 2026; *In verifica*). `tests/ThePaleStitch.Tests/Tests/ArchitectureTests.cs`, sette regole (Architettura §3): ogni script in un modulo noto; namespace uguale alla cartella; `Rules` senza Godot; `shared/` senza `Frontend`, `Levels`, `Dev` né i loro percorsi; scene e risorse di `shared/` che puntano solo a `shared/`; livelli indipendenti dal front end, dagli strumenti e tra loro; front end senza strumenti di sviluppo. La regola sui componenti e `PlayerController` arriva con M1.5 (CR-010), quando esisterà `IPerceivable`.
+**Esito** (M1, task M1.2, 28 novembre 2026; **Chiusa** il 28 novembre 2026, dopo il playtest del committente). `tests/ThePaleStitch.Tests/Tests/ArchitectureTests.cs`, sette regole (Architettura §3): ogni script in un modulo noto; namespace uguale alla cartella; `Rules` senza Godot; `shared/` senza `Frontend`, `Levels`, `Dev` né i loro percorsi; scene e risorse di `shared/` che puntano solo a `shared/`; livelli indipendenti dal front end, dagli strumenti e tra loro; front end senza strumenti di sviluppo. La regola sui componenti e `PlayerController` arriva con M1.5 (CR-010), quando esisterà `IPerceivable`.
 
 ### CR-030 · Attore a componenti e cervello a stati
 
@@ -618,6 +620,8 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 **Richiesta.** Separare le logiche comportamentali condivise dalle scene e dai personaggi del prologo; varianti di guardie che ereditano i tratti di ricognizione e aggiungono altre azioni (template, composizione, polimorfismo); istanziare facilmente attori simili o identici.
 
 **Proposta.** Architettura §13.3–13.4: `Actor` con componenti (percezione, consapevolezza, sguardo, movimento, lanterna, segno) e `Brain` con metodo modello e stati come classi (D-16). `Watchman` diventa `WatchBrain` più una composizione. Rifacimento puro: partite di riferimento identiche (CR-028).
+
+**Esito** (M1, task M1.3, 28 novembre 2026; *In verifica*). `Actor` (componenti figli scanditi in ordine fisso, nessun callback proprio), `PerceptionComponent` (percetti), `AwarenessComponent`, `GazeComponent`, `LocomotionComponent`, `LightCarrierComponent`, `MarkComponent`; `Brain` con metodo modello `Perceive → Appraise → Decide → Idle → Act`; `WatchBrain` con gli stati `PatrolState`, `InvestigateState`, `SearchState`, `AlarmState`. `Watchman` resta come facciata con i dati dell'istanza. Nuova regola d'architettura: tra le parti dell'attore solo i sensi conoscono il giocatore. Verifica: partite di riferimento identiche seme per seme, banco a 50 semi 46/50 (92 %, come prima), `verify` verde (83 test, 81 controlli).
 
 ### CR-031 · Archetipi e profili dei sensi come risorse
 
@@ -635,7 +639,7 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 
 **Proposta.** Struttura `shared/` e `levels/` dell'Architettura §13.9, verificata da CR-029 (D-18). Lo spostamento conserva i `.uid` e non cambia nessuna partita.
 
-**Esito** (M1, task M1.2, 28 novembre 2026; *In verifica*). 57 file spostati con `git mv` (con `.uid` e `.import`) in `shared/`, `frontend/`, `levels/prologue/`, `dev/`; namespace rinominati (`AI` → `Actors`, `Stealth` → `Senses`, `World` → `LevelKit` e `Levels.Prologue`, `Intro` e le schermate di `UI` → `Frontend`). I percorsi delle schermate passano da `SceneRouter` a `Frontend.Routes`; il condiviso esce con `SceneRouter.GoHome()` e `Restart()`. Verifica: `verify` verde (82 test, 81 controlli), **partite di riferimento identiche** seme per seme, nessun errore all'importazione.
+**Esito** (M1, task M1.2, 28 novembre 2026; **Chiusa** il 28 novembre 2026, dopo il playtest del committente). 57 file spostati con `git mv` (con `.uid` e `.import`) in `shared/`, `frontend/`, `levels/prologue/`, `dev/`; namespace rinominati (`AI` → `Actors`, `Stealth` → `Senses`, `World` → `LevelKit` e `Levels.Prologue`, `Intro` e le schermate di `UI` → `Frontend`). I percorsi delle schermate passano da `SceneRouter` a `Frontend.Routes`; il condiviso esce con `SceneRouter.GoHome()` e `Restart()`. Verifica: `verify` verde (82 test, 81 controlli), **partite di riferimento identiche** seme per seme, nessun errore all'importazione.
 
 ### CR-033 · Punti percepibili agganciati allo scheletro
 

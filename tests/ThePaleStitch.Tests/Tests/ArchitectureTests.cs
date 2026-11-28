@@ -136,6 +136,18 @@ public class ArchitectureTests
     }
 
     [Fact]
+    public void Among_the_actor_parts_only_the_senses_know_the_player()
+    {
+        // Brain, states and the other components work on percepts, not on the
+        // player (M1.3, CR-030); CR-010 will replace the last link with IPerceivable.
+        var bad = Files("*.cs").Where(f => Rel(f).StartsWith("shared/actors/"))
+            .Where(f => Path.GetFileName(f) != "PerceptionComponent.cs")
+            .Where(f => File.ReadAllText(f).Contains("PlayerController"))
+            .Select(Rel).ToList();
+        Assert.True(bad.Count == 0, string.Join(", ", bad));
+    }
+
+    [Fact]
     public void The_frontend_does_not_depend_on_dev_tools()
     {
         var bad = Files("*.cs").Concat(Files("*.tscn")).Where(f => Rel(f).StartsWith("frontend/"))

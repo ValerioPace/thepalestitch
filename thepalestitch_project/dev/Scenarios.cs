@@ -130,14 +130,14 @@ public static partial class Scenarios
         PressTowards(forward);
 
         double seconds = 0;
-        while (seconds < 8 && guard.Current != Actors.Watchman.State.Alert)
+        while (seconds < 8 && guard.Current != Actors.StateKind.Alert)
         {
             await c.Wait(0.1);
             seconds += 0.1;
             if (ScenarioContext.Flat(player.GlobalPosition, guard.GlobalPosition) < 2f) ReleaseMovement();
         }
         ReleaseMovement();
-        c.Check("walking up behind a guard gets you caught", guard.Current == Actors.Watchman.State.Alert,
+        c.Check("walking up behind a guard gets you caught", guard.Current == Actors.StateKind.Alert,
             $"state {guard.Current} after {seconds:0.0} s");
     }
 

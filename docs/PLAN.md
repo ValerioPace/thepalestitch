@@ -98,16 +98,16 @@ Stati di un task: **Da fare** → **In corso** → **In verifica** (consegnato, 
 
 | Task | Titolo | Stato | Stima | Consegna | Note |
 |---|---|---|---|---|---|
-| M1.1 | Partite di riferimento | In verifica | ½ g | 28 nov 2026 · `33e1d35` | Ha fatto emergere FIX-016, corretto. Banco: 92 % su 50 semi |
-| M1.2 | Test d'architettura e cartelle | In verifica | 1½ g | 28 nov 2026 | 7 regole d'architettura nel verify; partite di riferimento identiche |
-| M1.3 | Attore a componenti | Da fare | 4 g | — | Rifacimento puro |
+| M1.1 | Partite di riferimento | Chiuso | ½ g | 28 nov 2026 · `33e1d35` | Ha fatto emergere FIX-016, corretto. Banco: 92 % su 50 semi. Accettato nel playtest del 28 novembre 2026 |
+| M1.2 | Test d'architettura e cartelle | Chiuso | 1½ g | 28 nov 2026 · `0994039` | 7 regole d'architettura nel verify; partite di riferimento identiche. Accettato nel playtest del 28 novembre 2026 |
+| M1.3 | Attore a componenti | In verifica | 4 g | 28 nov 2026 | Partite identiche, banco 92 %; FIX-013 prima parte (meta riassegnata solo se cambia) |
 | M1.4 | Archetipi come dati | Da fare | 1½ g | — | Rifacimento puro |
 | M1.5 | Percezione per contratto ed eventi | Da fare | 2 g | — | Rifacimento puro; poi **consegna per playtest** (nulla deve essere cambiato) |
 | M1.6 | Allerta a livelli e ronda estesa | Da fare | 3 g | — | Cambia il gameplay: nuove partite di riferimento, banco a 50 semi |
 | M1.7 | Due guardie e variante solo-dati | Da fare | 2½ g | — | Poi **consegna per playtest** (gameplay nuovo) |
 | M1.8 | Kit di livello e tempo fisico | Da fare | 2 g | — | Parallelo a M1.3…M1.5 |
 
-Avanzamento: **2 di 8 task consegnati** (0 chiusi), circa 2 giornate su 17 stimate.
+Avanzamento: **3 di 8 task consegnati** (2 chiusi), circa 6 giornate su 17 stimate.
 
 ---
 

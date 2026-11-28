@@ -374,11 +374,23 @@ Stato esposto da `PlayerController` e letto da altri: `Visibility`, `NoiseLevel`
 
 ### 6.5 Actors — le guardie (`shared/actors`, ex `AI`)
 
+Dal 28 novembre 2026 (M1.3, CR-030) la guardia è l'**attore a componenti** del §13.3, non più una classe unica.
+
 | Classe | Tipo | Responsabilità |
 |---|---|---|
-| `Watchman` | `CharacterBody3D` | Macchina a stati Ronda → Indagine → Perlustrazione → Allarme; sopra, lo sguardo con preavviso (preavviso → scatto → fissa); vista per parti del corpo in cono focale e periferia, presenza ravvicinata, sguardi spontanei con il generatore del seme; udito tramite `NoiseBus`; navigazione con `NavigationAgent3D`. Le regole numeriche sono in `Rules/PerceptionRules` |
+| `Actor` | `CharacterBody3D`, astratta | Trova i componenti figli (`IActorComponent`), li collega in `_Ready` (il cervello per ultimo) e li scandisce **in ordine fisso** a ogni passo fisico: `Brain.Tick` → `Locomotion.Apply` → presentatori (`IActorPresenter`). Possiede il generatore del seme (`Random`) |
+| `Watchman` | `Actor`, `IWatchPost` | Facciata: dati dell'istanza (`PatrolPath`, `SearchPath`, `Sentry`, `PostAt`) e vista in sola lettura dello stato per HUD, livello e banco; l'evento `RaisedAlarm` |
+| `PerceptionComponent` | `Node` | Sensi: produce `Percepts` (verdetto per parti, periferia, presenza, contatto); ascolta il `NoiseBus` ed emette `Heard`. È l'unico componente che conosce il giocatore (test d'architettura) |
+| `AwarenessComponent` | `Node` | Sospetto, picco dell'indagine, ultimo verdetto; metodi che applicano le formule di `Rules` |
+| `GazeComponent` | `Node` | `LookPhase` (preavviso → scatto → fissa), sguardi spontanei |
+| `LocomotionComponent` | `Node` | Navigazione (meta riassegnata solo se cambia, FIX-013), rotazione, gravità, `MoveAndSlide` |
+| `LightCarrierComponent` | `Node`, presentatore | Lanterna alzata durante lo sguardo |
+| `MarkComponent` | `Label3D`, presentatore | Segno sopra la testa |
+| `Brain` | `Node`, astratta | Metodo modello `Tick`: `Perceive` → `Appraise` → `Decide` → `Idle` → `Act`; `Appraise` di base è quella della guardia umana (D-05) |
+| `WatchBrain` | `Brain` | Stati e transizioni della ronda: `Investigate`, `BeginSearch`, `BackToPatrol`, allarme; udito |
+| `PatrolState`, `InvestigateState`, `SearchState`, `AlarmState` | `State` (classi C#, non nodi) | Un comportamento ciascuno, con i propri dati |
 
-Espone `Suspicion` (0–1), `Current` (stato), `Look` e `LookPoint` (sguardo), `LastVerdict`, `PartZones`, `SearchPoints`, `Glances`, il metodo `PostAt` (sentinella) e l'evento C# `RaisedAlarm`. → Guida §22.
+`StateKind` (Patrol, Investigate, Search, Alert) e `LookPhase` sono i nomi pubblici dello stato, usati da HUD, pannello F3 e scenari. → Guida §22.
 
 ### 6.6 LevelKit e Levels.Prologue — il livello e i suoi oggetti (ex `World`)
 
@@ -428,12 +440,18 @@ Player (CharacterBody3D, PlayerController)   layer 2 "player", mask 5 "world" + 
 ### 7.2 `Watchman.tscn`
 
 ```
-Watchman (CharacterBody3D, Watchman)         layer 3 "guards", mask 3 "world" + "player"
+Watchman (CharacterBody3D, Watchman : Actor)  layer 3 "guards", mask 3 "world" + "player"
 ├── Collision, Body, Helm, Nasal             corpo segnaposto
 ├── Lantern (OmniLight3D, TorchFlicker)      gruppo "stealth_light": illumina il giocatore
 ├── Eyes (Marker3D, y = 1,62)                origine della vista e dell'udito
 ├── NavAgent (NavigationAgent3D)
-└── Mark (Label3D)                           "?" o "!" sopra la testa
+├── Mark (Label3D, MarkComponent)            "?" o "!" sopra la testa
+├── Perception (Node, PerceptionComponent)   numeri dei sensi nell'Inspector
+├── Awareness (Node, AwarenessComponent)
+├── Gaze (Node, GazeComponent)
+├── Locomotion (Node, LocomotionComponent)
+├── LightCarrier (Node, LightCarrierComponent)
+└── Brain (Node, WatchBrain)                 velocità, soste, perlustrazione
 ```
 
 ### 7.3 `levels/prologue/thepalestitch_prologue.tscn`
@@ -664,7 +682,7 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 | ADR-015 | Percezione per parti del corpo, con soglie e verdetti in `Rules/PerceptionRules` | La regola D-05 distingue busto e arti; i numeri vanno testati e documentati in un solo punto | Fino a nove raycast per guardia per tick: query riusata, nessuna allocazione; da misurare con più guardie (CR-017) |
 | ADR-016 | Casualità delle guardie da un seme per tentativo (`RunSeed`), un generatore per attore | Sguardi imprevedibili per il giocatore ma ripetibili per i test e per riprodurre un caso segnalato (D-10) | Ogni nuova fonte di casualità di gioco deve passare da `RunSeed.For`, mai da `GD.Randf` |
 | ADR-017 | Banco di giocabilità con un giocatore automatico che usa l'input vero | La difficoltà si misura (D-09) invece di giudicarla a sensazione | Il percorso di riferimento è una strategia scritta: va aggiornato quando cambia il livello |
-| ADR-018 (proposta) | Attori a componenti, cervello con metodo modello e stati polimorfici, archetipi come risorse (§13) | Varianti e nuovi nemici senza copiare l'intelligenza; numeri nell'editor | Rifacimento di `Watchman` protetto dalle partite di riferimento; decisioni D-16, D-17 |
+| ADR-018 | Attori a componenti, cervello con metodo modello e stati polimorfici (§13.3–13.4); archetipi come risorse in M1.4 | Varianti e nuovi nemici senza copiare l'intelligenza; numeri nell'editor | Fatto in M1.3: partite di riferimento identiche, banco 92 % come prima. I componenti non hanno callback propri: l'attore li scandisce in ordine fisso (determinismo). Decisioni D-16, D-17 |
 | ADR-019 | Separazione `shared/`, `frontend/`, `levels/`, `dev/` verificata da test | Riuso tra scene; il prologo non contamina il condiviso | Fatta in M1.2 (CR-029, CR-032); decisione D-18 |
 
 ---
@@ -674,7 +692,7 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 | Attributo | Stato | Riferimenti |
 |---|---|---|
 | Correttezza | M0, iterazione 1: 12 difetti corretti, compreso FIX-014 trovato dal banco di scenari. Iterazione 2: FIX-015 (navigazione) trovato e corretto; restano FIX-007 e FIX-013 | [Backlog](../BACKLOG.md) |
-| Testabilità | 75 test unitari; 77 controlli in 23 scenari, compreso il banco di giocabilità; un comando di verifica unico (circa 30 s) | CR-011, CR-027, Guida §29 |
+| Testabilità | 83 test unitari (8 d'architettura); 81 controlli negli scenari, compreso il banco di giocabilità con le partite di riferimento; un comando di verifica unico | CR-011, CR-027, Guida §29 |
 | Manutenibilità | Codice documentato; formule e layer centralizzati; resta il ciclo Player↔LevelKit | CR-010 |
 | Prestazioni | Nessun problema con un livello piccolo. Punti da sorvegliare: 7 punti × luci nel sensore, fino a 9 raycast per guardia per tick, percorso della guardia ricalcolato a ogni tick, navmesh all'avvio | FIX-013, CR-016, CR-017 |
 | Fluidità visiva | Interpolazione fisica attiva, misurata dallo scenario `motion_is_smooth_at_144hz` | FIX-002 |
@@ -687,9 +705,11 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 
 Questa sezione descrive la struttura verso cui il codice converge con la milestone M1 ([Roadmap](../ROADMAP.md)). Le sezioni 1–12 descrivono il codice com'è oggi; questa descrive com'è *destinato* a diventare, e i guardrail G4–G7 che ogni modifica deve rispettare.
 
-### 13.1 Il problema di oggi
+### 13.1 Il problema di partenza
 
-`Watchman.cs` (circa 570 righe) contiene, in una sola classe: i sensi (vista per parti, periferia, presenza, udito), il sospetto, lo sguardo con preavviso, gli sguardi spontanei, la macchina a stati, il movimento con la navigazione, la lanterna e il segno sopra la testa. Funziona ed è testato, ma:
+**Stato (28 novembre 2026).** I §13.3 e §13.4 sono realizzati (M1.3); restano gli archetipi come risorse (§13.5, M1.4), il contratto `IPerceivable` (§13.6, M1.5), le dinamiche di gruppo (§13.7, M1.7) e il kit di livello (§13.8, M1.8).
+
+Fino a M1.2 `Watchman.cs` (circa 570 righe) conteneva, in una sola classe: i sensi (vista per parti, periferia, presenza, udito), il sospetto, lo sguardo con preavviso, gli sguardi spontanei, la macchina a stati, il movimento con la navigazione, la lanterna e il segno sopra la testa. Funziona ed è testato, ma:
 
 - per fare un mercenario che vede come la guardia ma combatte, bisognerebbe copiarla o riempirla di `if`;
 - uno zombie che sente meglio e vede peggio cambierebbe numeri sparsi nell'Inspector di ogni istanza;

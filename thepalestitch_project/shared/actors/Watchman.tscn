@@ -3,6 +3,13 @@
 [ext_resource type="Script" path="res://shared/actors/Watchman.cs" id="1_watchman"]
 [ext_resource type="Script" path="res://shared/level_kit/TorchFlicker.cs" id="2_flicker"]
 [ext_resource type="FontFile" path="res://shared/ui/fonts/IMFellEnglishSC-Regular.ttf" id="3_caps"]
+[ext_resource type="Script" path="res://shared/actors/components/PerceptionComponent.cs" id="4_perception"]
+[ext_resource type="Script" path="res://shared/actors/components/AwarenessComponent.cs" id="5_awareness"]
+[ext_resource type="Script" path="res://shared/actors/components/GazeComponent.cs" id="6_gaze"]
+[ext_resource type="Script" path="res://shared/actors/components/LocomotionComponent.cs" id="7_locomotion"]
+[ext_resource type="Script" path="res://shared/actors/components/LightCarrierComponent.cs" id="8_lantern"]
+[ext_resource type="Script" path="res://shared/actors/components/MarkComponent.cs" id="9_mark"]
+[ext_resource type="Script" path="res://shared/actors/brain/WatchBrain.cs" id="10_brain"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -84,9 +91,28 @@ path_height_offset = 0.5
 target_desired_distance = 0.5
 
 [node name="Mark" type="Label3D" parent="."]
+script = ExtResource("9_mark")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
 billboard = 1
 no_depth_test = true
 font = ExtResource("3_caps")
 font_size = 160
 outline_size = 24
+
+[node name="Perception" type="Node" parent="."]
+script = ExtResource("4_perception")
+
+[node name="Awareness" type="Node" parent="."]
+script = ExtResource("5_awareness")
+
+[node name="Gaze" type="Node" parent="."]
+script = ExtResource("6_gaze")
+
+[node name="Locomotion" type="Node" parent="."]
+script = ExtResource("7_locomotion")
+
+[node name="LightCarrier" type="Node" parent="."]
+script = ExtResource("8_lantern")
+
+[node name="Brain" type="Node" parent="."]
+script = ExtResource("10_brain")

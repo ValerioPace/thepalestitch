@@ -1112,9 +1112,40 @@ AmbientMask = clamp(min(4t, 3(1 − t)), 0, 1)
 
 ## 22. La guardia
 
-**Codice:** `shared/actors/Watchman.cs`. **Scena:** `shared/actors/Watchman.tscn`.
+**Codice:** `shared/actors/` (attore, componenti in `components/`, cervello e stati in `brain/`). **Scena:** `shared/actors/Watchman.tscn`.
 
-Dall'iterazione 2 di M0 (CR-023, CR-024) la guardia non guarda più "il giocatore" come un punto solo, ma le sue parti del corpo; vede anche di lato, sente una presenza vicina, si volta di scatto e si guarda attorno da sola. Le regole numeriche stanno in `Rules/PerceptionRules`, pure e coperte dai test; `Watchman` le applica alla scena.
+Dall'iterazione 2 di M0 (CR-023, CR-024) la guardia non guarda più "il giocatore" come un punto solo, ma le sue parti del corpo; vede anche di lato, sente una presenza vicina, si volta di scatto e si guarda attorno da sola. Le regole numeriche stanno in `Rules/PerceptionRules`, pure e coperte dai test.
+
+### 22.0 Com'è fatta: un attore a componenti (M1.3)
+
+Dal 28 novembre 2026 (CR-030, D-16) la guardia non è più una classe sola. È un **attore** (`Actor`) con dei **componenti**, nodi figli che si vedono nell'albero della scena `Watchman.tscn`, ognuno con un compito:
+
+| Nodo figlio | Classe | Che cosa fa | Paragrafo |
+|---|---|---|---|
+| `Perception` | `PerceptionComponent` | Vista per parti del corpo, periferia, presenza, contatto; ascolta il `NoiseBus`. Produce i **percetti** (`Percepts`): solo fatti, nessuna decisione | §22.2, §22.5 |
+| `Awareness` | `AwarenessComponent` | Il sospetto (0–1) e il picco dell'indagine; ogni senso lo alimenta con una formula di `Rules` | §22.3 |
+| `Gaze` | `GazeComponent` | Preavviso, scatto, fissa; sguardi spontanei con il generatore del seme | §22.1, §22.4 |
+| `Locomotion` | `LocomotionComponent` | Navigazione, rotazione, gravità | §22.6 |
+| `LightCarrier` | `LightCarrierComponent` | Alza la lanterna durante preavviso e sguardo | §22.6 |
+| `Mark` | `MarkComponent` | Il segno `?` / `!` sopra la testa | §22.1 |
+| `Brain` | `WatchBrain` | Il **modo di pensare**: stati della ronda e decisioni | §22.1 |
+
+Il **cervello** (`Brain`) ragiona sempre con lo stesso schema, un *metodo modello* (`Tick`, non modificabile dalle sottoclassi):
+
+```
+Tick(dt):
+    se non è in allarme:
+        percetti = Perceive()        i sensi dicono che cosa c'è
+        Appraise(percetti)           quanto preoccuparsi; dove guardare
+        Decide(percetti)             che cosa fare: il punto in cui gli archetipi differiscono
+        Idle()                       ciò che fa da sé quando è tranquillo (gli sguardi)
+    Act()                            lo sguardo in corso, oppure lo stato corrente
+```
+
+Gli **stati** sono classi (`PatrolState`, `InvestigateState`, `SearchState`, `AlarmState`, in `brain/WatchStates.cs`), ciascuno con i propri dati (il timer della sosta, la coda dei nascondigli). `WatchBrain` li crea e decide le transizioni. Una variante, come la sentinella prevista in M1.7, eredita da `WatchBrain` e cambia solo ciò che serve.
+
+Due regole tengono le partite identiche (G2, G8). I componenti non hanno un `_PhysicsProcess` proprio: è l'attore che, a ogni passo fisico, chiama nell'ordine il cervello, il movimento e infine la lanterna e il segno. E ogni casualità passa da `Actor.Random`, il generatore del seme. La classe `Watchman` resta come **facciata**: tiene i dati dell'istanza (ronda, nascondigli, posto di guardia) ed espone in sola lettura lo stato (`Suspicion`, `Current`, `Look`…) che usano HUD, livello e banco.
+
 
 ### 22.1 La macchina a stati
 
@@ -1144,12 +1175,12 @@ Sopra gli stati c'è lo **sguardo** (`LookPhase`), che può interrompere qualsia
 
 A ogni passo fisico la guardia:
 
-1. se non è in allarme, esegue `Sense` (vista, periferia, presenza) e il timer degli sguardi spontanei;
-2. se uno sguardo è in corso lo esegue, altrimenti esegue il comportamento dello stato;
-3. si muove con `MoveAndSlide`;
+1. se non è in allarme, i sensi riferiscono (`Perceive`), il cervello valuta e decide (`Appraise`, `Decide`) e scorre il timer degli sguardi spontanei (`Idle`);
+2. se uno sguardo è in corso lo esegue, altrimenti esegue lo stato corrente (`Act`);
+3. si muove con `MoveAndSlide` (`LocomotionComponent.Apply`);
 4. aggiorna lanterna e segno sopra la testa: niente, `?` sopra 0,25 di sospetto o durante il preavviso, `!` rosso in allarme.
 
-L'udito non è nel ciclo: arriva come evento dal `NoiseBus` (`OnNoise`).
+L'udito non è nel ciclo: il `PerceptionComponent` riceve l'evento dal `NoiseBus` e lo passa al cervello (`Hear`).
 
 ### 22.2 Il campo visivo: cono focale e periferia
 
@@ -1238,6 +1269,7 @@ Un rumore porta il sospetto almeno a 0,4 (indagine), fino a 0,7 se è molto vici
 - **Ronda:** le tappe sono i figli del nodo indicato da `PatrolPath` (in ordine). Arrivata entro 0,4 m da una tappa, aspetta 1,5 s e passa alla successiva, ciclicamente. Velocità 1,5 m/s. Con `Sentry` attivo la guardia resta di piantone dov'è (si guarda comunque attorno).
 - **Indagine:** va al punto d'interesse a 2,4 m/s. Arrivata entro 1,2 m, ruota di 70°/s cambiando verso periodicamente, come se spazzasse con la lanterna, per 3,5 s.
 - **Perlustrazione** (prima parte di CR-026): se durante l'indagine il sospetto aveva superato 0,5, la guardia non torna subito alla ronda. Prende fino a **3 nascondigli** entro 12 m dal punto dell'indizio, in ordine di distanza, ci va e ci spazza la lanterna per 2 s ciascuno, entrando nei vicoli. Poi riprende la ronda. È la "ronda che si allunga" quando la guardia è insospettita.
+- **Percorso ricalcolato solo quando serve** (FIX-013): l'agente di Godot ricalcola il percorso a ogni assegnazione della meta, anche se è la stessa. `LocomotionComponent` la riassegna solo quando cambia (`RetargetDistance` = 0): durante ronda e perlustrazione il percorso si calcola una volta per tratto invece che 60 volte al secondo. Una soglia di 0,5 m risparmierebbe di più, ma cambia una partita su quaranta: si valuta in M1.6, insieme agli altri cambi di gameplay.
 - **Percorso:** il nodo `World` del livello è una `NavigationRegion3D`. All'avvio `PrologueLevel` calcola (*bake*) la **mesh di navigazione**. Il `NavigationAgent3D` della guardia, data una meta, restituisce il prossimo punto del percorso (`GetNextPathPosition()`), che aggira gli ostacoli. Il percorso calcolato sta circa 0,5 m sopra il pavimento: l'agente ha `path_height_offset = 0,5`, altrimenti misura le distanze dagli angoli in diagonale e non li considera mai raggiunti (FIX-015: la guardia restava incastrata contro la pila di casse).
 - **Orientamento:** si gira verso la direzione di marcia con smorzamento k = 6; negli sguardi ruota invece a velocità fissa, di scatto. In allarme si volta verso il giocatore.
 - **La lanterna** è una luce come le altre (gruppo `stealth_light`): chi le sta vicino viene illuminato. Dall'iterazione 2 è una lanterna a candela, raggio 4,5 m ed energia 1,3 (prima 6,5 m e 1,6): illumina bene entro circa 2–3 m.
@@ -1423,7 +1455,7 @@ Per un **nuovo tipo** di superficie (ad esempio "foglie"):
 
 1. Trascina `shared/actors/Watchman.tscn` dal FileSystem nella scena del livello.
 2. Crea un `Node3D` (ad esempio `PatrolRound2`) con dei `Marker3D` figli: sono le tappe, in ordine.
-3. Seleziona la nuova guardia e in Inspector imposta `Patrol Path` sul nodo appena creato.
+3. Seleziona la nuova guardia e in Inspector imposta `Patrol Path` sul nodo appena creato. Sul nodo della guardia ci sono solo i dati dell'istanza (ronda, nascondigli, sentinella); i numeri del comportamento stanno nei nodi figli (§22.0).
 
 4. Per i nascondigli che deve perlustrare e verso cui si volta: un `Node3D` con dei `Marker3D` figli, collegato a `Search Path`. Lo scenario `search_points_are_reachable` controlla che siano su terreno calpestabile.
 5. Per una sentinella ferma: spunta `Sentry`.
@@ -1473,7 +1505,7 @@ Per nominare un tasto in un testo si scrive il nome dell'azione tra graffe, ad e
 | Che cosa | Dove | Come |
 |---|---|---|
 | Velocità, rumore e cadenza delle andature | Nodo `Player` (Inspector) | Gruppi "Speed", "Footstep noise radius", "Seconds between footsteps" |
-| Sensi e velocità della guardia | Nodo `Watchman` (Inspector) | Gruppi "Senses" (coni, presenza, guadagni), "Reactions" (preavviso, scatto, sguardi), "Search" |
+| Sensi e velocità della guardia | Nodi figli della scena `Watchman.tscn` (Inspector) | `Perception` (coni, riconoscimento, contatto), `Awareness` (guadagni, oblio, soglia d'indagine), `Gaze` (preavviso, scatto, sguardi), `Brain` (velocità, soste, perlustrazione). Dalla M1.4 questi numeri passano in un archetipo `.tres` |
 | Soglie della percezione (luce, riconoscimento, presenza) | `Rules/PerceptionRules` (codice, con test) | `LitAt` 0,30, `RecognizeRange` 10 m, `PresenceStanding` 2,5 m… |
 | Lanterna della guardia | `Watchman.tscn`, nodo `Lantern` | Energia e raggio |
 | Peso di luci, luna, luce minima | Nodo `Player/LightSensor` (Inspector) | `Local Light Weight`, `Sky Light Weight`, `Ambient Floor` |

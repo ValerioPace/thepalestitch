@@ -140,37 +140,37 @@ public partial class DebugOverlay : Node
             if (node is not Watchman guard) continue;
             Color state = guard.Current switch
             {
-                Watchman.State.Alert => new Color(0.9f, 0.15f, 0.1f),
-                Watchman.State.Investigate => new Color(1f, 0.75f, 0.2f),
-                Watchman.State.Search => new Color(0.95f, 0.5f, 0.15f),
+                StateKind.Alert => new Color(0.9f, 0.15f, 0.1f),
+                StateKind.Investigate => new Color(1f, 0.75f, 0.2f),
+                StateKind.Search => new Color(0.95f, 0.5f, 0.15f),
                 _ => new Color(0.85f, 0.85f, 0.85f),
             };
             Vector3 eyes = guard.EyesPosition;
             Vector3 ground = new(eyes.X, guard.GlobalPosition.Y + 0.05f, eyes.Z);
             Vector3 forward = -guard.GlobalBasis.Z;
             forward = new Vector3(forward.X, 0, forward.Z).Normalized();
-            float half = Mathf.DegToRad(guard.ViewHalfAngleDegrees);
+            float half = Mathf.DegToRad(guard.Perception.ViewHalfAngleDegrees);
 
             // Cone: two edges and an arc at full range.
-            Vector3 left = forward.Rotated(Vector3.Up, half) * guard.ViewRange;
-            Vector3 right = forward.Rotated(Vector3.Up, -half) * guard.ViewRange;
+            Vector3 left = forward.Rotated(Vector3.Up, half) * guard.Perception.ViewRange;
+            Vector3 right = forward.Rotated(Vector3.Up, -half) * guard.Perception.ViewRange;
             Line(ground, ground + left, state);
             Line(ground, ground + right, state);
             const int arc = 16;
             for (int i = 0; i < arc; i++)
             {
-                Vector3 a = forward.Rotated(Vector3.Up, Mathf.Lerp(half, -half, i / (float)arc)) * guard.ViewRange;
-                Vector3 b = forward.Rotated(Vector3.Up, Mathf.Lerp(half, -half, (i + 1) / (float)arc)) * guard.ViewRange;
+                Vector3 a = forward.Rotated(Vector3.Up, Mathf.Lerp(half, -half, i / (float)arc)) * guard.Perception.ViewRange;
+                Vector3 b = forward.Rotated(Vector3.Up, Mathf.Lerp(half, -half, (i + 1) / (float)arc)) * guard.Perception.ViewRange;
                 Line(ground + a, ground + b, state);
             }
             // Peripheral arc: wide and short.
-            float wide = Mathf.DegToRad(guard.PeripheralHalfAngleDegrees);
-            Line(ground, ground + forward.Rotated(Vector3.Up, wide) * guard.PeripheralRange, state with { A = 0.45f });
-            Line(ground, ground + forward.Rotated(Vector3.Up, -wide) * guard.PeripheralRange, state with { A = 0.45f });
+            float wide = Mathf.DegToRad(guard.Perception.PeripheralHalfAngleDegrees);
+            Line(ground, ground + forward.Rotated(Vector3.Up, wide) * guard.Perception.PeripheralRange, state with { A = 0.45f });
+            Line(ground, ground + forward.Rotated(Vector3.Up, -wide) * guard.Perception.PeripheralRange, state with { A = 0.45f });
             for (int i = 0; i < arc; i++)
             {
-                Vector3 a = forward.Rotated(Vector3.Up, Mathf.Lerp(wide, -wide, i / (float)arc)) * guard.PeripheralRange;
-                Vector3 b = forward.Rotated(Vector3.Up, Mathf.Lerp(wide, -wide, (i + 1) / (float)arc)) * guard.PeripheralRange;
+                Vector3 a = forward.Rotated(Vector3.Up, Mathf.Lerp(wide, -wide, i / (float)arc)) * guard.Perception.PeripheralRange;
+                Vector3 b = forward.Rotated(Vector3.Up, Mathf.Lerp(wide, -wide, (i + 1) / (float)arc)) * guard.Perception.PeripheralRange;
                 Line(ground + a, ground + b, state with { A = 0.45f });
             }
             // Presence circle, for the player's current posture.
@@ -187,7 +187,7 @@ public partial class DebugOverlay : Node
                 Line(spot + new Vector3(-0.3f, 0.05f, -0.3f), spot + new Vector3(0.3f, 0.05f, 0.3f), new Color(0.6f, 0.4f, 1f, 0.7f));
                 Line(spot + new Vector3(-0.3f, 0.05f, 0.3f), spot + new Vector3(0.3f, 0.05f, -0.3f), new Color(0.6f, 0.4f, 1f, 0.7f));
             }
-            if (guard.Look != Watchman.LookPhase.None)
+            if (guard.Look != LookPhase.None)
                 Line(eyes, guard.LookPoint, new Color(1f, 0.65f, 0.2f, 0.9f));
 
             float distance = 0f;

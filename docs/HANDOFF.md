@@ -11,14 +11,14 @@ Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di o
 | Integrazione | Il committente ha integrato M0 (iterazioni 1 e 2) in `feature/prologue` |
 | Branch di lavoro | `feature/iterazione-3` (nome storico; è il branch di **M1**), pushato su GitHub. Commit e push si fanno dal clone nel container (il push dal device dà 403) |
 | M0 · Furtività credibile | Accettata nel playtest del 28 novembre 2026; le voci dell'iterazione 2 restano *In verifica* fino alla chiusura di M1 |
-| M1 · Fondamenta modulari | **In corso**: M1.1 e M1.2 consegnati (*In verifica*), prossimo M1.3 |
-| Verifica | `tools\verify.ps1` / `tools/verify.sh`: VERIFY GREEN, 82 test (7 d'architettura), 81 controlli negli scenari, partite di riferimento identiche |
+| M1 · Fondamenta modulari | **In corso**: M1.1 e M1.2 chiusi (playtest del 28 novembre 2026), M1.3 consegnato (*In verifica*), prossimo M1.4 |
+| Verifica | `tools\verify.ps1` / `tools/verify.sh`: VERIFY GREEN, 83 test (8 d'architettura), 81 controlli negli scenari, partite di riferimento identiche |
 | D-09 | Rispettata: percorso di riferimento (sequenza del committente) al **92 %** su 50 semi; D-15 chiusa senza ritocchi |
 
 ## Prossima azione
 
 1. Leggere la [Roadmap](ROADMAP.md): principio guida, guardrail G1–G11, milestone, organizzazione per specialità. Decisioni D-16…D-19 e D-21 prese; **D-20 aperta** (chi produce gli asset). Gli agenti specializzati e i subagenti paralleli si creano **dopo la chiusura di M1** (Roadmap §6).
-2. M1 «Fondamenta modulari» secondo [PLAN.md](PLAN.md), **nell'ordine**: M1.1 partite di riferimento (*In verifica*) → M1.2 test d'architettura e cartelle (*In verifica*) → **M1.3** attore a componenti → M1.4 archetipi → M1.5 contratti ed eventi (M1.3…M1.5 rifacimenti puri: partite identiche seme per seme; dopo M1.5 consegna per playtest) → M1.6 allerta CR-025 e ronda estesa (cambio di gameplay: `--update-golden`, banco a 50 semi, playtest) → M1.7 due guardie e variante solo-dati → M1.8 kit di livello e FIX-007. Banco completo: `--scenario=playability_reference --runs=50`.
+2. M1 «Fondamenta modulari» secondo [PLAN.md](PLAN.md), **nell'ordine**: M1.1 partite di riferimento (chiuso) → M1.2 test d'architettura e cartelle (chiuso) → M1.3 attore a componenti (*In verifica*) → **M1.4** archetipi come `.tres` (i numeri oggi nei nodi figli di `Watchman.tscn`) → M1.5 contratti ed eventi (M1.3…M1.5 rifacimenti puri: partite identiche seme per seme; dopo M1.5 consegna per playtest) → M1.6 allerta CR-025 e ronda estesa (cambio di gameplay: `--update-golden`, banco a 50 semi, playtest) → M1.7 due guardie e variante solo-dati → M1.8 kit di livello e FIX-007. Banco completo: `--scenario=playability_reference --runs=50`.
 3. Il prossimo playtest del committente decide se le soglie di percezione (in `Rules/PerceptionRules` e nell'Inspector della guardia) vanno ritoccate.
 
 ## Regole di lavoro concordate
@@ -29,6 +29,7 @@ Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di o
 
 - **Gameplay:** "difficile, non impossibile, nessuna stupidità degli avversari". D-05: busto in luce nel cono → allarme istantaneo (game over); spalla, braccio, gamba in luce → forte sospetto, tempo di reazione, brusche girate di testa verso vicoli e nascondigli. Nessuna scorciatoia di level design: perimetri chiusi da muri, verificati con la mappa di raggiungibilità.
 - **Comandi:** furtivo a interruttore con C/Ctrl; corsa con Shift tenuto, al rilascio torna l'andatura scelta (D-04); visibilità neutra durante le azioni (D-03).
+- **Determinismo degli attori:** i componenti non hanno `_PhysicsProcess` propri; l'ordine di `Brain.Tick` è il contratto delle partite di riferimento. Ogni casualità da `Actor.Random`.
 - **Processo:** ciclo e definizione di "fatto" del Piano §1. Verify verde prima di ogni consegna; documentazione (Technical Guide, Architettura, Backlog, Changelog, README, Piano) aggiornata nello stesso task e copiata anche nel Project claude.ai (`claude/PLAN.md`, `claude/BACKLOG.md`, `claude/CHANGELOG.md`, `claude/HANDOFF.md`, `tech/*`, `design/*`).
 - **Scene:** modifiche puntuali ai `.tscn`, mai rigenerati per intero.
 - **Commit:** su branch dedicati, sempre compilabili, Id del backlog nel messaggio, identità dell'ultimo autore del repository (`git -c user.name=… -c user.email=…`), mai push. Permesso di cancellazione nella cartella del repository da richiedere a inizio sessione (git crea e rimuove file di blocco).

@@ -40,11 +40,11 @@ public static partial class Scenarios
         double t = 0;
         while (t < limit)
         {
-            if (guard.Current == Watchman.State.Alert) return t;
+            if (guard.Current == StateKind.Alert) return t;
             await c.Wait(0.05);
             t += 0.05;
         }
-        return guard.Current == Watchman.State.Alert ? t : -1;
+        return guard.Current == StateKind.Alert ? t : -1;
     }
 
     private static string Parts(Watchman guard, PlayerController player)
@@ -63,7 +63,7 @@ public static partial class Scenarios
         c.Note($"start: {Parts(guard, player)}");
         double t = await TimeToAlarm(c, guard, 4.0);
         c.Check("standing beside him in his lantern light: caught", t >= 0, t >= 0 ? $"alarm after {t:0.00} s" : $"no alarm, suspicion {guard.Suspicion:0.00}");
-        c.Check("after a visible warning, not at once", t >= guard.ReactionTime, $"{t:0.00} s ≥ warning {guard.ReactionTime} s");
+        c.Check("after a visible warning, not at once", t >= guard.Gaze.ReactionTime, $"{t:0.00} s ≥ warning {guard.Gaze.ReactionTime} s");
     }
 
     // Playtest of 28 November: standing right behind the crate stack, the guard on the other side.
@@ -109,9 +109,9 @@ public static partial class Scenarios
         string parts = Parts(guard, player);
         c.Note($"at 0.6 s: {guard.LastVerdict}, suspicion {guard.Suspicion:0.00}, {parts}");
         c.Check("only a limb is seen", guard.LastVerdict == Verdict.LitLimb, $"{guard.LastVerdict}, {parts}");
-        c.Check("strong suspicion, not the alarm", guard.Suspicion >= PerceptionRules.StrongSuspicion && guard.Current != Watchman.State.Alert,
+        c.Check("strong suspicion, not the alarm", guard.Suspicion >= PerceptionRules.StrongSuspicion && guard.Current != StateKind.Alert,
             $"suspicion {guard.Suspicion:0.00}, {guard.Current}");
-        c.Check("he stops and stares (reaction)", guard.Look != Watchman.LookPhase.None, guard.Look.ToString());
+        c.Check("he stops and stares (reaction)", guard.Look != LookPhase.None, guard.Look.ToString());
     }
 
     // The long cone: a lit glimpse at 16 m unsettles him, he investigates and then searches the hiding places.
@@ -127,7 +127,7 @@ public static partial class Scenarios
             seen += 0.05;
         }
         c.Note($"after {seen:0.00} s in view: {guard.LastVerdict}, suspicion {guard.Suspicion:0.00}");
-        c.Check("at 16 m a lit body is not recognised at once", guard.Current != Watchman.State.Alert, guard.Current.ToString());
+        c.Check("at 16 m a lit body is not recognised at once", guard.Current != StateKind.Alert, guard.Current.ToString());
         c.Check("but suspicion climbs past the search threshold", guard.Suspicion >= guard.SearchAt, $"{guard.Suspicion:0.00}");
 
         // The player slips away into the deep alley.
@@ -136,17 +136,17 @@ public static partial class Scenarios
 
         bool searched = false;
         float closestSpot = float.MaxValue;
-        for (double t = 0; t < 40 && !(searched && guard.Current == Watchman.State.Patrol); t += 0.1)
+        for (double t = 0; t < 40 && !(searched && guard.Current == StateKind.Patrol); t += 0.1)
         {
             await c.Wait(0.1);
-            if (guard.Current == Watchman.State.Search) searched = true;
+            if (guard.Current == StateKind.Search) searched = true;
             foreach (Vector3 spotPoint in guard.SearchPoints)
-                if (guard.Current == Watchman.State.Search)
+                if (guard.Current == StateKind.Search)
                     closestSpot = Mathf.Min(closestSpot, ScenarioContext.Flat(guard.GlobalPosition, spotPoint));
         }
         c.Check("after investigating he searches the hiding places", searched, guard.Current.ToString());
         c.Check("he actually walks to one", closestSpot < 1.2f, $"closest {closestSpot:0.0} m");
-        c.Check("then goes back to his post", guard.Current == Watchman.State.Patrol, guard.Current.ToString());
+        c.Check("then goes back to his post", guard.Current == StateKind.Patrol, guard.Current.ToString());
     }
 
     // D-06 and D-10: every glance has a warning; the same seed gives the same glances.
@@ -158,19 +158,19 @@ public static partial class Scenarios
             var (_, guard) = await Stage(c, hide, new Vector3(6f, 0f, 0.2f), new Vector3(0f, 0f, 0.2f), crouch: false, seed);
             var starts = new List<double>();
             var warnings = new List<double>();
-            Watchman.LookPhase last = guard.Look;
+            LookPhase last = guard.Look;
             double warnStart = 0;
             for (double t = 0; t < 40; t += 1.0 / 60)
             {
                 await c.Frames(1);
                 if (guard.Look != last)
                 {
-                    if (guard.Look == Watchman.LookPhase.Warning)
+                    if (guard.Look == LookPhase.Warning)
                     {
                         starts.Add(System.Math.Round(t, 1));
                         warnStart = t;
                     }
-                    if (last == Watchman.LookPhase.Warning) warnings.Add(t - warnStart);
+                    if (last == LookPhase.Warning) warnings.Add(t - warnStart);
                     last = guard.Look;
                 }
             }
@@ -180,7 +180,7 @@ public static partial class Scenarios
             {
                 double min = double.MaxValue;
                 foreach (double w in warnings) min = System.Math.Min(min, w);
-                c.Check($"seed {seed}: warnings last the D-06 time", min >= guard.ReactionTime - 0.03, $"shortest {min:0.00} s");
+                c.Check($"seed {seed}: warnings last the D-06 time", min >= guard.Gaze.ReactionTime - 0.03, $"shortest {min:0.00} s");
             }
             return starts;
         }

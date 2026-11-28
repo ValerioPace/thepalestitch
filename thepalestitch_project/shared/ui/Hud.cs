@@ -96,7 +96,7 @@ public partial class Hud : CanvasLayer
         {
             if (node is not Watchman watchman) continue;
             worst = Mathf.Max(worst, watchman.Suspicion);
-            alarm |= watchman.Current == Watchman.State.Alert;
+            alarm |= watchman.Current == StateKind.Alert;
         }
         _alert.Text = alarm ? "!" : worst > 0.25f ? "?" : "";
         _alert.Modulate = alarm

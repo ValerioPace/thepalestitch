@@ -96,7 +96,7 @@ public static partial class Scenarios
             Level = c.Scene as PrologueLevel;
         }
 
-        public bool Caught => Guard.Current == Watchman.State.Alert;
+        public bool Caught => Guard.Current == StateKind.Alert;
         public bool Done => Level.DoorOpened;
         public string Story => string.Join(" → ", _story);
 
@@ -194,13 +194,13 @@ public static partial class Scenarios
         const double limit = 180;
         await b.SetCreeping(true);
         Vector3 g() => b.Guard.GlobalPosition;
-        bool glancing() => b.Guard.Look != Watchman.LookPhase.None;
+        bool glancing() => b.Guard.Look != LookPhase.None;
 
         b.Phase = "to the den";
         if (!await b.Walk(new[] { Den }, limit)) return b.Result(seed);
 
         b.Phase = "waiting in the den";
-        if (!await b.WaitUntil(() => b.Guard.Current == Watchman.State.Patrol && b.Guard.Velocity.X > 0.5f && g().X > 2f, limit))
+        if (!await b.WaitUntil(() => b.Guard.Current == StateKind.Patrol && b.Guard.Velocity.X > 0.5f && g().X > 2f, limit))
             return b.Result(seed);
         b.Log("la ronda si allontana");
 

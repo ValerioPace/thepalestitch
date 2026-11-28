@@ -32,6 +32,8 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Questo changelog.
 
 ### Modificato
+- **La guardia è un attore a componenti** (CR-030, M1.3, D-16): sensi, consapevolezza, sguardo, movimento, lanterna e segno sono nodi figli di `Watchman.tscn`, ciascuno con i suoi numeri nell'Inspector; il modo di pensare è un cervello (`WatchBrain`) con metodo modello e stati come classi. Nessun cambiamento di gioco: partite di riferimento identiche, banco al 92 % come prima.
+- Il percorso della guardia si ricalcola solo quando cambia la meta, non più 60 volte al secondo durante la ronda (FIX-013, prima parte).
 - **Struttura del progetto per moduli** (CR-032, M1.2, D-18): il codice è diviso in `shared/` (condiviso), `frontend/` (schermate), `levels/prologue/` e `dev/`, una cartella per namespace (`Actors`, `Senses`, `LevelKit`, `Levels.Prologue`, `Frontend`…). I percorsi delle schermate stanno in `Frontend.Routes`; il condiviso torna al menu con `SceneRouter.GoHome()`. Nessun cambiamento di gioco: partite di riferimento identiche.
 - **Pianificazione per milestone e task** al posto delle iterazioni (Piano §2, con quadro di avanzamento); i task di M1 si chiamano M1.1…M1.8.
 - Iterazione 1 chiusa dopo il playtest del 28 novembre 2026.
