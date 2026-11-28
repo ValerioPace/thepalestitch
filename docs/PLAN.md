@@ -106,13 +106,13 @@ Stati di un task: **Da fare** → **In corso** → **In verifica** (consegnato, 
 | M1.1 | Partite di riferimento | Chiuso | ½ g | 28 nov 2026 · `33e1d35` | Ha fatto emergere FIX-016, corretto. Banco: 92 % su 50 semi. Accettato nel playtest del 28 novembre 2026 |
 | M1.2 | Test d'architettura e cartelle | Chiuso | 1½ g | 28 nov 2026 · `0994039` | 7 regole d'architettura nel verify; partite di riferimento identiche. Accettato nel playtest del 28 novembre 2026 |
 | M1.3 | Attore a componenti | Chiuso | 4 g | 28 nov 2026 · `aef5c36` | Partite identiche, banco 92 %; FIX-013 prima parte (meta riassegnata solo se cambia). Accettato nel playtest del 28 novembre 2026 |
-| M1.4 | Archetipi come dati | In verifica | 1½ g | 28 nov 2026 | `watchman.tres` e tre profili; validazione; partite identiche, banco 92 %. Con `.editorconfig` e controllo dei rientri |
-| M1.5 | Percezione per contratto ed eventi | In verifica | 2 g | 28 nov 2026 · `task/m1.5-percezione-per-contratto` | `IPerceivable`, `GameEvents`, ciclo Player↔LevelKit rotto; partite identiche, banco 92 %. **Consegna per playtest**: nulla deve essere cambiato |
-| M1.6 | Allerta a livelli e ronda estesa | Da fare | 3 g | — | Cambia il gameplay: nuove partite di riferimento, banco a 50 semi |
+| M1.4 | Archetipi come dati | Chiuso | 1½ g | 28 nov 2026 · `56c2bd6` | `watchman.tres` e tre profili; validazione; partite identiche, banco 92 %. Con `.editorconfig` e controllo dei rientri. Accettato nel playtest del 28 novembre 2026 |
+| M1.5 | Percezione per contratto ed eventi | Chiuso | 2 g | 28 nov 2026 · `164dbb0` | `IPerceivable`, `GameEvents`, ciclo Player↔LevelKit rotto; partite identiche, banco 92 %. Accettato nel playtest di controllo del 28 novembre 2026: nulla è cambiato |
+| M1.6 | Allerta a livelli e ronda estesa | Da fare | 3 g | — | Cambia il gameplay: nuove partite di riferimento, banco a 50 semi. Primo task eseguito dal Team Leader (modalità sequenziale) |
 | M1.7 | Due guardie e variante solo-dati | Da fare | 2½ g | — | Poi **consegna per playtest** (gameplay nuovo) |
-| M1.8 | Kit di livello e tempo fisico | Da fare | 2 g | — | Parallelo a M1.3…M1.5 |
+| M1.8 | Kit di livello e tempo fisico | Da fare | 2 g | — | Parallelo a M1.3…M1.5. Pilota della modalità parallela dei subagenti (tempi e costi) |
 
-Avanzamento: **5 di 8 task consegnati** (3 chiusi), circa 9½ giornate su 17 stimate.
+Avanzamento: **5 di 8 task chiusi**, circa 9½ giornate su 17 stimate. Prima di M1.6, impianto del Team Leader (`task/m1-impianto-team-leader`, da approvare).
 
 ---
 
