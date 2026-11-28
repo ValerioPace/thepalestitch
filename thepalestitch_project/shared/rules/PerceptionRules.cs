@@ -67,6 +67,9 @@ public static class PerceptionRules
         new(BodyPart.KneeRight, 0.12f, 0.45f, false),
     };
 
+    /// <summary>Index of the head and of the chest in <see cref="Body"/>: presence is felt at the head, a turn aims at the chest.</summary>
+    public const int HeadIndex = 0, ChestIndex = 1;
+
     /// <summary>Heights shrink to this share when creeping (the model crouches to the same 82 %).</summary>
     public const float CrouchScale = 0.82f;
 

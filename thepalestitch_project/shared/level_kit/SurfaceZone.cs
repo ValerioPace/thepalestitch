@@ -1,7 +1,13 @@
 using Godot;
-using ThePaleStitch.Player;
 
 namespace ThePaleStitch.LevelKit;
+
+/// <summary>Whoever wants to know the ground underfoot (the player's footsteps).</summary>
+public interface ISurfaceWalker
+{
+    void EnterSurface(SurfaceZone zone);
+    void ExitSurface(SurfaceZone zone);
+}
 
 public enum SurfaceType
 {
@@ -33,11 +39,15 @@ public partial class SurfaceZone : Area3D
         _ => 1.00f,
     };
 
-    public static string NameKey(SurfaceType surface) => $"SURFACE_{surface.ToString().ToUpperInvariant()}";
+    public static string NameKey(SurfaceType surface) => NameKeys[(int)surface];
+
+    /// <summary>Translation keys by surface, built once (the HUD reads them every step).</summary>
+    private static readonly string[] NameKeys = System.Array.ConvertAll(
+        System.Enum.GetValues<SurfaceType>(), s => $"SURFACE_{s.ToString().ToUpperInvariant()}");
 
     public override void _Ready()
     {
-        BodyEntered += body => { if (body is PlayerController player) player.EnterSurface(this); };
-        BodyExited += body => { if (body is PlayerController player) player.ExitSurface(this); };
+        BodyEntered += body => { if (body is ISurfaceWalker walker) walker.EnterSurface(this); };
+        BodyExited += body => { if (body is ISurfaceWalker walker) walker.ExitSurface(this); };
     }
 }

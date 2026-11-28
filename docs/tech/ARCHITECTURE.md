@@ -104,7 +104,7 @@ Verificate da `tests/ThePaleStitch.Tests/Tests/ArchitectureTests.cs`:
 
 ### Dipendenze effettive tra namespace
 
-Ricavate dalle direttive `using` (28 novembre 2026):
+Ricavate dalle direttive `using` (28 novembre 2026, dopo M1.5). Nessun ciclo tra namespace: le frecce del grafo vanno tutte in una direzione.
 
 | Namespace | Dipende da |
 |---|---|
@@ -113,19 +113,19 @@ Ricavate dalle direttive `using` (28 novembre 2026):
 | `Core` | `Character` |
 | `Senses` | `Core`, `Rules` |
 | `Player` | `Core`, `Character`, `Senses`, `LevelKit`, `Rules` |
-| `LevelKit` | `Core`, `Player` |
-| `Actors` | `Core`, `Player`, `Senses`, `Rules` |
-| `UI` | `Core`, `Player`, `Actors`, `Senses`, `LevelKit` |
+| `LevelKit` | `Core` |
+| `Actors` | `Core`, `Senses`, `Rules` |
+| `UI` | `Core` |
 | `Frontend` | `Core`, `Character`, `Player`, `UI` |
-| `Levels.Prologue` | `Core`, `Player`, `Actors`, `Senses`, `LevelKit`, `UI` |
+| `Levels.Prologue` | `Core`, `Player`, `Senses`, `LevelKit`, `UI` |
 | `Dev` | tutti |
 
 **Punti di forza.** `Senses` e `Character` dipendono solo da `Core` e `Rules`. Le formule del gameplay stanno in `Rules`, che non dipende nemmeno da Godot: i test unitari ne compilano i sorgenti direttamente, senza caricare il motore. `Core` è piccolo e stabile; `PhysicsLayers` (in `Core`) è anch'esso puro.
 
 **Punti deboli** (dettagli e proposte nel [Backlog](../BACKLOG.md)):
 
-1. **Ciclo `Player` ↔ `LevelKit`.** `PlayerController` conosce `SurfaceZone` e `Interactable`; `SurfaceZone` conosce `PlayerController`. Oggi è innocuo, ma rende impossibile spostare uno dei due in un assembly separato. → CR-010.
-2. **L'HUD interroga tutti.** `Hud` legge ogni frame lo stato del giocatore e di ogni guardia (polling). Funziona con una guardia; con molte, e con più tipi di nemico, l'HUD diventa il punto in cui tutto si accoppia. → CR-010.
+1. ~~Ciclo `Player` ↔ `LevelKit`~~ — risolto in M1.5 (CR-010): `SurfaceZone` parla all'interfaccia `ISurfaceWalker`, implementata dal giocatore.
+2. ~~L'HUD interroga tutti~~ — risolto in M1.5 (CR-010): l'HUD ascolta `GameEvents` e non conosce né il giocatore né le guardie; le guardie percepiscono `IPerceivable`, non `PlayerController`.
 3. **`PrologueLevel` è un orchestratore specifico.** Contiene la logica di tutorial, campana, serratura, allarme e fine livello. Ogni nuovo livello oggi richiederebbe una nuova classe simile. → CR-014.
 
 ---
@@ -533,10 +533,10 @@ Nel progetto convivono cinque meccanismi. Sapere quale si usa dove è la chiave 
 |---|---|---|
 | **Riferimento diretto** (`GetNode`, `NodePath` esportato) | `PrologueLevel` → Player, Rig, Hud, porta; `Watchman` → ronda; `CameraRig` → Player | Esplicito e veloce, ma lega la scena alla struttura dell'albero |
 | **Segnali Godot** (`[Signal]`) | `Interactable.Interacted`, `CameraRig.ViewChanged`, `Button.Pressed`, `Area3D.BodyEntered/Exited`, `Tween.Finished` | Disaccoppiati, visibili e collegabili dall'editor |
-| **Eventi C#** (`event Action<T>`) | `NoiseBus.Emitted` (statico), `Watchman.RaisedAlarm` | Tipizzati, non visibili nell'editor; quello statico va disiscritto a mano |
+| **Eventi C#** (`event Action<T>`) | `NoiseBus.Emitted` (statico); `GameEvents` (statico, M1.5): `PlayerChanged`, `SuspicionChanged`, `AlarmRaised`, `ActorLeft`; `PerceptionComponent.Heard` | Tipizzati, non visibili nell'editor; quelli statici vanno sottoscritti in `_EnterTree` e disiscritti in `_ExitTree` |
 | **Gruppi** | `"player"`, `"guards"`, `"stealth_light"` | Ricerca per categoria (`GetNodesInGroup`), senza conoscere la posizione nell'albero |
 | **Singleton** (`static Instance`) | `GameState`, `SceneRouter` (autoload), `CameraRig.Current` (scena) | Accesso globale; `CameraRig.Current` vale solo finché il livello è caricato |
-| **Polling** (lettura ogni frame) | `Hud` legge giocatore e guardie; `Watchman` legge i punti del corpo e la loro salienza; `PlayerController` legge `CameraRig.Current.Yaw` | Semplice; scala male al crescere degli attori |
+| **Polling** (lettura ogni frame) | `PerceptionComponent` legge i punti del corpo e la loro salienza tramite `IPerceivable`; `PlayerController` legge `CameraRig.Current.Yaw` | Semplice; resta solo dove serve una misura a ogni passo |
 
 ### 9.1 Un frame di gioco nel prologo
 
@@ -684,6 +684,7 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 | ADR-017 | Banco di giocabilità con un giocatore automatico che usa l'input vero | La difficoltà si misura (D-09) invece di giudicarla a sensazione | Il percorso di riferimento è una strategia scritta: va aggiornato quando cambia il livello |
 | ADR-018 | Attori a componenti, cervello con metodo modello e stati polimorfici (§13.3–13.4); archetipi come risorse senza valori nel codice (§13.5, M1.4) | Varianti e nuovi nemici senza copiare l'intelligenza; numeri nell'editor | Fatto in M1.3: partite di riferimento identiche, banco 92 % come prima. I componenti non hanno callback propri: l'attore li scandisce in ordine fisso (determinismo). Decisioni D-16, D-17 |
 | ADR-019 | Separazione `shared/`, `frontend/`, `levels/`, `dev/` verificata da test | Riuso tra scene; il prologo non contamina il condiviso | Fatta in M1.2 (CR-029, CR-032); decisione D-18 |
+| ADR-020 | Percezione per contratto (`IPerceivable`) e bus di eventi tipizzati (`GameEvents`) per HUD e livello | Le guardie potranno vedere cadaveri, porte, alleati; l'HUD non cresce con il numero di attori; nessun ciclo tra namespace | Eventi statici: ascoltatori in `_EnterTree`/`_ExitTree`; gli eventi portano valori, mai decisioni di gioco (G2). Fatto in M1.5 (CR-010) |
 
 ---
 
@@ -692,7 +693,7 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 | Attributo | Stato | Riferimenti |
 |---|---|---|
 | Correttezza | M0, iterazione 1: 12 difetti corretti, compreso FIX-014 trovato dal banco di scenari. Iterazione 2: FIX-015 (navigazione) trovato e corretto; restano FIX-007 e FIX-013 | [Backlog](../BACKLOG.md) |
-| Testabilità | 120 test unitari (10 d'architettura, 37 sui valori degli archetipi); 84 controlli negli scenari, compreso il banco di giocabilità con le partite di riferimento; un comando di verifica unico | CR-011, CR-027, Guida §29 |
+| Testabilità | 127 test unitari (18 d'architettura, 37 sui valori degli archetipi); 89 controlli negli scenari, compreso il banco di giocabilità con le partite di riferimento; un comando di verifica unico | CR-011, CR-027, Guida §29 |
 | Manutenibilità | Codice documentato; formule e layer centralizzati; resta il ciclo Player↔LevelKit | CR-010 |
 | Prestazioni | Nessun problema con un livello piccolo. Punti da sorvegliare: 7 punti × luci nel sensore, fino a 9 raycast per guardia per tick, percorso della guardia ricalcolato a ogni tick, navmesh all'avvio | FIX-013, CR-016, CR-017 |
 | Fluidità visiva | Interpolazione fisica attiva, misurata dallo scenario `motion_is_smooth_at_144hz` | FIX-002 |
@@ -707,7 +708,7 @@ Questa sezione descrive la struttura verso cui il codice converge con la milesto
 
 ### 13.1 Il problema di partenza
 
-**Stato (28 novembre 2026).** I §13.3 e §13.4 sono realizzati (M1.3), il §13.5 per la guardia (M1.4); restano il contratto `IPerceivable` (§13.6, M1.5), le dinamiche di gruppo (§13.7, M1.7) e il kit di livello (§13.8, M1.8).
+**Stato (28 novembre 2026).** I §13.3 e §13.4 sono realizzati (M1.3), il §13.5 per la guardia (M1.4); il §13.6 (M1.5: `IPerceivable`, `GameEvents`); restano le dinamiche di gruppo (§13.7, M1.7) e il kit di livello (§13.8, M1.8).
 
 Fino a M1.2 `Watchman.cs` (circa 570 righe) conteneva, in una sola classe: i sensi (vista per parti, periferia, presenza, udito), il sospetto, lo sguardo con preavviso, gli sguardi spontanei, la macchina a stati, il movimento con la navigazione, la lanterna e il segno sopra la testa. Funziona ed è testato, ma:
 
@@ -855,6 +856,8 @@ I numeri di un tipo di attore stanno in **risorse dell'editor** (`[GlobalClass]`
 Un'istanza nella scena dice solo **quale archetipo** è e **dove** fa la ronda. Due guardie identiche condividono la stessa risorsa; una variante è una copia della risorsa con qualche numero diverso.
 
 ### 13.6 Il contratto della percezione
+
+**Stato (28 novembre 2026, M1.5).** Fatto: `shared/senses/IPerceivable.cs` (estende `IBodyPoints` del sensore di luce; gruppo `perceivable`), implementata da `PlayerController`. `PerceptionComponent.Target` è un `IPerceivable`. I test d'architettura vietano `ThePaleStitch.Player` in `shared/actors`, `shared/senses`, `shared/level_kit` e `shared/ui`. Per ora i sensi seguono un solo bersaglio, il primo del gruppo: più bersagli arriveranno con il primo oggetto percepibile che non è il giocatore (CR-005).
 
 La guardia oggi conosce `PlayerController`. Nell'architettura obiettivo conosce solo **cose percepibili**:
 

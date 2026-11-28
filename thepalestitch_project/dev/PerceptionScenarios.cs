@@ -235,4 +235,33 @@ public static partial class Scenarios
         c.Check("the prologue guard is a watchman by archetype",
             guard?.Archetype?.ResourcePath == $"{Archetypes.Folder}/watchman.tres", guard?.Archetype?.ResourcePath ?? "none");
     }
+
+    /// <summary>
+    /// The HUD knows neither the player nor the guards (CR-010): eye, stance,
+    /// prompt and alert must still follow the game, through GameEvents.
+    /// </summary>
+    private static async Task HudFollowsGameEvents(ScenarioContext c)
+    {
+        var spot = new Vector3(8f, 0f, -1.6f);   // under the street torch
+        var (player, guard) = await Stage(c, spot, spot + Vector3.Right * 30f, spot + Vector3.Right * 40f, crouch: false);
+        await c.Wait(0.3);
+        var hud = c.Hud;
+        c.Check("the eye shows the player's visibility", Mathf.Abs(hud.EyeValue - player.Visibility) < 0.02f,
+            $"eye {hud.EyeValue:0.00}, player {player.Visibility:0.00}");
+        c.Check("the stance shows the player's stance", hud.StanceText == "STANCE_WALK", hud.StanceText);
+        c.Check("no alert while nobody suspects", hud.AlertText == "", hud.AlertText);
+
+        player.GlobalPosition = new Vector3(22f, 0.05f, -5.9f);   // at the merchant's door
+        player.ResetPhysicsInterpolation();
+        await c.Wait(0.3);
+        c.Check("the prompt shows the door's action", hud.PromptText.Contains(TranslationServer.Translate("PROMPT_PICK_LOCK")),
+            $"'{hud.PromptText}'");
+
+        player.GlobalPosition = spot + Vector3.Up * 0.05f;
+        player.ResetPhysicsInterpolation();
+        guard.PostAt(spot + Vector3.Right * 7f + Vector3.Up * 0.05f, Mathf.Atan2(1f, 0f));
+        double t = await TimeToAlarm(c, guard, 1.5);
+        await c.Frames(2);
+        c.Check("the alarm shows as ! (from GameEvents.AlarmRaised)", t >= 0 && hud.AlertText == "!", $"alarm {t:0.00} s, alert '{hud.AlertText}'");
+    }
 }

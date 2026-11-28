@@ -32,6 +32,7 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Questo changelog.
 
 ### Modificato
+- **Percezione per contratto ed eventi di gioco** (CR-010, M1.5): le guardie percepiscono un `IPerceivable` invece del giocatore; l'HUD mostra ciò che arriva da `GameEvents` invece di interrogare giocatore e guardie; il livello riceve l'allarme dagli eventi. Spezzato il ciclo tra giocatore e kit di livello. Nessun cambiamento di gioco: partite di riferimento identiche.
 - **I numeri della guardia sono un archetipo** (CR-031, M1.4, D-17): `shared/actors/archetypes/watchman.tres` con tre profili riusabili (sensi, consapevolezza, sguardo). Si modificano nell'Inspector aprendo il file; una variante è una copia. Validazione all'avvio. Nessun cambiamento di gioco: partite di riferimento identiche.
 - Branch per milestone e task (`milestone/m<n>-<nome>`, `task/m<n>.<k>-<nome>`, Guida §28.1); `feature/iterazione-3` diventa `milestone/m1-fondamenta-modulari`.
 - Stile dei sorgenti: `.editorconfig` alla radice (4 spazi, LF) e verifica che fallisce sui rientri a tabulazione (Guida §28.4).

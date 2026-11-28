@@ -1,0 +1,41 @@
+using System;
+using Godot;
+
+namespace ThePaleStitch.Core;
+
+/// <summary>
+/// Typed events of the game (CR-010, Architecture §13.2): who changes something
+/// tells it here, whoever shows or reacts listens. The HUD knows nothing of the
+/// player or the guards, only these events; the level learns of an alarm from
+/// any actor without knowing its class.
+///
+/// The events are static, so they outlive scenes: every listener subscribes in
+/// <c>_EnterTree</c> and unsubscribes in <c>_ExitTree</c>. They carry values,
+/// never decisions: nothing of the gameplay depends on who listens (G2).
+/// </summary>
+public static class GameEvents
+{
+    /// <summary>What the play screen shows about the player, once per physics step.</summary>
+    /// <param name="Visibility">0..1, the eye.</param>
+    /// <param name="Noise">0..1, the noise bar.</param>
+    /// <param name="StanceKey">Translation key of the stance.</param>
+    /// <param name="SurfaceKey">Translation key of the ground underfoot.</param>
+    /// <param name="PromptKey">Translation key of the action in reach, or empty.</param>
+    public readonly record struct PlayerStatus(float Visibility, float Noise, string StanceKey, string SurfaceKey, string PromptKey);
+
+    public static event Action<PlayerStatus> PlayerChanged;
+
+    /// <summary>An actor's suspicion changed (0..1).</summary>
+    public static event Action<Node, float> SuspicionChanged;
+
+    /// <summary>An actor raised the alarm.</summary>
+    public static event Action<Node> AlarmRaised;
+
+    /// <summary>An actor left the scene (dead, freed): forget it.</summary>
+    public static event Action<Node> ActorLeft;
+
+    public static void Player(in PlayerStatus status) => PlayerChanged?.Invoke(status);
+    public static void Suspicion(Node actor, float value) => SuspicionChanged?.Invoke(actor, value);
+    public static void Alarm(Node actor) => AlarmRaised?.Invoke(actor);
+    public static void Left(Node actor) => ActorLeft?.Invoke(actor);
+}

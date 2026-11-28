@@ -17,7 +17,7 @@ namespace ThePaleStitch.Player;
 /// the legs are locked by an action (a lock, first person) the stance is
 /// <see cref="Stance.Busy"/>, which does not touch the chosen one.
 /// </summary>
-public partial class PlayerController : CharacterBody3D, IBodyPoints
+public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceWalker
 {
     public const string Group = "player";
 
@@ -83,6 +83,10 @@ public partial class PlayerController : CharacterBody3D, IBodyPoints
         return GlobalPosition + Vector3.Up * PerceptionRules.PointHeight(point, Crouched) + right * point.Side;
     }
 
+    public PerceivableKind Kind => PerceivableKind.Intruder;
+
+    public bool IsTorso(int index) => PerceptionRules.Body[index].Torso;
+
     /// <summary>How bright body point <paramref name="index"/> looks to a guard, 0..1 (D-05).</summary>
     public float PointSalience(int index) =>
         PerceptionRules.Salience(_sensor.PointLight(index), Profile.VisibilityMultiplier, StanceVisibility);
@@ -116,6 +120,7 @@ public partial class PlayerController : CharacterBody3D, IBodyPoints
     public override void _Ready()
     {
         AddToGroup(Group);
+        AddToGroup(Perceivables.Group);
         Head = GetNode<Node3D>("Head");
         // The head turns with the mouse, between physics steps: no interpolation lag.
         Head.PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
@@ -165,7 +170,15 @@ public partial class PlayerController : CharacterBody3D, IBodyPoints
         UpdateFootsteps(moving, dt);
         UpdateVisibility();
         UpdateFocus();
+
+        GameEvents.Player(new GameEvents.PlayerStatus(Visibility, NoiseLevel,
+            StanceKeys[(int)CurrentStance], SurfaceZone.NameKey(CurrentSurface),
+            Focus != null && !InputLocked ? Focus.PromptKey : ""));
     }
+
+    /// <summary>Translation keys by stance, built once (sent to the HUD every step).</summary>
+    private static readonly string[] StanceKeys = System.Array.ConvertAll(
+        System.Enum.GetValues<Stance>(), s => $"STANCE_{s.ToString().ToUpperInvariant()}");
 
     public override void _UnhandledInput(InputEvent @event)
     {

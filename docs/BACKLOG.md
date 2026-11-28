@@ -49,7 +49,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-007 | Sistema audio | CR | P2 | L | Aperta |
 | CR-008 | Costanti uniche per i layer fisici | CR | P3 | S | Chiusa |
 | CR-009 | Catalogo del personaggio come risorse dell'editor, con validazione | CR | P3 | M | Aperta |
-| CR-010 | Disaccoppiare HUD, giocatore e mondo | CR | P3 | M | Aperta |
+| CR-010 | Disaccoppiare HUD, giocatore e mondo | CR | P3 | M | In verifica |
 | CR-011 | Test automatici e integrazione continua | CR | P2 | M | In corso (parte 1 chiusa) |
 | CR-012 | Fissare la versione dell'SDK | CR | P3 | XS | Chiusa |
 | CR-013 | Gamepad e navigazione dei menu da tastiera | CR | P3 | M | Aperta |
@@ -428,6 +428,8 @@ Le opzioni 2 e 3 sono complementari (la 3 serve comunque per gli interni del mer
 - Un bus di eventi di gioco (`GameEvents`: visibilità cambiata, sospetto cambiato, allarme, obiettivo) a cui l'HUD si iscrive.
 - Interfacce piccole al posto dei tipi concreti: `ISurfaceSink` implementata dal giocatore, `IPerceivable` per tutto ciò che una guardia può vedere (giocatore, corpi, porte aperte).
 - Obiettivo: nessun ciclo tra namespace, HUD dipendente solo dagli eventi.
+
+**Esito** (M1, task M1.5, 28 novembre 2026; *In verifica*). `IPerceivable` (in `Senses`, estende `IBodyPoints`; gruppo `perceivable`) implementata dal giocatore: la percezione delle guardie non conosce più `PlayerController`. `GameEvents` in `Core` (stato del giocatore per l'HUD, sospetto, allarme, attore uscito): l'HUD dipende solo da `Core`, il livello riceve l'allarme da qualunque attore. `ISurfaceWalker` in `LevelKit`: il ciclo `Player` ↔ `LevelKit` non esiste più; nessun ciclo tra namespace. Otto regole d'architettura nuove sui confini dentro `shared/`; scenario `hud_follows_game_events`. Verifica: partite di riferimento identiche, banco a 50 semi 46/50 (92 %), `verify` verde (127 test, 89 controlli). `ObjectiveTracker` e gli obiettivi come eventi restano a CR-014 (M1.8).
 
 ### CR-011 · Test automatici e integrazione continua
 

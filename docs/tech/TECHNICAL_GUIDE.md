@@ -1141,6 +1141,8 @@ Dal 28 novembre 2026 (CR-030, D-16) la guardia non è più una classe sola. È u
 
 Le classi delle risorse non hanno valori predefiniti nel codice: i numeri esistono solo nei `.tres` (G4). Una risorsa nuova parte vuota; all'avvio l'attore la valida (`ArchetypeDef.Validate`) e scrive nel pannello Output un errore per ogni valore mancante o fuori intervallo. Lo stesso controllo lo fa lo scenario `archetypes_are_valid`. I test unitari `ArchetypeTests` sono la tabella ufficiale dei valori della guardia: cambiare un numero è un cambio di gameplay, da accompagnare con nuove partite di riferimento (§29.4). I componenti leggono i valori dal vivo: con il gioco avviato dall'editor puoi cambiarli nell'albero remoto (§10.3) e vederne subito l'effetto.
 
+**Che cosa percepisce** (M1.5, CR-010): i sensi non conoscono la classe del giocatore, ma un contratto, `IPerceivable` (in `shared/senses`). Chiedono punti del corpo, quali sono busto, quanto spicca ciascuno, velocità e postura. Il giocatore lo implementa; in futuro lo implementeranno un cadavere, una porta aperta, un alleato in allarme. Quando una guardia dà l'allarme, l'attore lo annuncia con `GameEvents.AlarmRaised`: il livello e l'HUD lo ricevono da lì.
+
 Il **cervello** (`Brain`) ragiona sempre con lo stesso schema, un *metodo modello* (`Tick`, non modificabile dalle sottoclassi):
 
 ```
@@ -1346,15 +1348,15 @@ I ritardi di 4 e 7 secondi usano un `Timer` **figlio del livello** (metodo `Afte
 
 ### 24.1 L'HUD
 
-L'HUD **legge** lo stato a ogni frame (polling) e **riceve comandi** dal livello.
+Dal 28 novembre 2026 (M1.5, CR-010) l'HUD **non conosce né il giocatore né le guardie**. **Ascolta** gli eventi di `GameEvents` e **riceve comandi** dal livello. Lo verifica un test d'architettura: `shared/ui` può usare solo `Core`.
 
 | Elemento | Fonte | Aggiornamento |
 |---|---|---|
-| Occhio | `player.Visibility` | ogni frame |
-| Barra rumore, andatura, superficie | `player.NoiseLevel`, `CurrentStance`, `CurrentSurface` | ogni frame |
-| Prompt "[E] Forza la serratura" | `player.Focus.PromptKey` + tasto reale letto dalla Input Map | ogni frame |
-| `?` / `!` in alto | sospetto massimo e stato di tutte le guardie | ogni frame |
+| Occhio, barra del rumore, andatura, superficie, prompt "[E] Forza la serratura" | `GameEvents.PlayerChanged`: il giocatore pubblica a ogni passo fisico visibilità, rumore, chiave dell'andatura, della superficie e dell'azione a portata (vuota se bloccato) | memorizzato all'evento, mostrato a ogni frame |
+| `?` / `!` in alto | `GameEvents.SuspicionChanged` (ogni attore, quando cambia), `AlarmRaised`, `ActorLeft` | il sospetto più alto tra gli attori noti |
 | Obiettivo, suggerimento, barra di progresso, campana, vignettatura, banner | metodi chiamati da `PrologueLevel` | su comando |
+
+Gli eventi sono statici: l'HUD si iscrive in `_EnterTree` e si disiscrive in `_ExitTree`, altrimenti un HUD di un livello già chiuso continuerebbe a ricevere. Lo scenario `hud_follows_game_events` controlla che occhio, andatura, prompt e `!` seguano il gioco.
 
 `Hud.KeyLabel(azione)` trova il tasto associato a un'azione e lo traduce nel nome del tasto sulla tastiera dell'utente (le azioni usano i *physical keycode*, cioè la **posizione** del tasto: su una tastiera francese AZERTY il movimento resta nella posizione di WASD, cioè ZQSD, e l'HUD mostra la lettera stampata sul tasto).
 

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Godot;
 using ThePaleStitch.Rules;
@@ -12,7 +11,7 @@ namespace ThePaleStitch.Actors;
 /// LightCarrier, Mark), how he thinks is in his <see cref="WatchBrain"/>.
 /// This class keeps only the instance data, where he acts (round, hiding
 /// places, post), and a read-only view of his state for the HUD, the level
-/// and the tools.
+/// and the tools. The alarm is announced through <c>GameEvents.AlarmRaised</c>.
 /// </summary>
 public partial class Watchman : Actor, IWatchPost
 {
@@ -24,9 +23,6 @@ public partial class Watchman : Actor, IWatchPost
     [Export] public NodePath SearchPath;
     /// <summary>Stands where placed instead of walking the round; still glances, investigates and searches.</summary>
     [Export] public bool Sentry { get; set; }
-
-    /// <summary>Raised once, when suspicion reaches 1.</summary>
-    public event Action<Watchman> RaisedAlarm;
 
     public Vector3 PostPosition { get; private set; }
 
@@ -66,8 +62,6 @@ public partial class Watchman : Actor, IWatchPost
         Velocity = Vector3.Zero;
         ResetPhysicsInterpolation();
     }
-
-    protected internal override void OnAlarm() => RaisedAlarm?.Invoke(this);
 
     public IEnumerable<Vector3> RoundPoints() => Children(PatrolPath);
     public IEnumerable<Vector3> HidingPlaces() => Children(SearchPath);

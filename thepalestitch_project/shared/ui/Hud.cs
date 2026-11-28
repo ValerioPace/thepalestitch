@@ -1,10 +1,7 @@
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using Godot;
-using ThePaleStitch.Actors;
 using ThePaleStitch.Core;
-using ThePaleStitch.Player;
-using ThePaleStitch.Senses;
-using ThePaleStitch.LevelKit;
 
 namespace ThePaleStitch.UI;
 
@@ -19,6 +16,9 @@ namespace ThePaleStitch.UI;
 ///
 /// Hint texts may name keys as placeholders, <c>{interact}</c> or <c>{move}</c>:
 /// they are filled with the keys actually bound in the Input Map.
+///
+/// It knows no player and no guard (CR-010): what it shows arrives through
+/// <see cref="GameEvents"/>, and the level drives the rest with the methods below.
 /// </summary>
 public partial class Hud : CanvasLayer
 {
@@ -39,14 +39,43 @@ public partial class Hud : CanvasLayer
 
     private static readonly Regex KeyToken = new(@"\{(\w+)\}");
 
-    private PlayerController _player;
+    private GameEvents.PlayerStatus? _status;
+    private readonly Dictionary<ulong, float> _suspicion = new();
+    private bool _alarm;
     private string _contextKey = "";
     private string _noticeKey = "";
     private float _noticeLeft;
     private Tween _hintTween;
 
+    /// <summary>What the eye, the stance, the prompt and the alert show now (scenarios).</summary>
+    public float EyeValue => (float)_gem.Value;
+    public string StanceText => _stance.Text;
+    public string PromptText => _prompt.Text;
+    public string AlertText => _alert.Text;
+
     /// <summary>Translation key of the hint currently shown, or empty. Used by the tests.</summary>
     public string VisibleHintKey => _noticeKey != "" ? _noticeKey : _contextKey;
+
+    public override void _EnterTree()
+    {
+        GameEvents.PlayerChanged += OnPlayer;
+        GameEvents.SuspicionChanged += OnSuspicion;
+        GameEvents.AlarmRaised += OnAlarm;
+        GameEvents.ActorLeft += OnActorLeft;
+    }
+
+    public override void _ExitTree()
+    {
+        GameEvents.PlayerChanged -= OnPlayer;
+        GameEvents.SuspicionChanged -= OnSuspicion;
+        GameEvents.AlarmRaised -= OnAlarm;
+        GameEvents.ActorLeft -= OnActorLeft;
+    }
+
+    private void OnPlayer(GameEvents.PlayerStatus status) => _status = status;
+    private void OnSuspicion(Node actor, float value) => _suspicion[actor.GetInstanceId()] = value;
+    private void OnAlarm(Node actor) => _alarm = true;
+    private void OnActorLeft(Node actor) => _suspicion.Remove(actor.GetInstanceId());
 
     public override void _Ready()
     {
@@ -78,26 +107,20 @@ public partial class Hud : CanvasLayer
 
     public override void _Process(double delta)
     {
-        _player ??= GetTree().GetFirstNodeInGroup(PlayerController.Group) as PlayerController;
-        if (_player == null) return;
+        if (_status is not { } player) return;
 
-        _gem.Value = _player.Visibility;
-        _noise.Value = _player.NoiseLevel;
-        _stance.Text = $"STANCE_{_player.CurrentStance.ToString().ToUpperInvariant()}";
-        _surface.Text = SurfaceZone.NameKey(_player.CurrentSurface);
+        _gem.Value = player.Visibility;
+        _noise.Value = player.Noise;
+        _stance.Text = player.StanceKey;
+        _surface.Text = player.SurfaceKey;
 
-        _prompt.Text = _player.Focus != null && !_player.InputLocked
-            ? $"[{KeyLabel(InputActions.Interact)}]  {Tr(_player.Focus.PromptKey)}"
+        _prompt.Text = player.PromptKey != ""
+            ? $"[{KeyLabel(InputActions.Interact)}]  {Tr(player.PromptKey)}"
             : "";
 
         float worst = 0f;
-        bool alarm = false;
-        foreach (Node node in GetTree().GetNodesInGroup(Watchman.Group))
-        {
-            if (node is not Watchman watchman) continue;
-            worst = Mathf.Max(worst, watchman.Suspicion);
-            alarm |= watchman.Current == StateKind.Alert;
-        }
+        foreach (float value in _suspicion.Values) worst = Mathf.Max(worst, value);
+        bool alarm = _alarm;
         _alert.Text = alarm ? "!" : worst > 0.25f ? "?" : "";
         _alert.Modulate = alarm
             ? new Color("b3261e")

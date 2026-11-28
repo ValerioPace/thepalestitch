@@ -1,6 +1,5 @@
 using System;
 using Godot;
-using ThePaleStitch.Actors;
 using ThePaleStitch.Core;
 using ThePaleStitch.LevelKit;
 using ThePaleStitch.Player;
@@ -57,7 +56,11 @@ public partial class PrologueLevel : Node3D
     };
 
     /// <summary>A new seed for every attempt (D-10), before the guards are ready.</summary>
-    public override void _EnterTree() => RunSeed.Begin();
+    public override void _EnterTree()
+    {
+        RunSeed.Begin();
+        GameEvents.AlarmRaised += OnAlarm;
+    }
 
     /// <summary>True once the merchant's lock has given (playability bench).</summary>
     public bool DoorOpened { get; private set; }
@@ -85,13 +88,15 @@ public partial class PrologueLevel : Node3D
 
         _door.Interacted += OnDoorUsed;
         _rig.ViewChanged += OnViewChanged;
-        foreach (Node node in GetTree().GetNodesInGroup(Watchman.Group))
-            if (node is Watchman watchman) watchman.RaisedAlarm += OnAlarm;
 
         _hud.SetObjective("PROLOGUE_OBJ_REACH");
     }
 
-    public override void _ExitTree() => NoiseBus.Reset();
+    public override void _ExitTree()
+    {
+        GameEvents.AlarmRaised -= OnAlarm;
+        NoiseBus.Reset();
+    }
 
     public override void _Process(double delta)
     {
@@ -186,7 +191,8 @@ public partial class PrologueLevel : Node3D
         After(7.0, () => SceneRouter.Instance.GoHome(1.2f));
     }
 
-    private void OnAlarm(Watchman watchman)
+    /// <summary>Any actor of the scene raised the alarm (GameEvents).</summary>
+    private void OnAlarm(Node actor)
     {
         if (_over) return;
         _over = true;

@@ -21,6 +21,7 @@ public abstract partial class Actor : CharacterBody3D
     private readonly List<IActorComponent> _components = new();
     private readonly List<IActorPresenter> _presenters = new();
     private Random _random;
+    private float _reportedSuspicion;
 
     /// <summary>What kind of actor this is: all its numbers (D-17). Set in the scene of the body.</summary>
     [Export] public ArchetypeDef Archetype { get; set; }
@@ -72,10 +73,18 @@ public abstract partial class Actor : CharacterBody3D
         Vector3 move = Brain.Tick(dt);
         Locomotion.Apply(move, dt);
         foreach (IActorPresenter presenter in _presenters) presenter.Present(dt);
+
+        if (Awareness != null && Awareness.Suspicion != _reportedSuspicion)
+        {
+            _reportedSuspicion = Awareness.Suspicion;
+            GameEvents.Suspicion(this, _reportedSuspicion);
+        }
     }
 
-    /// <summary>Called once by the brain when the actor raises the alarm.</summary>
-    protected internal virtual void OnAlarm() { }
+    public override void _ExitTree() => GameEvents.Left(this);
+
+    /// <summary>Called once by the brain when the actor raises the alarm: the level and the HUD learn it from <see cref="GameEvents"/>.</summary>
+    protected internal virtual void OnAlarm() => GameEvents.Alarm(this);
 }
 
 /// <summary>A capability of an <see cref="Actor"/>: a child node with one responsibility.</summary>

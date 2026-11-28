@@ -135,16 +135,26 @@ public class ArchitectureTests
         Assert.True(violations.Count == 0, string.Join("; ", violations));
     }
 
-    [Fact]
-    public void Among_the_actor_parts_only_the_senses_know_the_player()
+    /// <summary>Boundaries inside shared/ (CR-010, M1.5): the folder must not use the namespace.</summary>
+    [Theory]
+    // Actors perceive IPerceivable, never the player (Architecture §13.6).
+    [InlineData("shared/actors/", "ThePaleStitch.Player")]
+    // The senses are measured on any body, not on the player.
+    [InlineData("shared/senses/", "ThePaleStitch.Player")]
+    // The level kit talks to ISurfaceWalker: the Player <-> LevelKit cycle is gone.
+    [InlineData("shared/level_kit/", "ThePaleStitch.Player")]
+    [InlineData("shared/level_kit/", "ThePaleStitch.Actors")]
+    // The HUD listens to GameEvents only.
+    [InlineData("shared/ui/", "ThePaleStitch.Player")]
+    [InlineData("shared/ui/", "ThePaleStitch.Actors")]
+    [InlineData("shared/ui/", "ThePaleStitch.LevelKit")]
+    [InlineData("shared/ui/", "ThePaleStitch.Senses")]
+    public void Shared_modules_keep_their_boundaries(string folder, string forbidden)
     {
-        // Brain, states and the other components work on percepts, not on the
-        // player (M1.3, CR-030); CR-010 will replace the last link with IPerceivable.
-        var bad = Files("*.cs").Where(f => Rel(f).StartsWith("shared/actors/"))
-            .Where(f => Path.GetFileName(f) != "PerceptionComponent.cs")
-            .Where(f => File.ReadAllText(f).Contains("PlayerController"))
+        var bad = Files("*.cs").Where(f => Rel(f).StartsWith(folder))
+            .Where(f => Regex.IsMatch(File.ReadAllText(f), $@"\b{Regex.Escape(forbidden)}\b"))
             .Select(Rel).ToList();
-        Assert.True(bad.Count == 0, string.Join(", ", bad));
+        Assert.True(bad.Count == 0, $"{folder} uses {forbidden}: " + string.Join(", ", bad));
     }
 
     [Fact]

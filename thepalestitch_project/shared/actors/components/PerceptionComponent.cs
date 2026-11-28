@@ -1,7 +1,6 @@
 using System;
 using Godot;
 using ThePaleStitch.Core;
-using ThePaleStitch.Player;
 using ThePaleStitch.Rules;
 using ThePaleStitch.Senses;
 
@@ -64,8 +63,8 @@ public partial class PerceptionComponent : Node, IActorComponent
     /// <summary>Where the actor sees and hears from.</summary>
     public Vector3 Eyes => _eyes.GlobalPosition;
 
-    /// <summary>The intruder the senses look for (until CR-010 brings IPerceivable).</summary>
-    public PlayerController Target { get; private set; }
+    /// <summary>What the senses look for (CR-010): anything perceivable, never a class of the game.</summary>
+    public IPerceivable Target { get; private set; }
 
     /// <summary>A noise reached the ears: origin and distance from them.</summary>
     public event Action<NoiseEvent, float> Heard;
@@ -84,15 +83,15 @@ public partial class PerceptionComponent : Node, IActorComponent
     public override void _EnterTree() => NoiseBus.Emitted += OnNoise;
     public override void _ExitTree() => NoiseBus.Emitted -= OnNoise;
 
-    /// <summary>Find the intruder, once.</summary>
+    /// <summary>Find what to perceive, once (today the one intruder of the scene).</summary>
     public void Acquire() =>
-        Target ??= GetTree().GetFirstNodeInGroup(PlayerController.Group) as PlayerController;
+        Target ??= GetTree().GetFirstNodeInGroup(Perceivables.Group) as IPerceivable;
 
     public Percepts Sense()
     {
         var p = new Percepts();
-        PlayerController player = Target;
-        if (player == null) return p;
+        IPerceivable target = Target;
+        if (target == null) return p;
         p.Valid = true;
 
         var space = _actor.GetWorld3D().DirectSpaceState;
@@ -103,12 +102,13 @@ public partial class PerceptionComponent : Node, IActorComponent
         Vector3 bestPoint = Vector3.Zero, peripheralPoint = Vector3.Zero;
         bool peripheral = false;
         SenseProfile sense = Profile;
-        bool moving = player.GroundSpeed > sense.MovementCatchesEye;
+        bool moving = target.GroundSpeed > sense.MovementCatchesEye;
 
-        for (int i = 0; i < PerceptionRules.Body.Length; i++)
+        int points = Mathf.Min(target.BodyPointCount, PartZones.Length);
+        for (int i = 0; i < points; i++)
         {
             PartZones[i] = ViewZone.Outside;
-            Vector3 point = player.BodyPointWorld(i);
+            Vector3 point = target.BodyPointWorld(i);
             Vector3 to = point - eyes;
             float distance = to.Length();
             float angle = Mathf.RadToDeg(forward.AngleTo(Planar.Flat(to).Normalized()));
@@ -117,10 +117,10 @@ public partial class PerceptionComponent : Node, IActorComponent
             if (zone == ViewZone.Outside || Blocked(space, eyes, point)) continue;
             PartZones[i] = zone;
 
-            float salience = player.PointSalience(i);
+            float salience = target.PointSalience(i);
             if (zone == ViewZone.Focal)
             {
-                bool torsoPart = PerceptionRules.Body[i].Torso;
+                bool torsoPart = target.IsTorso(i);
                 if (torsoPart && salience > torso)
                 {
                     torso = salience;
@@ -148,13 +148,13 @@ public partial class PerceptionComponent : Node, IActorComponent
         p.Peripheral = peripheral;
         p.PeripheralPoint = peripheralPoint;
         p.Moving = moving;
-        p.TargetPosition = player.GlobalPosition;
-        p.TargetChest = player.BodyPointWorld(1);
+        p.TargetPosition = target.GlobalPosition;
+        p.TargetChest = target.BodyPointWorld(PerceptionRules.ChestIndex);
 
-        p.FlatDistance = Planar.Flat(player.GlobalPosition - _actor.GlobalPosition).Length();
-        p.PresenceRadius = PerceptionRules.PresenceRadius(player.Crouched);
-        p.Felt = p.FlatDistance <= p.PresenceRadius && !Blocked(space, eyes, player.BodyPointWorld(0));
-        p.Bumped = p.FlatDistance < sense.BumpDistance && !Blocked(space, eyes, player.BodyPointWorld(1));
+        p.FlatDistance = Planar.Flat(target.GlobalPosition - _actor.GlobalPosition).Length();
+        p.PresenceRadius = PerceptionRules.PresenceRadius(target.Crouched);
+        p.Felt = p.FlatDistance <= p.PresenceRadius && !Blocked(space, eyes, target.BodyPointWorld(PerceptionRules.HeadIndex));
+        p.Bumped = p.FlatDistance < sense.BumpDistance && !Blocked(space, eyes, target.BodyPointWorld(PerceptionRules.ChestIndex));
         return p;
     }
 
