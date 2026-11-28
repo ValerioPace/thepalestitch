@@ -11,6 +11,7 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 ## [Unreleased]
 
 ### Aggiunto
+- **Subagenti nei worktree** (28 novembre 2026): ogni passo di un ordine di lavoro è eseguito da un subagente nel suo worktree git e consegnato su un branch `sub/m<n>.<k>/<agente>-<passo>` con il suo briefing (modello `docs/tasks/_modelli/BRIEFING.md`, righe del Changelog comprese); il Project Manager rivede e unisce i passi nel task e i task nella milestone; feature pubblicate e `develop` restano al committente (Guida §28.1). Permessi: worktree dalla punta corrente, push consentito solo sui `sub/*`.
 - `tools/setup-cloud.sh`: un comando installa .NET SDK 10 e Godot 4.7.2 .NET in una sessione cloud di Claude, per le verifiche del Project Manager (modalità di verifica divisa, 28 novembre 2026); con `--verify` lancia anche la verifica completa.
 - **Impianto del Team Leader** (organizzazione agentica del 28 novembre 2026): `CLAUDE.md` con ruolo e regole di Claude Code sul PC; subagenti `gameplay-ia`, `kit-di-livello` e `qualita` in `.claude/agents/`; permessi in `.claude/settings.json` (niente merge, push protetti, niente nuovi strumenti, documenti di governo in sola lettura); canale degli ordini di lavoro e dei rapporti in `docs/tasks/` con i due modelli.
 - **Test d'architettura** (CR-029, M1.2): sette regole sulle dipendenze tra moduli, verificate a ogni `verify` (82 test unitari).

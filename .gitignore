@@ -7,6 +7,8 @@ tests/**/obj/
 
 # Claude Code: personal permissions of the local session
 .claude/settings.local.json
+# Claude Code: worktrees of the subagents (their work lives on the sub/... branches)
+.claude/worktrees/
 
 # IDEs
 .vs/

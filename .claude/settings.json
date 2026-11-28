@@ -1,5 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "worktree": {
+    "baseRef": "head"
+  },
   "permissions": {
     "defaultMode": "acceptEdits",
     "allow": [
@@ -9,13 +12,11 @@
       "PowerShell(powershell -ExecutionPolicy Bypass -File tools\\verify.ps1*)",
       "PowerShell(.\\tools\\verify.ps1*)",
       "PowerShell(& .\\tools\\verify.ps1*)",
-
       "Bash(X:/Installations/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe *)",
       "Bash(/x/Installations/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe *)",
       "PowerShell(X:\\Installations\\Godot_v4.7.2-stable_mono_win64\\Godot_v4.7.2-stable_mono_win64_console.exe *)",
       "PowerShell(& X:\\Installations\\Godot_v4.7.2-stable_mono_win64\\Godot_v4.7.2-stable_mono_win64_console.exe *)",
       "PowerShell(& $env:GODOT *)",
-
       "Bash(dotnet build *)",
       "Bash(dotnet run --project tests/ThePaleStitch.Tests*)",
       "Bash(dotnet --version)",
@@ -23,7 +24,6 @@
       "PowerShell(dotnet build *)",
       "PowerShell(dotnet run --project tests/ThePaleStitch.Tests*)",
       "PowerShell(dotnet run --project tests\\ThePaleStitch.Tests*)",
-
       "Bash(git status*)",
       "Bash(git diff *)",
       "Bash(git log *)",
@@ -38,7 +38,6 @@
       "Bash(git switch -c task/*)",
       "Bash(git add *)",
       "Bash(git commit *)",
-      "Bash(git cherry-pick *)",
       "Bash(git worktree list*)",
       "Bash(git ls-files *)",
       "Bash(date*)",
@@ -54,18 +53,25 @@
       "PowerShell(git switch -c task/*)",
       "PowerShell(git add *)",
       "PowerShell(git commit *)",
-      "PowerShell(git cherry-pick *)",
       "PowerShell(Get-Date*)",
-
       "WebFetch(domain:docs.godotengine.org)",
-      "WebFetch(domain:learn.microsoft.com)"
+      "WebFetch(domain:learn.microsoft.com)",
+      "Bash(git switch --detach origin/sub/*)",
+      "Bash(git switch -c sub/*)",
+      "Bash(git push -u origin HEAD:refs/heads/sub/*)",
+      "Bash(git push origin HEAD:refs/heads/sub/*)",
+      "Bash(git push -u origin sub/*)",
+      "PowerShell(git switch --detach origin/sub/*)",
+      "PowerShell(git switch -c sub/*)",
+      "PowerShell(git push -u origin HEAD:refs/heads/sub/*)",
+      "PowerShell(git push origin HEAD:refs/heads/sub/*)",
+      "PowerShell(git push -u origin sub/*)",
+      "PowerShell(git worktree list*)"
     ],
     "ask": [
-      "Bash(git push *)",
       "Bash(git stash *)",
       "Bash(git restore *)",
       "Bash(git checkout *)",
-      "PowerShell(git push *)",
       "PowerShell(git stash *)",
       "PowerShell(git restore *)",
       "PowerShell(git checkout *)",
@@ -117,7 +123,6 @@
       "PowerShell(git push * milestone/*)",
       "PowerShell(git add -A*)",
       "PowerShell(git add .)",
-
       "Bash(dotnet add *)",
       "Bash(dotnet new *)",
       "Bash(dotnet tool *)",
@@ -140,9 +145,7 @@
       "PowerShell(Invoke-RestMethod *)",
       "PowerShell(Start-BitsTransfer *)",
       "PowerShell(Remove-Item * -Recurse*)",
-
       "Edit(/CLAUDE.md)",
-      "Edit(/.claude/**)",
       "Edit(/CHANGELOG.md)",
       "Edit(/docs/ROADMAP.md)",
       "Edit(/docs/PLAN.md)",
@@ -154,7 +157,32 @@
       "Edit(/docs/tasks/**/ORDINE.md)",
       "Edit(/thepalestitch_project/dev/golden/linux/**)",
       "Edit(/thepalestitch_project/.godot/**)",
-      "Read(/thepalestitch_project/.godot/**)"
+      "Read(/thepalestitch_project/.godot/**)",
+      "Bash(git cherry-pick *)",
+      "PowerShell(git cherry-pick *)",
+      "Bash(git push * task/*)",
+      "PowerShell(git push * task/*)",
+      "Bash(git push * HEAD:task/*)",
+      "Bash(git push * HEAD:milestone/*)",
+      "Bash(git push * HEAD:main*)",
+      "Bash(git push * HEAD:develop*)",
+      "Bash(git push * HEAD:feature/*)",
+      "PowerShell(git push * feature/*)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/agents/**)",
+      "Edit(/.claude/worktrees/*/CLAUDE.md)",
+      "Edit(/.claude/worktrees/*/CHANGELOG.md)",
+      "Edit(/.claude/worktrees/*/docs/ROADMAP.md)",
+      "Edit(/.claude/worktrees/*/docs/PLAN.md)",
+      "Edit(/.claude/worktrees/*/docs/BACKLOG.md)",
+      "Edit(/.claude/worktrees/*/docs/HANDOFF.md)",
+      "Edit(/.claude/worktrees/*/docs/tech/TOOLCHAIN.md)",
+      "Edit(/.claude/worktrees/*/docs/design/**)",
+      "Edit(/.claude/worktrees/*/docs/tasks/_modelli/**)",
+      "Edit(/.claude/worktrees/*/docs/tasks/**/ORDINE.md)",
+      "Edit(/.claude/worktrees/*/thepalestitch_project/dev/golden/linux/**)",
+      "Edit(/.claude/worktrees/*/.claude/settings.json)",
+      "Edit(/.claude/worktrees/*/.claude/agents/**)"
     ]
   }
 }

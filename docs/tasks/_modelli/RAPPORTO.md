@@ -4,7 +4,8 @@
 |---|---|
 | Stato | In verifica · Bloccato |
 | Ordine | [ORDINE.md](ORDINE.md), approvato il <data> |
-| Branch | `task/m<n>.<k>-<nome>` · ultimo commit `<hash>` · pushato: sì/no |
+| Branch del rapporto | `sub/m<n>.<k>/team-leader` · `<hash>` |
+| Base | `task/m<n>.<k>-<nome>` a `<hash>` |
 | Inizio · fine | <data e ora> · <data e ora> |
 | Esito del verify | VERIFY: GREEN · RED — <n> test (<n> d'architettura), <n> controlli negli scenari |
 
@@ -12,15 +13,21 @@
 
 Tre righe: che cosa è stato fatto, che cosa cambia nel gioco, se c'è qualcosa che il committente deve decidere.
 
-## 2. Criteri di accettazione
+## 2. Branch da unire, nell'ordine
 
-Uno per ogni criterio dell'ordine, nello stesso ordine. Verificati da `qualita`.
+| # | Branch | Ultimo commit | Briefing | Verifica di `qualita` |
+|---|---|---|---|---|
+| 1 | `sub/m<n>.<k>/<agente>-1` | `<hash>` | [sub/<agente>-1.md](sub/<agente>-1.md) | GREEN · RED |
+
+## 3. Criteri di accettazione
+
+Uno per ogni criterio dell'ordine, nello stesso ordine, verificati da `qualita` sui singoli branch. Il `verify` sul task integrato lo rilancia il PM dopo i merge.
 
 | # | Criterio | Esito | Prova |
 |---|---|---|---|
 | A1 | … | Verificato · Non verificato · Da playtest | comando, scenario, numero |
 
-## 3. Numeri prima e dopo
+## 4. Numeri prima e dopo
 
 | Misura | Prima (`<commit>`) | Dopo (`<commit>`) |
 |---|---|---|
@@ -34,35 +41,32 @@ Numeri nuovi introdotti (risorsa, campo, valore, origine):
 | Risorsa | Campo | Valore | Origine |
 |---|---|---|---|
 
-## 4. Che cosa è cambiato
+## 5. Che cosa è cambiato
 
-| File | Modifica |
-|---|---|
+Riepilogo per passo (il dettaglio è nei briefing):
 
-Commit:
+| Passo | File principali | Modifica |
+|---|---|---|
 
-| Hash | Messaggio |
-|---|---|
-
-## 5. Deviazioni dall'ordine
+## 6. Deviazioni dall'ordine
 
 Ogni differenza tra ciò che l'ordine chiedeva e ciò che è stato fatto, con il motivo. «Nessuna» se non ce ne sono.
 
-## 6. Domande e blocchi
+## 7. Domande e blocchi
 
 Decisioni che servono al committente o al PM, ciascuna con le opzioni viste e ciò che il Team Leader ha lasciato in sospeso. «Nessuna» se non ce ne sono.
 
-## 7. Proposte per i documenti del Project Manager
+## 8. Proposte per i documenti del Project Manager
 
-- **Changelog**, sezione `[Unreleased]`: le righe già scritte.
+- **Changelog**: le righe stanno nei briefing dei passi; qui solo ciò che riguarda il task nel suo insieme.
 - **Backlog**: voci da chiudere o mettere *In verifica*, voci nuove trovate durante il lavoro (con titolo, tipo, priorità proposta, descrizione).
 - **Piano, Guida, Architettura**: altro da aggiornare che il Team Leader non poteva toccare.
 
-## 8. Checklist di playtest proposta
+## 9. Checklist di playtest proposta
 
 1. Che cosa provare — che cosa aspettarsi.
 
-## 9. Tempi e costi
+## 10. Tempi e costi
 
 | Agente | Passi | Durata | Token |
 |---|---|---|---|

@@ -17,11 +17,11 @@ Il [Backlog](BACKLOG.md) dice **che cosa** c'è da fare. Questo piano dice **in 
 
 | Ruolo | Chi | Responsabilità |
 |---|---|---|
-| Committente e Architetto primario | Valerio | Decisioni di design, di prodotto e di stack, playtest, accettazione, **tutti i merge**. Tutti gli rendono conto |
-| Project Manager | Claude su claude.ai (Project) | Ordini di lavoro, verifica indipendente dei branch consegnati (anche le partite di riferimento Linux), Piano, Backlog, Changelog, nota di ripresa, briefing al committente. Stack e software aggiuntivo si decidono solo tra committente e PM |
-| Team Leader | Claude Code sul PC del committente, con i subagenti di `.claude/agents/` (`gameplay-ia`, `kit-di-livello`, `qualita`) | Esegue l'ordine di lavoro sul branch del task, `verify` verde, aggiorna Guida e Architettura per il codice che cambia, consegna il rapporto. Non decide, non introduce strumenti, non unisce branch: se serve una scelta si ferma e la scrive nel rapporto. Regole in [`CLAUDE.md`](../CLAUDE.md) |
+| Committente e Architetto primario | Valerio | Decisioni di design, di prodotto e di stack, playtest, accettazione; **merge delle milestone nelle feature pubblicate e in `develop`**, rilasci su `main`. Tutti gli rendono conto |
+| Project Manager | Claude su claude.ai (Project) | Ordini di lavoro; revisione e **merge dei passi (`sub/…`) nel task e dei task completi nella milestone**; verify del task integrato con le partite di riferimento Linux; Changelog consolidato dai briefing; Piano, Backlog, nota di ripresa, briefing al committente; revisione su richiesta delle partite automatiche, con osservazioni critiche ai Team Leader. Stack e software aggiuntivo si decidono solo tra committente e PM |
+| Team Leader | Claude Code sul PC del committente, con i subagenti di `.claude/agents/` (`gameplay-ia`, `kit-di-livello`, `qualita`), ciascuno nel suo worktree | Fa eseguire i passi dell'ordine: ogni subagente consegna un branch `sub/…` pushato con il suo briefing, `qualita` verifica ogni passo; consegna il rapporto. Non decide, non introduce strumenti, non unisce branch: se serve una scelta si ferma e la scrive nel rapporto. Regole in [`CLAUDE.md`](../CLAUDE.md) |
 
-Dal 28 novembre 2026 (M1.6 in poi) il **canale** tra Project Manager e Team Leader è il repository: ordine in `docs/tasks/M<n>.<k>/ORDINE.md`, rapporto in `docs/tasks/M<n>.<k>/RAPPORTO.md`, sullo stesso branch del task ([come funziona](tasks/README.md)). I permessi del Team Leader sono in `.claude/settings.json`.
+Dal 28 novembre 2026 (M1.6 in poi) il **canale** tra Project Manager e Team Leader è il repository: ordine in `docs/tasks/M<n>.<k>/ORDINE.md` sul branch del task, un branch `sub/…` con il suo briefing per ogni passo, rapporto sul branch `sub/m<n>.<k>/team-leader` ([come funziona](tasks/README.md), branch nella Guida §28.1). I permessi del Team Leader e dei subagenti sono in `.claude/settings.json`. Un task è completo quando tutti i suoi passi sono uniti e verificabili; una milestone quando lo sono tutti i suoi task.
 
 ### 1.2 Ciclo di un task
 

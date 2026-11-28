@@ -3,6 +3,7 @@ name: gameplay-ia
 description: Specialista del comportamento degli attori di The Pale Stitch (stati e cervelli, sensi, allerta, ronda, archetipi .tres, regole di percezione). Usalo per i passi di un ordine di lavoro che toccano shared/actors/ o le regole di percezione e allerta.
 tools: Read, Edit, Write, Grep, Glob, Bash, PowerShell
 model: inherit
+isolation: worktree
 color: red
 ---
 
@@ -42,5 +43,6 @@ Un file fuori da questa tabella, se l'ordine non lo assegna a te, non si tocca: 
 
 1. Leggi il passo assegnato e le sezioni della Guida e dell'Architettura che cita.
 2. Scrivi prima le regole pure e i loro test, poi i componenti e gli stati.
-3. In **modalità sequenziale** compila e lancia i test unitari (`dotnet build "thepalestitch_project/The Pale Stitch.csproj" -warnaserror` e `dotnet run --project tests/ThePaleStitch.Tests`); il `verify` completo lo lancia `qualita`. In **modalità parallela** lavori nel tuo worktree e committi lì, con messaggio `tipo(M<n>.<k>): …`.
-4. Restituisci al Team Leader: file cambiati, numeri introdotti, test aggiunti, esito di build e test, dubbi e scelte che hai lasciato aperte. Breve e preciso.
+3. Lavori **sempre nel tuo worktree** (lo crea Claude Code sotto `.claude/worktrees/`, a partire dalla punta che il Team Leader ha in mano). Compila e lancia i test unitari (`dotnet build "thepalestitch_project/The Pale Stitch.csproj" -warnaserror` e `dotnet run --project tests/ThePaleStitch.Tests`); il `verify` completo lo lancia `qualita`. Committa con messaggio `tipo(M<n>.<k>): …`, solo i file previsti, per nome.
+4. Scrivi il **briefing** in `docs/tasks/M<n>.<k>/sub/<agente>-<passo>.md` dal modello `docs/tasks/_modelli/BRIEFING.md`: che cosa hai fatto, numeri introdotti, test, esito di build e test, **righe proposte per il Changelog**, dubbi. Committalo, poi fai il push con il nome che ti dà il Team Leader: `git push -u origin HEAD:refs/heads/sub/m<n>.<k>/<agente>-<passo>`. Non toccare `CHANGELOG.md`: le righe le consolida il Project Manager.
+5. Restituisci al Team Leader il nome del branch pushato e, in breve: file cambiati, numeri introdotti, test aggiunti, esito di build e test, dubbi e scelte che hai lasciato aperte. Breve e preciso.

@@ -1573,21 +1573,26 @@ Vedi §16.3.
 
 ### 28.1 Branch
 
-Dal 28 novembre 2026 (M1.5 in poi) i branch seguono **milestone e task** del [Piano](../PLAN.md) (scelta del committente).
+Dal 28 novembre 2026 i branch seguono **milestone, task e passi** del [Piano](../PLAN.md); i subagenti del Team Leader lavorano ciascuno nel suo worktree git (scelte del committente).
 
 ```
-main ← develop ← milestone/m<n>-<nome> ← task/m<n>.<k>-<nome>
+main ← develop ← feature/<nome> ← milestone/m<n>-<nome> ← task/m<n>.<k>-<nome> ← sub/m<n>.<k>/<agente>-<p>
 ```
 
-| Branch | Uso | Chi fa il merge |
-|---|---|---|
-| `main` | Versioni stabili, una per release, con tag `v0.0.1`, `v0.1.0`… | committente |
-| `develop` | Integrazione del lavoro in corso | committente |
-| `milestone/m<n>-<nome>` | Una milestone (es. `milestone/m1-fondamenta-modulari`): raccoglie i task già accettati. Nasce da `develop` all'avvio della milestone; va in `develop` quando la milestone è chiusa | committente, a milestone chiusa |
-| `task/m<n>.<k>-<nome>` | Un task (es. `task/m1.5-percezione-per-contratto`): nasce dalla punta della milestone, contiene i commit del task con l'Id `M<n>.<k>` nel messaggio, si consegna con `verify` verde | committente, dopo il playtest del task |
-| `fix/<id>-<nome>` | Una voce isolata del backlog, fuori da una milestone: `fix/FIX-013-meta-guardia` | committente |
+| Branch | Uso | Chi ci scrive | Chi fa il merge |
+|---|---|---|---|
+| `main` | Versioni stabili, una per release, con tag `v0.0.1`, `v0.1.0`… | — | committente |
+| `develop` | Integrazione del lavoro accettato | — | committente |
+| `feature/<nome>` | Una funzione pubblicata, sopra le milestone (es. `feature/prologue`) | — | committente |
+| `milestone/m<n>-<nome>` | Una milestone (es. `milestone/m1-fondamenta-modulari`): raccoglie i task completi | merge del PM | committente, a milestone completa |
+| `task/m<n>.<k>-<nome>` | Un task: nasce dalla punta della milestone con l'ordine di lavoro, poi riceve i merge dei passi | il PM (ordine e merge) | il PM, quando tutti i passi sono uniti e il task integrato è verde |
+| `sub/m<n>.<k>/<agente>-<p>` | Un passo dell'ordine, eseguito da un subagente nel suo worktree; contiene il briefing del passo | il subagente, che ne fa il push | il PM, dopo la revisione |
+| `sub/m<n>.<k>/team-leader` | Il rapporto del Team Leader | il Team Leader | il PM, per ultimo |
+| `fix/<id>-<nome>` | Una voce isolata del backlog, fuori da una milestone | — | committente |
 
-Un task che parte prima che il precedente sia accettato nasce dal branch del task precedente; dopo il merge si allinea (`rebase`) sulla milestone. I branch `feature/iterazione-1` e `-2` restano come storia di M0; `feature/iterazione-3` è diventato `milestone/m1-fondamenta-modulari` (M1.1–M1.4).
+**Worktree.** Un worktree è una seconda cartella di lavoro dello stesso repository, con il suo branch: due subagenti possono cambiare file e compilare nello stesso momento senza pestarsi i piedi. Claude Code li crea sotto `.claude/worktrees/` (esclusa da git) partendo dalla punta che il Team Leader ha in mano (`worktree.baseRef: "head"` in `.claude/settings.json`). Ogni worktree è una copia nuova: la prima volta Godot reimporta il progetto. Si elencano con `git worktree list` e si rimuovono con `git worktree remove <cartella>` quando il loro branch è unito.
+
+I branch `feature/iterazione-1` e `-2` restano come storia di M0; `feature/iterazione-3` è diventato `milestone/m1-fondamenta-modulari`.
 
 ### 28.2 Che cosa versionare
 

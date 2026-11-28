@@ -3,6 +3,7 @@ name: kit-di-livello
 description: Specialista dei componenti di livello di The Pale Stitch (PatrolRoute, SearchPointSet, AmbientNoiseSource, TutorialTrigger, LockInteraction, PrologueLevel, tempo fisico di serratura e rumori). Usalo per i passi di un ordine di lavoro che toccano shared/level_kit/ o levels/.
 tools: Read, Edit, Write, Grep, Glob, Bash, PowerShell
 model: sonnet
+isolation: worktree
 color: green
 ---
 
@@ -39,5 +40,6 @@ Un file fuori da questa tabella, se l'ordine non lo assegna a te, non si tocca: 
 
 1. Leggi il passo assegnato, la Guida §23 e l'Architettura §13.8.
 2. Estrai un componente alla volta, mantenendo il comportamento: un rifacimento del livello deve lasciare **identiche** le partite di riferimento, salvo che l'ordine dica il contrario.
-3. In **modalità sequenziale** compila e lancia i test unitari (`dotnet build "thepalestitch_project/The Pale Stitch.csproj" -warnaserror` e `dotnet run --project tests/ThePaleStitch.Tests`); il `verify` completo lo lancia `qualita`. In **modalità parallela** lavori nel tuo worktree e committi lì, con messaggio `tipo(M<n>.<k>): …`.
-4. Restituisci al Team Leader: file cambiati, componenti estratti e loro parametri, test aggiunti, esito di build e test, dubbi. Breve e preciso.
+3. Lavori **sempre nel tuo worktree** (lo crea Claude Code sotto `.claude/worktrees/`, a partire dalla punta che il Team Leader ha in mano). Compila e lancia i test unitari (`dotnet build "thepalestitch_project/The Pale Stitch.csproj" -warnaserror` e `dotnet run --project tests/ThePaleStitch.Tests`); il `verify` completo lo lancia `qualita`. Committa con messaggio `tipo(M<n>.<k>): …`, solo i file previsti, per nome.
+4. Scrivi il **briefing** in `docs/tasks/M<n>.<k>/sub/<agente>-<passo>.md` dal modello `docs/tasks/_modelli/BRIEFING.md`: che cosa hai fatto, numeri introdotti, test, esito di build e test, **righe proposte per il Changelog**, dubbi. Committalo, poi fai il push con il nome che ti dà il Team Leader: `git push -u origin HEAD:refs/heads/sub/m<n>.<k>/<agente>-<passo>`. Non toccare `CHANGELOG.md`: le righe le consolida il Project Manager.
+5. Restituisci al Team Leader il nome del branch pushato e, in breve: file cambiati, componenti estratti e loro parametri, test aggiunti, esito di build e test, dubbi. Breve e preciso.

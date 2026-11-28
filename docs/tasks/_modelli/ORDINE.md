@@ -6,11 +6,11 @@
 | Milestone | M<n> · <nome> — [Piano §3](../../PLAN.md) |
 | Voci del backlog | <CR-…, FIX-…> — [Backlog](../../BACKLOG.md) |
 | Decisioni applicate | <D-…> (tutte prese; nessuna decisione aperta) |
-| Branch | `task/m<n>.<k>-<nome>`, nato da `milestone/m<n>-<nome>` a `<commit>` |
+| Branch del task | `task/m<n>.<k>-<nome>`, creato dal PM da `milestone/m<n>-<nome>` a `<commit>`; ci scrive solo il PM (ordine e merge) |
+| Branch dei passi | `sub/m<n>.<k>/<agente>-<passo>`, uno per passo (§4), più `sub/m<n>.<k>/team-leader` per il rapporto |
 | Tipo | Rifacimento puro (partite identiche) · Cambio di gameplay (partite rigenerate) |
 | Modalità | Sequenziale · Parallela |
 | Stima | <giornate> |
-| Push del branch | Sì, solo `task/m<n>.<k>-<nome>` · No |
 
 ## 1. Obiettivo
 
@@ -30,11 +30,11 @@ Misure da prendere sulla punta di partenza (diventano il «prima» del rapporto)
 
 ## 4. Passi
 
-Numerati, ciascuno con l'agente che lo esegue e i file che può toccare. In modalità parallela, i passi con lo stesso gruppo partono insieme; il Team Leader li integra nell'ordine dei numeri.
+Numerati, ciascuno con l'agente che lo esegue, il suo branch e i file che può toccare. In modalità parallela i passi dello stesso gruppo partono insieme dalla punta del task e toccano file disgiunti; in sequenziale un passo che dipende da un altro parte dal suo branch. Il PM unisce i branch al task nell'ordine dei numeri.
 
-| # | Passo | Agente | Gruppo | File |
-|---|---|---|---|---|
-| 1 | … | `gameplay-ia` · `kit-di-livello` · `qualita` · Team Leader | A | `…` |
+| # | Passo | Agente | Gruppo | Parte da | Branch | File |
+|---|---|---|---|---|---|---|
+| 1 | … | `gameplay-ia` · `kit-di-livello` · `qualita` | A | task · `sub/…-<n>` | `sub/m<n>.<k>/<agente>-1` | `…` |
 
 Per ogni passo, il dettaglio: che cosa fare, contratti da rispettare (nomi, eventi, interfacce), numeri da usare con la loro origine (decisione, Backlog, misura).
 
@@ -57,7 +57,7 @@ Ogni criterio ha la sua prova. Il Team Leader li riporta uno per uno nel rapport
 
 ## 7. Documentazione
 
-Sezioni della Guida e dell'Architettura da aggiornare. Proposte per Backlog e Changelog nel rapporto (le scrive il PM).
+Sezioni della Guida e dell'Architettura da aggiornare, e in quale passo. Le righe del Changelog stanno nei briefing dei passi; le proposte per il Backlog nel rapporto. Il PM le consolida al merge.
 
 ## 8. Quando fermarsi
 
@@ -65,7 +65,7 @@ Oltre ai casi di [CLAUDE.md §3](../../../CLAUDE.md#3-come-si-esegue-un-ordine),
 
 ## 9. Consegna
 
-Commit attesi (messaggi), rapporto in `docs/tasks/M<n>.<k>/RAPPORTO.md`, checklist di playtest da proporre.
+Branch `sub/…` pushati, ciascuno con il suo briefing in `docs/tasks/M<n>.<k>/sub/`; rapporto in `docs/tasks/M<n>.<k>/RAPPORTO.md` sul branch `sub/m<n>.<k>/team-leader`; checklist di playtest da proporre.
 
 ---
 
