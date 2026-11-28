@@ -22,8 +22,7 @@ public static partial class Scenarios
 {
     private sealed record Attempt(int Seed, bool Succeeded, double Seconds, string Story);
 
-    private const float ReferenceTarget = 0.8f;   // D-09, to be reached by the tuning task T-2.5
-    private const float ReferenceFloor = 0.3f;    // until then: "not impossible" is enforced, the target is reported
+    private const float ReferenceTarget = 0.8f;   // D-09
     private const float CarelessCeiling = 0.1f;   // D-09
 
     private static int Runs()
@@ -67,10 +66,7 @@ public static partial class Scenarios
             c.Note($"  seme {a.Seed}: {(a.Succeeded ? "riuscito" : "fallito")} in {a.Seconds:0.0} s — {a.Story}");
 
         if (expectSuccess)
-        {
-            c.Check($"{label}: not impossible, succeeds in ≥ {ReferenceFloor:P0} of attempts", rate >= ReferenceFloor, $"{ok}/{runs}");
-            c.Note($"{label}: obiettivo D-09 ≥ {ReferenceTarget:P0} {(rate >= ReferenceTarget ? "raggiunto" : "NON ancora raggiunto (taratura T-2.5)")}");
-        }
+            c.Check($"{label}: succeeds in ≥ {ReferenceTarget:P0} of attempts (D-09)", rate >= ReferenceTarget, $"{ok}/{runs}");
         else
             c.Check($"{label}: succeeds in ≤ {CarelessCeiling:P0} of attempts (D-09)", rate <= CarelessCeiling, $"{ok}/{runs}");
     }
@@ -174,59 +170,73 @@ public static partial class Scenarios
     private static readonly Vector3 DoorReach = new(22f, 0, -5.9f);
 
 
-    private static readonly Vector3 BehindBarrels = new(11.75f, 0, 2.55f);   // west side of the barrels, off the round
+    private static readonly Vector3 CrateWest = new(0.15f, 0, -2.35f);   // west face of the crate stack, against the house
+    private static readonly Vector3 CrateEast = new(2.62f, 0, -2.35f);   // east face, between the crates and the lean-to
 
     /// <summary>
-    /// The careful route: wait in the dark at the west end while the round
-    /// comes west; when the guard turns east along the south side, follow his
-    /// back (walking while far, creeping within 9 m), never closer than 6 m
-    /// while he walks east; when he turns north at the east corner, crouch
-    /// behind the barrels, still, and let him walk the north side back west;
-    /// then go east behind his back, through the gate, and pick the lock.
+    /// The committente's route (playtest of 28 November 2026). Out of the dark
+    /// west end while the guard walks away east; creep along the dark house
+    /// fronts to the crate stack and crouch on its west face, still, against
+    /// the wall. The round has to come back west right past the crates: let it
+    /// go by, then slip round to the east face while his back is turned, so the
+    /// crates stand between you and his glances. Skip the barrels (he checks
+    /// them). When he is far enough, walk, not creep, along the house fronts to
+    /// the gate, accepting a little noise and light, and pick the lock fast.
     /// </summary>
     private static async Task<Attempt> ReferenceRoute(ScenarioContext c, int seed)
     {
         Bot b = await Begin(c, seed);
         const double limit = 180;
         await b.SetCreeping(true);
+        Vector3 g() => b.Guard.GlobalPosition;
+        bool glancing() => b.Guard.Look != Watchman.LookPhase.None;
 
         b.Phase = "to the den";
         if (!await b.Walk(new[] { Den }, limit)) return b.Result(seed);
 
         b.Phase = "waiting in the den";
-        if (!await b.WaitUntil(() => b.Guard.Current == Watchman.State.Patrol && b.Guard.Velocity.X > 0.5f
-                                     && b.Guard.GlobalPosition.X is > -3.5f and < 0f, limit)) return b.Result(seed);
-        b.Log("la ronda gira a est");
+        if (!await b.WaitUntil(() => b.Guard.Current == Watchman.State.Patrol && b.Guard.Velocity.X > 0.5f && g().X > 2f, limit))
+            return b.Result(seed);
+        b.Log("la ronda si allontana");
 
-        b.Phase = "following";
-        // Keep 6 m behind him (5 m once he stands at the corner); freeze while he glances;
-        // under the alley torch keep out of face-recognition range.
-        bool keepBack()
+        b.Phase = "to the crates";
+        bool hold()
         {
-            float gap = b.Guard.GlobalPosition.X - b.Player.GlobalPosition.X;
-            bool atCorner = b.Guard.GlobalPosition.X > 13.5f && b.Guard.Look == Watchman.LookPhase.None;
             bool underTorch = b.Player.GlobalPosition.X is > -10.5f and < -3f;
-            return b.Guard.Look != Watchman.LookPhase.None || gap < (underTorch ? 11f : atCorner ? 4.8f : 6f);
+            return glancing() || (underTorch && ScenarioContext.Flat(g(), b.Player.GlobalPosition) < 11f);
         }
-        bool creep() => ScenarioContext.Flat(b.Guard.GlobalPosition, b.Player.GlobalPosition) < 9f;
-        if (!await b.Walk(new[] { new Vector3(-12f, 0, -2.45f), new Vector3(-3f, 0, -2.45f), new Vector3(0.2f, 0, -1.0f),
-                                  new Vector3(4f, 0, 2.8f), new Vector3(9.6f, 0, 2.8f) },
-                limit, keepBack, creep)) return b.Result(seed);
+        if (!await b.Walk(new[] { new Vector3(-12f, 0, -2.45f), new Vector3(-3f, 0, -2.45f), CrateWest }, limit, hold))
+            return b.Result(seed);
+        b.Log("acquattato contro la cassa");
+
+        b.Phase = "letting him pass the crates";
+        if (!await b.WaitUntil(() => b.Guard.Velocity.X < -0.3f && g().X < CrateWest.X - 1.8f, limit)) return b.Result(seed);
+
+        b.Phase = "round the crates";
+        b.Log("passa dall'altra parte della cassa");
+        if (!await b.Walk(new[] { new Vector3(0.4f, 0, -1.0f), new Vector3(2.6f, 0, -1.0f), CrateEast }, limit, glancing))
+            return b.Result(seed);
+
+        b.Phase = "behind the crates";
+        if (!await b.WaitUntil(() => ScenarioContext.Flat(g(), b.Player.GlobalPosition) > 5f && b.Guard.Velocity.X <= 0.3f && !glancing(), limit))
+            return b.Result(seed);
+
+        // The dash: no more creeping. Walk while he is near, run once he is far
+        // enough that the steps do not reach him; never stop in the light.
+        b.Phase = "to the lock";
+        b.Log("di corsa verso il cancello");
+        await b.SetCreeping(false);
+        bool run()
+        {
+            bool far = ScenarioContext.Flat(g(), b.Player.GlobalPosition) > 10f;
+            if (far) Input.ActionPress(InputActions.Run); else Input.ActionRelease(InputActions.Run);
+            return false;
+        }
+        bool ok = await b.Walk(new[] { new Vector3(3.3f, 0, -2.45f), new Vector3(19.4f, 0, -2.45f), new Vector3(22f, 0, -2.4f), DoorReach },
+            limit, creep: run);
+        Input.ActionRelease(InputActions.Run);
+        if (!ok) return b.Result(seed);
         await b.SetCreeping(true);
-
-        b.Phase = "waiting for the turn";
-        if (!await b.WaitUntil(() => b.Guard.GlobalPosition.X > 14f && b.Guard.GlobalPosition.Z < 0.9f, limit)) return b.Result(seed);
-
-        b.Phase = "behind the barrels";
-        b.Log("dietro i barili");
-        if (!await b.Walk(new[] { BehindBarrels }, limit)) return b.Result(seed);
-        if (!await b.WaitUntil(() => b.Guard.Velocity.X < -0.3f && b.Guard.GlobalPosition.X < BehindBarrels.X - 1f, limit)) return b.Result(seed);
-
-        b.Phase = "east behind his back";
-        b.Log("la ronda torna a ovest");
-        if (!await b.Walk(new[] { new Vector3(12.2f, 0, 1.6f), new Vector3(15.6f, 0, 1.5f), new Vector3(18.6f, 0, 0.4f),
-                                  new Vector3(22f, 0, -2.2f), DoorReach }, limit,
-                hold: () => b.Guard.Look != Watchman.LookPhase.None)) return b.Result(seed);
 
         b.Phase = "lock";
         b.Log("alla serratura");
