@@ -112,7 +112,7 @@ Stati di un task: **Da fare** → **In corso** → **In verifica** (consegnato, 
 | M1.7 | Due guardie e variante solo-dati | Da fare | 2½ g | — | Poi **consegna per playtest** (gameplay nuovo) |
 | M1.8 | Kit di livello e tempo fisico | Da fare | 2 g | — | Parallelo a M1.3…M1.5. Pilota della modalità parallela dei subagenti (tempi e costi) |
 
-Avanzamento: **5 di 8 task chiusi**, circa 9½ giornate su 17 stimate. Prima di M1.6, impianto del Team Leader (`task/m1-impianto-team-leader`, da approvare).
+Avanzamento: **5 di 8 task chiusi**, circa 9½ giornate su 17 stimate. Pausa prima di M1.6: vedi il [Briefing](BRIEFING.md). Prima di M1.6, impianto del Team Leader (`task/m1-impianto-team-leader`), unito alla milestone il 28 novembre 2026.
 
 ---
 

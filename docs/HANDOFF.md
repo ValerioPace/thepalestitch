@@ -1,6 +1,6 @@
 # The Pale Stitch — Nota di ripresa
 
-Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di ogni sessione di lavoro del Project Manager, insieme al [Briefing](BRIEFING.md) se presente nel Project, poi aggiornare a fine sessione. Il Team Leader (Claude Code) legge invece [`CLAUDE.md`](../CLAUDE.md) e l'ordine di lavoro.
+Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di ogni sessione di lavoro del Project Manager, insieme al [Briefing](BRIEFING.md) (stato, pregi, difetti, miglioramenti), poi aggiornare a fine sessione. Il Team Leader (Claude Code) legge invece [`CLAUDE.md`](../CLAUDE.md) e l'ordine di lavoro.
 
 ## Dove siamo
 
@@ -10,14 +10,14 @@ Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di o
 | Pianificazione | **Per milestone e task** (scelta del committente, 28 novembre 2026). Quadro di avanzamento nel [Piano §2.1](PLAN.md#21-quadro-di-avanzamento) |
 | Branch | `milestone/m1-fondamenta-modulari` (M1.1–M1.5, punta `164dbb0`) e un branch per task, `task/m1.<k>-<nome>`, nato dalla milestone (Guida §28.1). Il committente unisce il task alla milestone dopo il playtest. Il PM committa e fa il push dal clone nel container (il push dal device dà 403) |
 | M0 · Furtività credibile | Accettata nel playtest del 28 novembre 2026; le voci dell'iterazione 2 restano *In verifica* fino alla chiusura di M1 |
-| M1 · Fondamenta modulari | **In corso**: M1.1–M1.5 **chiusi** (playtest del 28 novembre 2026); **prossimo M1.6**, il primo eseguito dal Team Leader |
-| Impianto del Team Leader | **Da approvare**: branch `task/m1-impianto-team-leader` (`CLAUDE.md`, `.claude/agents/`, `.claude/settings.json`, `docs/tasks/` con i modelli) |
+| M1 · Fondamenta modulari | **In corso**: M1.1–M1.5 **chiusi** (playtest del 28 novembre 2026); **prossimo M1.6**, il primo eseguito dal Team Leader. Fotografia alla pausa nel [Briefing](BRIEFING.md) |
+| Impianto del Team Leader | **Unito alla milestone** il 28 novembre 2026 (`9d6448d`): `CLAUDE.md`, `.claude/agents/`, `.claude/settings.json`, `docs/tasks/` con i modelli |
 | Verifica | `tools\verify.ps1` / `tools/verify.sh`: VERIFY GREEN, 127 test (18 d'architettura), 89 controlli negli scenari, partite di riferimento identiche |
 | D-09 | Rispettata: percorso di riferimento (sequenza del committente) al **92 %** su 50 semi |
 
 ## Prossima azione
 
-1. **Committente:** rivedere e unire `task/m1-impianto-team-leader` nella milestone (o chiedere correzioni). Alla prima apertura di Claude Code nella radice del repository, accettare la fiducia nella cartella: le regole `allow` del `settings.json` valgono solo dopo.
+1. **Committente:** impianto unito. Alla prima apertura di Claude Code nella radice del repository, accettare la fiducia nella cartella: le regole `allow` del `settings.json` valgono solo dopo.
 2. **PM:** scrivere gli ordini di lavoro dai modelli di `docs/tasks/_modelli/`, ciascuno sul branch del suo task nato dalla milestone:
    - **M1.6** allerta a livelli e ronda estesa (CR-025, resto di CR-026, D-07, soglia di FIX-013): Team Leader in modalità **sequenziale**, perché è un cambio di gameplay (`--update-golden` su Windows, banco a 50 semi, playtest);
    - **M1.8** kit di livello e tempo fisico (CR-014 parte 1, FIX-007): modalità **parallela** con `kit-di-livello` e `qualita`, come pilota per misurare tempi e costi dei subagenti.
