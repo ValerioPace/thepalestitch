@@ -244,15 +244,17 @@ Il committente ha chiesto di partire da CR-023 e CR-024, aggiungendo dal playtes
 
 | Task | Stato | Note |
 |---|---|---|
-| T-2.1 Banco di giocabilità | In corso | Banco attivo con quattro percorsi. Fatto dopo T-2.2 e T-2.3 invece che prima: la strategia di riferimento dipende dalla percezione nuova |
+| T-2.1 Banco di giocabilità | In verifica | Quattro percorsi. Fatto dopo T-2.2 e T-2.3 invece che prima: la strategia di riferimento dipende dalla percezione nuova. Il riferimento è la sequenza del committente: 94 % su 50 semi |
 | T-2.2 Percezione per parti del corpo | In verifica | Regola D-05 completa |
 | T-2.3 Periferia, sguardi e allerta | In verifica, senza l'allerta | Periferia, presenza, sguardi con preavviso e seme. Il livello di allerta (CR-025, D-07) resta da fare: oggi la frequenza degli sguardi si dimezza con il sospetto |
 | T-2.4 Ronda adattiva | In parte | Perlustrazione dei nascondigli dopo un'indagine; manca la ronda estesa per livello di allerta. FIX-013 aperto |
-| T-2.5 Tempo fisico e taratura | Da fare | Serve la decisione D-15 |
+| T-2.5 Tempo fisico e taratura | Da fare | La taratura per D-09 non serve più (D-15); resta FIX-007 e la ritaratura dopo CR-025 |
 
 Fuori piano: FIX-015 (navigazione) trovato e corretto; lanterna della guardia ridotta a una lanterna a candela (raggio 4,5 m, energia 1,3), perché a 6,5 m illuminava chiunque le stesse attorno a 4–5 m.
 
-**Numeri.** Prima: un personaggio fermo accanto alla guardia o dietro la cassa non veniva mai scoperto. Dopo: allarme in 0,65 s e 0,95 s, sempre preceduto dal preavviso di 0,6 s. Banco di giocabilità: percorsi negligenti 0 su 10 ciascuno; percorso di riferimento **58 % su 50 semi**, contro l'80 % richiesto da D-09.
+**Numeri.** Prima: un personaggio fermo accanto alla guardia o dietro la cassa non veniva mai scoperto. Dopo: allarme in 0,65 s e 0,95 s, sempre preceduto dal preavviso di 0,6 s. Banco di giocabilità: percorsi negligenti 0 su 10 ciascuno; percorso di riferimento **94 % su 50 semi** con la sequenza del committente (la prima strategia di Claude, con i barili, si fermava al 58 %).
+
+**Playtest del 28 novembre.** Accettata la guardia nuova («più volte sono stato beccato con atteggiamenti stupidi»). Iterazione 1 chiusa. La sequenza vincente trovata dal committente è diventata il percorso di riferimento del banco.
 
 ---
 
@@ -287,7 +289,7 @@ Prese il 21 novembre 2026 con le raccomandazioni indicate (vedi "Decisioni prese
 
 | Id | Decisione | Opzioni | Raccomandazione | Voci |
 |---|---|---|---|---|
-| **D-15** | Come portare il percorso di riferimento dal 58 % all'80 % (D-09) | (a) **ammorbidire la guardia**: sguardi più radi, ombre meno evidenti; (b) **ritoccare il livello**: un riparo buio vicino all'angolo est della ronda, i barili non più nascondiglio "noto", meno luce della torcia sul cancello; (c) abbassare la soglia D-09 al 60 % | **(b)**, dopo il tuo playtest: la guardia resta "senza stupidità" e la difficoltà si regola con la luce e i ripari, che il giocatore può leggere. (a) contraddice il principio; (c) misura una strategia scritta da me, che un giocatore umano può migliorare | CR-027, T-2.5 |
+| **D-15** | Come portare il percorso di riferimento dal 58 % all'80 % (D-09) | (a) ammorbidire la guardia; (b) ritoccare il livello; (c) abbassare la soglia; (d) prima misurare la sequenza trovata dal committente | **Chiusa il 28 novembre 2026 con (d):** la sequenza del committente riesce nel 94 %; nessun ritocco | CR-027, T-2.5 |
 
 ### Decisioni per le iterazioni successive
 
@@ -317,6 +319,8 @@ Prese il 21 novembre 2026 con le raccomandazioni indicate (vedi "Decisioni prese
 | D-08 | Ronda estesa e punti di perlustrazione | Marcatori disposti a mano nel livello (per il prologo) | 21 novembre 2026 |
 | D-09 | Soglie di "difficile, non impossibile" | Percorso di riferimento riuscito in almeno l'80 % dei tentativi, percorsi negligenti al massimo nel 10 %, su 50 tentativi | 21 novembre 2026 |
 | D-10 | Casualità delle guardie | Seme nuovo a ogni tentativo, registrato per riprodurre la partita | 21 novembre 2026 |
+| — | Iterazione 1 | Accettata nel playtest, voci chiuse | 28 novembre 2026 |
+| D-15 | Taratura per D-09 | Nessun ritocco: il percorso di riferimento è la sequenza del committente, 94 % su 50 semi | 28 novembre 2026 |
 
 ---
 

@@ -15,7 +15,7 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - **Periferia, presenza e sguardi** (CR-024, D-06): periferia di ±90° e 6 m che fa voltare la guardia; presenza percepita da ogni lato entro 2,5 m in piedi e 1 m in furtivo; sguardi spontanei imprevedibili (media 10 s, metà verso i nascondigli). Ogni reazione ha un preavviso di 0,6 s: la guardia si ferma, alza la lanterna, compare un `?` ocra, poi si volta di scatto.
 - **Perlustrazione** (CR-026, prima parte): dopo un'indagine con sospetto alto la guardia controlla fino a tre nascondigli vicini, entrando nei vicoli. Undici nascondigli marcati nel prologo (`SearchPoints`, D-08).
 - **Seme della partita** (D-10): nuovo a ogni tentativo, stampato nell'Output e mostrato in F3; forzabile per riprodurre una partita.
-- **Banco di giocabilità** (CR-027, D-09): un giocatore automatico gioca il prologo con molti semi; percorso di riferimento e tre percorsi negligenti.
+- **Banco di giocabilità** (CR-027, D-09): un giocatore automatico gioca il prologo con molti semi. Il percorso di riferimento è la sequenza trovata dal committente nel playtest (94 % su 50 semi); i tre percorsi negligenti falliscono sempre.
 - Guardia "di piantone" (`Sentry`, `PostAt`) per livelli e scenari.
 - Pannello F3: cono focale, periferia, cerchio della presenza, nascondigli, punti del corpo colorati, sguardo in corso, seme.
 - **Verifica automatica** (CR-011 parte 1, CR-012): `tools/verify.ps1` e `tools/verify.sh` eseguono compilazione con avvisi trattati come errori, test unitari, importazione e scenari di gioco; esito VERIFY GREEN o RED con rapporto in `verify-report/`. `global.json` impone il .NET SDK 10.
@@ -30,6 +30,7 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Questo changelog.
 
 ### Modificato
+- Iterazione 1 chiusa dopo il playtest del 28 novembre 2026.
 - Il cono visivo della guardia arriva a 20 m (prima 14): da lontano un corpo illuminato fa salire il sospetto, non scatta subito l'allarme.
 - Una figura scura si nota tanto più quanto stacca dal buio e il doppio se si muove; ferma nell'ombra profonda quasi non si vede.
 - La guardia si volta di scatto anche verso i rumori che sente.

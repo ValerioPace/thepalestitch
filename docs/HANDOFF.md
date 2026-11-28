@@ -9,19 +9,19 @@ Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di o
 | Repository | `X:\Projects\thepalestitch` (sul device dell'utente; remote `github.com/ValerioPace/thepalestitch`) |
 | Integrazione | Il committente ha integrato l'iterazione 1 in `feature/prologue` (fast-forward). Lì sta anche il commit delle decisioni D-06…D-10 |
 | Branch di lavoro | `feature/iterazione-2`, creato da `feature/prologue` il 28 novembre 2026; **non pushato** |
-| Iterazione 1 | Integrata. Le voci restano *In verifica* nel Backlog finché il committente non conferma di chiuderle |
-| Iterazione 2 | **Prima parte consegnata per il playtest** (28 novembre 2026): CR-023 e CR-024 *In verifica*, perlustrazione (CR-026, prima parte), banco di giocabilità (CR-027) attivo, FIX-015 corretto, lanterna ridotta |
+| Iterazione 1 | Integrata e **chiusa** il 28 novembre 2026 |
+| Iterazione 2 | **Prima parte accettata nel playtest** del 28 novembre 2026 (CR-023, CR-024, perlustrazione, banco CR-027, FIX-015, lanterna); le voci restano *In verifica* fino a fine iterazione |
 | Verifica | `tools\verify.ps1` / `tools/verify.sh`: VERIFY GREEN, 75 test, 77 controlli in 23 scenari, circa 30 s |
-| Aperto | Percorso di riferimento al **58 %** su 50 semi contro l'80 % di D-09 → decisione **D-15** (raccomandata: ritoccare il livello, non la guardia) |
+| D-09 | Rispettata: percorso di riferimento (sequenza del committente) al **94 %** su 50 semi; D-15 chiusa senza ritocchi |
 
 ## Prossima azione
 
-1. Chiedere al committente l'esito del playtest dell'iterazione 2 (guardia "sveglia", preavviso, F3) e la risposta a D-15.
-2. Se l'iterazione 1 è accettata, passare le sue voci da *In verifica* a *Chiuse*.
-3. Proseguire l'iterazione 2 secondo [PLAN.md](PLAN.md): CR-025 allerta a quattro livelli (D-07, nessun indicatore nell'HUD per D-07b) che governa sguardi e ronda estesa; resto di CR-026; FIX-013; T-2.5 (FIX-007 e taratura secondo D-15), finché il banco rispetta D-09. Lanciare sempre il banco completo: `--scenario=playability_reference --runs=50`.
-4. Il prossimo playtest del committente decide se le soglie di percezione (in `Rules/PerceptionRules` e nell'Inspector della guardia) vanno ritoccate.
+1. Proseguire l'iterazione 2 secondo [PLAN.md](PLAN.md): CR-025 allerta a quattro livelli (D-07, nessun indicatore nell'HUD per D-07b) che governa sguardi e ronda estesa; resto di CR-026; FIX-013; T-2.5 (FIX-007 e ritaratura dopo CR-025: il banco deve restare sopra D-09). Lanciare sempre il banco completo: `--scenario=playability_reference --runs=50`.
+2. Il prossimo playtest del committente decide se le soglie di percezione (in `Rules/PerceptionRules` e nell'Inspector della guardia) vanno ritoccate.
 
 ## Regole di lavoro concordate
+
+- **Gameplay primario: la furtività.** L'andatura è una risorsa: il furtivo è lento, quindi il giocatore deve scegliere quando camminare o correre (rischio calcolato). Ogni modifica all'IA va rimisurata con il banco (D-09) e non deve togliere questa tensione.
 
 - **Gameplay:** "difficile, non impossibile, nessuna stupidità degli avversari". D-05: busto in luce nel cono → allarme istantaneo (game over); spalla, braccio, gamba in luce → forte sospetto, tempo di reazione, brusche girate di testa verso vicoli e nascondigli. Nessuna scorciatoia di level design: perimetri chiusi da muri, verificati con la mappa di raggiungibilità.
 - **Comandi:** furtivo a interruttore con C/Ctrl; corsa con Shift tenuto, al rilascio torna l'andatura scelta (D-04); visibilità neutra durante le azioni (D-03).

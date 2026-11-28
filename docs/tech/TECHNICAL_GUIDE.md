@@ -1618,7 +1618,7 @@ La regola "difficile, non impossibile" si misura (CR-027, D-09). Un **giocatore 
 
 | Percorso | Che cosa fa | Soglia D-09 |
 |---|---|---|
-| Di riferimento | Aspetta al buio in fondo alla strada; segue la ronda alle spalle a 6 m (camminando se lontano, in furtivo se vicino), si ferma durante gli sguardi; quando la guardia gira a nord si accovaccia dietro i barili e la lascia tornare a ovest; poi cancello e serratura | riesce in almeno l'80 % dei tentativi |
+| Di riferimento, la sequenza del committente (playtest del 28 novembre) | Aspetta al buio in fondo alla strada finché la ronda si allontana; in furtivo lungo le facciate buie fino alla pila di casse, dove si accovaccia contro il muro, immobile; lascia passare la guardia accanto alle casse; mentre lei volta le spalle gira dall'altro lato della stessa cassa, così la cassa copre gli sguardi; evita i barili (la guardia li controlla); quando la guardia è lontana smette di essere furtivo, cammina e poi corre fino al cancello senza fermarsi nella luce; serratura | riesce in almeno l'80 % dei tentativi |
 | Fermo in strada | Si pianta in piedi sul percorso della ronda | riesce al massimo nel 10 % |
 | Dritto alla porta | Cammina senza precauzioni | riesce al massimo nel 10 % |
 | Sotto la torcia | Accovacciato nella luce della torcia di metà strada | riesce al massimo nel 10 % |
@@ -1631,7 +1631,9 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 
 Il rapporto elenca, per ogni seme, la storia del tentativo e, se fallisce, dove e perché ("preso: Riconosciuto, in *dietro i barili*…"). Ogni fallimento si riproduce con il suo seme.
 
-**Stato al 28 novembre 2026:** i tre percorsi negligenti falliscono 10 volte su 10; quello di riferimento riesce nel **58 %** dei 50 tentativi (70 % sui 10 della verifica). L'obiettivo dell'80 % è il compito della taratura T-2.5; fino ad allora la verifica impone solo che il riferimento non sia impossibile (almeno 30 %) e riporta lo scarto dall'obiettivo.
+**Stato al 28 novembre 2026:** i tre percorsi negligenti falliscono 10 volte su 10; quello di riferimento riesce nel **94 %** dei 50 tentativi (90 % sui 10 della verifica). D-09 è rispettata.
+
+Il primo percorso di riferimento, scritto da Claude (seguire la ronda e nascondersi dietro i barili), si fermava al 58 %: i barili sono un nascondiglio che la guardia controlla con lo sguardo. La sequenza trovata giocando dal committente è migliore, ed è diventata il riferimento. Nota per leggere il numero: il giocatore automatico conosce sempre lo stato della guardia, quindi il 94 % è il tetto di un giocatore esperto, non la media di un principiante.
 
 Il codice di `scripts/dev/` (pannello F3 e banco di scenari) è compilato nel gioco ma si attiva solo nelle build di debug; andrà escluso dalle esportazioni quando ci saranno (CR-011, seconda parte).
 
