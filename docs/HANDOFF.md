@@ -25,7 +25,7 @@ Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di o
 3. **Verifica dei branch: modalità 2 (decisione del committente, 28 novembre 2026).** GitHub Actions **scartato**: anche con quota gratuita e limite di spesa a 0, sui repository privati resta una possibilità di addebito, e il committente non ne accetta nessuna. CR-011 parte 2 (CI) resta ferma finché non c'è un'opzione senza alcun addebito possibile. La verifica si divide:
    - **Team Leader:** `verify` completo sul PC a ogni consegna, con le partite di riferimento Windows: è la verifica ufficiale del branch;
    - **PM:** controlla diff e rapporto a ogni consegna; installa .NET SDK 10 e Godot 4.7.2 con `tools/setup-cloud.sh` (un comando, versioni esatte, senza finestra) e rilancia il `verify` con le partite Linux **solo quando serve davvero**: cambi di gameplay (M1.6, M1.7) e chiusura di milestone;
-   - la prossima sessione PM scrive e collauda `tools/setup-cloud.sh` (strumenti già nello stack: nessuna scheda G11), poi l'ordine di lavoro di M1.6. Il repository va autorizzato nella sessione PM per clone e push (il 28 novembre il push era negato).
+   - `tools/setup-cloud.sh` è pronto e collaudato (28 novembre 2026: da zero in 23 s, `verify` verde in 32 s con partite Linux identiche). Uso: `bash tools/setup-cloud.sh --verify` nel clone. Prossima sessione PM: l'ordine di lavoro di M1.6. Il repository va autorizzato nella sessione PM per clone e push (il 28 novembre il push era negato).
 4. Dopo M1.6: M1.7 due guardie e variante solo-dati. Chiusura di M1 e rilascio `0.3.0` quando valgono i criteri di uscita della [Roadmap §4](ROADMAP.md).
 5. **D-20 aperta** (chi produce gli asset), da preparare per M3; D-01 e D-11 per M2.
 
@@ -39,7 +39,7 @@ Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di o
 
 Canale: il repository ([`docs/tasks/`](tasks/README.md)); il Claude Code locale non vede il Project. Partite di riferimento su due piattaforme: il Team Leader rigenera `dev/golden/windows`, il PM `dev/golden/linux`.
 
-**Verifica del PM.** Ogni sessione cloud riparte da un ambiente vuoto: .NET SDK 10 e Godot 4.7.2 .NET non ci sono (non c'erano neanche il 28 novembre). Quando servono (punto 3) si installano con `tools/setup-cloud.sh` (nuget.org resta bloccato, i test usano `MiniTest`, ADR-011). Se non è possibile, la verifica si limita alla revisione del diff e al rapporto del Team Leader, e lo si dice al committente.
+**Verifica del PM.** Ogni sessione cloud riparte da un ambiente vuoto: .NET SDK 10 e Godot 4.7.2 .NET non ci sono (non c'erano neanche il 28 novembre). Quando servono (punto 3) si installano con `bash tools/setup-cloud.sh` (.NET da Ubuntu, Godot da GitHub, pacchetti NuGet di Godot dallo zip: nuget.org e i server Microsoft sono bloccati; i test usano `MiniTest`, ADR-011). Se non è possibile, la verifica si limita alla revisione del diff e al rapporto del Team Leader, e lo si dice al committente.
 
 ## Regole di lavoro concordate
 

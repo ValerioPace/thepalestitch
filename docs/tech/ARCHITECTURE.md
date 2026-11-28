@@ -142,6 +142,7 @@ thepalestitch/                         radice del repository git
 ├── CHANGELOG.md                       storia delle versioni
 ├── global.json                        impone il .NET SDK 10
 ├── tools/verify.ps1, verify.sh        verifica completa (build, test, scenari)
+│   └── setup-cloud.sh                 installa .NET e Godot in una sessione cloud di Claude
 ├── tests/ThePaleStitch.Tests/         test unitari del codice puro
 ├── docs/
 │   ├── PLAN.md                        piano dei task e registro delle decisioni

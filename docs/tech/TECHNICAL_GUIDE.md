@@ -1632,6 +1632,15 @@ powershell -ExecutionPolicy Bypass -File tools\verify.ps1
 | 3. Importazione | Fa importare a Godot i file nuovi (testi, script) | — |
 | 4. Scenari di gioco | Avvia il gioco senza finestra ed esegue gli scenari | Un controllo fallisce, oppure nel log compare un errore o un avviso del motore |
 
+**In una sessione cloud di Claude** (Linux, ambiente nuovo a ogni sessione) gli strumenti non ci sono: li installa un solo comando, che si può rilanciare senza danni.
+
+```
+bash tools/setup-cloud.sh            # .NET SDK 10 e pacchetti net8.0 da Ubuntu, Godot 4.7.2 .NET da GitHub
+bash tools/setup-cloud.sh --verify   # come sopra, poi la verifica completa
+```
+
+Nel cloud nuget.org e i server di Microsoft sono bloccati: lo script prende .NET dall'archivio di Ubuntu e usa come unica sorgente NuGet i pacchetti di Godot contenuti nello zip ufficiale. Da zero richiede circa 25 secondi, la verifica completa circa 35. Non serve sul PC Windows, dove gli strumenti sono già installati.
+
 ### 29.1 Test unitari
 
 Coprono il codice **puro**, senza Godot: le cartelle `shared/rules/` e `shared/core/PhysicsLayers.cs` vengono compilate direttamente nel progetto di test. In più, i test leggono i file di testo del progetto e controllano che siano coerenti con il codice:
