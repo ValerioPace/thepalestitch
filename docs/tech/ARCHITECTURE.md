@@ -135,6 +135,10 @@ Ricavate dalle direttive `using` (28 novembre 2026, dopo M1.5). Nessun ciclo tra
 ```
 thepalestitch/                         radice del repository git
 ├── README.md                          avvio rapido
+├── CLAUDE.md                          istruzioni del Team Leader (Claude Code)
+├── .claude/
+│   ├── settings.json                  permessi del Team Leader e dei subagenti
+│   └── agents/                        gameplay-ia, kit-di-livello, qualita
 ├── CHANGELOG.md                       storia delle versioni
 ├── global.json                        impone il .NET SDK 10
 ├── tools/verify.ps1, verify.sh        verifica completa (build, test, scenari)
@@ -142,6 +146,7 @@ thepalestitch/                         radice del repository git
 ├── docs/
 │   ├── PLAN.md                        piano dei task e registro delle decisioni
 │   ├── BACKLOG.md                     fix, change request, nice to have
+│   ├── tasks/                         ordini di lavoro e rapporti (M<n>.<k>/), modelli
 │   ├── design/01-prologo-video-schermate.md
 │   └── tech/
 │       ├── ARCHITECTURE.md            questo documento

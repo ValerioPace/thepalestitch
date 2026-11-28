@@ -53,6 +53,8 @@ Compila, esegue i test unitari e gli scenari di gioco senza finestra, e termina 
 | [Technical Guide](docs/tech/TECHNICAL_GUIDE.md) | Fondamenti di Godot 4 .NET da zero, ogni sistema del gioco spiegato passo passo, ricette, diagnosi |
 | [Architettura](docs/tech/ARCHITECTURE.md) | Moduli, dipendenze, flussi a runtime, configurazione, decisioni |
 | [Nota di ripresa](docs/HANDOFF.md) | Stato corrente e prossima azione, da leggere a inizio sessione |
+| [Istruzioni del Team Leader](CLAUDE.md) | Regole di Claude Code sul PC: ruolo, permessi, ciclo di un ordine, subagenti, verifica |
+| [Ordini di lavoro](docs/tasks/README.md) | Canale tra Project Manager e Team Leader: un ordine e un rapporto per task |
 | [Registro degli strumenti](docs/tech/TOOLCHAIN.md) | Software usati dal progetto e regola per introdurne di nuovi (G11) |
 | [Roadmap](docs/ROADMAP.md) | Milestone, tracce parallele, guardrail di progetto e architettura |
 | [Briefing](docs/BRIEFING.md) | Stato, pregi, difetti e miglioramenti alla pausa prima di M1.6 |

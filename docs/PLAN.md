@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Versione del documento | 1.4 |
+| Versione del documento | 1.5 |
 | Data | 28 novembre 2026 |
-| Stato del software | 0.0.1 + M0 (iterazioni 1 e 2, integrate in `feature/prologue`) + M1 in corso (branch `feature/iterazione-3`) |
+| Stato del software | 0.0.1 + M0 (iterazioni 1 e 2, integrate in `feature/prologue`) + M1 in corso (branch `milestone/m1-fondamenta-modulari`) |
 | Documenti collegati | [Roadmap](ROADMAP.md) · [Backlog](BACKLOG.md) · [Architettura](tech/ARCHITECTURE.md) · [Technical Guide](tech/TECHNICAL_GUIDE.md) · [Design](design/01-prologo-video-schermate.md) · [Changelog](../CHANGELOG.md) |
 
 Il [Backlog](BACKLOG.md) dice **che cosa** c'è da fare. Questo piano dice **in che ordine**, **come** viene eseguito ogni task da Claude in modo agentico, e **quali decisioni** servono dal committente prima di ciascun blocco di lavoro.
@@ -17,8 +17,11 @@ Il [Backlog](BACKLOG.md) dice **che cosa** c'è da fare. Questo piano dice **in 
 
 | Ruolo | Chi | Responsabilità |
 |---|---|---|
-| Committente | Valerio | Decisioni di design e di prodotto, playtest, accettazione, merge su `develop` e `main` |
-| Esecutore | Claude | Analisi, implementazione, test automatici, documentazione, rapporto di consegna |
+| Committente e Architetto primario | Valerio | Decisioni di design, di prodotto e di stack, playtest, accettazione, **tutti i merge**. Tutti gli rendono conto |
+| Project Manager | Claude su claude.ai (Project) | Ordini di lavoro, verifica indipendente dei branch consegnati (anche le partite di riferimento Linux), Piano, Backlog, Changelog, nota di ripresa, briefing al committente. Stack e software aggiuntivo si decidono solo tra committente e PM |
+| Team Leader | Claude Code sul PC del committente, con i subagenti di `.claude/agents/` (`gameplay-ia`, `kit-di-livello`, `qualita`) | Esegue l'ordine di lavoro sul branch del task, `verify` verde, aggiorna Guida e Architettura per il codice che cambia, consegna il rapporto. Non decide, non introduce strumenti, non unisce branch: se serve una scelta si ferma e la scrive nel rapporto. Regole in [`CLAUDE.md`](../CLAUDE.md) |
+
+Dal 28 novembre 2026 (M1.6 in poi) il **canale** tra Project Manager e Team Leader è il repository: ordine in `docs/tasks/M<n>.<k>/ORDINE.md`, rapporto in `docs/tasks/M<n>.<k>/RAPPORTO.md`, sullo stesso branch del task ([come funziona](tasks/README.md)). I permessi del Team Leader sono in `.claude/settings.json`.
 
 ### 1.2 Ciclo di un task
 
@@ -41,7 +44,7 @@ flowchart LR
 2. **Analisi.** Prima di cambiare il comportamento, Claude lo misura (scenari automatici, mappe di raggiungibilità, valori dal vivo). Il rapporto di consegna riporta il prima e il dopo.
 3. **Implementazione** sul branch del task, `task/m<n>.<k>-<nome>`, nato dalla milestone `milestone/m<n>-<nome>` (Guida §28.1), toccando solo ciò che il task richiede.
 4. **Verifica automatica.** Compilazione senza errori né avvisi, test unitari, scenari di gioco senza finestra, test di giocabilità (dall'iterazione 2). Un task non si consegna con una verifica rossa.
-5. **Documentazione nello stesso task:** Technical Guide e Architettura se cambia un algoritmo o la struttura, stato della voce nel Backlog, riga nel Changelog. La documentazione non resta indietro rispetto al codice.
+5. **Documentazione nello stesso task:** Technical Guide e Architettura se cambia un algoritmo o la struttura (Team Leader), stato della voce nel Backlog, riga nel Changelog, quadro di avanzamento (Project Manager, dalle proposte del rapporto). La documentazione non resta indietro rispetto al codice.
 6. **Consegna:** riepilogo breve, numeri misurati, istruzioni di playtest (che cosa provare, che cosa aspettarsi).
 7. **Playtest e accettazione** del committente. Le osservazioni diventano correzioni nello stesso task o nuove voci di backlog.
 
@@ -103,13 +106,13 @@ Stati di un task: **Da fare** → **In corso** → **In verifica** (consegnato, 
 | M1.1 | Partite di riferimento | Chiuso | ½ g | 28 nov 2026 · `33e1d35` | Ha fatto emergere FIX-016, corretto. Banco: 92 % su 50 semi. Accettato nel playtest del 28 novembre 2026 |
 | M1.2 | Test d'architettura e cartelle | Chiuso | 1½ g | 28 nov 2026 · `0994039` | 7 regole d'architettura nel verify; partite di riferimento identiche. Accettato nel playtest del 28 novembre 2026 |
 | M1.3 | Attore a componenti | Chiuso | 4 g | 28 nov 2026 · `aef5c36` | Partite identiche, banco 92 %; FIX-013 prima parte (meta riassegnata solo se cambia). Accettato nel playtest del 28 novembre 2026 |
-| M1.4 | Archetipi come dati | Chiuso | 1½ g | 28 nov 2026 | `watchman.tres` e tre profili; validazione; partite identiche, banco 92 %. Con `.editorconfig` e controllo dei rientri |
-| M1.5 | Percezione per contratto ed eventi | Chiuso | 2 g | 28 nov 2026 · `task/m1.5-percezione-per-contratto` | `IPerceivable`, `GameEvents`, ciclo Player↔LevelKit rotto; partite identiche, banco 92 %. Accettato nel playtest di controllo del 28 novembre 2026: nulla è cambiato |
-| M1.6 | Allerta a livelli e ronda estesa | Da fare | 3 g | — | Cambia il gameplay: nuove partite di riferimento, banco a 50 semi |
+| M1.4 | Archetipi come dati | Chiuso | 1½ g | 28 nov 2026 · `56c2bd6` | `watchman.tres` e tre profili; validazione; partite identiche, banco 92 %. Con `.editorconfig` e controllo dei rientri. Accettato nel playtest del 28 novembre 2026 |
+| M1.5 | Percezione per contratto ed eventi | Chiuso | 2 g | 28 nov 2026 · `164dbb0` | `IPerceivable`, `GameEvents`, ciclo Player↔LevelKit rotto; partite identiche, banco 92 %. Accettato nel playtest di controllo del 28 novembre 2026: nulla è cambiato |
+| M1.6 | Allerta a livelli e ronda estesa | Da fare | 3 g | — | Cambia il gameplay: nuove partite di riferimento, banco a 50 semi. Primo task eseguito dal Team Leader (modalità sequenziale) |
 | M1.7 | Due guardie e variante solo-dati | Da fare | 2½ g | — | Poi **consegna per playtest** (gameplay nuovo) |
-| M1.8 | Kit di livello e tempo fisico | Da fare | 2 g | — | Parallelo a M1.3…M1.5 |
+| M1.8 | Kit di livello e tempo fisico | Da fare | 2 g | — | Parallelo a M1.3…M1.5. Pilota della modalità parallela dei subagenti (tempi e costi) |
 
-Avanzamento: **5 di 8 task chiusi**, circa 9½ giornate su 17 stimate. Pausa prima di M1.6: vedi il [Briefing](BRIEFING.md).
+Avanzamento: **5 di 8 task chiusi**, circa 9½ giornate su 17 stimate. Prima di M1.6, impianto del Team Leader (`task/m1-impianto-team-leader`, da approvare).
 
 ---
 
