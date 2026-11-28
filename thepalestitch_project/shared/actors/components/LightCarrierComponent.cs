@@ -10,10 +10,6 @@ namespace ThePaleStitch.Actors;
 /// </summary>
 public partial class LightCarrierComponent : Node, IActorComponent, IActorPresenter
 {
-    /// <summary>How far the lantern is raised while looking, metres.</summary>
-    [Export] public float RaiseBy = 0.35f;
-    [Export] public float RaiseSmoothing = 14f;
-
     private Actor _actor;
     private Node3D _lantern;
     private float _restY;
@@ -28,9 +24,9 @@ public partial class LightCarrierComponent : Node, IActorComponent, IActorPresen
     public void Present(float dt)
     {
         if (_lantern == null) return;
-        float target = _restY + (_actor.Gaze.Busy ? RaiseBy : 0f);
+        float target = _restY + (_actor.Gaze.Busy ? _actor.Archetype.LanternRaise : 0f);
         Vector3 position = _lantern.Position;
-        position.Y = Mathf.Lerp(position.Y, target, 1f - Mathf.Exp(-RaiseSmoothing * dt));
+        position.Y = Mathf.Lerp(position.Y, target, 1f - Mathf.Exp(-_actor.Archetype.LanternSmoothing * dt));
         _lantern.Position = position;
     }
 }

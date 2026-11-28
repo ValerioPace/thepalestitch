@@ -12,16 +12,16 @@ namespace ThePaleStitch.Actors;
 /// </summary>
 public partial class AwarenessComponent : Node, IActorComponent
 {
-    /// <summary>Suspicion per second when a fully lit body stands right in front.</summary>
-    [Export] public float VisionGain = 1.6f;
-    /// <summary>Suspicion per second at the edge of felt presence (more when closer).</summary>
-    [Export] public float PresenceGain = 0.8f;
-    /// <summary>Suspicion set at once by light or movement in the periphery.</summary>
-    [Export] public float PeripheralSuspicion = 0.3f;
-    /// <summary>Suspicion lost per second when nothing is perceived.</summary>
-    [Export] public float Forget = 0.22f;
+    /// <summary>The numbers of awareness, from the archetype.</summary>
+    public AwarenessProfile Profile => _actor.Archetype.Awareness;
+
     /// <summary>Suspicion at which the actor leaves what he is doing to go and look.</summary>
-    [Export] public float InvestigateAt = 0.4f;
+    public float InvestigateAt => Profile.InvestigateAt;
+
+    /// <summary>Uneasy: the ? shows and glances come more often.</summary>
+    public bool Uneasy => Suspicion >= Profile.UneasyAt;
+
+    private Actor _actor;
 
     /// <summary>0 = at ease, 1 = alarm.</summary>
     public float Suspicion { get; private set; }
@@ -37,7 +37,7 @@ public partial class AwarenessComponent : Node, IActorComponent
 
     public bool Alarming => Suspicion >= 1f;
 
-    public void Attach(Actor actor) { }
+    public void Attach(Actor actor) => _actor = actor;
 
     /// <summary>The focal eyes concluded something (D-05).</summary>
     public void See(in Percepts p, float dt)
@@ -45,25 +45,25 @@ public partial class AwarenessComponent : Node, IActorComponent
         LastVerdict = p.Verdict;
         LastSight = Mathf.Max(p.Torso, p.Limb);
         if (p.Verdict != Verdict.Nothing)
-            Suspicion = PerceptionRules.SuspicionAfterSight(Suspicion, p.Verdict, p.Torso, p.Limb, p.Nearness, VisionGain, dt, p.Moving);
+            Suspicion = PerceptionRules.SuspicionAfterSight(Suspicion, p.Verdict, p.Torso, p.Limb, p.Nearness, Profile.VisionGain, dt, p.Moving);
     }
 
     /// <summary>Light or movement at the edge of the eye: at least a doubt.</summary>
-    public void CatchPeripheral() => Suspicion = Mathf.Max(Suspicion, PeripheralSuspicion);
+    public void CatchPeripheral() => Suspicion = Mathf.Max(Suspicion, Profile.PeripheralSuspicion);
 
     /// <summary>A man within reach is felt, more strongly the closer he is.</summary>
     public void FeelPresence(float distance, float radius, float dt) =>
-        Suspicion = PerceptionRules.SuspicionFromPresence(Suspicion, distance, radius, PresenceGain, dt);
+        Suspicion = PerceptionRules.SuspicionFromPresence(Suspicion, distance, radius, Profile.PresenceGain, dt);
 
     /// <summary>Bumping into him: no doubt left, whatever the light.</summary>
-    public void Bump(float dt) => Suspicion = Mathf.Min(1f, Suspicion + VisionGain * dt);
+    public void Bump(float dt) => Suspicion = Mathf.Min(1f, Suspicion + Profile.VisionGain * dt);
 
     /// <summary>Nothing perceived: suspicion fades, slower when <paramref name="rate"/> is below 1.</summary>
-    public void Fade(float rate, float dt) => Suspicion = Mathf.Max(0f, Suspicion - Forget * rate * dt);
+    public void Fade(float rate, float dt) => Suspicion = Mathf.Max(0f, Suspicion - Profile.Forget * rate * dt);
 
     /// <summary>A noise heard at <paramref name="distance"/> from the ears; never lowers suspicion, never alarms.</summary>
     public void Hear(float distance, float radius) =>
-        Suspicion = StealthRules.SuspicionAfterHearing(Suspicion, distance, radius, InvestigateAt);
+        Suspicion = StealthRules.SuspicionAfterHearing(Suspicion, distance, radius, Profile.InvestigateAt);
 
     public void TrackPeak() => Peak = Mathf.Max(Peak, Suspicion);
 }

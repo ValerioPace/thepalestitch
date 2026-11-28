@@ -9,15 +9,6 @@ namespace ThePaleStitch.Actors;
 /// </summary>
 public partial class LocomotionComponent : Node, IActorComponent
 {
-    /// <summary>Smoothing of the turn towards the walking direction (Guide §5.3).</summary>
-    [Export] public float TurnSmoothing = 6f;
-    /// <summary>
-    /// The path is recomputed only when the goal moves more than this, metres
-    /// (FIX-013): Godot repaths on every assignment, even of the same point.
-    /// 0 = only when it changes at all, which leaves every game identical; 0.5 m
-    /// saves more but changes a game (measured), so it waits for M1.6.
-    /// </summary>
-    [Export] public float RetargetDistance = 0f;
 
     private Actor _actor;
     private NavigationAgent3D _agent;
@@ -38,7 +29,7 @@ public partial class LocomotionComponent : Node, IActorComponent
         Vector3 next = target;
         if (_agent != null && NavigationServer3D.MapGetIterationId(_agent.GetNavigationMap()) > 0)
         {
-            if (!_hasTarget || target.DistanceTo(_lastTarget) > RetargetDistance)
+            if (!_hasTarget || target.DistanceTo(_lastTarget) > _actor.Archetype.RetargetDistance)
             {
                 _agent.TargetPosition = target;
                 _lastTarget = target;
@@ -61,7 +52,7 @@ public partial class LocomotionComponent : Node, IActorComponent
         direction = Planar.Flat(direction);
         if (direction.LengthSquared() < 0.0001f) return;
         float yaw = Planar.Yaw(direction);
-        _actor.Rotation = new Vector3(0f, Mathf.LerpAngle(_actor.Rotation.Y, yaw, 1f - Mathf.Exp(-TurnSmoothing * dt)), 0f);
+        _actor.Rotation = new Vector3(0f, Mathf.LerpAngle(_actor.Rotation.Y, yaw, 1f - Mathf.Exp(-_actor.Archetype.TurnSmoothing * dt)), 0f);
     }
 
     /// <summary>Standing and sweeping the lantern about; the direction flips with <paramref name="phase"/>.</summary>

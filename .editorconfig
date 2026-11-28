@@ -1,0 +1,20 @@
+# Code style of the repository (Technical Guide §28.4). IDEs (Visual Studio,
+# Rider, VS Code) read this file; the Godot script editor does not: set
+# Editor Settings > Text Editor > Behavior > Indent to Spaces, 4, and open C#
+# in the external IDE (Dotnet > Editor > External Editor).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{cs,csproj,sln,json,md,sh,ps1}]
+indent_style = space
+indent_size = 4
+
+[*.{tscn,tres,godot,import,cfg}]
+# Written by Godot: leave its own format alone.
+trim_trailing_whitespace = false
+insert_final_newline = false

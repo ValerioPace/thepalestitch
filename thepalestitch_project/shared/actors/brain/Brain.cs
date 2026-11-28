@@ -73,7 +73,7 @@ public abstract partial class Brain : Node, IActorComponent
     public Vector3 Tick(float dt)
     {
         Perception.Acquire();
-        Gaze.Prime(Awareness.Suspicion);
+        Gaze.Prime(Awareness.Uneasy);
 
         if (!Alarmed)
         {
@@ -149,7 +149,7 @@ public abstract partial class Brain : Node, IActorComponent
     protected void LookAt(Vector3 point, float holdScale = 1f)
     {
         if (Alarmed) return;
-        Gaze.React(point, Gaze.LookHold * holdScale);
+        Gaze.React(point, Gaze.Profile.LookHold * holdScale);
     }
 
     protected void SwitchTo(State next)

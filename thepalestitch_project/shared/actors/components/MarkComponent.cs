@@ -8,9 +8,6 @@ namespace ThePaleStitch.Actors;
 /// </summary>
 public partial class MarkComponent : Label3D, IActorComponent, IActorPresenter
 {
-    /// <summary>Suspicion above which the <c>?</c> shows.</summary>
-    [Export] public float UneasyAt = 0.25f;
-
     private static readonly Color Alarm = new("b3261e");
     private static readonly Color Warning = new("d9a441");
     private static readonly Color Calm = new("d9d2c0");
@@ -23,7 +20,7 @@ public partial class MarkComponent : Label3D, IActorComponent, IActorPresenter
     {
         bool alarm = _actor.Brain.Alarmed;
         bool warning = _actor.Gaze.Look == LookPhase.Warning;
-        Text = alarm ? "!" : warning || _actor.Awareness.Suspicion > UneasyAt ? "?" : "";
+        Text = alarm ? "!" : warning || _actor.Awareness.Suspicion > _actor.Archetype.Awareness.UneasyAt ? "?" : "";
         Modulate = alarm ? Alarm : warning ? Warning : Calm;
     }
 }

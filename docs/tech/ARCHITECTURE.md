@@ -682,7 +682,7 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 | ADR-015 | Percezione per parti del corpo, con soglie e verdetti in `Rules/PerceptionRules` | La regola D-05 distingue busto e arti; i numeri vanno testati e documentati in un solo punto | Fino a nove raycast per guardia per tick: query riusata, nessuna allocazione; da misurare con più guardie (CR-017) |
 | ADR-016 | Casualità delle guardie da un seme per tentativo (`RunSeed`), un generatore per attore | Sguardi imprevedibili per il giocatore ma ripetibili per i test e per riprodurre un caso segnalato (D-10) | Ogni nuova fonte di casualità di gioco deve passare da `RunSeed.For`, mai da `GD.Randf` |
 | ADR-017 | Banco di giocabilità con un giocatore automatico che usa l'input vero | La difficoltà si misura (D-09) invece di giudicarla a sensazione | Il percorso di riferimento è una strategia scritta: va aggiornato quando cambia il livello |
-| ADR-018 | Attori a componenti, cervello con metodo modello e stati polimorfici (§13.3–13.4); archetipi come risorse in M1.4 | Varianti e nuovi nemici senza copiare l'intelligenza; numeri nell'editor | Fatto in M1.3: partite di riferimento identiche, banco 92 % come prima. I componenti non hanno callback propri: l'attore li scandisce in ordine fisso (determinismo). Decisioni D-16, D-17 |
+| ADR-018 | Attori a componenti, cervello con metodo modello e stati polimorfici (§13.3–13.4); archetipi come risorse senza valori nel codice (§13.5, M1.4) | Varianti e nuovi nemici senza copiare l'intelligenza; numeri nell'editor | Fatto in M1.3: partite di riferimento identiche, banco 92 % come prima. I componenti non hanno callback propri: l'attore li scandisce in ordine fisso (determinismo). Decisioni D-16, D-17 |
 | ADR-019 | Separazione `shared/`, `frontend/`, `levels/`, `dev/` verificata da test | Riuso tra scene; il prologo non contamina il condiviso | Fatta in M1.2 (CR-029, CR-032); decisione D-18 |
 
 ---
@@ -692,7 +692,7 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 | Attributo | Stato | Riferimenti |
 |---|---|---|
 | Correttezza | M0, iterazione 1: 12 difetti corretti, compreso FIX-014 trovato dal banco di scenari. Iterazione 2: FIX-015 (navigazione) trovato e corretto; restano FIX-007 e FIX-013 | [Backlog](../BACKLOG.md) |
-| Testabilità | 83 test unitari (8 d'architettura); 81 controlli negli scenari, compreso il banco di giocabilità con le partite di riferimento; un comando di verifica unico | CR-011, CR-027, Guida §29 |
+| Testabilità | 120 test unitari (10 d'architettura, 37 sui valori degli archetipi); 84 controlli negli scenari, compreso il banco di giocabilità con le partite di riferimento; un comando di verifica unico | CR-011, CR-027, Guida §29 |
 | Manutenibilità | Codice documentato; formule e layer centralizzati; resta il ciclo Player↔LevelKit | CR-010 |
 | Prestazioni | Nessun problema con un livello piccolo. Punti da sorvegliare: 7 punti × luci nel sensore, fino a 9 raycast per guardia per tick, percorso della guardia ricalcolato a ogni tick, navmesh all'avvio | FIX-013, CR-016, CR-017 |
 | Fluidità visiva | Interpolazione fisica attiva, misurata dallo scenario `motion_is_smooth_at_144hz` | FIX-002 |
@@ -707,7 +707,7 @@ Questa sezione descrive la struttura verso cui il codice converge con la milesto
 
 ### 13.1 Il problema di partenza
 
-**Stato (28 novembre 2026).** I §13.3 e §13.4 sono realizzati (M1.3); restano gli archetipi come risorse (§13.5, M1.4), il contratto `IPerceivable` (§13.6, M1.5), le dinamiche di gruppo (§13.7, M1.7) e il kit di livello (§13.8, M1.8).
+**Stato (28 novembre 2026).** I §13.3 e §13.4 sono realizzati (M1.3), il §13.5 per la guardia (M1.4); restano il contratto `IPerceivable` (§13.6, M1.5), le dinamiche di gruppo (§13.7, M1.7) e il kit di livello (§13.8, M1.8).
 
 Fino a M1.2 `Watchman.cs` (circa 570 righe) conteneva, in una sola classe: i sensi (vista per parti, periferia, presenza, udito), il sospetto, lo sguardo con preavviso, gli sguardi spontanei, la macchina a stati, il movimento con la navigazione, la lanterna e il segno sopra la testa. Funziona ed è testato, ma:
 
@@ -841,7 +841,9 @@ public abstract partial class Brain : Node
 
 ### 13.5 Archetipi come dati
 
-I numeri di un tipo di attore stanno in **risorse dell'editor** (`[GlobalClass]`, file `.tres`), non nell'Inspector di ogni istanza (G4):
+I numeri di un tipo di attore stanno in **risorse dell'editor** (`[GlobalClass]`, file `.tres`), non nell'Inspector di ogni istanza (G4).
+
+**Stato (28 novembre 2026, M1.4).** Fatto per la guardia: `shared/actors/archetypes/` contiene le classi (`SenseProfile`, `AwarenessProfile`, `GazeProfile`, `ArchetypeDef`) e i file `watch_senses.tres`, `watch_awareness.tres`, `watch_gaze.tres`, `watchman.tres`. `Actor.Archetype` è esportato; i componenti leggono dal vivo dal profilo (`Perception.Profile`, `Gaze.Profile`…). Le classi non hanno valori predefiniti: i numeri esistono solo nei `.tres`. `ArchetypeDef.Validate` controlla presenza e intervalli all'avvio e nello scenario `archetypes_are_valid`; un test d'architettura vieta `[Export]` numerici nei componenti e nei cervelli. Per ora la scena del corpo e la classe del cervello restano nella scena `Watchman.tscn`, non nell'archetipo: si aggiungeranno quando ci sarà un secondo corpo (M3, M4).
 
 | Risorsa | Contenuto | Esempio |
 |---|---|---|

@@ -63,7 +63,7 @@ public static partial class Scenarios
         c.Note($"start: {Parts(guard, player)}");
         double t = await TimeToAlarm(c, guard, 4.0);
         c.Check("standing beside him in his lantern light: caught", t >= 0, t >= 0 ? $"alarm after {t:0.00} s" : $"no alarm, suspicion {guard.Suspicion:0.00}");
-        c.Check("after a visible warning, not at once", t >= guard.Gaze.ReactionTime, $"{t:0.00} s ≥ warning {guard.Gaze.ReactionTime} s");
+        c.Check("after a visible warning, not at once", t >= guard.Gaze.Profile.ReactionTime, $"{t:0.00} s ≥ warning {guard.Gaze.Profile.ReactionTime} s");
     }
 
     // Playtest of 28 November: standing right behind the crate stack, the guard on the other side.
@@ -180,7 +180,7 @@ public static partial class Scenarios
             {
                 double min = double.MaxValue;
                 foreach (double w in warnings) min = System.Math.Min(min, w);
-                c.Check($"seed {seed}: warnings last the D-06 time", min >= guard.Gaze.ReactionTime - 0.03, $"shortest {min:0.00} s");
+                c.Check($"seed {seed}: warnings last the D-06 time", min >= guard.Gaze.Profile.ReactionTime - 0.03, $"shortest {min:0.00} s");
             }
             return starts;
         }
@@ -209,5 +209,30 @@ public static partial class Scenarios
         foreach (Vector3 point in guard.SearchPoints)
             c.Check($"hiding place ({point.X:0.0}, {point.Z:0.0}) is on walkable ground", map.CanReach(Start, point));
         map.Free();
+    }
+
+    /// <summary>
+    /// Every archetype file loads and passes its validation (CR-031, D-17); the
+    /// guard of the prologue uses one. Numbers live only in the .tres files (G4),
+    /// so a missing or out-of-range value must be caught here, not in a playtest.
+    /// </summary>
+    private static async Task ArchetypesAreValid(ScenarioContext c)
+    {
+        int found = 0;
+        foreach (string file in DirAccess.GetFilesAt(Archetypes.Folder))
+        {
+            if (!file.EndsWith(".tres")) continue;
+            string path = $"{Archetypes.Folder}/{file}";
+            if (ResourceLoader.Load(path) is not ArchetypeDef def) continue;
+            found++;
+            var errors = def.Validate();
+            c.Check($"{file} is valid", errors.Count == 0, string.Join("; ", errors));
+        }
+        c.Check("there is at least one archetype", found >= 1, $"{found} found");
+
+        await c.Load(Routes.Prologue);
+        Watchman guard = c.Guard;
+        c.Check("the prologue guard is a watchman by archetype",
+            guard?.Archetype?.ResourcePath == $"{Archetypes.Folder}/watchman.tres", guard?.Archetype?.ResourcePath ?? "none");
     }
 }

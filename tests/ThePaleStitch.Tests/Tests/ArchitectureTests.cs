@@ -148,6 +148,31 @@ public class ArchitectureTests
     }
 
     [Fact]
+    public void Actor_parts_take_their_numbers_from_the_archetype()
+    {
+        // Components and brains have no numeric [Export] of their own (G4, D-17):
+        // the numbers of a kind of actor are in shared/actors/archetypes/*.tres.
+        var bad = new List<string>();
+        foreach (string file in Files("*.cs").Where(f => Rel(f).StartsWith("shared/actors/") && !Rel(f).StartsWith("shared/actors/archetypes/")))
+            foreach (Match m in Regex.Matches(File.ReadAllText(file), @"\[Export\][^\n]*\b(float|int|double)\b[^\n]*"))
+                bad.Add($"{Rel(file)}: {m.Value.Trim()}");
+        Assert.True(bad.Count == 0, string.Join("; ", bad));
+    }
+
+    [Fact]
+    public void Sources_are_indented_with_spaces()
+    {
+        // The Godot script editor rewrites a whole file with tabs when it saves:
+        // the diff then hides the real change. Rule: 4 spaces (.editorconfig).
+        var tabbed = Files("*.cs").Where(f => File.ReadAllLines(f).Any(l => l.StartsWith("\t")))
+            .Select(Rel).ToList();
+        foreach (string file in Directory.EnumerateFiles(Path.Combine(Repo.Root, "tests"), "*.cs", SearchOption.AllDirectories)
+                     .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")))
+            if (File.ReadAllLines(file).Any(l => l.StartsWith("\t"))) tabbed.Add(Path.GetRelativePath(Repo.Root, file));
+        Assert.True(tabbed.Count == 0, "tab indentation in: " + string.Join(", ", tabbed));
+    }
+
+    [Fact]
     public void The_frontend_does_not_depend_on_dev_tools()
     {
         var bad = Files("*.cs").Concat(Files("*.tscn")).Where(f => Rel(f).StartsWith("frontend/"))

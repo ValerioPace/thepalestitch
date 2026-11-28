@@ -149,28 +149,28 @@ public partial class DebugOverlay : Node
             Vector3 ground = new(eyes.X, guard.GlobalPosition.Y + 0.05f, eyes.Z);
             Vector3 forward = -guard.GlobalBasis.Z;
             forward = new Vector3(forward.X, 0, forward.Z).Normalized();
-            float half = Mathf.DegToRad(guard.Perception.ViewHalfAngleDegrees);
+            float half = Mathf.DegToRad(guard.Perception.Profile.ViewHalfAngleDegrees);
 
             // Cone: two edges and an arc at full range.
-            Vector3 left = forward.Rotated(Vector3.Up, half) * guard.Perception.ViewRange;
-            Vector3 right = forward.Rotated(Vector3.Up, -half) * guard.Perception.ViewRange;
+            Vector3 left = forward.Rotated(Vector3.Up, half) * guard.Perception.Profile.ViewRange;
+            Vector3 right = forward.Rotated(Vector3.Up, -half) * guard.Perception.Profile.ViewRange;
             Line(ground, ground + left, state);
             Line(ground, ground + right, state);
             const int arc = 16;
             for (int i = 0; i < arc; i++)
             {
-                Vector3 a = forward.Rotated(Vector3.Up, Mathf.Lerp(half, -half, i / (float)arc)) * guard.Perception.ViewRange;
-                Vector3 b = forward.Rotated(Vector3.Up, Mathf.Lerp(half, -half, (i + 1) / (float)arc)) * guard.Perception.ViewRange;
+                Vector3 a = forward.Rotated(Vector3.Up, Mathf.Lerp(half, -half, i / (float)arc)) * guard.Perception.Profile.ViewRange;
+                Vector3 b = forward.Rotated(Vector3.Up, Mathf.Lerp(half, -half, (i + 1) / (float)arc)) * guard.Perception.Profile.ViewRange;
                 Line(ground + a, ground + b, state);
             }
             // Peripheral arc: wide and short.
-            float wide = Mathf.DegToRad(guard.Perception.PeripheralHalfAngleDegrees);
-            Line(ground, ground + forward.Rotated(Vector3.Up, wide) * guard.Perception.PeripheralRange, state with { A = 0.45f });
-            Line(ground, ground + forward.Rotated(Vector3.Up, -wide) * guard.Perception.PeripheralRange, state with { A = 0.45f });
+            float wide = Mathf.DegToRad(guard.Perception.Profile.PeripheralHalfAngleDegrees);
+            Line(ground, ground + forward.Rotated(Vector3.Up, wide) * guard.Perception.Profile.PeripheralRange, state with { A = 0.45f });
+            Line(ground, ground + forward.Rotated(Vector3.Up, -wide) * guard.Perception.Profile.PeripheralRange, state with { A = 0.45f });
             for (int i = 0; i < arc; i++)
             {
-                Vector3 a = forward.Rotated(Vector3.Up, Mathf.Lerp(wide, -wide, i / (float)arc)) * guard.Perception.PeripheralRange;
-                Vector3 b = forward.Rotated(Vector3.Up, Mathf.Lerp(wide, -wide, (i + 1) / (float)arc)) * guard.Perception.PeripheralRange;
+                Vector3 a = forward.Rotated(Vector3.Up, Mathf.Lerp(wide, -wide, i / (float)arc)) * guard.Perception.Profile.PeripheralRange;
+                Vector3 b = forward.Rotated(Vector3.Up, Mathf.Lerp(wide, -wide, (i + 1) / (float)arc)) * guard.Perception.Profile.PeripheralRange;
                 Line(ground + a, ground + b, state with { A = 0.45f });
             }
             // Presence circle, for the player's current posture.

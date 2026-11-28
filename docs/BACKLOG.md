@@ -69,8 +69,8 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-027 | Test di giocabilità automatici | CR | P1 | M | In verifica |
 | CR-028 | Partite di riferimento seme per seme | CR | P1 | S | Chiusa |
 | CR-029 | Test d'architettura sulle dipendenze | CR | P1 | S | Chiusa |
-| CR-030 | Attore a componenti e cervello a stati | CR | P1 | L | In verifica |
-| CR-031 | Archetipi e profili dei sensi come risorse | CR | P1 | M | Aperta |
+| CR-030 | Attore a componenti e cervello a stati | CR | P1 | L | Chiusa |
+| CR-031 | Archetipi e profili dei sensi come risorse | CR | P1 | M | In verifica |
 | CR-032 | Separare il condiviso dalle scene | CR | P1 | M | Chiusa |
 | CR-033 | Punti percepibili agganciati allo scheletro | CR | P2 | M | Decisione richiesta |
 | CR-034 | Dinamiche di gruppo: allarme e inquietudine condivisi | CR | P2 | M | Aperta |
@@ -621,7 +621,7 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 
 **Proposta.** Architettura §13.3–13.4: `Actor` con componenti (percezione, consapevolezza, sguardo, movimento, lanterna, segno) e `Brain` con metodo modello e stati come classi (D-16). `Watchman` diventa `WatchBrain` più una composizione. Rifacimento puro: partite di riferimento identiche (CR-028).
 
-**Esito** (M1, task M1.3, 28 novembre 2026; *In verifica*). `Actor` (componenti figli scanditi in ordine fisso, nessun callback proprio), `PerceptionComponent` (percetti), `AwarenessComponent`, `GazeComponent`, `LocomotionComponent`, `LightCarrierComponent`, `MarkComponent`; `Brain` con metodo modello `Perceive → Appraise → Decide → Idle → Act`; `WatchBrain` con gli stati `PatrolState`, `InvestigateState`, `SearchState`, `AlarmState`. `Watchman` resta come facciata con i dati dell'istanza. Nuova regola d'architettura: tra le parti dell'attore solo i sensi conoscono il giocatore. Verifica: partite di riferimento identiche seme per seme, banco a 50 semi 46/50 (92 %, come prima), `verify` verde (83 test, 81 controlli).
+**Esito** (M1, task M1.3, 28 novembre 2026; **Chiusa** il 28 novembre 2026, dopo il playtest del committente). `Actor` (componenti figli scanditi in ordine fisso, nessun callback proprio), `PerceptionComponent` (percetti), `AwarenessComponent`, `GazeComponent`, `LocomotionComponent`, `LightCarrierComponent`, `MarkComponent`; `Brain` con metodo modello `Perceive → Appraise → Decide → Idle → Act`; `WatchBrain` con gli stati `PatrolState`, `InvestigateState`, `SearchState`, `AlarmState`. `Watchman` resta come facciata con i dati dell'istanza. Nuova regola d'architettura: tra le parti dell'attore solo i sensi conoscono il giocatore. Verifica: partite di riferimento identiche seme per seme, banco a 50 semi 46/50 (92 %, come prima), `verify` verde (83 test, 81 controlli).
 
 ### CR-031 · Archetipi e profili dei sensi come risorse
 
@@ -630,6 +630,8 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 | CR | P1 | M | Roadmap, guardrail G4 |
 
 **Proposta.** `SenseProfile`, `AwarenessProfile`, `GazeProfile`, `ArchetypeDef` come risorse dell'editor (D-17). L'istanza in scena dice solo quale archetipo è e dove agisce. Una variante è una copia della risorsa.
+
+**Esito** (M1, task M1.4, 28 novembre 2026; *In verifica*). `shared/actors/archetypes/`: classi `SenseProfile`, `AwarenessProfile`, `GazeProfile`, `ArchetypeDef` senza valori predefiniti nel codice; file `watch_senses.tres`, `watch_awareness.tres`, `watch_gaze.tres`, `watchman.tres` con i valori di prima; `Actor.Archetype`; componenti e cervello leggono dal vivo dai profili. Validazione all'avvio (`ArchetypeDef.Validate`, errori nel pannello Output) e scenario `archetypes_are_valid`. Test: `ArchetypeTests` (tabella ufficiale dei valori) e una regola d'architettura che vieta numeri esportati nei componenti. Verifica: partite di riferimento identiche, banco a 50 semi 46/50 (92 %). La prima parte di CR-009 (catalogo del personaggio come risorse) non è stata toccata: segue lo stesso schema quando si farà.
 
 ### CR-032 · Separare il condiviso dalle scene
 

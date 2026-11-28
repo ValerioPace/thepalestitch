@@ -28,7 +28,7 @@ public sealed class PatrolState : WatchState
         if (post is { Sentry: true })
         {
             if (Flat(post.PostPosition - Position).Length() > 0.4f)
-                return Brain.Legs.StepTowards(post.PostPosition, Brain.PatrolSpeed, dt);
+                return Brain.Legs.StepTowards(post.PostPosition, Brain.Def.PatrolSpeed, dt);
             return Vector3.Zero;
         }
         List<Vector3> round = Brain.Round;
@@ -40,11 +40,11 @@ public sealed class PatrolState : WatchState
             if (Wait <= 0f)
             {
                 _point = (_point + 1) % round.Count;
-                Wait = Brain.WaitAtPoint;
+                Wait = Brain.Def.WaitAtPoint;
             }
             return Vector3.Zero;
         }
-        return Brain.Legs.StepTowards(target, Brain.PatrolSpeed, dt);
+        return Brain.Legs.StepTowards(target, Brain.Def.PatrolSpeed, dt);
     }
 }
 
@@ -61,13 +61,13 @@ public sealed class InvestigateState : WatchState
     {
         Vector3 interest = Brain.Interest;
         if (Flat(interest - Position).Length() > 1.2f)
-            return Brain.Legs.StepTowards(interest, Brain.InvestigateSpeed, dt);
+            return Brain.Legs.StepTowards(interest, Brain.Def.InvestigateSpeed, dt);
 
         Brain.Legs.Sweep(Wait, dt);
         Wait -= dt;
         if (Wait <= 0f && Brain.Mind.Suspicion < Brain.Mind.InvestigateAt)
         {
-            if (Brain.Mind.Peak >= Brain.SearchAt && Brain.BeginSearch()) return Vector3.Zero;
+            if (Brain.Mind.Peak >= Brain.Def.SearchAt && Brain.BeginSearch()) return Vector3.Zero;
             Brain.BackToPatrol();
         }
         return Vector3.Zero;
@@ -108,14 +108,14 @@ public sealed class SearchState : WatchState
         }
         Vector3 target = _queue.Peek();
         if (Flat(target - Position).Length() > 0.8f)
-            return Brain.Legs.StepTowards(target, Brain.InvestigateSpeed, dt);
+            return Brain.Legs.StepTowards(target, Brain.Def.InvestigateSpeed, dt);
 
         Brain.Legs.Sweep(Wait, dt);
         Wait -= dt;
         if (Wait <= 0f)
         {
             _queue.Dequeue();
-            Wait = Brain.SearchSweep;
+            Wait = Brain.Def.SearchSweep;
         }
         return Vector3.Zero;
     }

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SenseProfile" format=3]
+
+[ext_resource type="Script" path="res://shared/actors/archetypes/SenseProfile.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+ViewRange = 20.0
+ViewHalfAngleDegrees = 38.0
+RecognizeRange = 10.0
+PeripheralRange = 6.0
+PeripheralHalfAngleDegrees = 90.0
+MovementCatchesEye = 0.6
+BumpDistance = 1.3

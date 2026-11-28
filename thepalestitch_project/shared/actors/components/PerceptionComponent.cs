@@ -55,15 +55,8 @@ public struct Percepts
 /// </summary>
 public partial class PerceptionComponent : Node, IActorComponent
 {
-    [Export] public float ViewRange = 20f;
-    [Export] public float ViewHalfAngleDegrees = 38f;
-    [Export] public float PeripheralRange = 6f;
-    [Export] public float PeripheralHalfAngleDegrees = 90f;
-    /// <summary>Within this distance a lit torso is recognised: instant alarm (D-05).</summary>
-    [Export] public float RecognizeRange = PerceptionRules.RecognizeRange;
-    /// <summary>Above this ground speed (m/s) a dim shape in the periphery catches the eye.</summary>
-    [Export] public float MovementCatchesEye = 0.6f;
-    [Export] public float BumpDistance = 1.3f;
+    /// <summary>The numbers of the senses, from the archetype (read live: tunable while playing).</summary>
+    public SenseProfile Profile => _actor.Archetype.Senses;
 
     /// <summary>Per body point, the zone it fell in during the last step (Outside if hidden by a wall).</summary>
     public ViewZone[] PartZones { get; } = new ViewZone[PerceptionRules.Body.Length];
@@ -109,7 +102,8 @@ public partial class PerceptionComponent : Node, IActorComponent
         float torso = 0f, limb = 0f, torsoDistance = float.MaxValue, bestDistance = 0f;
         Vector3 bestPoint = Vector3.Zero, peripheralPoint = Vector3.Zero;
         bool peripheral = false;
-        bool moving = player.GroundSpeed > MovementCatchesEye;
+        SenseProfile sense = Profile;
+        bool moving = player.GroundSpeed > sense.MovementCatchesEye;
 
         for (int i = 0; i < PerceptionRules.Body.Length; i++)
         {
@@ -118,8 +112,8 @@ public partial class PerceptionComponent : Node, IActorComponent
             Vector3 to = point - eyes;
             float distance = to.Length();
             float angle = Mathf.RadToDeg(forward.AngleTo(Planar.Flat(to).Normalized()));
-            ViewZone zone = PerceptionRules.Zone(angle, distance, ViewHalfAngleDegrees, ViewRange,
-                PeripheralHalfAngleDegrees, PeripheralRange);
+            ViewZone zone = PerceptionRules.Zone(angle, distance, sense.ViewHalfAngleDegrees, sense.ViewRange,
+                sense.PeripheralHalfAngleDegrees, sense.PeripheralRange);
             if (zone == ViewZone.Outside || Blocked(space, eyes, point)) continue;
             PartZones[i] = zone;
 
@@ -146,11 +140,11 @@ public partial class PerceptionComponent : Node, IActorComponent
             }
         }
 
-        p.Verdict = PerceptionRules.Judge(torso, limb, torsoDistance, RecognizeRange);
+        p.Verdict = PerceptionRules.Judge(torso, limb, torsoDistance, sense.RecognizeRange);
         p.Torso = torso;
         p.Limb = limb;
         p.BestPoint = bestPoint;
-        p.Nearness = p.Verdict != Verdict.Nothing ? PerceptionRules.Nearness(bestDistance, ViewRange) : 0f;
+        p.Nearness = p.Verdict != Verdict.Nothing ? PerceptionRules.Nearness(bestDistance, sense.ViewRange) : 0f;
         p.Peripheral = peripheral;
         p.PeripheralPoint = peripheralPoint;
         p.Moving = moving;
@@ -160,7 +154,7 @@ public partial class PerceptionComponent : Node, IActorComponent
         p.FlatDistance = Planar.Flat(player.GlobalPosition - _actor.GlobalPosition).Length();
         p.PresenceRadius = PerceptionRules.PresenceRadius(player.Crouched);
         p.Felt = p.FlatDistance <= p.PresenceRadius && !Blocked(space, eyes, player.BodyPointWorld(0));
-        p.Bumped = p.FlatDistance < BumpDistance && !Blocked(space, eyes, player.BodyPointWorld(1));
+        p.Bumped = p.FlatDistance < sense.BumpDistance && !Blocked(space, eyes, player.BodyPointWorld(1));
         return p;
     }
 

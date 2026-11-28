@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://shared/actors/archetypes/ArchetypeDef.cs" id="1_script"]
+[ext_resource type="Resource" path="res://shared/actors/archetypes/watch_senses.tres" id="2_senses"]
+[ext_resource type="Resource" path="res://shared/actors/archetypes/watch_awareness.tres" id="3_awareness"]
+[ext_resource type="Resource" path="res://shared/actors/archetypes/watch_gaze.tres" id="4_gaze"]
+
+[resource]
+script = ExtResource("1_script")
+Senses = ExtResource("2_senses")
+Awareness = ExtResource("3_awareness")
+Gaze = ExtResource("4_gaze")
+PatrolSpeed = 1.5
+InvestigateSpeed = 2.4
+WaitAtPoint = 1.5
+LookAroundTime = 3.5
+SearchAt = 0.5
+SearchRadius = 12.0
+SearchPointsMax = 3
+SearchSweep = 2.0
+SearchForgetRate = 0.3
+TurnSmoothing = 6.0
+RetargetDistance = 0.0
+LanternRaise = 0.35
+LanternSmoothing = 14.0

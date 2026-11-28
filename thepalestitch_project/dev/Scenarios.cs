@@ -41,6 +41,7 @@ public static partial class Scenarios
         new("far_glimpse_lengthens_the_round", "CR-024, CR-026", FarGlimpseLengthensTheRound),
         new("glances_are_warned_and_seeded", "CR-024, D-06, D-10", GlancesAreWarnedAndSeeded),
         new("search_points_are_reachable", "D-08", SearchPointsAreReachable),
+        new("archetypes_are_valid", "CR-031, D-17", ArchetypesAreValid),
         new("playability_reference", "CR-027, D-09", PlayabilityReference),
         new("playability_careless_standing", "CR-027, D-09", PlayabilityStandingNearGuard),
         new("playability_careless_walking", "CR-027, D-09", PlayabilityWalkingStraight),

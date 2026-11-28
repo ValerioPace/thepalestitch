@@ -15,19 +15,9 @@ namespace ThePaleStitch.Actors;
 /// </summary>
 public partial class WatchBrain : Brain
 {
-    [Export] public float PatrolSpeed = 1.5f;
-    [Export] public float InvestigateSpeed = 2.4f;
-    [Export] public float WaitAtPoint = 1.5f;
-    [Export] public float LookAroundTime = 3.5f;
-
-    [ExportGroup("Search")]
-    /// <summary>Peak suspicion of an investigation above which he goes on to search (CR-026).</summary>
-    [Export] public float SearchAt = 0.5f;
-    [Export] public float SearchRadius = 12f;
-    [Export] public int SearchPointsMax = 3;
-    [Export] public float SearchSweep = 2f;
-    /// <summary>Suspicion fades this much slower while searching: he expects to find something.</summary>
-    [Export] public float SearchForgetRate = 0.3f;
+    /// <summary>The numbers of the conduct (speeds, rests, search), from the archetype.</summary>
+    internal ArchetypeDef Def => Body.Archetype;
+    public float SearchAt => Def.SearchAt;
 
     /// <summary>Hiding places he knows of (D-08).</summary>
     public IReadOnlyList<Vector3> HidingPlaces => _hidingPlaces;
@@ -61,7 +51,7 @@ public partial class WatchBrain : Brain
         return Patrolling;
     }
 
-    protected override float ForgetRate => CurrentKind == StateKind.Search ? SearchForgetRate : 1f;
+    protected override float ForgetRate => CurrentKind == StateKind.Search ? Def.SearchForgetRate : 1f;
 
     protected override void Decide(in Percepts p, float dt)
     {
@@ -74,7 +64,7 @@ public partial class WatchBrain : Brain
     protected override void Idle(float dt)
     {
         if (CurrentKind == StateKind.Patrol)
-            Gaze.Glance(dt, Awareness.Suspicion, _hidingPlaces, SearchRadius);
+            Gaze.Glance(dt, Awareness.Uneasy, _hidingPlaces, Def.SearchRadius);
     }
 
     protected override void Hear(NoiseEvent noise, float distance)
@@ -83,14 +73,14 @@ public partial class WatchBrain : Brain
         // certainty. Hearing never lowers suspicion and never raises the alarm.
         Awareness.Hear(distance, noise.Radius);
         Investigate(noise.Origin);
-        LookAt(noise.Origin + Vector3.Up, 0.5f);
+        LookAt(noise.Origin + Vector3.Up, Gaze.Profile.HearingHoldScale);
     }
 
     /// <summary>Go and look at <paramref name="where"/>; from the round, the investigation starts its own peak.</summary>
     internal void Investigate(Vector3 where)
     {
         Interest = where;
-        Investigating.Wait = LookAroundTime;
+        Investigating.Wait = Def.LookAroundTime;
         if (CurrentKind == StateKind.Patrol) Awareness.Peak = Awareness.Suspicion;
         SwitchTo(Investigating);
         Searching.Clear();
@@ -99,8 +89,8 @@ public partial class WatchBrain : Brain
     /// <summary>Queue the hiding places nearest to where it happened (D-08); false if there are none.</summary>
     internal bool BeginSearch()
     {
-        if (!Searching.Plan(Interest, _hidingPlaces, SearchRadius, SearchPointsMax)) return false;
-        Searching.Wait = SearchSweep;
+        if (!Searching.Plan(Interest, _hidingPlaces, Def.SearchRadius, Def.SearchPointsMax)) return false;
+        Searching.Wait = Def.SearchSweep;
         SwitchTo(Searching);
         return true;
     }
@@ -108,7 +98,7 @@ public partial class WatchBrain : Brain
     internal void BackToPatrol()
     {
         SwitchTo(Patrolling);
-        Patrolling.Wait = WaitAtPoint;
+        Patrolling.Wait = Def.WaitAtPoint;
         Awareness.Peak = 0f;
         Searching.Clear();
     }

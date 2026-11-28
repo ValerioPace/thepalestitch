@@ -1,0 +1,89 @@
+using System.Collections.Generic;
+using Godot;
+
+namespace ThePaleStitch.Actors;
+
+/// <summary>
+/// A kind of actor as data (Architecture §13.5, decision D-17, guardrail G4):
+/// its sense, awareness and gaze profiles, and the numbers of its conduct.
+/// The actor in the scene says only which archetype it is and where it acts;
+/// two identical guards share one archetype, a variant is a copy of the file.
+/// </summary>
+[GlobalClass]
+public partial class ArchetypeDef : Resource
+{
+    [ExportGroup("Profiles")]
+    [Export] public SenseProfile Senses { get; set; }
+    [Export] public AwarenessProfile Awareness { get; set; }
+    [Export] public GazeProfile Gaze { get; set; }
+
+    [ExportGroup("Conduct")]
+    [Export] public float PatrolSpeed { get; set; }
+    [Export] public float InvestigateSpeed { get; set; }
+    /// <summary>Seconds of rest at each point of the round.</summary>
+    [Export] public float WaitAtPoint { get; set; }
+    /// <summary>Seconds of looking about once at the point of interest.</summary>
+    [Export] public float LookAroundTime { get; set; }
+
+    [ExportGroup("Search")]
+    /// <summary>Peak suspicion of an investigation above which he goes on to search (CR-026).</summary>
+    [Export] public float SearchAt { get; set; }
+    [Export] public float SearchRadius { get; set; }
+    [Export] public int SearchPointsMax { get; set; }
+    /// <summary>Seconds of sweeping the lantern at each hiding place.</summary>
+    [Export] public float SearchSweep { get; set; }
+    /// <summary>Suspicion fades at this fraction of the normal rate while searching.</summary>
+    [Export] public float SearchForgetRate { get; set; }
+
+    [ExportGroup("Body")]
+    /// <summary>Smoothing of the turn towards the walking direction (Guide §5.3).</summary>
+    [Export] public float TurnSmoothing { get; set; }
+    /// <summary>The path is recomputed only when the goal moves more than this, metres (FIX-013).</summary>
+    [Export] public float RetargetDistance { get; set; }
+    /// <summary>How far the lantern goes up while looking, metres (0 for an actor without one).</summary>
+    [Export] public float LanternRaise { get; set; }
+    [Export] public float LanternSmoothing { get; set; }
+
+    /// <summary>Everything wrong with this archetype; empty when it can be used.</summary>
+    public List<string> Validate()
+    {
+        var errors = new List<string>();
+        string owner = string.IsNullOrEmpty(ResourcePath) ? "archetype" : ResourcePath;
+        if (Senses == null) errors.Add($"{owner}: Senses missing"); else Senses.Check(owner, errors);
+        if (Awareness == null) errors.Add($"{owner}: Awareness missing"); else Awareness.Check(owner, errors);
+        if (Gaze == null) errors.Add($"{owner}: Gaze missing"); else Gaze.Check(owner, errors);
+
+        Archetypes.Positive(errors, owner, nameof(PatrolSpeed), PatrolSpeed);
+        Archetypes.Positive(errors, owner, nameof(InvestigateSpeed), InvestigateSpeed);
+        Archetypes.Between(errors, owner, nameof(WaitAtPoint), WaitAtPoint, 0f, 60f);
+        Archetypes.Positive(errors, owner, nameof(LookAroundTime), LookAroundTime);
+        if (Awareness != null)
+            Archetypes.Between(errors, owner, nameof(SearchAt), SearchAt, Awareness.InvestigateAt, 1f);
+        Archetypes.Positive(errors, owner, nameof(SearchRadius), SearchRadius);
+        Archetypes.Between(errors, owner, nameof(SearchPointsMax), SearchPointsMax, 0f, 20f);
+        Archetypes.Positive(errors, owner, nameof(SearchSweep), SearchSweep);
+        Archetypes.Between(errors, owner, nameof(SearchForgetRate), SearchForgetRate, 0f, 1f);
+        Archetypes.Positive(errors, owner, nameof(TurnSmoothing), TurnSmoothing);
+        Archetypes.Between(errors, owner, nameof(RetargetDistance), RetargetDistance, 0f, 5f);
+        Archetypes.Between(errors, owner, nameof(LanternRaise), LanternRaise, 0f, 1f);
+        Archetypes.Positive(errors, owner, nameof(LanternSmoothing), LanternSmoothing);
+        return errors;
+    }
+}
+
+/// <summary>Small checks shared by the archetype resources.</summary>
+public static class Archetypes
+{
+    /// <summary>Folder of the archetype files (validated by the scenario <c>archetypes_are_valid</c>).</summary>
+    public const string Folder = "res://shared/actors/archetypes";
+
+    public static void Positive(List<string> errors, string owner, string name, float value)
+    {
+        if (!(value > 0f)) errors.Add($"{owner}: {name} must be > 0 (is {value})");
+    }
+
+    public static void Between(List<string> errors, string owner, string name, float value, float min, float max)
+    {
+        if (!(value >= min && value <= max)) errors.Add($"{owner}: {name} must be in [{min}, {max}] (is {value})");
+    }
+}

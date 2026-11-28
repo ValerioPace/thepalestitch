@@ -1130,6 +1130,17 @@ Dal 28 novembre 2026 (CR-030, D-16) la guardia non è più una classe sola. È u
 | `Mark` | `MarkComponent` | Il segno `?` / `!` sopra la testa | §22.1 |
 | `Brain` | `WatchBrain` | Il **modo di pensare**: stati della ronda e decisioni | §22.1 |
 
+**I numeri stanno nell'archetipo** (M1.4, CR-031, D-17). Nessun componente ha numeri propri nell'Inspector: tutti leggono dalla risorsa `Archetype` del nodo `Watchman`, che punta a `shared/actors/archetypes/watchman.tres`. L'archetipo raccoglie tre profili, file separati che altri archetipi possono riusare, più i numeri della condotta:
+
+| File | Classe | Contenuto |
+|---|---|---|
+| `watch_senses.tres` | `SenseProfile` | Cono focale (20 m, 38°), riconoscimento (10 m), periferia (6 m, 90°), occhio per il movimento (0,6 m/s), contatto (1,3 m) |
+| `watch_awareness.tres` | `AwarenessProfile` | Guadagni della vista (1,6) e della presenza (0,8), sospetto dalla periferia (0,3), oblio (0,22/s), inquietudine (0,25), soglia d'indagine (0,4) |
+| `watch_gaze.tres` | `GazeProfile` | Preavviso (0,6 s), scatto (9 rad/s), fissa (1,5 s; metà per i rumori), sguardi (media 10 s, fissa 1,2 s) |
+| `watchman.tres` | `ArchetypeDef` | I tre profili; velocità (1,5 e 2,4 m/s), soste (1,5 s), sguardo attorno (3,5 s), perlustrazione (soglia 0,5, 12 m, 3 nascondigli, 2 s, oblio ×0,3), rotazione (k = 6), ricalcolo del percorso (FIX-013), lanterna (+0,35 m, k = 14) |
+
+Le classi delle risorse non hanno valori predefiniti nel codice: i numeri esistono solo nei `.tres` (G4). Una risorsa nuova parte vuota; all'avvio l'attore la valida (`ArchetypeDef.Validate`) e scrive nel pannello Output un errore per ogni valore mancante o fuori intervallo. Lo stesso controllo lo fa lo scenario `archetypes_are_valid`. I test unitari `ArchetypeTests` sono la tabella ufficiale dei valori della guardia: cambiare un numero è un cambio di gameplay, da accompagnare con nuove partite di riferimento (§29.4). I componenti leggono i valori dal vivo: con il gioco avviato dall'editor puoi cambiarli nell'albero remoto (§10.3) e vederne subito l'effetto.
+
 Il **cervello** (`Brain`) ragiona sempre con lo stesso schema, un *metodo modello* (`Tick`, non modificabile dalle sottoclassi):
 
 ```
@@ -1455,7 +1466,7 @@ Per un **nuovo tipo** di superficie (ad esempio "foglie"):
 
 1. Trascina `shared/actors/Watchman.tscn` dal FileSystem nella scena del livello.
 2. Crea un `Node3D` (ad esempio `PatrolRound2`) con dei `Marker3D` figli: sono le tappe, in ordine.
-3. Seleziona la nuova guardia e in Inspector imposta `Patrol Path` sul nodo appena creato. Sul nodo della guardia ci sono solo i dati dell'istanza (ronda, nascondigli, sentinella); i numeri del comportamento stanno nei nodi figli (§22.0).
+3. Seleziona la nuova guardia e in Inspector imposta `Patrol Path` sul nodo appena creato. Sul nodo della guardia ci sono solo i dati dell'istanza (ronda, nascondigli, sentinella) e l'archetipo; i numeri del comportamento stanno nell'archetipo (§22.0). Per una guardia **diversa** (più attenta, più lenta) duplica `watchman.tres` (e, se serve, uno dei profili) con un nome nuovo, cambia i numeri e assegna il nuovo file al campo `Archetype` di quella guardia: le altre non cambiano.
 
 4. Per i nascondigli che deve perlustrare e verso cui si volta: un `Node3D` con dei `Marker3D` figli, collegato a `Search Path`. Lo scenario `search_points_are_reachable` controlla che siano su terreno calpestabile.
 5. Per una sentinella ferma: spunta `Sentry`.
@@ -1505,7 +1516,7 @@ Per nominare un tasto in un testo si scrive il nome dell'azione tra graffe, ad e
 | Che cosa | Dove | Come |
 |---|---|---|
 | Velocità, rumore e cadenza delle andature | Nodo `Player` (Inspector) | Gruppi "Speed", "Footstep noise radius", "Seconds between footsteps" |
-| Sensi e velocità della guardia | Nodi figli della scena `Watchman.tscn` (Inspector) | `Perception` (coni, riconoscimento, contatto), `Awareness` (guadagni, oblio, soglia d'indagine), `Gaze` (preavviso, scatto, sguardi), `Brain` (velocità, soste, perlustrazione). Dalla M1.4 questi numeri passano in un archetipo `.tres` |
+| Sensi, reazioni, velocità e perlustrazione della guardia | `shared/actors/archetypes/*.tres` (doppio clic: si apre nell'Inspector) | `watch_senses`, `watch_awareness`, `watch_gaze`, `watchman` (§22.0). Aggiorna anche `ArchetypeTests`: è la tabella ufficiale |
 | Soglie della percezione (luce, riconoscimento, presenza) | `Rules/PerceptionRules` (codice, con test) | `LitAt` 0,30, `RecognizeRange` 10 m, `PresenceStanding` 2,5 m… |
 | Lanterna della guardia | `Watchman.tscn`, nodo `Lantern` | Energia e raggio |
 | Peso di luci, luna, luce minima | Nodo `Player/LightSensor` (Inspector) | `Local Light Weight`, `Sky Light Weight`, `Ambient Floor` |
@@ -1587,6 +1598,10 @@ Il `.gitignore` del progetto esclude `.godot/` e `/android/`; quello alla radice
 4. Se la modifica chiude una voce del backlog, aggiornane lo stato in `docs/BACKLOG.md`.
 5. Messaggio nel formato *Conventional Commits*, come già fai: `feat: …`, `fix: …`, `docs: …`, `refactor: …`, con l'Id della voce: `fix(FIX-001): il giocatore non attraversa più le guardie`.
 
+
+### 28.4 Stile dei sorgenti
+
+Rientro di 4 spazi, fine riga LF, UTF-8: lo dicono il `.editorconfig` alla radice (letto da Visual Studio, Rider, VS Code) e il `.gitattributes`. L'editor di script di Godot **non** legge `.editorconfig` e di suo rientra con tabulazioni, riscrivendo l'intero file al salvataggio: in Godot imposta Editor → Impostazioni editor → Editor di testo → Comportamento → Indentazione su *Spaces*, 4, e apri il C# nell'IDE esterno (Dotnet → Editor → External Editor). Il test `Sources_are_indented_with_spaces` fa fallire la verifica se un `.cs` contiene rientri a tabulazione.
 ---
 
 ## 29. Verifica automatica

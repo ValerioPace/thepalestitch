@@ -22,6 +22,9 @@ public abstract partial class Actor : CharacterBody3D
     private readonly List<IActorPresenter> _presenters = new();
     private Random _random;
 
+    /// <summary>What kind of actor this is: all its numbers (D-17). Set in the scene of the body.</summary>
+    [Export] public ArchetypeDef Archetype { get; set; }
+
     /// <summary>The way of thinking of this actor.</summary>
     public Brain Brain { get; private set; }
 
@@ -43,6 +46,9 @@ public abstract partial class Actor : CharacterBody3D
 
     public override void _Ready()
     {
+        if (Archetype == null) throw new InvalidOperationException($"{Name}: an actor needs an Archetype.");
+        foreach (string error in Archetype.Validate()) GD.PushError($"{Name}: {error}");
+
         foreach (Node child in GetChildren())
         {
             if (child is IActorComponent component) _components.Add(component);
