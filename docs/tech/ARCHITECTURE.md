@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versione del documento | 1.2 |
+| Versione del documento | 1.3 |
 | Versione del software descritta | 0.0.1 + iterazioni 1 e 2 (prima parte, branch `feature/iterazione-2`) |
 | Data | 28 novembre 2026 |
 | Documenti collegati | [Technical Guide](TECHNICAL_GUIDE.md) · [Backlog](../BACKLOG.md) · [Changelog](../../CHANGELOG.md) · [Design: prologo, video, schermate](../design/01-prologo-video-schermate.md) |
@@ -642,6 +642,8 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 | ADR-015 | Percezione per parti del corpo, con soglie e verdetti in `Rules/PerceptionRules` | La regola D-05 distingue busto e arti; i numeri vanno testati e documentati in un solo punto | Fino a nove raycast per guardia per tick: query riusata, nessuna allocazione; da misurare con più guardie (CR-017) |
 | ADR-016 | Casualità delle guardie da un seme per tentativo (`RunSeed`), un generatore per attore | Sguardi imprevedibili per il giocatore ma ripetibili per i test e per riprodurre un caso segnalato (D-10) | Ogni nuova fonte di casualità di gioco deve passare da `RunSeed.For`, mai da `GD.Randf` |
 | ADR-017 | Banco di giocabilità con un giocatore automatico che usa l'input vero | La difficoltà si misura (D-09) invece di giudicarla a sensazione | Il percorso di riferimento è una strategia scritta: va aggiornato quando cambia il livello |
+| ADR-018 (proposta) | Attori a componenti, cervello con metodo modello e stati polimorfici, archetipi come risorse (§13) | Varianti e nuovi nemici senza copiare l'intelligenza; numeri nell'editor | Rifacimento di `Watchman` protetto dalle partite di riferimento; decisioni D-16, D-17 |
+| ADR-019 (proposta) | Separazione `shared/` e `levels/` verificata da test | Riuso tra scene; il prologo non contamina il condiviso | Spostamento dei file e test d'architettura (CR-029, CR-032); decisione D-18 |
 
 ---
 
@@ -656,3 +658,229 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 | Fluidità visiva | Interpolazione fisica attiva, misurata dallo scenario `motion_is_smooth_at_144hz` | FIX-002 |
 | Portabilità | Windows verificato; Linux verificato in fase di sviluppo; Web non supportato da Godot .NET | — |
 | Accessibilità | Nessun supporto gamepad, nessuna rimappatura tasti, nessuna opzione di testo | CR-013, NTH-001, NTH-002 |
+
+---
+
+## 13. Architettura obiettivo
+
+Questa sezione descrive la struttura verso cui il codice converge con la milestone M1 ([Roadmap](../ROADMAP.md)). Le sezioni 1–12 descrivono il codice com'è oggi; questa descrive com'è *destinato* a diventare, e i guardrail G4–G7 che ogni modifica deve rispettare.
+
+### 13.1 Il problema di oggi
+
+`Watchman.cs` (circa 570 righe) contiene, in una sola classe: i sensi (vista per parti, periferia, presenza, udito), il sospetto, lo sguardo con preavviso, gli sguardi spontanei, la macchina a stati, il movimento con la navigazione, la lanterna e il segno sopra la testa. Funziona ed è testato, ma:
+
+- per fare un mercenario che vede come la guardia ma combatte, bisognerebbe copiarla o riempirla di `if`;
+- uno zombie che sente meglio e vede peggio cambierebbe numeri sparsi nell'Inspector di ogni istanza;
+- la guardia conosce direttamente `PlayerController`: non può accorgersi di un cadavere, di una porta aperta o di un'altra guardia in allarme;
+- `PrologueLevel` mescola regole generiche (campana, serratura, tutorial) e fatti del prologo.
+
+### 13.2 Livelli dell'architettura
+
+```mermaid
+flowchart TB
+    subgraph Scene["Scene specifiche (levels/)"]
+        Prologue["levels/prologue<br/>scena, script del livello,<br/>marcatori, sceneggiatura"]
+        Chapter["levels/capitolo-1 …"]
+    end
+    subgraph Shared["Condiviso (shared/)"]
+        LevelKit["LevelKit<br/>PatrolRoute, SearchPointSet,<br/>AmbientNoiseSource, Trigger,<br/>ObjectiveTracker, LevelExit"]
+        Actors["Actors<br/>Actor + componenti,<br/>Brain e stati, archetipi"]
+        Senses["Senses<br/>LightSensor, NoiseBus,<br/>IPerceivable, StimulusBus"]
+        Events["GameEvents<br/>eventi tipizzati per HUD e livello"]
+    end
+    subgraph Pure["Puro (nessun tipo Godot)"]
+        Rules["Rules<br/>StealthRules, PerceptionRules,<br/>AwarenessRules, CharacterRules"]
+    end
+    Prologue --> LevelKit & Actors & Events
+    Chapter --> LevelKit & Actors & Events
+    LevelKit --> Actors & Senses & Events
+    Actors --> Senses & Rules & Events
+    Senses --> Rules
+```
+
+**Regola delle dipendenze** (verificata dal test d'architettura, CR-029): una freccia può andare solo verso il basso. `Rules` non usa Godot. Nessun file sotto `shared/` nomina una scena, un livello o un nodo del prologo. Una scena può usare tutto il condiviso.
+
+### 13.3 L'attore a componenti
+
+Un **attore** è un `CharacterBody3D` che ospita dei **componenti**: nodi figli, ognuno con una sola responsabilità, che si trovano a vicenda per interfaccia. Le capacità si montano e smontano nella scena, senza ereditarietà (G6).
+
+```mermaid
+classDiagram
+    class Actor {
+        <<CharacterBody3D>>
+        +ArchetypeDef Archetype
+        +Get~T~() T
+    }
+    class PerceptionComponent {
+        +SenseProfile Profile
+        +Sense(dt) Percepts
+    }
+    class AwarenessComponent {
+        +float Suspicion
+        +AlertLevel Level
+        +Apply(Percepts, dt)
+    }
+    class GazeComponent {
+        +LookPhase Phase
+        +React(point, hold)
+        +GlanceEvery(mean)
+    }
+    class LocomotionComponent {
+        +MoveTo(point, speed)
+        +Stop()
+    }
+    class LightCarrierComponent {
+        +Raise()
+        +Lower()
+    }
+    class Brain {
+        <<abstract>>
+        +Tick(dt)
+        #Perceive()
+        #Appraise()
+        #Decide() State
+        #Act()
+    }
+    class State {
+        <<abstract>>
+        +Enter() Tick() Exit()
+    }
+    Actor *-- PerceptionComponent
+    Actor *-- AwarenessComponent
+    Actor *-- GazeComponent
+    Actor *-- LocomotionComponent
+    Actor *-- "0..1" LightCarrierComponent
+    Actor *-- Brain
+    Brain o-- State
+    Brain <|-- WatchBrain
+    WatchBrain <|-- SentryBrain
+    Brain <|-- UndeadBrain
+    State <|-- PatrolState
+    State <|-- InvestigateState
+    State <|-- SearchState
+    State <|-- AlarmState
+```
+
+| Componente | Responsabilità | Oggi in |
+|---|---|---|
+| `PerceptionComponent` | Vista per parti (focale, periferia), presenza, udito; produce dei **percetti** (`Percept`: chi, dove, quale parte, salienza, quale senso) | `Watchman.Sense`, `OnNoise` |
+| `AwarenessComponent` | Sospetto e **livello di allerta** (CR-025, D-07: calmo, inquieto, sospettoso, in caccia); regole in `Rules/AwarenessRules` | `Watchman.Suspicion` |
+| `GazeComponent` | Preavviso, scatto, sguardi spontanei con il seme; frequenza governata dall'allerta | `Watchman.React`, `Glance` |
+| `LocomotionComponent` | Navigazione, velocità, rotazione; percorso aggiornato solo quando la meta cambia (FIX-013) | `Watchman.StepTowards`, `Face` |
+| `LightCarrierComponent` | Lanterna: alzarla durante il preavviso, abbassarla, spegnerla | `Watchman.UpdateLantern` |
+| `Brain` | Il "modo di pensare": sceglie lo stato in base ai percetti e all'allerta | `Watchman._PhysicsProcess` e lo `switch` |
+| `MarkComponent` (presentazione) | `?` e `!` sopra la testa, ascoltando gli eventi | `Watchman.UpdateMark` |
+
+### 13.4 Il cervello: metodo modello e stati polimorfici
+
+`Brain` fissa lo **scheletro** del ragionamento, uguale per ogni attore non stupido (G3):
+
+```csharp
+public abstract partial class Brain : Node
+{
+    public void Tick(float dt)              // template method: non si sovrascrive
+    {
+        Percepts p = Perceive(dt);          // i sensi dicono cosa c'è
+        Appraise(p, dt);                    // la consapevolezza decide quanto preoccuparsi
+        State next = Decide(p);             // l'archetipo sceglie che cosa fare
+        if (next != Current) Switch(next);
+        Current.Tick(dt);                   // lo stato agisce
+    }
+
+    protected virtual Percepts Perceive(float dt) => Perception.Sense(dt);
+    protected virtual void Appraise(Percepts p, float dt) => Awareness.Apply(p, dt);
+    protected abstract State Decide(Percepts p);   // il punto di variazione principale
+}
+```
+
+- **Gli stati sono classi** (`PatrolState`, `InvestigateState`, `SearchState`, `AlarmState`…) riusabili tra archetipi e testabili da soli.
+- **`WatchBrain`** è il cervello della ronda umana di oggi; **`SentryBrain`** ne eredita tutto e cambia solo `Decide` (non si allontana dal posto).
+- Un archetipo nuovo aggiunge stati suoi (`ChargeState` per il berserk, `SummonState` per il Negromante, `SwarmState` per lo zombie) e riusa gli altri.
+
+### 13.5 Archetipi come dati
+
+I numeri di un tipo di attore stanno in **risorse dell'editor** (`[GlobalClass]`, file `.tres`), non nell'Inspector di ogni istanza (G4):
+
+| Risorsa | Contenuto | Esempio |
+|---|---|---|
+| `SenseProfile` | Coni focale e periferico, raggio di riconoscimento, presenza, guadagni, udito | `watch_senses.tres`, `undead_senses.tres` (vede poco, sente molto, nessuna presenza) |
+| `AwarenessProfile` | Soglie dei livelli di allerta, velocità di salita e discesa, effetti di ogni livello | `watch_awareness.tres` |
+| `GazeProfile` | Preavviso, velocità dello scatto, media degli sguardi | `watch_gaze.tres` |
+| `ArchetypeDef` | Riunisce i profili, la scena del corpo, il cervello da usare, le velocità | `watchman.tres`, `sentry.tres`, `mercenary.tres` |
+
+Un'istanza nella scena dice solo **quale archetipo** è e **dove** fa la ronda. Due guardie identiche condividono la stessa risorsa; una variante è una copia della risorsa con qualche numero diverso.
+
+### 13.6 Il contratto della percezione
+
+La guardia oggi conosce `PlayerController`. Nell'architettura obiettivo conosce solo **cose percepibili**:
+
+```csharp
+public interface IPerceivable
+{
+    PerceivableKind Kind { get; }                   // Intruder, Corpse, OpenDoor, Ally, Light…
+    IReadOnlyList<PerceptionPoint> Points { get; }  // punti con parte del corpo, busto/arto, posizione
+    float Salience(int point);                      // 0..1, luce × costume × andatura
+    bool Moving { get; }
+}
+```
+
+- Il giocatore la implementa con i sette punti di oggi; con lo scheletro (M3) i punti si legano alle ossa (G7).
+- Un cadavere (CR-005) la implementa senza movimento; una guardia alleata in allarme la implementa con `Kind = Ally` e uno stato visibile.
+- Lo stesso vale per l'udito: i rumori restano sul `NoiseBus`, a cui si aggiungono richiami e grida delle guardie (CR-034).
+
+### 13.7 Dinamiche di gruppo
+
+Un servizio di scena, `AlertNetwork`, collega gli attori di una fazione:
+
+- chi entra in allarme **grida** (un rumore di tipo `Voice` sul `NoiseBus`); chi lo sente passa a *in caccia* e va verso il punto;
+- una guardia che **vede** un'altra guardia indagare o perlustrare alza la propria allerta (contagio dell'inquietudine);
+- coordinamento minimo per la perlustrazione: due guardie non controllano lo stesso nascondiglio.
+
+Nessuna guardia "sa" per telepatia: tutto passa da sensi e rumori, quindi resta leggibile e sfruttabile dal giocatore.
+
+### 13.8 Il livello come composizione
+
+`PrologueLevel` si riduce a collegare componenti di livello riusabili (CR-014):
+
+| Componente | Oggi |
+|---|---|
+| `PatrolRoute` | Nodo `PatrolRound` letto dalla guardia |
+| `SearchPointSet` | Nodo `SearchPoints` |
+| `AmbientNoiseSource` | La campana dentro `PrologueLevel` |
+| `TutorialTrigger` | Le soglie sulla coordinata X in `PrologueLevel` |
+| `ObjectiveTracker`, `LevelExit` | Obiettivi e fine livello in `PrologueLevel` |
+| `LockInteraction` | La serratura in `PrologueLevel` |
+
+Restano nel prologo solo i fatti del prologo: quale porta, quale sequenza di suggerimenti, quale sceneggiatura.
+
+### 13.9 Struttura delle cartelle obiettivo
+
+```
+thepalestitch_project/
+├── shared/                      tutto ciò che serve a più scene
+│   ├── actors/                  Actor, componenti, Brain e stati
+│   │   ├── archetypes/          watchman.tres, sentry.tres, …
+│   │   └── bodies/              scene dei corpi (graybox oggi, modelli in M3)
+│   ├── senses/                  LightSensor, NoiseBus, IPerceivable
+│   ├── level_kit/               PatrolRoute, SearchPointSet, trigger, …
+│   ├── player/                  PlayerController, CameraRig
+│   ├── ui/                      HUD, menu, temi, shader
+│   └── core/                    GameState, SceneRouter, RunSeed, GameEvents
+├── levels/
+│   └── prologue/                scena, PrologueLevel, marcatori, sceneggiatura
+├── scripts/rules/               regole pure (compilate anche dai test)
+├── dev/                         banco, scenari, pannello F3
+└── localization/
+```
+
+Lo spostamento si fa con l'editor di Godot (che aggiorna i riferimenti) o mantenendo i file `.uid`, così le scene non si rompono.
+
+### 13.10 Come si verifica
+
+| Livello | Strumento |
+|---|---|
+| Regole pure | Test unitari (`tests/`), compresi `AwarenessRules` e i profili predefiniti |
+| Dipendenze | Test d'architettura: scansione delle direttive `using` e dei percorsi `res://` per cartella (CR-029) |
+| Comportamento | Scenari esistenti, invariati, più scenari per stato (`SearchState` da solo) |
+| Gameplay | Banco di giocabilità (D-09) e **partite di riferimento** seme per seme (CR-028) |
+| Prestazioni | Scenario di carico con N attori e budget (CR-035) |

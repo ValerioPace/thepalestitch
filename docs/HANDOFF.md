@@ -16,8 +16,9 @@ Ultimo aggiornamento: 28 novembre 2026. Da leggere **per primo** all'inizio di o
 
 ## Prossima azione
 
-1. Proseguire l'iterazione 2 secondo [PLAN.md](PLAN.md): CR-025 allerta a quattro livelli (D-07, nessun indicatore nell'HUD per D-07b) che governa sguardi e ronda estesa; resto di CR-026; FIX-013; T-2.5 (FIX-007 e ritaratura dopo CR-025: il banco deve restare sopra D-09). Lanciare sempre il banco completo: `--scenario=playability_reference --runs=50`.
-2. Il prossimo playtest del committente decide se le soglie di percezione (in `Rules/PerceptionRules` e nell'Inspector della guardia) vanno ritoccate.
+1. Leggere la [Roadmap](ROADMAP.md): principio guida, guardrail G1–G10, milestone. Ottenere dal committente le decisioni D-16, D-17, D-18, D-21 (iterazione 3) e, quando si arriva alla grafica, D-19 e D-20.
+2. Iterazione 3 «Fondamenta modulari» secondo [PLAN.md](PLAN.md), **nell'ordine**: T-3.1 partite di riferimento → T-3.2 test d'architettura e cartelle → T-3.3…T-3.5 rifacimenti puri (partite identiche seme per seme) → T-3.6 allerta CR-025 e ronda estesa (cambio di gameplay: banco a 50 semi e playtest) → T-3.7 due guardie e variante solo-dati → T-3.8 kit di livello e FIX-007. Lanciare sempre il banco completo: `--scenario=playability_reference --runs=50`.
+3. Il prossimo playtest del committente decide se le soglie di percezione (in `Rules/PerceptionRules` e nell'Inspector della guardia) vanno ritoccate.
 
 ## Regole di lavoro concordate
 

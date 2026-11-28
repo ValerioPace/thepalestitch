@@ -66,6 +66,15 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-025 | Allerta che cresce con il tempo | CR | P1 | M | Aperta |
 | CR-026 | Ronda adattiva e ricerca nei vicoli | CR | P1 | M | In corso (perlustrazione in verifica) |
 | CR-027 | Test di giocabilità automatici | CR | P1 | M | In verifica |
+| CR-028 | Partite di riferimento seme per seme | CR | P1 | S | Aperta |
+| CR-029 | Test d'architettura sulle dipendenze | CR | P1 | S | Decisione richiesta |
+| CR-030 | Attore a componenti e cervello a stati | CR | P1 | L | Decisione richiesta |
+| CR-031 | Archetipi e profili dei sensi come risorse | CR | P1 | M | Decisione richiesta |
+| CR-032 | Separare il condiviso dalle scene | CR | P1 | M | Decisione richiesta |
+| CR-033 | Punti percepibili agganciati allo scheletro | CR | P2 | M | Decisione richiesta |
+| CR-034 | Dinamiche di gruppo: allarme e inquietudine condivisi | CR | P2 | M | Aperta |
+| CR-035 | Budget di prestazioni e scenario di carico | CR | P2 | S | Aperta |
+| CR-036 | Il bestiario: nuovi archetipi sugli stessi componenti | CR | P2 | XL | Aperta |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | Aperta |
@@ -561,6 +570,92 @@ Le opzioni 2 e 3 sono complementari (la 3 serve comunque per gli interni del mer
 Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. Fa parte della verifica di ogni modifica all'IA. Si appoggia a CR-011 e riprende gli scenari già usati nelle analisi del 21 novembre 2026.
 
 **Esito** (28 novembre 2026, *In verifica*). Banco attivo (`scripts/dev/PlayabilityBench.cs`, Guida §29.3). I tre percorsi negligenti falliscono 10 su 10. Il percorso di riferimento è la sequenza trovata dal committente nel playtest (cassa, cambio di lato, corsa finale): riesce nel **94 %** dei 50 tentativi, D-09 rispettata, nessun ritocco a guardia o livello (D-15). La prima strategia scritta da Claude (barili) si fermava al 58 %.
+
+### CR-028 · Partite di riferimento seme per seme
+
+| Tipo | Priorità | Stima | Origine |
+|---|---|---|---|
+| CR | P1 | S | Roadmap, guardrail G2 |
+
+**Proposta.** Il banco di giocabilità salva per ogni percorso e seme l'esito e la storia del tentativo (`dev/golden/*.json`, versionati). Il `verify` confronta: in un rifacimento puro devono essere identici (D-21); un cambiamento voluto si accetta rigenerando i file, con il commit che lo dichiara.
+
+**Criteri di accettazione.** Cambiare di proposito una soglia della percezione fa fallire il confronto e indica quali semi sono cambiati.
+
+### CR-029 · Test d'architettura sulle dipendenze
+
+| Tipo | Priorità | Stima | Origine |
+|---|---|---|---|
+| CR | P1 | S | Roadmap, guardrail G5 |
+
+**Proposta.** Test unitari che scandiscono sorgenti e scene: `Rules` non usa Godot; nulla sotto `shared/` usa namespace o percorsi `res://` di `levels/`; i componenti non conoscono `PlayerController` (dopo CR-010). Regole elencate in un solo file, leggibili.
+
+### CR-030 · Attore a componenti e cervello a stati
+
+| Tipo | Priorità | Stima | Origine |
+|---|---|---|---|
+| CR | P1 | L | Committente, 28 novembre 2026 |
+
+**Richiesta.** Separare le logiche comportamentali condivise dalle scene e dai personaggi del prologo; varianti di guardie che ereditano i tratti di ricognizione e aggiungono altre azioni (template, composizione, polimorfismo); istanziare facilmente attori simili o identici.
+
+**Proposta.** Architettura §13.3–13.4: `Actor` con componenti (percezione, consapevolezza, sguardo, movimento, lanterna, segno) e `Brain` con metodo modello e stati come classi (D-16). `Watchman` diventa `WatchBrain` più una composizione. Rifacimento puro: partite di riferimento identiche (CR-028).
+
+### CR-031 · Archetipi e profili dei sensi come risorse
+
+| Tipo | Priorità | Stima | Origine |
+|---|---|---|---|
+| CR | P1 | M | Roadmap, guardrail G4 |
+
+**Proposta.** `SenseProfile`, `AwarenessProfile`, `GazeProfile`, `ArchetypeDef` come risorse dell'editor (D-17). L'istanza in scena dice solo quale archetipo è e dove agisce. Una variante è una copia della risorsa.
+
+### CR-032 · Separare il condiviso dalle scene
+
+| Tipo | Priorità | Stima | Origine |
+|---|---|---|---|
+| CR | P1 | M | Committente, 28 novembre 2026 |
+
+**Proposta.** Struttura `shared/` e `levels/` dell'Architettura §13.9, verificata da CR-029 (D-18). Lo spostamento conserva i `.uid` e non cambia nessuna partita.
+
+### CR-033 · Punti percepibili agganciati allo scheletro
+
+| Tipo | Priorità | Stima | Origine |
+|---|---|---|---|
+| CR | P2 | M | Committente: «il raycast che batte su una spalla dovrebbe prevedere una spalla e un braccio» |
+
+**Proposta.** Con i modelli veri (CR-019) i punti di `IPerceivable` si legano alle ossa dello scheletro (`BoneAttachment3D`): spalla e braccio, gomito, mano, anca, ginocchio, piede, testa, petto. Più punti dove serve, ognuno con classe *busto/arto*. Il resto della percezione non cambia (guardrail G7). Prima dei modelli, un graybox articolato (corpo con arti separati) fa già da contratto.
+
+**Criteri di accettazione.** La spalla illuminata vista dalla guardia è la stessa che il giocatore vede illuminata a schermo; banco rimisurato entro D-09.
+
+### CR-034 · Dinamiche di gruppo: allarme e inquietudine condivisi
+
+| Tipo | Priorità | Stima |
+|---|---|---|
+| CR | P2 | M |
+
+**Proposta.** Architettura §13.7: `AlertNetwork` per fazione; grida sul `NoiseBus`; una guardia che vede un'altra indagare alza la propria allerta; nascondigli non controllati due volte. Tutto passa dai sensi: nessuna telepatia. Prima parte nell'iterazione 3 (due guardie in una scena di prova); resto con il bestiario. Assorbe la parte "comunicazione tra guardie" di CR-015.
+
+### CR-035 · Budget di prestazioni e scenario di carico
+
+| Tipo | Priorità | Stima |
+|---|---|---|
+| CR | P2 | S |
+
+**Proposta.** Scenario con 12 attori attivi e il giocatore in movimento; misura del tempo per passo fisico di percezione, sensore di luce e navigazione; budget scritti nella Guida e controllati dal `verify` con margine. Base per CR-017 e per le scene di gruppo.
+
+### CR-036 · Il bestiario: nuovi archetipi sugli stessi componenti
+
+| Tipo | Priorità | Stima |
+|---|---|---|
+| CR | P2 | XL |
+
+**Proposta.** Milestone M4. Archetipi previsti, ciascuno con i suoi scenari negligenti e di riferimento (guardrail G3):
+
+| Archetipo | Riusa | Aggiunge |
+|---|---|---|
+| Sentinella | Tutto della guardia | Non lascia il posto (`SentryBrain`, solo dati e `Decide`); prova già nell'iterazione 3 |
+| Mercenario | Sensi e consapevolezza della guardia | Combattimento, inseguimento, nessuna lanterna, più tenace nella ricerca |
+| Berserk | Sensi ridotti | Carica (`ChargeState`), poca furtività propria, molto rumoroso |
+| Zombie | Locomozione, udito potenziato | Niente vista a distanza, presenza molto ampia, sciame (`SwarmState`) |
+| Negromante | Tutti i sensi, potenziati | Evocazione (`SummonState`), comando sugli altri attori, comportamento a obiettivi (rivalutare D-16) |
 
 ### CR-016 · Mesh di navigazione calcolata nell'editor
 

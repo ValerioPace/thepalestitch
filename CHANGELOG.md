@@ -61,6 +61,7 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Codice inutilizzato: `GameState.HasProfile`, `SceneRouter.Boot` (FIX-011).
 
 ### Documentazione
+- Roadmap (`docs/ROADMAP.md`): principio guida, guardrail G1–G10, sei tracce parallele, milestone M0–M5, obiettivi a breve termine. Architettura §13: architettura obiettivo a componenti, cervello a stati, archetipi come risorse, separazione `shared/` e `levels/`. Piano: iterazione 3 «Fondamenta modulari» e decisioni D-16…D-21. Backlog: CR-028…CR-036.
 - Technical Guide: interpolazione fisica (§5.5), andature e furtivo a interruttore, canali dei suggerimenti, nuovo capitolo §29 sulla verifica automatica. Architettura 1.1: namespace `Rules` e `Dev`, layer corretti, ADR-010…014.
 
 - `project.godot` riformattato dall'editor di Godot all'apertura del progetto: stessa configurazione, formattazione diversa delle azioni di input; la riga `locale/fallback="en"` è stata rimossa perché uguale al valore predefinito.
