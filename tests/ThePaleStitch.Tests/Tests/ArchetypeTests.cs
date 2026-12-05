@@ -70,7 +70,7 @@ public class ArchetypeTests
     [InlineData("SearchSweep", 2.0)]
     [InlineData("SearchForgetRate", 0.3)]
     [InlineData("TurnSmoothing", 6.0)]
-    [InlineData("RetargetDistance", 0.0)]
+    [InlineData("RetargetDistance", 0.5)]
     [InlineData("LanternRaise", 0.35)]
     [InlineData("LanternSmoothing", 14.0)]
     public void Watchman_conduct_is_the_documented_one(string key, double expected) =>
