@@ -27,6 +27,19 @@
 
 `ArchetypeTests` aggiornato a 0,5. Il banco e le partite di riferimento non sono stati lanciati: l'effetto isolato di FIX-013 lo misura `qualita`. Atteso (ordine): pochi semi cambiano storia, nessuna differenza statistica.
 
+## Effetto isolato (misurato da qualita)
+
+Misura di `qualita` sul banco a 50 semi (ordine §4.2, criterio A12), verify verde: 127 test, 89 controlli, 0 ERROR/WARNING.
+
+| Scenario | Esito |
+|---|---|
+| Riferimento | 46/50 (92 %), 55,4 s; identico seme per seme al passo 1 (tutti i 50) |
+| Negligenti fermo in strada | 0/50, identico seme per seme |
+| Negligenti dritto alla porta | 0/50, identico seme per seme |
+| Sotto la torcia | 0/50; 6 semi su 50 (56433, 214813, 238570, 270246, 309841, 325679) cambiano solo la posizione della guardia alla cattura di circa 0,1 m (Z 0,8 → 0,9 ecc.); esito, tempo e causa invariati |
+
+Nessuna differenza statistica, come atteso.
+
 ## Righe proposte per il Changelog
 
 ### Aggiunto
