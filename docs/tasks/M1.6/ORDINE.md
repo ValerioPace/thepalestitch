@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Stato | **Bozza**, revisione 2 del 5 dicembre 2026 — da approvare dal committente (in particolare i punti del §10) |
+| Stato | **Approvato** il 5 dicembre 2026 dal committente (revisione 2, con gli 8 punti del §10) |
 | Milestone | M1 · Fondamenta modulari — [Piano §3, M1.6](../../PLAN.md) |
 | Voci del backlog | CR-025, CR-026 (resto: ronda estesa per livello di allerta), FIX-013 (seconda parte: soglia di 0,5 m); NTH-003 per la sola parte dei dati, senza menu — [Backlog](../../BACKLOG.md) |
 | Decisioni applicate | D-05, D-06, D-07, D-07b, D-08, D-09, D-10, D-21; **D-22**, nuova, del committente (5 dicembre 2026; §1). I numeri sono **proposte del PM** che diventano vincolanti con l'approvazione di quest'ordine |
@@ -282,9 +282,9 @@ Oltre ai casi di [CLAUDE.md §3](../../../CLAUDE.md#3-come-si-esegue-un-ordine):
     3. farsi intravedere e poi nascondersi nel vicolo: dopo un'indagine seria la guardia allunga il giro, e prima o poi la lanterna arriva in fondo;
     4. le stesse prove a *principiante* e a *difficile* (F3), e a *normale* con avanzamento 1: la differenza si deve sentire soprattutto nei tempi di reazione.
 
-## 10. Da confermare all'approvazione
+## 10. Scelte approvate
 
-Sono scelte del committente: il PM le propone, il Team Leader le applica così come sono.
+Approvate dal committente il 5 dicembre 2026 con l'ordine: il Team Leader le applica così come sono.
 
 1. **Tre gradi di difficoltà**: *principiante*, *normale* e *difficile*. Finché non c'è il menu (NTH-003) il gioco gira a *normale*; i nomi visibili al giocatore si decidono con il menu.
 2. **I valori base sono quelli di *normale* a fine gioco.** Il prologo è avanzamento 0 e l'interpolazione fino a 1 è lineare. L'avanzamento lo fisserà la campagna, per capitoli, da M2; per ora vale 0 e si cambia solo con F3.
@@ -302,4 +302,4 @@ Sono scelte del committente: il PM le propone, il Team Leader le applica così c
 | Data | Che cosa cambia | Approvata |
 |---|---|---|
 | 5 dicembre 2026 | Prima stesura (bozza del PM) | — |
-| 5 dicembre 2026 | Revisione 2, su indicazione del committente (D-22): profilo di difficoltà parametrico su grado e avanzamento; prologo più morbido; taratura soprattutto sui tempi di reazione, poi sulla ricognizione via via più pericolosa, poi sull'inquietudine. Passi da 7 a 8, stima da 3 a 4 giornate | — |
+| 5 dicembre 2026 | Revisione 2, su indicazione del committente (D-22): profilo di difficoltà parametrico su grado e avanzamento; prologo più morbido; taratura soprattutto sui tempi di reazione, poi sulla ricognizione via via più pericolosa, poi sull'inquietudine. Passi da 7 a 8, stima da 3 a 4 giornate | Sì, 5 dicembre 2026 |
