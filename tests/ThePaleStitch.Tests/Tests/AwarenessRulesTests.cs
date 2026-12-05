@@ -35,8 +35,26 @@ public class AwarenessRulesTests
         Assert.Equal(expected, AwarenessRules.Level(unrest));
 
     [Fact]
-    public void The_unrest_never_exceeds_three() =>
-        Assert.Equal(3f, AwarenessRules.Unrest(2.5f, 2.5f));
+    public void The_unrest_stops_just_below_four_and_the_level_at_hunting()
+    {
+        Assert.Equal(System.MathF.BitDecrement(4f), AwarenessRules.MaxUnrest);
+        Assert.Equal(AwarenessRules.MaxUnrest, AwarenessRules.Unrest(2.5f, 2.5f));
+        Assert.True(AwarenessRules.Unrest(3f, 3f) < 4f);
+        Assert.Equal(AlertLevel.Hunting, AwarenessRules.Level(AwarenessRules.Unrest(3f, 3f)));
+        Assert.Equal(AlertLevel.Hunting, AwarenessRules.Level(4f));
+    }
+
+    [Theory]
+    [InlineData(AlertLevel.Calm)]
+    [InlineData(AlertLevel.Restless)]
+    [InlineData(AlertLevel.Suspicious)]
+    [InlineData(AlertLevel.Hunting)]
+    public void The_top_of_a_level_is_the_float_just_below_the_next(AlertLevel level)
+    {
+        float top = AwarenessRules.TopOf(level);
+        Assert.Equal(level, AwarenessRules.Level(top));
+        Assert.Equal(System.MathF.BitDecrement((float)level + 1f), top);
+    }
 
     [Fact]
     public void Time_does_not_count_during_the_grace()
@@ -88,12 +106,12 @@ public class AwarenessRulesTests
     }
 
     [Fact]
-    public void Events_add_up_but_never_beyond_three()
+    public void Events_add_up_but_never_beyond_the_top_of_the_hunt()
     {
         float e = AwarenessRules.AddEvent(0f, 0.35f);
         e = AwarenessRules.AddEvent(e, 0.10f);
         Assert.Equal(0.45f, e, 5);
-        Assert.Equal(3f, AwarenessRules.AddEvent(2.9f, 0.35f));
+        Assert.Equal(AwarenessRules.MaxUnrest, AwarenessRules.AddEvent(3.9f, 0.35f));
         Assert.Equal(0.45f, AwarenessRules.AddEvent(e, -1f), 5);
     }
 
@@ -141,10 +159,55 @@ public class AwarenessRulesTests
     [Fact]
     public void A_scare_never_lowers_the_events_nor_does_a_mild_investigation_raise_them()
     {
-        Assert.Equal(2.6f, AwarenessRules.AfterInvestigation(2.6f, 0f, 0.6f, 0.5f, 0.8f));
+        Assert.Equal(2.6f, AwarenessRules.AfterInvestigation(2.6f, 0.5f, 0.6f, 0.5f, 0.8f));
         Assert.Equal(0.28f, AwarenessRules.AfterInvestigation(0.28f, 0.5f, 0.45f, 0.5f, 0.8f));
-        // Only what is missing to reach suspicious: time 1.5 + events 0.5.
-        Assert.Equal(0.5f, AwarenessRules.AfterInvestigation(0f, 1.5f, 0.6f, 0.5f, 0.8f), 5);
+        // Only what is missing to reach the top of suspicious: time 1.5 + events just below 1.5.
+        float e = AwarenessRules.AfterInvestigation(0f, 1.5f, 0.6f, 0.5f, 0.8f);
+        Assert.Equal(1.5f, e, 5);
+        Assert.True(1.5f + e > 2.9999f);
+        Assert.True(1.5f + e < 3f);
+    }
+
+    /// <summary>A search-worthy scare never reaches the hunt, whatever the time part below the hunt.</summary>
+    [Fact]
+    public void A_search_worthy_scare_never_reaches_the_hunt()
+    {
+        for (float time = 0f; time < 3f; time += 0.01f)
+        {
+            // No events before: the unrest is the time part alone, below the hunt.
+            float e = AwarenessRules.AfterInvestigation(0f, time, 0.79f, 0.5f, 0.8f);
+            Assert.True(AwarenessRules.Level(AwarenessRules.Unrest(time, e)) <= AlertLevel.Suspicious, $"time {time}");
+        }
+    }
+
+    /// <summary>
+    /// Decision of 5 December 2026: the scare holds its level for 1/EventFade,
+    /// then the level goes down one step every 1/EventFade. In the prologue at
+    /// normal the effective fade is 1/120 × 1.5 = 1/80: 80 s per step (± 0.5 s).
+    /// </summary>
+    [Theory]
+    [InlineData(0.6f, AlertLevel.Suspicious)]
+    [InlineData(0.85f, AlertLevel.Hunting)]
+    public void After_a_scare_each_level_lasts_one_over_EventFade(float peak, AlertLevel scare)
+    {
+        const float dt = 1f / 144f;
+        float fade = Fade * 1.5f;
+        float e = AwarenessRules.AfterInvestigation(0.28f, 0f, peak, 0.5f, 0.8f);
+        Assert.Equal(scare, AwarenessRules.Level(AwarenessRules.Unrest(0f, e)));
+
+        AlertLevel expected = scare;
+        int step = 0;
+        for (int k = 0; k <= (int)scare; k++)
+        {
+            // Just before the end of the k-th period of 80 s: still the same level.
+            for (; step < (int)((k + 1) * 80f / dt - 0.5f / dt); step++) e = AwarenessRules.FadeEvents(e, fade, dt);
+            Assert.Equal(expected, AwarenessRules.Level(AwarenessRules.Unrest(0f, e)));
+            // Just after: one step lower.
+            for (; step < (int)((k + 1) * 80f / dt + 0.5f / dt); step++) e = AwarenessRules.FadeEvents(e, fade, dt);
+            expected = expected == AlertLevel.Calm ? AlertLevel.Calm : expected - 1;
+            Assert.Equal(expected, AwarenessRules.Level(AwarenessRules.Unrest(0f, e)));
+        }
+        Assert.Equal(AlertLevel.Calm, expected);
     }
 
     [Theory]

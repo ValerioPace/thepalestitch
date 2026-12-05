@@ -20,8 +20,15 @@ public enum AlertLevel
 /// </summary>
 public static class AwarenessRules
 {
-    /// <summary>Highest unrest: the top of <see cref="AlertLevel.Hunting"/> (D-07, four levels). Structural, not a tuning value.</summary>
-    public const float MaxUnrest = 3f;
+    /// <summary>
+    /// Highest unrest: the float just below <see cref="AlertLevel.Hunting"/> + 1,
+    /// so that a scare can hold the hunt for a whole step of fading while the
+    /// level never goes past hunting (D-07, four levels). Structural, not a tuning value.
+    /// </summary>
+    public static readonly float MaxUnrest = TopOf(AlertLevel.Hunting);
+
+    /// <summary>The highest unrest still inside <paramref name="level"/>: the float just below <c>level + 1</c>.</summary>
+    public static float TopOf(AlertLevel level) => MathF.BitDecrement((float)level + 1f);
 
     /// <summary>
     /// The time part: <c>min(cap, max(0, t − grace) × rate)</c>. It never goes
@@ -31,11 +38,11 @@ public static class AwarenessRules
     public static float TimeUnrest(float elapsed, float grace, float rate, float cap) =>
         MathF.Max(0f, MathF.Min(cap, MathF.Max(0f, elapsed - grace) * rate));
 
-    /// <summary>The unrest: <c>min(3, time + events)</c>.</summary>
+    /// <summary>The unrest: <c>min(<see cref="MaxUnrest"/>, time + events)</c>, just below 4.</summary>
     public static float Unrest(float timeUnrest, float eventUnrest) =>
         MathF.Min(MaxUnrest, timeUnrest + eventUnrest);
 
-    /// <summary>The level of an unrest: its whole part, 0..3 (D-07).</summary>
+    /// <summary>The level of an unrest: <c>min(3, floor(unrest))</c>, from calm to hunting (D-07).</summary>
     public static AlertLevel Level(float unrest)
     {
         if (float.IsNaN(unrest)) return AlertLevel.Calm;
@@ -51,32 +58,39 @@ public static class AwarenessRules
         MathF.Min(MaxUnrest, eventUnrest + MathF.Max(0f, amount));
 
     /// <summary>
-    /// The smallest event part that brings the unrest at least to
-    /// <paramref name="total"/> (or keeps the current one if already higher):
-    /// a serious scare leads to a level whatever the time part is. The result
-    /// is nudged up by the last float bits so that <c>time + events ≥ total</c>
-    /// holds exactly in single precision.
+    /// The event part that brings the unrest up to the top of
+    /// <paramref name="level"/> (<see cref="TopOf"/>), or the current one if the
+    /// unrest is already there or higher: a serious scare leads to a level
+    /// whatever the time part is. In single precision <c>time + events</c> can
+    /// round past the top into the next level, so the result is nudged by the
+    /// last float bits until the sum lies inside <paramref name="level"/>, as
+    /// close to its top as the floats allow.
     /// </summary>
-    public static float AtLeast(float eventUnrest, float timeUnrest, float total)
+    public static float ToTopOf(float eventUnrest, float timeUnrest, AlertLevel level)
     {
-        float target = MathF.Min(MaxUnrest, total);
-        if (timeUnrest + eventUnrest >= target) return eventUnrest;
-        float events = target - timeUnrest;
-        while (timeUnrest + events < target) events = MathF.BitIncrement(events);
-        return MathF.Min(MaxUnrest, events);
+        float top = TopOf(level);
+        float bottom = (float)level;
+        if (timeUnrest + eventUnrest >= top) return eventUnrest;
+        float events = MathF.Min(MaxUnrest, top - timeUnrest);
+        while (timeUnrest + events > top) events = MathF.BitDecrement(events);
+        while (timeUnrest + events < bottom) events = MathF.BitIncrement(events);
+        return MathF.Max(eventUnrest, events);
     }
 
     /// <summary>
     /// The event part at the end of an investigation: a peak at or above
-    /// <paramref name="huntAt"/> brings the unrest at least to 3 (hunting), one
-    /// at or above <paramref name="searchAt"/> at least to 2 (suspicious);
-    /// otherwise nothing changes. The time cap does not apply here: a serious
-    /// scare counts at every difficulty.
+    /// <paramref name="huntAt"/> brings the unrest at least to the top of
+    /// hunting, one at or above <paramref name="searchAt"/> at least to the top
+    /// of suspicious (<see cref="TopOf"/>, just below N + 1); otherwise nothing
+    /// changes. So the scare holds its level for a whole <c>1/EventFade</c>,
+    /// then the level goes down one step every <c>1/EventFade</c> (decision of
+    /// 5 December 2026). The time cap does not apply here: a serious scare
+    /// counts at every difficulty.
     /// </summary>
     public static float AfterInvestigation(float eventUnrest, float timeUnrest, float peak, float searchAt, float huntAt)
     {
-        if (peak >= huntAt) return AtLeast(eventUnrest, timeUnrest, (float)AlertLevel.Hunting);
-        if (peak >= searchAt) return AtLeast(eventUnrest, timeUnrest, (float)AlertLevel.Suspicious);
+        if (peak >= huntAt) return ToTopOf(eventUnrest, timeUnrest, AlertLevel.Hunting);
+        if (peak >= searchAt) return ToTopOf(eventUnrest, timeUnrest, AlertLevel.Suspicious);
         return eventUnrest;
     }
 

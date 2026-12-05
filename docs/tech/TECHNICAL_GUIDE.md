@@ -1300,13 +1300,13 @@ Un rumore porta il sospetto almeno a 0,4 (indagine), fino a 0,7 se è molto vici
 
 Il tempo è un avversario, ma graduale. Ogni guardia ha un **livello di allerta** a quattro gradini (D-07): *calmo*, *inquieto*, *sospettoso*, *in caccia*. Il giocatore lo legge dal comportamento (soste, passo, sguardi, e da M1.6 passo 5 la ronda) e dal segno sopra la testa, **mai dall'HUD** (D-07b): l'HUD non conosce né il livello né la difficoltà, e lo controlla `ArchitectureTests`.
 
-**Il modello.** Dietro i gradini c'è un numero nascosto, l'**inquietudine** (`Unrest`, da 0 a 3), fatto di due parti:
+**Il modello.** Dietro i gradini c'è un numero nascosto, l'**inquietudine** (`Unrest`, da 0 a poco meno di 4), fatto di due parti:
 
 ```
 parte del tempo   = min(TettoTempo, max(0, t − Grazia) × RitmoDelTempo)      non scende mai
-parte degli eventi: sale a ogni evento (al massimo 3), scende di RitornoAllaCalma al secondo nella ronda tranquilla
-Unrest  = min(3, tempo + eventi)
-livello = floor(Unrest)            0 calmo, 1 inquieto, 2 sospettoso, 3 in caccia
+parte degli eventi: sale a ogni evento (al massimo appena sotto 4), scende di RitornoAllaCalma al secondo nella ronda tranquilla
+Unrest  = min(appena sotto 4, tempo + eventi)        «appena sotto 4» = il float che precede 4 (MathF.BitDecrement)
+livello = min(3, floor(Unrest))    0 calmo, 1 inquieto, 2 sospettoso, 3 in caccia
 ```
 
 `t` sono i secondi di gioco dall'ingresso della guardia nel livello, sommati con il `dt` del passo del cervello (`AwarenessComponent.PassTime`, primo passo di `Brain.Tick`). Il comportamento dipende **solo dal livello**, non dal numero.
@@ -1317,11 +1317,13 @@ livello = floor(Unrest)            0 calmo, 1 inquieto, 2 sospettoso, 3 in cacci
 |---|---|---|
 | Inizia un'indagine dalla ronda | `WatchBrain.Investigate`, solo se lo stato era la ronda | `+ InvestigateUnrest` (0,35) |
 | Scatto di testa per qualcosa di percepito (vista, periferia, presenza, contatto, rumore) | `Brain.LookAt`, quando `GazeComponent.React` **comincia** uno sguardo (o ne prende uno spontaneo); i ritocchi dello sguardo in corso non contano | `+ GlimpseUnrest` (0,10) |
-| Fine di un'indagine con picco ≥ `SearchAt` (0,5) | `InvestigateState`, prima di scegliere tra perlustrazione e ronda | il totale sale almeno a 2 (*sospettoso*) |
-| Fine di un'indagine con picco ≥ `HuntAt` (0,8) | idem | il totale sale almeno a 3 (*in caccia*) |
+| Fine di un'indagine con picco ≥ `SearchAt` (0,5) | `InvestigateState`, prima di scegliere tra perlustrazione e ronda | il totale sale almeno appena sotto 3: *sospettoso* per un intero `1/EventFade` |
+| Fine di un'indagine con picco ≥ `HuntAt` (0,8) | idem | il totale sale almeno appena sotto 4: *in caccia* per un intero `1/EventFade` |
 | Ronda senza percepire nulla, con sospetto sotto `UneasyAt` (0,25) | `WatchBrain.Idle` | `− EventFade × dt` (1/120 al s), mai sotto 0 |
 
-Il **tetto** vale solo per la parte del tempo: uno spavento serio porta a *sospettoso* o *in caccia* a ogni difficoltà. «Almeno a 2» vuol dire che la parte degli eventi sale quanto basta perché tempo + eventi arrivi a 2; se il totale era già più alto non cambia. Da lì la parte degli eventi riprende a scendere appena la guardia torna alla ronda tranquilla: il livello scende di un gradino non appena il totale passa sotto l'intero, e di un altro ogni `1/EventFade` secondi.
+Il **tetto** vale solo per la parte del tempo: uno spavento serio porta a *sospettoso* o *in caccia* a ogni difficoltà. **Lo spavento tiene il gradino** (decisione del committente del 5 dicembre 2026, deviazione dall'ordine M1.6 §4.4, che diceva «almeno a 2» e «almeno a 3» con l'inquietudine da 0 a 3). La parte degli eventi sale quanto basta perché tempo + eventi arrivi **in cima** al gradino N (2 per `SearchAt`, 3 per `HuntAt`), cioè al float che precede N + 1 (`AwarenessRules.TopOf`, `ToTopOf`); se il totale era già più alto non cambia. Così, quando la guardia torna alla ronda tranquilla e la parte degli eventi comincia a scendere, il gradino dello spavento dura un intero `1/EventFade`, poi il livello scende di un gradino ogni `1/EventFade`. Il livello non supera mai *in caccia*: l'inquietudine interna si ferma appena sotto 4. Con «almeno a 2» la guardia sarebbe tornata *inquieta* al primo passo di calma, e la ronda estesa da *sospettoso* dopo uno spavento non si sarebbe quasi vista.
+
+Esempio, nel prologo a *normale* (`EventFade` effettivo 1/80 al s), con la parte del tempo a 0: un'indagine con picco 0,6 lascia la guardia *sospettosa*; tornata alla ronda tranquilla resta *sospettosa* per 80 s, poi *inquieta* per altri 80 s, poi *calma*. Con picco 0,85: *in caccia* 80 s, *sospettosa* 80 s, *inquieta* 80 s, poi *calma*. Se nel frattempo la parte del tempo è salita, la discesa si ferma al gradino del tempo.
 
 **Valori base e difficoltà.** I valori di `watch_awareness.tres` sono quelli di *normale* a fine gioco; il profilo di difficoltà (§22.8) li moltiplica.
 
