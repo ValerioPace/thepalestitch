@@ -19,6 +19,7 @@ SearchRadius = 12.0
 SearchPointsMax = 3
 SearchSweep = 2.0
 SearchForgetRate = 0.3
+ExtraStopRadius = 6.0
 TurnSmoothing = 6.0
 RetargetDistance = 0.5
 LanternRaise = 0.35

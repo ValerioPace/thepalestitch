@@ -26,7 +26,8 @@ public partial class Watchman : Actor, IWatchPost
 
     public Vector3 PostPosition { get; private set; }
 
-    private WatchBrain Watch => (WatchBrain)Brain;
+    /// <summary>His mind, for the scenarios and the overlay: reconnaissance numbers and counters (CR-026).</summary>
+    public WatchBrain Watch => (WatchBrain)Brain;
 
     // ------------------------------------------------ view of his state
 
@@ -42,6 +43,8 @@ public partial class Watchman : Actor, IWatchPost
     public IReadOnlyList<Vector3> SearchPoints => Watch.HidingPlaces;
     public int Glances => Gaze.Glances;
     public float SearchAt => Watch.SearchAt;
+    /// <summary>The alert level (D-07), forced or not.</summary>
+    public AlertLevel AlertLevel => Awareness.Level;
 
     // ------------------------------------------------------- lifecycle
 

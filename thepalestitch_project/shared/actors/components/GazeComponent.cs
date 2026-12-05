@@ -26,6 +26,9 @@ public partial class GazeComponent : Node, IActorComponent
     /// <summary>The warning of this attempt: base <see cref="GazeProfile.ReactionTime"/> × <c>ReactionTimeScale</c> (D-06, D-22).</summary>
     public float ReactionTime => Profile.ReactionTime * _actor.Pace.ReactionTimeScale;
 
+    /// <summary>Share of spontaneous glances aimed at a hiding place in this attempt: base <see cref="GazeProfile.HidingGlanceShare"/> × <c>HidingGlanceScale</c> (CR-026, D-22).</summary>
+    public float HidingGlanceShare => Profile.HidingGlanceShare * _actor.Pace.HidingGlanceScale;
+
     public LookPhase Look { get; private set; } = LookPhase.None;
     public Vector3 LookPoint { get; private set; }
     public bool Busy => Look != LookPhase.None;
@@ -113,8 +116,9 @@ public partial class GazeComponent : Node, IActorComponent
     }
 
     /// <summary>
-    /// A spontaneous glance when the timer runs out: half the time at a hiding
-    /// place within <paramref name="radius"/> he is not looking at, otherwise
+    /// A spontaneous glance when the timer runs out: with probability
+    /// <see cref="HidingGlanceShare"/> at a hiding place within
+    /// <paramref name="radius"/> he is not looking at, otherwise
     /// over a shoulder or behind (CR-024, D-06). The mean wait is halved
     /// <paramref name="halvings"/> times (<see cref="AwarenessRules.GlanceExponent"/>).
     /// </summary>
@@ -142,7 +146,7 @@ public partial class GazeComponent : Node, IActorComponent
             if (to.Length() <= radius && Mathf.RadToDeg(forward.AngleTo(to.Normalized())) > 50f)
                 _candidates.Add(point);
         }
-        if (_candidates.Count > 0 && rng.NextDouble() < 0.5)
+        if (_candidates.Count > 0 && rng.NextDouble() < HidingGlanceShare)
             return _candidates[rng.Next(_candidates.Count)] + Vector3.Up;
 
         float angle = Turns[rng.Next(Turns.Length)] + (float)(rng.NextDouble() * 40.0 - 20.0);

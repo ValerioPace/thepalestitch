@@ -10,3 +10,4 @@ LookHold = 1.5
 HearingHoldScale = 0.5
 GlanceMean = 10.0
 GlanceHold = 1.2
+HidingGlanceShare = 0.5

@@ -869,7 +869,9 @@ public abstract partial class Brain : Node
 }
 ```
 
-- **Gli stati sono classi** (`PatrolState`, `InvestigateState`, `SearchState`, `AlarmState`…) riusabili tra archetipi e testabili da soli.
+- **Gli stati sono classi** (`PatrolState`, `InvestigateState`, `SearchState`, `HuntState`, `AlarmState`…) riusabili tra archetipi e testabili da soli. Quelli che spazzano un nascondiglio con la lanterna (perlustrazione, tappe della ronda estesa, caccia) condividono `WatchState.SweepAt`.
+- **Il livello d'allerta sceglie il giro (M1.6, CR-026).** «Il giro» non è uno stato solo: da *calmo* a *sospettoso* è `PatrolState` (da *sospettoso* con le tappe extra ai nascondigli vicini a ogni punto), *in caccia* è `HuntState`. La scelta sta in `WatchBrain`, non negli stati: `Idle` (nel passo di ronda o di caccia) chiama `FollowLevel`, che passa all'altro stato **al primo passo** in cui il livello lo chiede; il ritorno dal giro dopo indagine o perlustrazione (`BackToPatrol`) sceglie allo stesso modo. Scendendo dalla caccia la ronda riprende dal punto più vicino. Così l'ordine di `Brain.Tick` non cambia e il livello forzato (`AwarenessComponent.ForceLevel`, solo sviluppo) pilota anche ronda estesa e caccia.
+- **Geometria della ricognizione** in `shared/rules/ReconRules.cs`, pura e con test: nascondigli entro un raggio in ordine di distanza, rotazione delle tappe, ciclo della caccia (il più vicino non ancora visitato), arrotondamento dei conteggi scalati. `WatchBrain` calcola al `Setup` i candidati di ogni punto di ronda (il raggio effettivo è fisso per il tentativo) e prealloca i buffer del ciclo: nessuna allocazione per passo.
 - **`WatchBrain`** è il cervello della ronda umana di oggi; **`SentryBrain`** ne eredita tutto e cambia solo `Decide` (non si allontana dal posto).
 - Un archetipo nuovo aggiunge stati suoi (`ChargeState` per il berserk, `SummonState` per il Negromante, `SwarmState` per lo zombie) e riusa gli altri.
 
