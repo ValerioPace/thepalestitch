@@ -75,6 +75,48 @@ public static partial class Scenarios
         GoldenRuns.Verify(c, key, attempts.ConvertAll(a => new GoldenRuns.Game(a.Seed, a.Succeeded, a.Seconds, a.Story)));
     }
 
+    /// <summary>Delays, in seconds, spent still in the den before the reference route (CR-025, D-22).</summary>
+    private static readonly int[] DawdlingDelays = { 0, 90, 180, 270 };
+
+    /// <summary>
+    /// How much does dawdling cost? The reference route, preceded by a delay spent still and
+    /// crouched in the den, with the bench seeds. Notes only for now: no check, no reference
+    /// games (the checks come with the alert levels).
+    /// </summary>
+    private static async Task PlayabilityDawdling(ScenarioContext c)
+    {
+        int runs = Runs();
+        foreach (int delay in DawdlingDelays)
+        {
+            var attempts = new List<Attempt>();
+            for (int i = 0; i < runs; i++)
+            {
+                attempts.Add(await ReferenceRoute(c, 1000 + i * 7919, delay));
+                ReleaseMovement();
+                Input.ActionRelease(InputActions.Interact);
+            }
+
+            int ok = attempts.FindAll(a => a.Succeeded).Count;
+            double mean = 0;
+            foreach (Attempt a in attempts) if (a.Succeeded) mean += a.Seconds;
+            mean = ok > 0 ? mean / ok : 0;
+            c.Note($"dawdling {delay} s: {ok}/{runs} riusciti ({ok / (float)runs:P0}), tempo medio di riuscita {mean:0.0} s (ritardo compreso)");
+            var causes = new SortedDictionary<string, int>();
+            foreach (Attempt a in attempts)
+            {
+                if (a.Succeeded) continue;
+                int at = a.Story.IndexOf('✗');
+                string cause = at >= 0 ? a.Story[(at + 1)..].Trim() : a.Story;
+                int cut = cause.IndexOf(" a (", StringComparison.Ordinal);
+                if (cut > 0) cause = cause[..cut];
+                causes[cause] = causes.GetValueOrDefault(cause) + 1;
+            }
+            foreach (var cause in causes) c.Note($"  {cause.Value} × {cause.Key}");
+            foreach (Attempt a in attempts)
+                c.Note($"  seme {a.Seed}: {(a.Succeeded ? "riuscito" : "fallito")} in {a.Seconds:0.0} s — {a.Story}");
+        }
+    }
+
     // ------------------------------------------------------------------ bot
 
     /// <summary>A minimal player: walks waypoints with the real input, watches the guard and the bell.</summary>
@@ -188,16 +230,30 @@ public static partial class Scenarios
     /// them). When he is far enough, walk, not creep, along the house fronts to
     /// the gate, accepting a little noise and light, and pick the lock fast.
     /// </summary>
-    private static async Task<Attempt> ReferenceRoute(ScenarioContext c, int seed)
+    private static Task<Attempt> ReferenceRoute(ScenarioContext c, int seed) => ReferenceRoute(c, seed, 0);
+
+    /// <summary>
+    /// The reference route, unchanged, preceded by <paramref name="delay"/> seconds spent
+    /// still and crouched in the den (CR-025, D-22). The time limit grows with the delay.
+    /// </summary>
+    private static async Task<Attempt> ReferenceRoute(ScenarioContext c, int seed, double delay)
     {
         Bot b = await Begin(c, seed);
-        const double limit = 180;
+        double limit = 180 + delay;
         await b.SetCreeping(true);
         Vector3 g() => b.Guard.GlobalPosition;
         bool glancing() => b.Guard.Look != LookPhase.None;
 
         b.Phase = "to the den";
         if (!await b.Walk(new[] { Den }, limit)) return b.Result(seed);
+
+        if (delay > 0)
+        {
+            b.Phase = "dawdling in the den";
+            double until = b.Time + delay;
+            if (!await b.WaitUntil(() => b.Time >= until, limit)) return b.Result(seed);
+            b.Log($"dopo {delay:0} s di attesa");
+        }
 
         b.Phase = "waiting in the den";
         if (!await b.WaitUntil(() => b.Guard.Current == StateKind.Patrol && b.Guard.Velocity.X > 0.5f && g().X > 2f, limit))
