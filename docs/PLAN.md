@@ -392,11 +392,11 @@ Consegne intermedie per il playtest: dopo M1.5 (verifica che nulla sia cambiato)
 
 | | |
 |---|---|
-| Voci | CR-025, CR-026 (resto) |
-| Dipende da | M1.3, M1.4 |
-| Stima | 3 giornate |
+| Voci | CR-025, CR-026 (resto), FIX-013 (seconda parte), NTH-003 (solo i dati) |
+| Dipende da | M1.3, M1.4, D-22 |
+| Stima | 4 giornate |
 
-**Passi.** `AwarenessComponent` con i quattro livelli di D-07 e le regole in `Rules/AwarenessRules` (test); l'allerta governa frequenza degli sguardi, coni, tappe aggiuntive della ronda, ingresso nei vicoli. **È un cambiamento di gameplay**: partite di riferimento rigenerate, banco rimisurato a 50 semi, playtest del committente.
+**Passi.** `AwarenessComponent` con i quattro livelli di D-07 e le regole in `Rules/AwarenessRules` (test); l'allerta governa frequenza degli sguardi, coni, tappe aggiuntive della ronda, ingresso nei vicoli. Profilo di difficoltà e avanzamento (D-22): tempi di reazione, ricognizione e inquietudine parametrici sul grado scelto e sull'avanzamento nel gioco. **È un cambiamento di gameplay**: partite di riferimento rigenerate, banco rimisurato a 50 semi per difficoltà, playtest del committente. Dettaglio nell'ordine `docs/tasks/M1.6/ORDINE.md`.
 
 #### M1.7 · Due guardie, allarme condiviso, una variante solo-dati
 
