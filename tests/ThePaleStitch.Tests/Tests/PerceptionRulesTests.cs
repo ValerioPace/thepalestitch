@@ -138,8 +138,8 @@ public class PerceptionRulesTests
         const int n = 20000;
         for (int i = 0; i < n; i++)
         {
-            calm += PerceptionRules.NextGlanceDelay(rng.NextDouble(), 10f, uneasy: false);
-            uneasy += PerceptionRules.NextGlanceDelay(rng.NextDouble(), 10f, uneasy: true);
+            calm += PerceptionRules.NextGlanceDelay(rng.NextDouble(), 10f, 0);
+            uneasy += PerceptionRules.NextGlanceDelay(rng.NextDouble(), 10f, 1);
         }
         Assert.InRange(calm / n, 8.0, 10.5);   // exponential mean 10 s, clamped to 2.5–25 s
         Assert.InRange(uneasy / n, 4.5, 6.0);
@@ -148,7 +148,52 @@ public class PerceptionRulesTests
     [Fact]
     public void Glances_are_never_closer_than_the_minimum_gap_nor_further_than_two_and_a_half_means()
     {
-        Assert.Equal(PerceptionRules.MinGlanceGap, PerceptionRules.NextGlanceDelay(0.0, 10f, uneasy: true), 4);
-        Assert.Equal(25f, PerceptionRules.NextGlanceDelay(0.9999, 10f, uneasy: false), 4);
+        Assert.Equal(PerceptionRules.MinGlanceGap, PerceptionRules.NextGlanceDelay(0.0, 10f, 1), 4);
+        Assert.Equal(25f, PerceptionRules.NextGlanceDelay(0.9999, 10f, 0), 4);
+    }
+
+    /// <summary>A9: from calm the delays are those of the former rule, bit for bit (calm mean, or half of it when uneasy).</summary>
+    [Fact]
+    public void Calm_glances_are_identical_to_the_rule_before_the_alert_levels()
+    {
+        var rng = new System.Random(77);
+        for (int i = 0; i < 5000; i++)
+        {
+            double u = rng.NextDouble();
+            Assert.Equal(FormerDelay(u, 10f, uneasy: false), PerceptionRules.NextGlanceDelay(u, 10f, AwarenessRules.GlanceExponent(AlertLevel.Calm, false)));
+            Assert.Equal(FormerDelay(u, 10f, uneasy: true), PerceptionRules.NextGlanceDelay(u, 10f, AwarenessRules.GlanceExponent(AlertLevel.Calm, true)));
+        }
+    }
+
+    /// <summary>A9, D-06: each level halves the mean once more; the 2.5 s minimum gap stays.</summary>
+    [Theory]
+    [InlineData(0, 10.0)]
+    [InlineData(1, 5.0)]
+    [InlineData(2, 2.5)]
+    [InlineData(3, 1.25)]
+    public void Every_alert_level_halves_the_glance_mean(int halvings, double mean)
+    {
+        // u = 1 − e^−1 gives exactly one mean, when it is not clamped.
+        double u = 1.0 - System.Math.Exp(-1.0);
+        float expected = (float)System.Math.Clamp(mean, PerceptionRules.MinGlanceGap, System.Math.Max(PerceptionRules.MinGlanceGap, mean * PerceptionRules.MaxGlanceGapOfMean));
+        Assert.Equal(expected, PerceptionRules.NextGlanceDelay(u, 10f, halvings), 3);
+        Assert.Equal(PerceptionRules.MinGlanceGap, PerceptionRules.NextGlanceDelay(0.0, 10f, halvings), 4);
+    }
+
+    [Fact]
+    public void Hunting_glances_come_between_the_minimum_gap_and_two_and_a_half_means()
+    {
+        var rng = new System.Random(5);
+        for (int i = 0; i < 2000; i++)
+            Assert.InRange(PerceptionRules.NextGlanceDelay(rng.NextDouble(), 10f, 3), PerceptionRules.MinGlanceGap, 3.125f);
+    }
+
+    /// <summary>The rule of D-06 before M1.6, kept here as the reference of A9.</summary>
+    private static float FormerDelay(double uniform, float calmMean, bool uneasy)
+    {
+        float mean = uneasy ? calmMean * 0.5f : calmMean;
+        double u = System.Math.Clamp(uniform, 0.0, 0.999999);
+        float delay = (float)(-mean * System.Math.Log(1.0 - u));
+        return System.Math.Clamp(delay, PerceptionRules.MinGlanceGap, System.MathF.Max(PerceptionRules.MinGlanceGap, mean * PerceptionRules.MaxGlanceGapOfMean));
     }
 }

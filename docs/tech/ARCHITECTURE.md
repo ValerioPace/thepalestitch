@@ -766,13 +766,19 @@ classDiagram
     }
     class AwarenessComponent {
         +float Suspicion
+        +float Unrest
         +AlertLevel Level
-        +Apply(Percepts, dt)
+        +See(Percepts, dt)
+        +PassTime(dt)
+        +OnInvestigationStarted()
+        +OnGlimpse()
+        +OnInvestigationEnded(searchAt)
+        +Settle(dt)
     }
     class GazeComponent {
         +LookPhase Phase
-        +React(point, hold)
-        +GlanceEvery(mean)
+        +React(point, hold) bool
+        +Glance(dt, n, places, radius)
     }
     class LocomotionComponent {
         +MoveTo(point, speed)
@@ -820,6 +826,27 @@ classDiagram
 | `Brain` | Il "modo di pensare": sceglie lo stato in base ai percetti e all'allerta | `Watchman._PhysicsProcess` e lo `switch` |
 | `MarkComponent` (presentazione) | `?` e `!` sopra la testa, ascoltando gli eventi | `Watchman.UpdateMark` |
 
+**L'allerta a livelli (5 dicembre 2026, M1.6, CR-025, D-07).** L'allerta vive in `AwarenessComponent`, con le regole pure in `Rules/AwarenessRules` (`AlertLevel`, parte del tempo, parte degli eventi, livello, esponente degli sguardi, intensità degli effetti). Il componente non ha un `_PhysicsProcess`: il cervello lo fa avanzare dentro il suo passo.
+
+```
+Brain.Tick(dt)
+    Perception.Acquire()
+    Awareness.PassTime(dt)               ← nuovo: parte del tempo (nessuna casualità)
+    Gaze.Prime(Awareness.GlanceExponent) ← l'esponente sostituisce il booleano «inquieto»
+    Perceive · Appraise · Decide · Idle  ← gli eventi nascono qui (vedi sotto)
+    Act
+Actor._PhysicsProcess: dopo il passo, GameEvents.AlertLevel(attore, livello) se il gradino è cambiato
+```
+
+| Evento | Chiamata | Da dove |
+|---|---|---|
+| Inizio di un'indagine dalla ronda | `Awareness.OnInvestigationStarted()` | `WatchBrain.Investigate` |
+| Scatto di testa per qualcosa di percepito | `Awareness.OnGlimpse()` quando `Gaze.React` restituisce `true` | `Brain.LookAt` |
+| Fine dell'indagine (picco ≥ `SearchAt` o ≥ `HuntAt`) | `Awareness.OnInvestigationEnded(SearchAt)` | `InvestigateState` → `WatchBrain.EndInvestigation` |
+| Ronda tranquilla | `Awareness.Settle(dt)` | `WatchBrain.Idle` |
+
+Gli effetti si leggono dal livello, sempre attraverso il componente: `PerceptionComponent.ViewHalfAngleDegrees` (cono), `AwarenessComponent.FocalGain` (vista), `WatchBrain.PatrolWait` e `PatrolSpeed` (ronda), `GlanceExponent` (sguardi). I numeri sono in `AwarenessProfile` e nelle tre `AlertLevelProfile` (§13.5); i moltiplicatori della difficoltà in `Actor.Pace`. L'evento `GameEvents.AlertLevelChanged` è per il livello e gli strumenti: l'HUD non lo ascolta (D-07b, regola A10 in `ArchitectureTests`). Due metodi di sviluppo, `ForceLevel(AlertLevel?)` e `FreezeTime(bool)`, servono solo a `dev/`. Dettagli e numeri: [Guida §22.7](TECHNICAL_GUIDE.md#227-lallerta-a-livelli-m16-cr-025-d-07).
+
 ### 13.4 Il cervello: metodo modello e stati polimorfici
 
 `Brain` fissa lo **scheletro** del ragionamento, uguale per ogni attore non stupido (G3):
@@ -855,7 +882,7 @@ I numeri di un tipo di attore stanno in **risorse dell'editor** (`[GlobalClass]`
 | Risorsa | Contenuto | Esempio |
 |---|---|---|
 | `SenseProfile` | Coni focale e periferico, raggio di riconoscimento, presenza, guadagni, udito | `watch_senses.tres`, `undead_senses.tres` (vede poco, sente molto, nessuna presenza) |
-| `AwarenessProfile` | Soglie dei livelli di allerta, velocità di salita e discesa, effetti di ogni livello | `watch_awareness.tres` |
+| `AwarenessProfile` | Soglie dei livelli di allerta, velocità di salita e discesa; referenzia gli effetti di ogni livello (`AlertLevelProfile`, M1.6) | `watch_awareness.tres`, `watch_alert_restless.tres`, `watch_alert_suspicious.tres`, `watch_alert_hunting.tres` |
 | `GazeProfile` | Preavviso, velocità dello scatto, media degli sguardi | `watch_gaze.tres` |
 | `ArchetypeDef` | Riunisce i profili, la scena del corpo, il cervello da usare, le velocità | `watchman.tres`, `sentry.tres`, `mercenary.tres` |
 

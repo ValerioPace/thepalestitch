@@ -64,7 +64,11 @@ public partial class WatchBrain : Brain
     protected override void Idle(float dt)
     {
         if (CurrentKind == StateKind.Patrol)
-            Gaze.Glance(dt, Awareness.Uneasy, _hidingPlaces, Def.SearchRadius);
+        {
+            // CR-025: a quiet round calms him down, slowly.
+            if (!PerceivedNow && !Awareness.Uneasy) Awareness.Settle(dt);
+            Gaze.Glance(dt, Awareness.GlanceExponent, _hidingPlaces, Def.SearchRadius);
+        }
     }
 
     protected override void Hear(NoiseEvent noise, float distance)
@@ -76,12 +80,19 @@ public partial class WatchBrain : Brain
         LookAt(noise.Origin + Vector3.Up, Gaze.Profile.HearingHoldScale);
     }
 
-    /// <summary>Go and look at <paramref name="where"/>; from the round, the investigation starts its own peak.</summary>
+    /// <summary>
+    /// Go and look at <paramref name="where"/>; from the round, the
+    /// investigation starts its own peak and unsettles him (CR-025).
+    /// </summary>
     internal void Investigate(Vector3 where)
     {
         Interest = where;
         Investigating.Wait = Def.LookAroundTime;
-        if (CurrentKind == StateKind.Patrol) Awareness.Peak = Awareness.Suspicion;
+        if (CurrentKind == StateKind.Patrol)
+        {
+            Awareness.Peak = Awareness.Suspicion;
+            Awareness.OnInvestigationStarted();
+        }
         SwitchTo(Investigating);
         Searching.Clear();
     }
@@ -95,10 +106,19 @@ public partial class WatchBrain : Brain
         return true;
     }
 
+    /// <summary>The investigation is over: a serious scare leaves him suspicious or hunting (CR-025).</summary>
+    internal void EndInvestigation() => Awareness.OnInvestigationEnded(Def.SearchAt);
+
+    /// <summary>Seconds of rest at a point of the round, at the current alert level.</summary>
+    internal float PatrolWait => Def.WaitAtPoint * Awareness.WaitScale;
+
+    /// <summary>Step of the round, at the current alert level.</summary>
+    internal float PatrolSpeed => Def.PatrolSpeed * Awareness.SpeedScale;
+
     internal void BackToPatrol()
     {
         SwitchTo(Patrolling);
-        Patrolling.Wait = Def.WaitAtPoint;
+        Patrolling.Wait = PatrolWait;
         Awareness.Peak = 0f;
         Searching.Clear();
     }

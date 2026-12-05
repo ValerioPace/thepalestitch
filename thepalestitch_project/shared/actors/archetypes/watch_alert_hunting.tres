@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AlertLevelProfile" format=3]
+
+[ext_resource type="Script" path="res://shared/actors/archetypes/AlertLevelProfile.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+WaitScale = 1.0
+SpeedScale = 1.2
+ViewHalfAngleBonusDegrees = 8.0
+VisionGainScale = 1.3

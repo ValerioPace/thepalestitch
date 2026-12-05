@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using ThePaleStitch.Rules;
 
 namespace ThePaleStitch.Core;
 
@@ -28,6 +29,12 @@ public static class GameEvents
     /// <summary>An actor's suspicion changed (0..1).</summary>
     public static event Action<Node, float> SuspicionChanged;
 
+    /// <summary>
+    /// An actor's alert level changed one or more steps (CR-025, D-07). For the
+    /// level, the tools and future allies; the HUD does not listen (D-07b).
+    /// </summary>
+    public static event Action<Node, AlertLevel> AlertLevelChanged;
+
     /// <summary>An actor raised the alarm.</summary>
     public static event Action<Node> AlarmRaised;
 
@@ -36,6 +43,7 @@ public static class GameEvents
 
     public static void Player(in PlayerStatus status) => PlayerChanged?.Invoke(status);
     public static void Suspicion(Node actor, float value) => SuspicionChanged?.Invoke(actor, value);
+    public static void AlertLevel(Node actor, AlertLevel level) => AlertLevelChanged?.Invoke(actor, level);
     public static void Alarm(Node actor) => AlarmRaised?.Invoke(actor);
     public static void Left(Node actor) => ActorLeft?.Invoke(actor);
 }
