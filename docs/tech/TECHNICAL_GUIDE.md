@@ -1141,6 +1141,8 @@ Dal 28 novembre 2026 (CR-030, D-16) la guardia non è più una classe sola. È u
 
 Le classi delle risorse non hanno valori predefiniti nel codice: i numeri esistono solo nei `.tres` (G4). Una risorsa nuova parte vuota; all'avvio l'attore la valida (`ArchetypeDef.Validate`) e scrive nel pannello Output un errore per ogni valore mancante o fuori intervallo. Lo stesso controllo lo fa lo scenario `archetypes_are_valid`. I test unitari `ArchetypeTests` sono la tabella ufficiale dei valori della guardia: cambiare un numero è un cambio di gameplay, da accompagnare con nuove partite di riferimento (§29.4). I componenti leggono i valori dal vivo: con il gioco avviato dall'editor puoi cambiarli nell'albero remoto (§10.3) e vederne subito l'effetto.
 
+**I valori dell'archetipo sono valori base** (M1.6, D-22): quelli di una guardia a difficoltà *normale* a fine gioco. Alcuni li moltiplica il **profilo di difficoltà**, con fattori che dipendono dal grado scelto e dall'avanzamento nel gioco; l'attore li risolve una volta per tentativo in `Actor.Pace` (§22.8).
+
 **Che cosa percepisce** (M1.5, CR-010): i sensi non conoscono la classe del giocatore, ma un contratto, `IPerceivable` (in `shared/senses`). Chiedono punti del corpo, quali sono busto, quanto spicca ciascuno, velocità e postura. Il giocatore lo implementa; in futuro lo implementeranno un cadavere, una porta aperta, un alleato in allarme. Quando una guardia dà l'allarme, l'attore lo annuncia con `GameEvents.AlarmRaised`: il livello e l'HUD lo ricevono da lì.
 
 Il **cervello** (`Brain`) ragiona sempre con lo stesso schema, un *metodo modello* (`Tick`, non modificabile dalle sottoclassi):
@@ -1260,7 +1262,7 @@ attesa = −media × ln(1 − u)          u casuale in [0, 1)
 attesa limitata tra 2,5 s e 2,5 × media
 ```
 
-Lo sguardo va, metà delle volte, verso uno dei **nascondigli** entro 12 m che la guardia non sta già guardando (vicoli, dietro il carro, i lati delle casse e dei barili: i marcatori sotto `SearchPoints`, D-08); altrimenti alle spalle o di lato (180° o ±90°, con ±20° di variazione). Ogni sguardo ha il preavviso di 0,6 s: è ciò che rende la difficoltà leggibile.
+Lo sguardo va, metà delle volte, verso uno dei **nascondigli** entro 12 m che la guardia non sta già guardando (vicoli, dietro il carro, i lati delle casse e dei barili: i marcatori sotto `SearchPoints`, D-08); altrimenti alle spalle o di lato (180° o ±90°, con ±20° di variazione). Ogni sguardo ha il preavviso di 0,6 s (valore base; nel prologo a *normale* 0,78 s, §22.8): è ciò che rende la difficoltà leggibile.
 
 Il generatore casuale è uno per guardia, derivato dal **seme della partita** (`Core/RunSeed`): un seme nuovo a ogni tentativo, stampato nel pannello Output (`[run] seed …`) e mostrato dal pannello F3. Con lo stesso seme la partita si ripete identica: per riprodurre un caso segnalato si imposta `RunSeed.Forced`.
 
@@ -1286,6 +1288,61 @@ Un rumore porta il sospetto almeno a 0,4 (indagine), fino a 0,7 se è molto vici
 - **Percorso:** il nodo `World` del livello è una `NavigationRegion3D`. All'avvio `PrologueLevel` calcola (*bake*) la **mesh di navigazione**. Il `NavigationAgent3D` della guardia, data una meta, restituisce il prossimo punto del percorso (`GetNextPathPosition()`), che aggira gli ostacoli. Il percorso calcolato sta circa 0,5 m sopra il pavimento: l'agente ha `path_height_offset = 0,5`, altrimenti misura le distanze dagli angoli in diagonale e non li considera mai raggiunti (FIX-015: la guardia restava incastrata contro la pila di casse).
 - **Orientamento:** si gira verso la direzione di marcia con smorzamento k = 6; negli sguardi ruota invece a velocità fissa, di scatto. In allarme si volta verso il giocatore.
 - **La lanterna** è una luce come le altre (gruppo `stealth_light`): chi le sta vicino viene illuminato. Dall'iterazione 2 è una lanterna a candela, raggio 4,5 m ed energia 1,3 (prima 6,5 m e 1,6): illumina bene entro circa 2–3 m.
+
+### 22.8 Difficoltà e avanzamento (M1.6, D-22)
+
+**Codice:** `shared/core/difficulty/DifficultyDef.cs` e i tre profili `.tres` accanto; `shared/rules/DifficultyRules.cs`; `GameState.Difficulty` e `GameState.Progression`; `Actor.Pace`. **Test:** `DifficultyRulesTests`, `DifficultyTests`, `ArchitectureTests`.
+
+Il comportamento delle guardie dipende dal **grado di difficoltà** e dall'**avanzamento nel gioco** (D-22). La taratura agisce soprattutto sui tempi di reazione, poi sui pattern di ricognizione, poi sull'inquietudine. Restano uguali a ogni grado: l'allarme istantaneo del busto in luce (D-05), il dimezzamento degli sguardi per livello (D-06), i quattro gradini dell'allerta (D-07) e l'assenza dell'allerta dall'HUD (D-07b).
+
+**Valori base e fattori.** I numeri degli archetipi (`watch_*.tres`, §22.0) sono i **valori base**: quelli di una guardia a *normale* a **fine gioco**. Un **profilo di difficoltà** (`DifficultyDef`) li moltiplica con due serie di fattori: una per l'inizio del gioco (campi `…Start`) e una per la fine (`…End`). A *normale* la fine vale 1 per i fattori che moltiplicano un valore base già esistente. Due campi non sono fattori ma valori: `TimeUnrestCap`, il gradino massimo raggiungibile con il solo tempo (da 0 a 3), e `ExtraStopsPerPoint`, un intero.
+
+I fattori stanno in `Core`, non negli archetipi, perché sono numeri della **partita**, non di un attore (eccezione dichiarata a G4 nell'ordine M1.6 §5). `Core` non conosce `Actors`: lo controlla `ArchitectureTests`. Anche qui nessun valore predefinito nel C#: i numeri esistono solo nei `.tres`.
+
+**Interpolazione.** L'avanzamento `a` va da 0 (il prologo) a 1 (la fine del gioco). `DifficultyRules.Resolve` calcola i fattori effettivi:
+
+```
+fattore effettivo = inizio × (1 − a) + fine × a        a limitato a [0, 1]
+campo intero      = floor(inizio × (1 − a) + fine × a + 0,5)
+valore effettivo  = valore base × fattore effettivo
+```
+
+La formula è esatta ai due estremi: con `a` = 0 vale la serie d'inizio, con `a` = 1 quella di fine. Un avanzamento fuori da [0, 1] (o non numerico) viene riportato nell'intervallo: è un errore di chi lo imposta, non una partita più difficile.
+
+**Una risoluzione per tentativo.** Quando il cervello si prepara (`Brain.Attach`, subito prima di `Setup`), l'attore legge `GameState.Difficulty` e `GameState.Progression` e salva i fattori effettivi in `Actor.Pace`, una struttura immutabile senza Godot (`DifficultyFactors`). Tutti i componenti leggono i moltiplicatori da lì. Un cambio di difficoltà o di avanzamento vale quindi **dal tentativo successivo**: dentro un tentativo i numeri non cambiano mai, e la partita resta una funzione del suo seme (G8).
+
+**Stato della partita.** All'avvio `GameState` carica `difficulty_normal.tres` (`DifficultyDef.NormalPath`) e mette l'avanzamento a 0. `SetDifficulty(DifficultyDef)` e `SetProgression(float)` servono al pannello F3 e agli scenari; il menu (NTH-003) e la campagna (da M2) li useranno. `SetDifficulty` valida il profilo (`DifficultyDef.Check`: fattori > 0, `TimeUnrestCap` tra 0 e 3, `ExtraStopsPerPoint` intero ≥ 0) e scrive nel pannello Output un errore per ogni valore sbagliato.
+
+**I fattori** (ordine M1.6 §4.3.1). Ogni cella dà il valore a *inizio → fine* del gioco.
+
+| Gruppo | Fattore | *Principiante* | *Normale* | *Difficile* | Effetto | Applicato |
+|---|---|---|---|---|---|---|
+| Reazione | `ReactionTimeScale` | 1,6 → 1,2 | 1,3 → 1,0 | 1,0 → 0,8 | Preavviso (`GazeProfile.ReactionTime`, base 0,6 s): a *normale* 0,78 s nel prologo, 0,6 s a fine gioco | M1.6 |
+| Reazione | `SuspicionGainScale` | 0,7 → 0,9 | 0,85 → 1,0 | 1,0 → 1,15 | Velocità del sospetto da vista, presenza e contatto (`VisionGain`, `PresenceGain`); l'allarme istantaneo di D-05 non cambia | M1.6 |
+| Reazione | `ForgetScale` | 1,5 → 1,15 | 1,25 → 1,0 | 1,0 → 0,85 | Oblio (`Forget`): più alto = dimentica prima | M1.6 |
+| Inquietudine | `AlertGraceScale` | 2,0 → 1,25 | 1,5 → 1,0 | 1,0 → 0,75 | Grazia: a *normale* 90 s nel prologo, 60 s a fine gioco | §22.7 |
+| Inquietudine | `AlertTimeRateScale` | 0,5 → 0,8 | 0,67 → 1,0 | 1,0 → 1,33 | Ritmo del tempo dopo la grazia | §22.7 |
+| Inquietudine | `EventUnrestScale` | 0,6 → 0,85 | 0,8 → 1,0 | 1,0 → 1,2 | Peso di indagini e scatti di testa | §22.7 |
+| Inquietudine | `EventFadeScale` | 2,0 → 1,25 | 1,5 → 1,0 | 1,0 → 0,75 | Più alto = si calma prima | §22.7 |
+| Inquietudine | `TimeUnrestCap` (valore) | 1,0 → 2,0 | 2,0 → 3,0 | 3,0 → 3,0 | Gradino massimo raggiungibile con il **solo** tempo | §22.7 |
+| Inquietudine | `LevelEffectScale` | 0,4 → 0,8 | 0,6 → 1,0 | 1,0 → 1,2 | Intensità degli effetti dei gradini su cono e vista | §22.7 |
+| Ricognizione | `ExtraStopsPerPoint` (intero) | 0 → 1 | 1 → 1 | 1 → 2 | Tappe aggiuntive per punto di ronda, da *sospettoso* | §22.6 |
+| Ricognizione | `ExtraStopRadiusScale` | 0,75 → 1,0 | 1,0 → 1,0 | 1,0 → 1,5 | Raggio delle tappe (base 6 m) | §22.6 |
+| Ricognizione | `SearchPointsScale` | 0,67 → 1,0 | 1,0 → 1,33 | 1,33 → 1,67 | Nascondigli per perlustrazione (base 3) | §22.6 |
+| Ricognizione | `HidingGlanceScale` | 0,6 → 0,9 | 0,8 → 1,0 | 1,0 → 1,4 | Quota degli sguardi rivolti ai nascondigli (base 0,5) | §22.4 |
+| Ricognizione | `SweepScale` | 0,8 → 1,0 | 0,9 → 1,0 | 1,0 → 1,25 | Durata delle spazzate con la lanterna | §22.6 |
+
+Nella colonna *Applicato*, «M1.6» vuol dire che il fattore agisce già (gruppo *Reazione*); gli altri esistono nei dati e si applicano con l'allerta a livelli (§22.7) e la ricognizione (§22.4, §22.6). *Difficile* nel prologo coincide con la prima bozza dell'ordine M1.6; *normale* nel prologo è la versione più morbida chiesta dal committente.
+
+**Dove si leggono i valori effettivi.** `GazeComponent.ReactionTime` (preavviso), `AwarenessComponent.VisionGain`, `PresenceGain` e `Forget`. I profili (`Gaze.Profile`, `Awareness.Profile`) restano i valori base.
+
+**Come si aggiunge un fattore.**
+
+1. Un campo in `DifficultyFactors` (`shared/rules/DifficultyRules.cs`) e la sua riga in `DifficultyRules.Resolve` (`Lerp`, o `LerpInt` per un intero).
+2. Due campi esportati in `DifficultyDef`, `<Nome>Start` e `<Nome>End`, senza valore predefinito, nel gruppo giusto; aggiornare `Start`, `End` e `CheckSet` (intervallo ammesso).
+3. Il valore nei tre profili `.tres`, per inizio e fine. A *normale* la fine vale 1, se il fattore moltiplica un valore base.
+4. Il punto d'applicazione: una proprietà del componente che moltiplica il valore base per `_actor.Pace.<Nome>`. Mai rileggere `GameState` da un componente: la risoluzione è una per tentativo.
+5. I test: la tabella di `DifficultyTests`, l'elenco dei fattori nello stesso file, i casi di `DifficultyRulesTests`. È un cambio di gameplay: partite di riferimento nuove (§29.4).
 
 ---
 

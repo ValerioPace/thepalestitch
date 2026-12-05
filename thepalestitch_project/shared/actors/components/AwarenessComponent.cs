@@ -15,6 +15,15 @@ public partial class AwarenessComponent : Node, IActorComponent
     /// <summary>The numbers of awareness, from the archetype.</summary>
     public AwarenessProfile Profile => _actor.Archetype.Awareness;
 
+    /// <summary>Suspicion per second from focal sight in this attempt: base × <c>SuspicionGainScale</c> (D-22). The instant alarm of D-05 does not depend on it.</summary>
+    public float VisionGain => Profile.VisionGain * _actor.Pace.SuspicionGainScale;
+
+    /// <summary>Suspicion per second from felt presence in this attempt: base × <c>SuspicionGainScale</c> (D-22).</summary>
+    public float PresenceGain => Profile.PresenceGain * _actor.Pace.SuspicionGainScale;
+
+    /// <summary>Suspicion lost per second in this attempt: base × <c>ForgetScale</c> (D-22).</summary>
+    public float Forget => Profile.Forget * _actor.Pace.ForgetScale;
+
     /// <summary>Suspicion at which the actor leaves what he is doing to go and look.</summary>
     public float InvestigateAt => Profile.InvestigateAt;
 
@@ -45,7 +54,7 @@ public partial class AwarenessComponent : Node, IActorComponent
         LastVerdict = p.Verdict;
         LastSight = Mathf.Max(p.Torso, p.Limb);
         if (p.Verdict != Verdict.Nothing)
-            Suspicion = PerceptionRules.SuspicionAfterSight(Suspicion, p.Verdict, p.Torso, p.Limb, p.Nearness, Profile.VisionGain, dt, p.Moving);
+            Suspicion = PerceptionRules.SuspicionAfterSight(Suspicion, p.Verdict, p.Torso, p.Limb, p.Nearness, VisionGain, dt, p.Moving);
     }
 
     /// <summary>Light or movement at the edge of the eye: at least a doubt.</summary>
@@ -53,13 +62,13 @@ public partial class AwarenessComponent : Node, IActorComponent
 
     /// <summary>A man within reach is felt, more strongly the closer he is.</summary>
     public void FeelPresence(float distance, float radius, float dt) =>
-        Suspicion = PerceptionRules.SuspicionFromPresence(Suspicion, distance, radius, Profile.PresenceGain, dt);
+        Suspicion = PerceptionRules.SuspicionFromPresence(Suspicion, distance, radius, PresenceGain, dt);
 
     /// <summary>Bumping into him: no doubt left, whatever the light.</summary>
-    public void Bump(float dt) => Suspicion = Mathf.Min(1f, Suspicion + Profile.VisionGain * dt);
+    public void Bump(float dt) => Suspicion = Mathf.Min(1f, Suspicion + VisionGain * dt);
 
     /// <summary>Nothing perceived: suspicion fades, slower when <paramref name="rate"/> is below 1.</summary>
-    public void Fade(float rate, float dt) => Suspicion = Mathf.Max(0f, Suspicion - Profile.Forget * rate * dt);
+    public void Fade(float rate, float dt) => Suspicion = Mathf.Max(0f, Suspicion - Forget * rate * dt);
 
     /// <summary>A noise heard at <paramref name="distance"/> from the ears; never lowers suspicion, never alarms.</summary>
     public void Hear(float distance, float radius) =>

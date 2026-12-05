@@ -63,6 +63,9 @@ public abstract partial class Brain : Node, IActorComponent
         Gaze = actor.Gaze;
         Locomotion = actor.Locomotion;
         Perception.Heard += (noise, distance) => Hear(noise, distance);
+        // One resolution of the difficulty per attempt (D-22): before the
+        // states are built, so that every one of them sees the same pace.
+        actor.ResolvePace();
         Current = Setup();
     }
 

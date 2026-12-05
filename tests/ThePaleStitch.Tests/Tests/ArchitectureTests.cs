@@ -144,6 +144,9 @@ public class ArchitectureTests
     // The level kit talks to ISurfaceWalker: the Player <-> LevelKit cycle is gone.
     [InlineData("shared/level_kit/", "ThePaleStitch.Player")]
     [InlineData("shared/level_kit/", "ThePaleStitch.Actors")]
+    // Core holds the numbers of the match (difficulty, D-22) but knows no actor:
+    // the actors read Core, never the other way round.
+    [InlineData("shared/core/", "ThePaleStitch.Actors")]
     // The HUD listens to GameEvents only.
     [InlineData("shared/ui/", "ThePaleStitch.Player")]
     [InlineData("shared/ui/", "ThePaleStitch.Actors")]

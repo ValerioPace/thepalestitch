@@ -861,6 +861,17 @@ I numeri di un tipo di attore stanno in **risorse dell'editor** (`[GlobalClass]`
 
 Un'istanza nella scena dice solo **quale archetipo** è e **dove** fa la ronda. Due guardie identiche condividono la stessa risorsa; una variante è una copia della risorsa con qualche numero diverso.
 
+**Archetipi più profilo di difficoltà (5 dicembre 2026, M1.6, D-22).** I numeri di un archetipo sono **valori base**: quelli di *normale* a fine gioco. Sopra di loro c'è un **profilo di difficoltà**, `DifficultyDef` in `shared/core/difficulty/` (`difficulty_novice.tres`, `difficulty_normal.tres`, `difficulty_hard.tres`), con due serie di fattori, d'inizio e di fine gioco. Il profilo sta in `Core` perché è un numero della partita, non di un attore; `Core` non conosce `Actors` (regola in `ArchitectureTests`), e sono gli attori a leggere `Core`.
+
+```
+GameState.Difficulty  ─┐
+GameState.Progression ─┴─► DifficultyRules.Resolve (Rules, puro) ─► Actor.Pace (DifficultyFactors, immutabile)
+                                                                          │
+                     valore base (archetipo) × fattore (Actor.Pace) ◄─────┘  nei componenti
+```
+
+**Risoluzione per tentativo.** `Brain.Attach` fa risolvere all'attore i fattori effettivi (`Actor.ResolvePace`) prima di `Setup`: una volta sola, all'ingresso dell'attore nella scena. I componenti leggono i moltiplicatori da `Actor.Pace` e i valori base dal profilo dell'archetipo; non rileggono mai `GameState`. Così un cambio di difficoltà o di avanzamento vale dal tentativo successivo, i numeri non cambiano dentro un tentativo e il determinismo (G8) resta intatto. Tabella dei fattori e come se ne aggiunge uno: [Guida §22.8](TECHNICAL_GUIDE.md#228-difficoltà-e-avanzamento-m16-d-22).
+
 ### 13.6 Il contratto della percezione
 
 **Stato (28 novembre 2026, M1.5).** Fatto: `shared/senses/IPerceivable.cs` (estende `IBodyPoints` del sensore di luce; gruppo `perceivable`), implementata da `PlayerController`. `PerceptionComponent.Target` è un `IPerceivable`. I test d'architettura vietano `ThePaleStitch.Player` in `shared/actors`, `shared/senses`, `shared/level_kit` e `shared/ui`. Per ora i sensi seguono un solo bersaglio, il primo del gruppo: più bersagli arriveranno con il primo oggetto percepibile che non è il giocatore (CR-005).
