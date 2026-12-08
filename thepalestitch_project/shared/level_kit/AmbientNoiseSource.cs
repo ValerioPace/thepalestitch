@@ -49,6 +49,15 @@ public partial class AmbientNoiseSource : Node
         _left = 0f;
     }
 
+    /// <summary>
+    /// The mask is static: a source that leaves the tree while tolling clears
+    /// it, so the next scene does not start masked even without a level script.
+    /// </summary>
+    public override void _ExitTree()
+    {
+        if (Ringing) NoiseBus.AmbientMask = 0f;
+    }
+
     public override void _Process(double delta)
     {
         float dt = (float)delta;

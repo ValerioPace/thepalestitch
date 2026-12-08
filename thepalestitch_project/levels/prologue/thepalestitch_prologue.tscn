@@ -3,7 +3,12 @@
 [ext_resource type="Script" path="res://levels/prologue/PrologueLevel.cs" id="level"]
 [ext_resource type="Script" path="res://shared/level_kit/TorchFlicker.cs" id="flicker"]
 [ext_resource type="Script" path="res://shared/level_kit/SurfaceZone.cs" id="surface"]
-[ext_resource type="Script" path="res://shared/level_kit/Interactable.cs" id="interactable"]
+[ext_resource type="Script" path="res://shared/level_kit/LockInteraction.cs" id="lock"]
+[ext_resource type="Script" path="res://shared/level_kit/PatrolRoute.cs" id="patrol"]
+[ext_resource type="Script" path="res://shared/level_kit/SearchPointSet.cs" id="searchpoints"]
+[ext_resource type="Script" path="res://shared/level_kit/AmbientNoiseSource.cs" id="bell"]
+[ext_resource type="Script" path="res://shared/level_kit/TutorialTrigger.cs" id="hint"]
+[ext_resource type="Script" path="res://shared/level_kit/ObjectiveTracker.cs" id="objective"]
 [ext_resource type="Script" path="res://shared/player/CameraRig.cs" id="rig"]
 [ext_resource type="Script" path="res://shared/senses/NoiseRingSpawner.cs" id="rings"]
 [ext_resource type="PackedScene" path="res://shared/player/Player.tscn" id="player"]
@@ -206,6 +211,24 @@ size = Vector3(2, 2, 6)
 [sub_resource type="BoxShape3D" id="door_reach"]
 size = Vector3(2.2, 2.4, 1.6)
 
+[sub_resource type="BoxShape3D" id="hint_move_shape"]
+size = Vector3(129, 2, 14.5)
+
+[sub_resource type="BoxShape3D" id="hint_light_shape"]
+size = Vector3(45, 2, 14.5)
+
+[sub_resource type="BoxShape3D" id="hint_surface_shape"]
+size = Vector3(42, 2, 14.5)
+
+[sub_resource type="BoxShape3D" id="hint_watch_shape"]
+size = Vector3(37, 2, 14.5)
+
+[sub_resource type="BoxShape3D" id="hint_look_shape"]
+size = Vector3(31, 2, 14.5)
+
+[sub_resource type="BoxShape3D" id="hint_door_shape"]
+size = Vector3(14, 2, 14.5)
+
 [node name="Prologue" type="Node3D"]
 script = ExtResource("level")
 PlayerPath = NodePath("Player")
@@ -213,6 +236,9 @@ RigPath = NodePath("CameraRig")
 HudPath = NodePath("Hud")
 DoorPath = NodePath("MerchantDoor")
 NavRegionPath = NodePath("World")
+BellPath = NodePath("Bell")
+TutorialPath = NodePath("Tutorial")
+ObjectivePath = NodePath("ObjectiveTracker")
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("night")
@@ -564,6 +590,7 @@ size = 17.0
 far = 200.0
 
 [node name="PatrolRound" type="Node3D" parent="."]
+script = ExtResource("patrol")
 
 [node name="Point1" type="Marker3D" parent="PatrolRound"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 1.6)
@@ -578,6 +605,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, -1.4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -1.4)
 
 [node name="SearchPoints" type="Node3D" parent="."]
+script = ExtResource("searchpoints")
 
 [node name="AlleyMouth" type="Marker3D" parent="SearchPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -3.6)
@@ -618,11 +646,12 @@ PatrolPath = NodePath("../PatrolRound")
 SearchPath = NodePath("../SearchPoints")
 
 [node name="MerchantDoor" type="Area3D" parent="."]
+process_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 1.2, -7.1)
 collision_layer = 8
 collision_mask = 0
 monitoring = false
-script = ExtResource("interactable")
+script = ExtResource("lock")
 PromptKey = "PROMPT_PICK_LOCK"
 LookTargetPath = NodePath("Lock")
 
@@ -636,3 +665,85 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, -0.1, -0.8)
 script = ExtResource("rings")
 
 [node name="Hud" parent="." instance=ExtResource("hud")]
+
+[node name="Bell" type="Node" parent="."]
+process_priority = -2
+script = ExtResource("bell")
+
+[node name="Tutorial" type="Node3D" parent="."]
+
+[node name="HintMove" type="Area3D" parent="Tutorial"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.5, 0, -3.75)
+collision_layer = 8
+collision_mask = 2
+monitorable = false
+script = ExtResource("hint")
+Key = "HINT_MOVE"
+
+[node name="Shape" type="CollisionShape3D" parent="Tutorial/HintMove"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("hint_move_shape")
+
+[node name="HintLight" type="Area3D" parent="Tutorial"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -3.75)
+collision_layer = 8
+collision_mask = 2
+monitorable = false
+script = ExtResource("hint")
+Key = "HINT_LIGHT"
+
+[node name="Shape" type="CollisionShape3D" parent="Tutorial/HintLight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("hint_light_shape")
+
+[node name="HintSurface" type="Area3D" parent="Tutorial"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -3.75)
+collision_layer = 8
+collision_mask = 2
+monitorable = false
+script = ExtResource("hint")
+Key = "HINT_SURFACE"
+
+[node name="Shape" type="CollisionShape3D" parent="Tutorial/HintSurface"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("hint_surface_shape")
+
+[node name="HintWatch" type="Area3D" parent="Tutorial"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, -3.75)
+collision_layer = 8
+collision_mask = 2
+monitorable = false
+script = ExtResource("hint")
+Key = "HINT_WATCH"
+
+[node name="Shape" type="CollisionShape3D" parent="Tutorial/HintWatch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("hint_watch_shape")
+
+[node name="HintLook" type="Area3D" parent="Tutorial"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, -3.75)
+collision_layer = 8
+collision_mask = 2
+monitorable = false
+script = ExtResource("hint")
+Key = "HINT_LOOK"
+
+[node name="Shape" type="CollisionShape3D" parent="Tutorial/HintLook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("hint_look_shape")
+
+[node name="HintDoor" type="Area3D" parent="Tutorial"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -3.75)
+collision_layer = 8
+collision_mask = 2
+monitorable = false
+script = ExtResource("hint")
+Key = "HINT_DOOR"
+
+[node name="Shape" type="CollisionShape3D" parent="Tutorial/HintDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("hint_door_shape")
+
+[node name="ObjectiveTracker" type="Node" parent="."]
+script = ExtResource("objective")
+InitialKey = "PROLOGUE_OBJ_REACH"

@@ -904,7 +904,7 @@ Visibility = clamp(Exposure × VisibilityMultiplier × fattoreAndatura, 0, 1)
 
 ### 18.4 L'interazione
 
-`InteractProbe` è un'`Area3D` sferica di 1,6 m attorno al giocatore che guarda solo il layer 4 (oggetti interattivi). A ogni passo fisico `UpdateFocus` sceglie, tra le aree sovrapposte di tipo `Interactable` abilitate, la più vicina. Quando arriva la pressione di `interact` (in `_UnhandledInput`), il giocatore chiama `Focus.Interact(this)`, che emette il segnale `Interacted`. Chi deve reagire (oggi `PrologueLevel`) è collegato a quel segnale.
+`InteractProbe` è un'`Area3D` sferica di 1,6 m attorno al giocatore che guarda solo il layer 4 (oggetti interattivi). A ogni passo fisico `UpdateFocus` sceglie, tra le aree sovrapposte di tipo `Interactable` abilitate, la più vicina. Quando arriva la pressione di `interact` (in `_UnhandledInput`), il giocatore chiama `Focus.Interact(this)`, che emette il segnale `Interacted`. Chi deve reagire è collegato a quel segnale: per la porta del prologo è la porta stessa (`LockInteraction`, §23.3), che avvia lo scasso.
 
 ---
 
@@ -1084,7 +1084,7 @@ Lo stesso personaggio in furtivo sulla paglia: 1,5 × 0,45 × 1,10 × 0,93 ≈ *
 
 ### 21.4 La campana dell'abbazia
 
-`PrologueLevel` suona la campana ogni 32 s per 7 s (la prima volta dopo 16 s). Durante il suono `AmbientMask` segue un inviluppo a trapezio:
+Il nodo `Bell` del prologo (componente `AmbientNoiseSource`, §23.1) suona la campana ogni 32 s per 7 s (la prima volta dopo 16 s). Durante il suono `AmbientMask` segue un inviluppo a trapezio:
 
 ```
 t = tempo trascorso / 7            (da 0 a 1)
@@ -1442,54 +1442,84 @@ Nella colonna *Applicato*, «M1.6» vuol dire che il fattore agisce: tutti, dai 
 
 ## 23. Il livello del prologo
 
-**Codice:** `levels/prologue/PrologueLevel.cs`. **Scena:** `levels/prologue/thepalestitch_prologue.tscn`.
+**Codice:** `levels/prologue/PrologueLevel.cs`, componenti in `shared/level_kit/`. **Scena:** `levels/prologue/thepalestitch_prologue.tscn`.
 
-`PrologueLevel` è il **regista** del livello: non contiene meccaniche, collega quelle degli altri e decide quando il livello finisce.
+Da M1.8 (CR-014) il prologo è una **composizione** di componenti del kit di livello (Architettura §13.8): ronda, nascondigli, campana, suggerimenti, obiettivo e serratura sono nodi della scena con le loro proprietà nell'Inspector. `PrologueLevel` è solo il **collegamento**: gira gli eventi C# dei componenti all'HUD e alla camera, e decide quando il livello finisce. Non ha `_Process`.
 
-### 23.1 Avvio (`_Ready`)
+### 23.1 I componenti nella scena
 
-1. Azzera il mascheramento del suono (`NoiseBus.Reset()`), che è statico e potrebbe essere rimasto da una partita precedente.
-2. Imposta il primo rintocco della campana a metà intervallo (16 s).
-3. Recupera giocatore, rig, HUD e porta dai `NodePath` esportati.
-4. Calcola la mesh di navigazione (§22.6).
-5. Si collega a: segnale `Interacted` della porta, segnale `ViewChanged` del rig, evento `RaisedAlarm` di ogni guardia del gruppo `guards`.
-6. Mostra il primo obiettivo.
+| Nodo | Componente | Proprietà (valori del prologo) | Che cosa fa |
+|---|---|---|---|
+| `PatrolRound` | `PatrolRoute` | `Loop` = sì; figli `Point1..Point4` | La ronda: i `Marker3D` figli, in ordine d'albero. La guardia la legge da `PatrolPath` come un `Node3D` qualsiasi |
+| `SearchPoints` | `SearchPointSet` | 11 figli `Marker3D` | I nascondigli (D-08), letti da `SearchPath` |
+| `Bell` | `AmbientNoiseSource` | `Every` 32 s, `Seconds` 7 s, `FirstAt` 0,5, `Rise` 4, `Fall` 3; `process_priority` −2 | La campana dell'abbazia (§21.4): scrive `NoiseBus.AmbientMask`, evento `RingingChanged` |
+| `Tutorial/Hint*` | `TutorialTrigger` (sei) | `Key`, `Seconds` 8, `NotBefore` 1 s | Un suggerimento, una volta, quando il giocatore è nell'area |
+| `ObjectiveTracker` | `ObjectiveTracker` | `InitialKey` = `PROLOGUE_OBJ_REACH` | L'obiettivo corrente, evento `Changed` |
+| `MerchantDoor` | `LockInteraction` (è un `Interactable`) | `PromptKey`, `LookTargetPath` = `Lock`, `NoiseRadius` 2,2 m, `NoiseEvery` 0,6 s; `process_priority` −1 | La serratura: eventi `Started`, `Progress`, `Cancelled`, `Opened` |
 
-### 23.2 A ogni frame (`_Process`)
+Nell'editor `PatrolRoute` disegna la linea della ronda (gialla) e `SearchPointSet` una croce su ogni nascondiglio (azzurra); in gioco segnalano con un errore un insieme senza punti.
 
-**Suggerimenti del tutorial.** Una tabella ordinata di soglie sulla coordinata X: quando il giocatore supera la soglia successiva, l'HUD mostra il suggerimento per 8 s.
+**I suggerimenti.** Ogni `TutorialTrigger` è un'`Area3D` (layer 4, maschera 2, `monitorable` spento: la sonda del giocatore non la vede) che attraversa la scena dal fondo del vicolo (Z −11) al parapetto (Z 3,5) e va dal suo bordo ovest fino al muro est della strada (X 29). Il bordo ovest è la soglia X di prima di M1.8, così «essere nell'area» equivale ad «aver superato la soglia»:
 
-| Soglia X | Chiave | Che cosa insegna |
-|---|---|---|
-| −100 (subito, dopo 1 s) | `HINT_MOVE` | Comandi di base |
-| −16 | `HINT_LIGHT` | L'occhio e la luce |
-| −13 | `HINT_SURFACE` | Rumore e superfici |
-| −8 | `HINT_WATCH` | La lanterna della guardia |
-| −2 | `HINT_LOOK` | La prima persona libera |
-| 15 | `HINT_DOOR` | La ghiaia del cortile |
+| Nodo | Bordo ovest (X) | Chiave | Che cosa insegna |
+|---|---|---|---|
+| `HintMove` | −100 (contiene la partenza: compare dopo 1 s) | `HINT_MOVE` | Comandi di base |
+| `HintLight` | −16 | `HINT_LIGHT` | L'occhio e la luce |
+| `HintSurface` | −13 | `HINT_SURFACE` | Rumore e superfici |
+| `HintWatch` | −8 | `HINT_WATCH` | La lanterna della guardia |
+| `HintLook` | −2 | `HINT_LOOK` | La prima persona libera |
+| `HintDoor` | 15 | `HINT_DOOR` | La ghiaia del cortile |
 
-**Campana:** §21.4.
+Il trigger controlla la presenza a ogni passo fisico (non solo all'ingresso) e il ritardo `NotBefore` corre nel passo fisico. Le aree non toccano il gioco: non sono corpi statici (la mesh di navigazione legge solo i collider statici), i raycast di luce, vista e suono non guardano le aree, la sonda d'interazione non le vede. Stanno in fondo alla scena, dopo i nodi di prima, così i corpi fisici esistenti vengono creati nello stesso ordine di prima.
 
-**Serratura** (solo mentre si scassina):
+### 23.2 Avvio (`_Ready`)
+
+1. Azzera il mascheramento del suono (`NoiseBus.Reset()`), che è statico e potrebbe essere rimasto da una partita precedente. La campana parte da sola: il primo rintocco è a `Every × FirstAt` = 16 s.
+2. Recupera giocatore, rig, HUD, serratura, campana, suggerimenti e obiettivo dai `NodePath` esportati.
+3. Calcola la mesh di navigazione (§22.6).
+4. Si iscrive agli eventi dei componenti, al segnale `ViewChanged` del rig e (in `_EnterTree`) a `GameEvents.AlarmRaised`.
+5. Mostra l'obiettivo: l'`ObjectiveTracker` ha già impostato il suo nel proprio `_Ready`, che viene prima di quello del livello; il livello lo legge (`Current`) dopo essersi iscritto.
+
+### 23.3 L'ordine nel frame e la serratura
+
+La serratura emette il rumore degli attrezzi mentre la campana può coprirlo: nello stesso frame la campana deve aggiornare `AmbientMask` **prima** che la serratura emetta. Prima di M1.8 lo garantiva il `_Process` del livello (suggerimenti → campana → serratura), e il livello, radice della scena, girava prima di tutti i suoi figli. Ora lo garantisce la **priorità di processo** nella scena: `Bell` −2, `MerchantDoor` −1, tutti gli altri nodi 0. Godot esegue i `_Process` in ordine di priorità crescente e, a parità, in ordine d'albero: campana e serratura girano per prime, come il vecchio livello, e nell'ordine giusto, ovunque stiano nell'albero. Lo scenario `prologue_is_wired_with_the_kit` controlla le priorità; le partite di riferimento identiche lo confermano. Quando i due componenti passano nel passo fisico (FIX-007) la stessa regola vale per la priorità del passo fisico.
+
+**Serratura** (solo mentre si scassina, in `LockInteraction`):
 
 ```
-se S appena premuto: annulla, esci dalla prima persona (il progresso resta)
+se S appena premuto: Cancelled (il progresso resta)
 se E è tenuto premuto:
-    progresso += dt / LockpickSeconds del personaggio
+    progresso += dt / LockpickSeconds del personaggio           → Progress
     ogni 0,6 s: rumore di tipo Tool, raggio 2,2 m × NoiseMultiplier
-    se progresso ≥ 1: fine del livello
+    se progresso ≥ 1: porta disabilitata                          → Opened
 ```
 
-### 23.3 Le due uscite
+Chi scassina è un `ILockpicker` (il giocatore): la serratura non conosce né il giocatore concreto né la camera. Il livello risponde così:
+
+| Evento | Il livello |
+|---|---|
+| `Started` | sospende i suggerimenti (`TutorialTrigger.SetPaused`), prima persona sulla serratura (`EnterFirstPerson(LookTarget, scripted: true)`, che blocca l'input e mette il giocatore in `Busy`), obiettivo «scassina», suggerimento `HINT_LOCKPICK`, barra al progresso |
+| `Progress` | barra di progresso |
+| `Cancelled` | esce dalla prima persona, toglie barra e suggerimento, obiettivo «raggiungi», riprende i suggerimenti |
+| `Opened` | fine con successo (§23.4) |
+| `RingingChanged` della campana | `Hud.SetBell` |
+| `Triggered` di un suggerimento | `Hud.Notify(chiave, 8 s)` |
+| `Changed` dell'obiettivo | `Hud.SetObjective` |
+
+### 23.4 Le due uscite
 
 | Evento | Che cosa succede |
 |---|---|
-| Serratura aperta (`Finish`) | Porta disabilitata, banner "La serratura cede", dopo 7 s ritorno al menu |
-| Allarme (`OnAlarm`) | Uscita dalla prima persona, giocatore bloccato, banner "Visto", dopo 4 s il livello ricomincia da capo |
+| Serratura aperta (`Opened`) | `DoorOpened`, campana ferma, maschera azzerata, banner "La serratura cede", dopo 7 s ritorno al menu |
+| Allarme (`OnAlarm`) | `LockInteraction.Stop()` (nessun altro tentativo, nessun evento), uscita dalla prima persona, giocatore bloccato, campana ferma, maschera azzerata, banner "Visto", dopo 4 s il livello ricomincia da capo |
 
-Il flag `_over` impedisce che i due eventi si sovrappongano e ferma tutta la logica del livello.
+In entrambi i casi il flag `_over` impedisce che i due eventi si sovrappongano; la campana si ferma (`SetProcess(false)`) e i suggerimenti restano sospesi, come quando si fermava il vecchio `_Process` del livello.
 
 I ritardi di 4 e 7 secondi usano un `Timer` **figlio del livello** (metodo `After`), non un timer dell'albero: se nel frattempo il giocatore esce al menu, il timer muore con il livello. Prima (FIX-014, trovato dal banco di scenari) il prologo si ricaricava da solo sopra il menu.
+
+**Contratto con `dev/`.** Banco e scenari usano `DoorOpened`, `BellRinging`, `SecondsToBell` (delegati alla campana), il metodo privato `OnAlarm(Node)` (per riflessione) e i nodi `World`, `World/AlleyEnd/Shape`, `Surfaces/AlleyMud/Shape`, `SearchPoints/AlleyDeep`, `MerchantDoor` (come `Interactable`), `Hud`: non si rinominano.
+
+**La prova del riuso.** `dev/scenes/KitSmoke.tscn` è fatta solo di componenti del kit, senza script di livello: pavimento, due muri, una `PatrolRoute` con una guardia, una campana, una serratura, il giocatore. Lo scenario `kit_works_without_a_level_script` controlla che la campana suoni, la serratura si apra e la guardia giri. Senza mesh di navigazione cotta la guardia va dritta verso la meta (ripiego di `LocomotionComponent`).
 
 ---
 
@@ -1690,6 +1720,19 @@ Per i valori nell'Inspector modifica la **scena** (`Player.tscn`, `Watchman.tscn
 ### 26.9 Ritoccare il video iniziale
 
 Vedi §16.3.
+
+### 26.10 Un livello nuovo con il kit
+
+Il livello si **compone** con i nodi di `shared/level_kit/` (§23.1); lo script del livello, se serve, collega soltanto. L'esempio minimo, senza script, è `dev/scenes/KitSmoke.tscn`.
+
+1. **Il solido.** Un nodo `World` (`NavigationRegion3D` con una `NavigationMesh` con `geometry_parsed_geometry_type` = collider statici) con pavimento, muri e ripari come `StaticBody3D` sul layer 1. Il perimetro va chiuso da muri e verificato con la mappa di raggiungibilità (scenario `prologue_reachability` come modello).
+2. **La guardia.** Un nodo `PatrolRoute` (*Add Child Node*, cerca il nome) con dei `Marker3D` figli (le tappe, in ordine) e un `SearchPointSet` con i nascondigli; istanzia `Watchman.tscn` e collega `Patrol Path` e `Search Path` (§26.3).
+3. **Il suono d'ambiente.** Un nodo `AmbientNoiseSource`: `Every`, `Seconds`, `FirstAt`, `Rise`, `Fall` nell'Inspector.
+4. **La serratura.** Un'`Area3D` sul layer 4 (maschera 0, `monitoring` spento) con script `LockInteraction`, una `CollisionShape3D` per la portata e un `Marker3D` figlio a cui puntare `Look Target Path`. Si avvia da sola quando il giocatore la usa.
+5. **L'ordine nel frame.** Se il livello ha un suono d'ambiente e una sorgente di rumore che lo deve sentire nello stesso frame (la serratura), dai al suono d'ambiente una `Process › Priority` più bassa di quella della serratura (nel prologo −2 e −1; §23.3).
+6. **Tutorial e obiettivo** (facoltativi). Un nodo `Node3D` `Tutorial` con dei `TutorialTrigger` figli (`Area3D` con una forma a scatola, `Key` dal CSV) e un `ObjectiveTracker` con `Initial Key`. Questi componenti non parlano con l'HUD: lo script del livello collega `Triggered` a `Hud.Notify` e `Changed` a `Hud.SetObjective`, come `PrologueLevel`.
+7. **Lo script del livello** (se serve): ottiene i nodi dai `NodePath` esportati, si iscrive agli eventi C# in `_Ready`, si disiscrive in `_ExitTree`, chiama `NoiseBus.Reset()` in `_Ready` e `_ExitTree`, cuoce la mesh di navigazione (`BakeNavigationMesh`) e decide la fine (`GameEvents.AlarmRaised`, `Opened`). Nessuna logica di gioco nel suo `_Process`.
+8. **La prova.** Uno scenario che carica la scena e ne controlla i componenti (modello: `prologue_is_wired_with_the_kit`), poi `verify`.
 
 ---
 
