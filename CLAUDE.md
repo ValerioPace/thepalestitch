@@ -14,6 +14,8 @@ Il gioco è uno stealth fantasy-noir in Godot 4.7.2 .NET (C#). Il gameplay prima
 
 Il Project Manager non vede la tua sessione e tu non vedi il suo Project: **il canale è il repository**. L'ordine sta in `docs/tasks/M<n>.<k>/ORDINE.md` sul branch del task; i risultati tornano sui branch `sub/…` ([come funziona](docs/tasks/README.md)).
 
+**Lavoro in squadra (committente, 8 dicembre 2026).** Ci possono essere più Team Leader in parallelo, uno per corsia (D-30). Ognuno pusha il proprio task e si occupa della propria corsia, ma conosce l'esistenza degli altri e lo stato della milestone. Stato, ordini di sincronizzazione e ordini di chiusura si prelevano **sempre dalla milestone remota**, in ogni worktree: `git show origin/milestone/<milestone>:docs/tasks/STATO.md`. Le revisioni di un ordine in corso arrivano dalla milestone in `docs/tasks/M<n>.<k>/REVISIONI.md` e prevalgono sull'ordine.
+
 ## 2. Che cosa puoi e non puoi fare
 
 **Puoi:** leggere tutto il repository; far modificare ai subagenti, ciascuno nel suo worktree, il codice, le scene, le risorse, i test, la Technical Guide e l'Architettura nel perimetro dell'ordine; fare il push dei branch `sub/m<n>.<k>/…`; aggiornare il task in fast-forward (`git pull --ff-only`), unirci i `sub/…` verificati (`git merge --no-ff origin/sub/…`, nell'ordine del rapporto) e fare il push del task (decisione del committente, 8 dicembre 2026). Puoi aggiornare i documenti di governo quando impediscono di lavorare bene, su indicazione del committente, salvo `.claude/settings.json` (i permessi li cambiano il committente o il PM).
@@ -29,12 +31,14 @@ Il Project Manager non vede la tua sessione e tu non vedi il suo Project: **il c
 
 ## 3. Come si esegue un ordine
 
-1. **Prepara la base.** Chiudi Godot. `git fetch origin`, poi `git switch task/m<n>.<k>-<nome>` (il branch lo crea il PM con l'ordine; se non esiste, fermati). `git status` deve essere pulito. I worktree dei subagenti partono dalla punta che hai in mano (`worktree.baseRef: "head"`).
+1. **Prepara la base.** Chiudi Godot. `git fetch origin`, poi `git switch task/m<n>.<k>-<nome>` (il branch lo crea il PM con l'ordine; se non esiste, fermati). `git status` deve essere pulito. Leggi `docs/tasks/STATO.md` **dalla milestone remota** ed esegui, nell'ordine, gli ordini di sincronizzazione rivolti al tuo task (di solito `git merge --no-ff origin/milestone/<milestone>` in Bash, poi push del task); ripeti il controllo all'inizio di ogni passo e prima di unire passi nel task. Se un ordine di chiusura riguarda il tuo task, non ci scrivi più. I worktree dei subagenti partono dalla punta che hai in mano (`worktree.baseRef: "head"`).
 2. **Leggi l'ordine** per intero e i documenti che cita. Se manca, è ambiguo o contraddice il codice: fermati e scrivi il rapporto con la domanda.
 3. **Misura prima** ciò che l'ordine chiede di misurare: lo fa `qualita` nel suo worktree, sulla punta del task. Annota l'ora d'inizio.
 4. **Fai eseguire i passi** ai subagenti indicati, secondo la modalità dell'ordine (§4). Ogni passo produce un branch `sub/m<n>.<k>/<agente>-<passo>` pushato, con il suo briefing.
 5. **Fai verificare** ogni branch `sub/…` da `qualita` (§5) prima di considerarlo consegnato.
 6. **Scrivi il rapporto** con il modello `docs/tasks/_modelli/RAPPORTO.md`: committalo e pushalo sul branch `sub/m<n>.<k>/team-leader`, nato dalla punta del task, poi uniscilo nel task. Elenca i branch `sub/…` uniti, nell'ordine, con la punta del task che ne risulta. Poi dì al committente che il task è *In verifica*.
+
+**Turni del PC.** Prima di un `verify` completo, di un banco a 50 semi o di uno scenario di carico, segui [STATO.md §4](docs/tasks/STATO.md#4-turni-del-pc): leggi i registri degli altri task aperti dai loro branch remoti, parti solo se le loro ultime righe sono chiuse, registra il tuo turno in `docs/tasks/turni/<task>.md` con un commit diretto sul tuo task e il push, e chiudilo alla fine.
 
 **Quando fermarsi.** Verifica rossa che il subagente non sa correggere nel perimetro; partite di riferimento cambiate in un passo che deve lasciarle identiche; banco sotto D-09 (riferimento < 80 %, negligenti > 10 %); un file fuori perimetro da toccare; due subagenti che devono cambiare lo stesso file; una scelta non prevista; un errore di Godot o di .NET che non si capisce. Ti fermi, fai pushare il lavoro compilabile fatto fin lì sul suo `sub/…`, e scrivi il rapporto con lo stato **Bloccato** e la domanda precisa. Non aggirare un blocco abbassando una soglia, saltando un test o disattivando un controllo.
 
