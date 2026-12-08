@@ -6,3 +6,5 @@ Una riga per banco, `verify` o carico. Orari locali, formato `AAAA-MM-GG hh:mm`.
 
 | Chi | Cosa | Inizio | Fine |
 |---|---|---|---|
+| TL B (M1.8) | qualita-1: verify completo + banco 50 semi | 2026-12-08 15:18 | 2026-12-08 15:32 |
+| TL M1.6 | qualita-9: secondo verify completo (avviato senza riga: alternanza non ancora nota a questa sessione) | 2026-12-08 15:21 | 2026-12-08 15:29 |
