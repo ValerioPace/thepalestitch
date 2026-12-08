@@ -55,6 +55,9 @@ public static partial class Scenarios
         new("calm_guard_never_enters_alley", "CR-026", CalmGuardNeverEntersAlley),
         new("hunting_guard_walks_alley_to_the_end", "CR-026", HuntingGuardWalksAlleyToTheEnd),
         new("suspicious_round_has_extra_stops", "CR-026, D-22", SuspiciousRoundHasExtraStops),
+        // M1.8
+        new("noises_outside_physics_before", "FIX-007 (measure)", NoisesOutsidePhysicsBefore),
+        // end M1.8
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).
