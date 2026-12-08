@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Versione del documento | 1.6 |
-| Data | 5 dicembre 2026 |
+| Versione del documento | 1.7 |
+| Data | 8 dicembre 2026 |
 | Stato del software | 0.0.1 + M0 (iterazioni 1 e 2, integrate in `feature/prologue`) + M1 in corso (branch `milestone/m1-fondamenta-modulari`) |
 | Documenti collegati | [Roadmap](ROADMAP.md) · [Backlog](BACKLOG.md) · [Architettura](tech/ARCHITECTURE.md) · [Technical Guide](tech/TECHNICAL_GUIDE.md) · [Design](design/01-prologo-video-schermate.md) · [Changelog](../CHANGELOG.md) |
 
@@ -76,7 +76,7 @@ Un task è chiuso quando:
 |---|---|---|---|---|---|
 | **M0** | Furtività credibile (ex iterazioni 0, 1, 2) | CR-021 · FIX-001…012 · CR-022, CR-012, CR-008, CR-011, CR-020 · CR-023, 024, 027, CR-026 (perlustrazione) · FIX-015 | — | — | Accettata nel playtest del 28 novembre 2026; le voci dell'iterazione 2 si chiudono con M1 |
 | **M1** | **Fondamenta modulari** | CR-028…CR-032, CR-010, CR-025, CR-026 (resto), CR-034 (prima parte), CR-035, CR-014 (parte), FIX-007, FIX-013 | 3–4 settimane | nessuna (D-16…D-19, D-21 prese il 28 novembre 2026) | **In corso** — quadro in §2.1 |
-| **M2** | Prologo completo | CR-001, CR-014 (resto), CR-003, CR-004, CR-002, CR-007 (prima parte) | 4–6 settimane | D-01, D-11 | Da dettagliare a fine M1 |
+| **M2** | Prologo completo | CR-001, CR-014 (resto), CR-003, CR-004, CR-002, CR-007 (prima parte) | 4–6 settimane | D-01 (D-11 presa l'8 dicembre 2026: [Design n. 4](design/04-prologo-interni.md), fette P1–P4; aggiungere CR-050 e i punti di salvataggio di CR-006) | Da dettagliare a fine M1 |
 | **M3** | Corpi veri, in parallelo a M2 | CR-019, CR-033 | dipende dagli asset | D-19, D-20 | Da dettagliare a fine M1 |
 | **M4** | Il bestiario | CR-036, CR-005, CR-018, CR-015 (resto), CR-034 (resto) | da dettagliare | da definire a fine M2 | — |
 | **M5** | Prodotto | CR-006, CR-009, CR-011 (parte 2), CR-013, CR-016, CR-017, NTH-001, NTH-002, NTH-010 | da stimare | D-12, D-13, D-14 | — |
@@ -109,10 +109,10 @@ Stati di un task: **Da fare** → **In corso** → **In verifica** (consegnato, 
 | M1.4 | Archetipi come dati | Chiuso | 1½ g | 28 nov 2026 · `56c2bd6` | `watchman.tres` e tre profili; validazione; partite identiche, banco 92 %. Con `.editorconfig` e controllo dei rientri. Accettato nel playtest del 28 novembre 2026 |
 | M1.5 | Percezione per contratto ed eventi | Chiuso | 2 g | 28 nov 2026 · `164dbb0` | `IPerceivable`, `GameEvents`, ciclo Player↔LevelKit rotto; partite identiche, banco 92 %. Accettato nel playtest di controllo del 28 novembre 2026: nulla è cambiato |
 | M1.6 | Allerta a livelli e ronda estesa, parametriche su difficoltà e avanzamento | In corso | 4 g | 8 dic 2026 · passi 1–6 | Ordine approvato il 5 dicembre 2026 (D-22), revisione 3 l'8 dicembre (A4 sull'indugio). Passi 1–6 uniti nel task e **nella milestone l'8 dicembre per decisione del committente**, dopo il `verify` Linux verde (291 test, 162 controlli, partite Linux rigenerate). Restano il passo 9 e il playtest; subagenti ~4 h, ~1,07 M token |
-| M1.7 | Due guardie e variante solo-dati | Da fare | 2½ g | — | Poi **consegna per playtest** (gameplay nuovo) |
-| M1.8 | Kit di livello e tempo fisico | Da fare | 2 g | — | Parallelo a M1.3…M1.5. Pilota della modalità parallela dei subagenti (tempi e costi) |
+| M1.7 | Due guardie, allarme condiviso, sentinella solo-dati | Da fare | 2½ g | — | **Ordine approvato l'8 dicembre 2026** (corsia Gameplay, Team Leader A; scelte S1–S6). Parte dopo il merge di M1.6 nella milestone. Prologo identico; cortile di prova in `dev/`. Poi **consegna per playtest** (gameplay nuovo) |
+| M1.8 | Kit di livello, tempo fisico e scena visiva separata | Da fare | 2½ g | — | **Ordine approvato l'8 dicembre 2026** (corsia Livelli, Team Leader B; scelte S1–S5). Parte subito dalla milestone. Prima coppia parallela con M1.7 (D-30): tempi e costi misurati |
 
-Avanzamento: **5 di 8 task chiusi**, circa 9½ giornate su 18 stimate (M1.6 passa da 3 a 4 giornate, D-22). Pausa prima di M1.6: vedi il [Briefing](BRIEFING.md). Prima di M1.6, impianto del Team Leader (`task/m1-impianto-team-leader`), unito alla milestone il 28 novembre 2026.
+Avanzamento: **5 di 8 task chiusi**, circa 9½ giornate su 18½ stimate (M1.6 passa da 3 a 4 giornate, D-22; M1.8 da 2 a 2½ per la scena visiva separata). Pausa prima di M1.6: vedi il [Briefing](BRIEFING.md). Prima di M1.6, impianto del Team Leader (`task/m1-impianto-team-leader`), unito alla milestone il 28 novembre 2026.
 
 ---
 
@@ -406,7 +406,7 @@ Consegne intermedie per il playtest: dopo M1.5 (verifica che nulla sia cambiato)
 | Dipende da | M1.5, M1.6 |
 | Stima | 2½ giornate |
 
-**Passi.** `AlertNetwork` (grida sul `NoiseBus`, contagio dell'inquietudine); `SentryBrain` e `sentry.tres` come prova di variante; scena di prova `dev/` con due guardie e una sentinella (il prologo non cambia senza una decisione di level design); scenario di carico con 12 guardie e budget di prestazioni.
+**Passi.** `AlertNetwork` (grida sul `NoiseBus` all'ingresso in caccia e all'allarme, contagio a vista di un gradino fino a *sospettoso*, filtro dei passi alleati); `sentry.tres` come prova di variante **solo con dati**, senza `SentryBrain` (S1 dell'ordine); scena di prova `dev/` con due guardie e una sentinella (il prologo non cambia senza una decisione di level design); scenario di carico con 12 guardie e budget di prestazioni.
 
 #### M1.8 · Kit di livello e tempo fisico
 
@@ -416,7 +416,7 @@ Consegne intermedie per il playtest: dopo M1.5 (verifica che nulla sia cambiato)
 | Dipende da | M1.2 |
 | Stima | 2 giornate |
 
-**Passi.** `PatrolRoute`, `SearchPointSet`, `AmbientNoiseSource` (la campana), `TutorialTrigger`, `LockInteraction`; `PrologueLevel` ridotto a collegarli. Serratura e rumori nel passo fisico (FIX-007).
+**Passi.** `PatrolRoute`, `SearchPointSet`, `AmbientNoiseSource` (la campana), `TutorialTrigger`, `ObjectiveTracker`, `LockInteraction`; `PrologueLevel` ridotto a collegarli. Scena di gioco e scena visiva separate (`prologue_visual.tscn`, `SceneSeparationTests`). Serratura e campana nel passo fisico (FIX-007), senza modificare `NoiseBus`, per ultimo e dopo la chiusura di M1.6. Dettaglio nell'ordine `docs/tasks/M1.8/ORDINE.md`.
 
 **Chiusura di M1:** rilascio `0.3.0` quando valgono i criteri di uscita della Roadmap §4 e tutti i task sono *Chiusi*.
 
@@ -515,6 +515,9 @@ D-16, D-17, D-18, D-19 e D-21 sono state prese il 28 novembre 2026 con le raccom
 | — | Nota a D-22: lo spavento tiene il gradino | Dopo un'indagine seria la guardia resta nel gradino raggiunto per `1/EventFade` effettivo, poi scende di uno alla volta (deciso dal committente con il Team Leader, confermato nella revisione 3 dell'ordine M1.6) | 8 dicembre 2026 |
 | D-29 | Catena di comando dei merge | Il Team Leader aggiorna il task (`pull --ff-only`), ci unisce i `sub/…` verificati (`merge --no-ff`) e ne fa il push; PM e committente la milestone; solo il committente `develop`, feature e `main`. Permessi in `.claude/settings.json`. Decisione dichiarata irrevocabile dal committente | 8 dicembre 2026 |
 | D-30 | Lavoro parallelo per corsie | Al massimo 2–3 Team Leader in parallelo, ciascuno in una corsia con proprietà esclusiva (gameplay, livelli e contenuti, resa, piattaforma); partite di riferimento come arbitro della non-interferenza; scena di gioco separata dalla scena visiva; sincronizzazione e arbitrato di PM e committente ([Roadmap §6.1](ROADMAP.md#61-corsie-e-team-leader-in-parallelo-d-30)) | 8 dicembre 2026 |
+| D-11 | Sceneggiatura degli interni del mercante (momenti D–G) | Approvato lo storyboard del [Design n. 4](design/04-prologo-interni.md): trappola come capro espiatorio per i morti cuciti; registro con il soprannome del giocatore; testa del morto che si gira verso il colletto, candela che si spegne da sola; pianta a due piani con l'abbaino come unica uscita; serva che dorme (fetta P3); arrampicata contestuale per tutti i mestieri (CR-050); incarico con cartello e voce narrante in M2. Lavoro di M2 in quattro fette, P1–P4 | 8 dicembre 2026 |
+| D-12 | Salvataggio | Solo a punti di controllo, nessun salvataggio libero. Nel prologo: all'ingresso nella casa del mercante e all'inizio della trappola (momento F). Sistema in CR-006 | 8 dicembre 2026 |
+| — | Ordini M1.7 e M1.8 | Approvati con tutte le scelte proposte: M1.8 S1 (scena visiva separata ora), S2 (contratto ronda/nascondigli invariato), S3 (eventi dei componenti, `GameEvents` invariato), S4 (FIX-007 nel kit, `NoiseBus` invariato, ultimo passo), S5 (prima persona istantanea); M1.7 S1 (sentinella solo-dati), S2 (grida in caccia e all'allarme), S3 (contagio a vista fino a *sospettoso*), S4 (budget in raycast nel `verify`, millisecondi solo sul PC), S5 (prologo con una guardia), S6 (`NoiseBus` e `GameEvents` invariati) | 8 dicembre 2026 |
 
 ---
 

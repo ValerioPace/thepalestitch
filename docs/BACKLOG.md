@@ -89,6 +89,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-047 | Atmosfera ed effetti visivi | CR | P3 | M | Aperta |
 | CR-048 | Budget di rendering e livelli di qualità | CR | P2 | S | Decisione richiesta (D-28) |
 | CR-049 | Regressione visiva con immagini di riferimento | CR | P3 | S | Aperta |
+| CR-050 | Arrampicata e salti contestuali | CR | P2 | M | Aperta |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | Aperta |
@@ -370,7 +371,7 @@ Le opzioni 2 e 3 sono complementari (la 3 serve comunque per gli interni del mer
 
 **Dipendenze.** CR-001 (opzione 3) per gli interni, CR-004 per la serratura, una prima versione dell'arrampicata per la fuga.
 
-**Premessa narrativa** confermata il 21 novembre 2026 (vedi il [documento di design](design/01-prologo-video-schermate.md)). Resta da scegliere la soluzione di CR-001 per gli interni.
+**Premessa narrativa** confermata il 21 novembre 2026 (vedi il [documento di design](design/01-prologo-video-schermate.md)). **Storyboard degli interni approvato l'8 dicembre 2026 (D-11)** nel [Design n. 4](design/04-prologo-interni.md), con il lavoro di M2 in quattro fette (P1–P4) e la nuova CR-050 per i tetti. Resta da scegliere la soluzione di CR-001 per gli interni (D-01).
 
 ### CR-004 · Serratura come minigioco in prima persona
 
@@ -396,7 +397,7 @@ Le opzioni 2 e 3 sono complementari (la 3 serve comunque per gli interni del mer
 |---|---|---|
 | CR | P2 | M |
 
-**Proposta.** Salvataggio in `user://saves/` in formato JSON con numero di versione: profilo del personaggio, livello, punto di controllo, stato degli oggetti persistenti. Punti di controllo all'inizio di ogni sezione; nessun salvataggio libero durante le infiltrazioni. Indicazione del committente (8 dicembre 2026): punti di salvataggio anti-frustrazione, accanto a una difficoltà che non concede attese indefinite (CR-038, D-22); da formalizzare come D-12. Il pulsante "Riprendi" del menu si attiva se esiste un salvataggio.
+**Proposta.** Salvataggio in `user://saves/` in formato JSON con numero di versione: profilo del personaggio, livello, punto di controllo, stato degli oggetti persistenti. Punti di controllo all'inizio di ogni sezione; nessun salvataggio libero (**D-12, 8 dicembre 2026**), accanto a una difficoltà che non concede attese indefinite (CR-038, D-22). Nel prologo: ingresso nella casa del mercante e inizio della trappola ([Design n. 4](design/04-prologo-interni.md) §4); servono già in M2, prima del menu «Riprendi». Il pulsante "Riprendi" del menu si attiva se esiste un salvataggio.
 
 **Criteri di accettazione.** Chiudere il gioco dopo la creazione del personaggio e riaprirlo permette di riprendere con lo stesso personaggio; un file di salvataggio di una versione precedente viene migrato o rifiutato con un messaggio.
 
@@ -927,6 +928,18 @@ Voci aggiunte l'8 dicembre 2026 dal piano del [Design n. 2](design/02-resa-grafi
 **Criteri di accettazione.** Uno shader cambiato apposta fa fallire il confronto e indica l'inquadratura.
 
 ---
+
+## CR — Interni del prologo
+
+### CR-050 · Arrampicata e salti contestuali
+
+| Tipo | Priorità | Stima | Milestone | Agente | Origine |
+|---|---|---|---|---|---|
+| CR | P2 | M | M2 (fetta P2 del Design n. 4) | `kit-di-livello` per i punti nel kit, `gameplay-ia` per l'azione del giocatore | D-11, 8 dicembre 2026 ([Design n. 4](design/04-prologo-interni.md) §3, momento G) |
+
+**Proposta.** Punti di presa e di salto segnati nel kit di livello (`ClimbPoint`, con destinazione e durata); azione «interagisci» uguale per tutti i mestieri, perché il prologo deve funzionare per tutti; il Topo di Tetto la esegue più in fretta e con meno rumore (prima dote del catalogo che agisce sul gioco, CR-018). Si salta solo dai punti segnati: nessuna caduta mortale. Durante l'azione la visibilità è neutra (D-03) e il rumore è un evento `Impact` sul `NoiseBus`.
+
+**Criteri di accettazione.** Nel prologo la fuga dall'abbaino ai tetti a nord si fa solo dai punti segnati; la mappa di raggiungibilità dei tetti coincide con quella progettata; il percorso di riferimento della sezione dei tetti rispetta D-09.
 
 ## NTH — Nice to have
 
