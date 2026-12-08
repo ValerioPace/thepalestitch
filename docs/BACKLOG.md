@@ -77,6 +77,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-035 | Budget di prestazioni e scenario di carico | CR | P2 | S | Aperta |
 | CR-036 | Il bestiario: nuovi archetipi sugli stessi componenti | CR | P2 | XL | Aperta |
 | CR-037 | Partite automatiche su larga scala con controlli di integrità | CR | P2 | M | Aperta |
+| CR-038 | Ronde multiple e ricognizione verso le zone di sospetto | CR | P3 | L | Aperta |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | Aperta |
@@ -384,7 +385,7 @@ Le opzioni 2 e 3 sono complementari (la 3 serve comunque per gli interni del mer
 |---|---|---|
 | CR | P2 | M |
 
-**Proposta.** Salvataggio in `user://saves/` in formato JSON con numero di versione: profilo del personaggio, livello, punto di controllo, stato degli oggetti persistenti. Punti di controllo all'inizio di ogni sezione; nessun salvataggio libero durante le infiltrazioni (scelta di design da confermare). Il pulsante "Riprendi" del menu si attiva se esiste un salvataggio.
+**Proposta.** Salvataggio in `user://saves/` in formato JSON con numero di versione: profilo del personaggio, livello, punto di controllo, stato degli oggetti persistenti. Punti di controllo all'inizio di ogni sezione; nessun salvataggio libero durante le infiltrazioni. Indicazione del committente (8 dicembre 2026): punti di salvataggio anti-frustrazione, accanto a una difficoltà che non concede attese indefinite (CR-038, D-22); da formalizzare come D-12. Il pulsante "Riprendi" del menu si attiva se esiste un salvataggio.
 
 **Criteri di accettazione.** Chiudere il gioco dopo la creazione del personaggio e riaprirlo permette di riprendere con lo stesso personaggio; un file di salvataggio di una versione precedente viene migrato o rifiutato con un messaggio.
 
@@ -697,6 +698,31 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 
 **Criteri di accettazione.** 10.000 partite del prologo in un tempo ragionevole su un PC normale; un difetto introdotto apposta (una cassa che compenetra un muro, una guardia senza uscita dall'indagine) viene trovato e riprodotto dal seme.
 
+### CR-038 · Ronde multiple e ricognizione verso le zone di sospetto
+
+| Tipo | Priorità | Stima | Origine | Agente |
+|---|---|---|---|---|
+| CR | P3 | L | Committente, 8 dicembre 2026, dopo l'analisi della ronda a confronto con lo «Smart Patrol» (pianificazione a due livelli con heatmap, A* e Dijkstra) | `gameplay-ia`; `kit-di-livello` per i marcatori delle ronde e delle scorciatoie nei livelli |
+
+**Quando.** Livelli successivi al prologo (da M2 in poi), dove ci sono più ronde, muri tra i nascondigli e percorsi alternativi. Nel prologo l'effetto sarebbe marginale.
+
+**Contesto (analisi dell'8 dicembre 2026, ronda di M1.6).** Il sistema è già a due livelli: il cervello sceglie dove andare (ronda fissa, tappe da *sospettoso*, perlustrazione, caccia a ciclo del vicino più prossimo), la navigazione di Godot calcola il tragitto (A* sulla mesh). Mancano: un valore per ogni zona (tutti i nascondigli pesano uguale), le distanze di cammino nelle scelte del cervello (oggi sono in linea d'aria) e un costo sul tragitto (la guardia fa sempre la strada più breve).
+
+**Proposta.**
+1. **Ronde multiple.** Un livello può avere più ronde, per guardia o per gruppo, e una guardia può passare dall'una all'altra.
+2. **Mappa del sospetto granulare e parziale.** Non una heatmap completa del livello, che costerebbe troppo con molte guardie (CR-035): solo le aree che hanno **davvero** insospettito la guardia, con un valore che sale con gli stimoli e decade nel tempo. Si nutre **solo** di ciò che la guardia ha percepito (`IPerceivable`, eventi, rumori, riflessi), mai della posizione reale del giocatore: nessuna guardia che bara.
+3. **Scorciatoie al crescere del sospetto.** Più sale il sospetto, più la guardia (o le guardie, con CR-034) può lasciare la ronda e prendere scorciatoie possibili per raggiungere prima quelle aree: percorsi alternativi segnati nel livello, oppure costi di regione sulla mesh di navigazione (costo d'ingresso e di percorrenza di Godot), sempre penalità e mai costi negativi.
+4. **Distanze di cammino** al posto di quelle in linea d'aria per scegliere i punti (più vicino, entro il raggio, ordine della caccia), calcolate una volta per tentativo.
+5. **Peso parametrico (D-22).** Quanto la mappa del sospetto e le scorciatoie pesano sulle scelte dipende da difficoltà e avanzamento: è la ricognizione «sempre più pericolosa».
+
+**Principi di gameplay (committente).**
+- Sta al giocatore non insospettire troppo le guardie e non restare troppi minuti a «camperare» in un nascondiglio sicuro.
+- «Difficile ma non impossibile»: il giocatore deve avere il tempo di osservare il comportamento delle guardie, ma questo tempo **non è indefinito**: dopo pochi minuti, non ore, deve muoversi e attuare la sua strategia (inquietudine che cresce con il tempo, CR-025 e D-22).
+- Contro la frustrazione arriveranno i punti di salvataggio (CR-006).
+- Restano: schema delle ronde leggibile e imparabile dal giocatore (D-09), determinismo con pareggi fissi e casualità solo da `Actor.Random` (G8), numeri nei `.tres` (G4).
+
+**Criteri di accettazione (da dettagliare con il task).** In una scena con più ronde e almeno una scorciatoia, una guardia insospettita in un'area la raggiunge prima di quanto farebbe seguendo la ronda, e solo se ha percepito qualcosa lì; una guardia calma non la prende mai. Il banco per difficoltà resta entro D-09 e la gradualità di D-22; lo scenario di carico (CR-035) resta nel budget.
+
 ### CR-016 · Mesh di navigazione calcolata nell'editor
 
 | Tipo | Priorità | Stima |
@@ -789,5 +815,5 @@ Voci che non possono partire senza una scelta del committente.
 |---|---|
 | CR-001 | Quale soluzione per gli edifici che coprono il personaggio: sagoma, muri trasparenti, tetti che si scoperchiano, o una combinazione? |
 | NTH-004 | Il volto scelto resta solo estetico o cambia le reazioni dei personaggi? |
-| CR-006 | Salvataggio libero o solo a punti di controllo? |
+| CR-006 | Salvataggio libero o solo a punti di controllo? Indicazione del committente dell'8 dicembre 2026: punti di salvataggio anti-frustrazione; da formalizzare come D-12 |
 | NTH-010 | Il giocatore esperto può saltare il prologo? (da decidere a prologo completo) |
