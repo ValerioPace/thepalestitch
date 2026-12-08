@@ -1,0 +1,307 @@
+{
+  "Route": "careless_walking",
+  "Platform": "windows",
+  "Godot": "4.7.2-stable (official)",
+  "Games": [
+    {
+      "Seed": 1000,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 8919,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 16838,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,4, 0,9), guardia a (5,3, 1,6) Alert"
+    },
+    {
+      "Seed": 24757,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 32676,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,4, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 40595,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 48514,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 56433,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,4, 0,9), guardia a (5,3, 1,6) Alert"
+    },
+    {
+      "Seed": 64352,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 72271,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,4, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 80190,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 88109,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 96028,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 103947,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 111866,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 119785,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 127704,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,4, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 135623,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 143542,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,4, 0,9), guardia a (5,3, 1,6) Alert"
+    },
+    {
+      "Seed": 151461,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,4, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 159380,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,4, 0,9), guardia a (5,3, 1,6) Alert"
+    },
+    {
+      "Seed": 167299,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,3, 0,9), guardia a (5,3, 1,6) Alert"
+    },
+    {
+      "Seed": 175218,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 183137,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 191056,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 198975,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,3, 0,9), guardia a (5,3, 1,6) Alert"
+    },
+    {
+      "Seed": 206894,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 214813,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,4, 0,9), guardia a (5,3, 1,6) Alert"
+    },
+    {
+      "Seed": 222732,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,4, 0,9), guardia a (5,3, 1,6) Alert"
+    },
+    {
+      "Seed": 230651,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,4, 0,9), guardia a (5,3, 1,6) Alert"
+    },
+    {
+      "Seed": 238570,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,4, 0,9), guardia a (4,9, 1,6) Alert"
+    },
+    {
+      "Seed": 246489,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 254408,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,4, 0,9), guardia a (5,3, 1,6) Alert"
+    },
+    {
+      "Seed": 262327,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,4, 0,9), guardia a (5,3, 1,6) Alert"
+    },
+    {
+      "Seed": 270246,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,4, 0,9), guardia a (4,9, 1,6) Alert"
+    },
+    {
+      "Seed": 278165,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 286084,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,4, 0,9), guardia a (5,3, 1,6) Alert"
+    },
+    {
+      "Seed": 294003,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 301922,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 309841,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,4, 0,9), guardia a (5,1, 1,6) Alert"
+    },
+    {
+      "Seed": 317760,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 325679,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,4, 0,9), guardia a (5,3, 1,6) Alert"
+    },
+    {
+      "Seed": 333598,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 341517,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 349436,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 357355,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 365274,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 373193,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 381112,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    },
+    {
+      "Seed": 389031,
+      "Succeeded": false,
+      "Seconds": 4.1,
+      "Story": " \u2717 preso: LitTorsoFar, sospetto 1,00 in walking down the street a (-5,6, 0,9), guardia a (4,6, 1,6) Alert"
+    }
+  ]
+}
