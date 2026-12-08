@@ -3,10 +3,10 @@ P0,Avvio: design e prologo in graybox (0.0.1),Fondamenta,2026-11-14,2026-11-21,C
 M0,M0 · Furtività credibile (iterazioni 1 e 2),Gameplay,2026-11-21,2026-11-28,Chiusa,consuntivo,Accettata nel playtest del 28 novembre
 M1A,M1.1–M1.5 · Rifacimenti dell'architettura,Architettura,2026-11-28,2026-11-29,Chiusa,consuntivo,Cinque task chiusi · gioco identico seme per seme
 TL,Impianto del Team Leader e dei subagenti,Processo,2026-11-28,2026-11-29,Chiusa,consuntivo,Ordini di lavoro nel repository · tre subagenti
-M16,M1.6 · Allerta a livelli e difficoltà (D-22),Gameplay,2026-12-05,2026-12-10,In chiusura,misto,Passi 1–6 fatti · passo 9 di chiusura · fine stimata
-DEC,Decisioni per M2 e M3 (D-01 · D-11 · D-20 · D-12),Progettazione,2026-12-09,2026-12-18,Da fare,stima,Committente e PM · non attende il Team Leader
-M18,M1.8 · Kit di livello e scene componibili,Architettura,2026-12-10,2026-12-14,Da fare,stima,Componenti riusabili per costruire i livelli
-M17,M1.7 · Due guardie e variante solo-dati,Architettura,2026-12-14,2026-12-17,Da fare,stima,Prova del riuso degli attori e del carico
-R03,Rilascio 0.3.0 (fine M1),Rilascio,2026-12-18,2026-12-18,Da fare,stima,Quando tutti i task di M1 sono chiusi
-M2,M2 · Prologo completo (interni · audio · edifici),Contenuti,2026-12-18,2027-01-29,Da pianificare,indicativa,Stima del Piano 4–6 settimane · dipende da D-01 e D-11
-M3,M3 · Corpi veri (modelli e animazioni),Grafica,2026-12-18,2027-01-29,Da pianificare,indicativa,In parallelo a M2 · parte solo con D-20 decisa
+M16,M1.6 · Allerta a livelli e difficoltà (D-22),Gameplay,2026-12-05,2026-12-08,Chiusa,consuntivo,Verify verde · playtest accettato l'8 dicembre
+DEC,Pre-produzione e decisioni (D-11 e D-12 prese · D-20 · D-23 · D-24 · D-28),Progettazione,2026-12-08,2026-12-18,In corso,misto,Storyboard degli interni approvato · fronte grafico pianificato
+M18,M1.8 · Kit di livello e scena visiva separata,Architettura,2026-12-08,2026-12-12,In corso,misto,Team Leader B · componenti del kit già pronti
+M17,M1.7 · Due guardie e sentinella solo-dati,Gameplay,2026-12-09,2026-12-14,Da fare,stima,Team Leader A · in parallelo con M1.8
+R03,Rilascio 0.3.0 (fine M1),Rilascio,2026-12-16,2026-12-16,Da fare,stima,Quando tutti i task di M1 sono chiusi
+M2,M2 · Prologo completo (interni · audio · edifici),Contenuti,2026-12-16,2027-01-27,Da pianificare,indicativa,Interni del mercante già sceneggiati · dipende da D-01 e D-24
+M3,M3 · Corpi veri (modelli e animazioni),Grafica,2026-12-16,2027-01-27,Da pianificare,indicativa,In parallelo a M2 · parte solo con D-20 decisa

@@ -1,9 +1,9 @@
 fronte,stato,prossimo,voci
-Gameplay di furtività (prologo),M1.6 in chiusura,Passo 9 e playtest · poi iterazioni,CR-025 · CR-026 · D-22
-Architettura modulare,M1 a 5 task su 8,M1.8 kit di livello · M1.7 due guardie,CR-014 · CR-034 · CR-035
-Scene componibili e livelli,In arrivo con M1.8,Componenti di livello · poi ronde multiple,CR-014 · CR-038
-Storia e capitolo 1,Da impostare,Storyboard degli interni (D-11) · voce del capitolo 1 da creare,CR-003 · D-11
-Grafica e rendering,Stile deciso (D-19),Decidere chi produce gli asset (D-20) · edifici che coprono (D-01),CR-019 · CR-033 · CR-001
+Gameplay di furtività (prologo),M1.6 chiuso e accettato nel playtest,Due guardie che si passano l'allarme (M1.7) · poi iterazioni,CR-025 · CR-026 · CR-034 · D-22
+Architettura modulare,M1 a 6 task su 8 · due Team Leader in parallelo,M1.8 kit di livello · M1.7 due guardie e sentinella,CR-014 · CR-034 · CR-035
+Scene componibili e livelli,M1.8 in corso: componenti del kit pronti,Cablaggio nel prologo · scena visiva separata,CR-014 · FIX-007 · CR-038
+Storia e capitolo 1,Storyboard degli interni approvato (D-11),Interni del mercante in M2 (fette P1–P4),CR-003 · CR-050 · D-11
+Grafica e rendering,Fronte pianificato (Design n. 2),Decisioni D-20 · D-23 · D-24 · D-28 · bibbia visiva,CR-039…CR-049 · D-01
 Suono,Non iniziato,Bus audio e passi legati al rumore di gioco,CR-007
-Filmati di transizione,Solo il video iniziale nel design,Voce da creare,—
-Prodotto,In coda (M5),Salvataggi a punti di controllo · menu · difficoltà da menu,CR-006 · NTH-001 · NTH-003
+Filmati di transizione,Pianificati nel fronte grafico,Transizioni e regia in-engine,CR-046
+Prodotto,In coda (M5) · salvataggi decisi (D-12),Punti di controllo già in M2 · menu · difficoltà da menu,CR-006 · NTH-001 · NTH-003
