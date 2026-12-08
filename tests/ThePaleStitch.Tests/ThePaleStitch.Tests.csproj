@@ -22,5 +22,7 @@
   <ItemGroup>
     <Compile Include="../../thepalestitch_project/shared/rules/**/*.cs" Link="Game/Rules/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="../../thepalestitch_project/shared/core/PhysicsLayers.cs" Link="Game/Core/PhysicsLayers.cs" />
+    <!-- Pure level-kit rules only (no Godot): put them in shared/level_kit/rules/. -->
+    <Compile Include="../../thepalestitch_project/shared/level_kit/rules/**/*.cs" Link="Game/LevelKit/Rules/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
