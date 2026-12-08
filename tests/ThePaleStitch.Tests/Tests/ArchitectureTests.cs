@@ -160,6 +160,26 @@ public class ArchitectureTests
         Assert.True(bad.Count == 0, $"{folder} uses {forbidden}: " + string.Join(", ", bad));
     }
 
+    /// <summary>
+    /// A10, D-07b: the HUD neither shows nor listens to the alert level, the
+    /// difficulty or the progression. The guard's level is read from his conduct
+    /// and the sign above his head, never from the interface.
+    /// </summary>
+    [Theory]
+    [InlineData("AlertLevel")]
+    [InlineData("AlertLevelChanged")]
+    [InlineData("DifficultyDef")]
+    [InlineData("DifficultyFactors")]
+    [InlineData("Difficulty")]
+    [InlineData("Progression")]
+    public void The_hud_knows_no_alert_level_difficulty_or_progression(string word)
+    {
+        var bad = Files("*.cs").Concat(Files("*.tscn")).Where(f => Rel(f).StartsWith("shared/ui/"))
+            .Where(f => Regex.IsMatch(File.ReadAllText(f), $@"\b{Regex.Escape(word)}\b"))
+            .Select(Rel).ToList();
+        Assert.True(bad.Count == 0, $"shared/ui/ uses {word}: " + string.Join(", ", bad));
+    }
+
     [Fact]
     public void Actor_parts_take_their_numbers_from_the_archetype()
     {

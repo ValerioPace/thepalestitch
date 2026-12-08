@@ -23,6 +23,7 @@ public abstract partial class Actor : CharacterBody3D
     private readonly List<IActorPresenter> _presenters = new();
     private Random _random;
     private float _reportedSuspicion;
+    private AlertLevel _reportedLevel = AlertLevel.Calm;
 
     /// <summary>What kind of actor this is: all its numbers (D-17). Set in the scene of the body.</summary>
     [Export] public ArchetypeDef Archetype { get; set; }
@@ -96,6 +97,13 @@ public abstract partial class Actor : CharacterBody3D
         {
             _reportedSuspicion = Awareness.Suspicion;
             GameEvents.Suspicion(this, _reportedSuspicion);
+        }
+
+        // Only at a change of level (CR-025): a value for listeners, never a decision (G2).
+        if (Awareness != null && Awareness.Level != _reportedLevel)
+        {
+            _reportedLevel = Awareness.Level;
+            GameEvents.AlertLevel(this, _reportedLevel);
         }
     }
 

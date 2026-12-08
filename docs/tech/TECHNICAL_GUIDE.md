@@ -1123,7 +1123,7 @@ Dal 28 novembre 2026 (CR-030, D-16) la guardia non è più una classe sola. È u
 | Nodo figlio | Classe | Che cosa fa | Paragrafo |
 |---|---|---|---|
 | `Perception` | `PerceptionComponent` | Vista per parti del corpo, periferia, presenza, contatto; ascolta il `NoiseBus`. Produce i **percetti** (`Percepts`): solo fatti, nessuna decisione | §22.2, §22.5 |
-| `Awareness` | `AwarenessComponent` | Il sospetto (0–1) e il picco dell'indagine; ogni senso lo alimenta con una formula di `Rules` | §22.3 |
+| `Awareness` | `AwarenessComponent` | Il sospetto (0–1) e il picco dell'indagine; ogni senso lo alimenta con una formula di `Rules`. L'**allerta a quattro livelli** (inquietudine e livello) | §22.3, §22.7 |
 | `Gaze` | `GazeComponent` | Preavviso, scatto, fissa; sguardi spontanei con il generatore del seme | §22.1, §22.4 |
 | `Locomotion` | `LocomotionComponent` | Navigazione, rotazione, gravità | §22.6 |
 | `LightCarrier` | `LightCarrierComponent` | Alza la lanterna durante preavviso e sguardo | §22.6 |
@@ -1135,7 +1135,8 @@ Dal 28 novembre 2026 (CR-030, D-16) la guardia non è più una classe sola. È u
 | File | Classe | Contenuto |
 |---|---|---|
 | `watch_senses.tres` | `SenseProfile` | Cono focale (20 m, 38°), riconoscimento (10 m), periferia (6 m, 90°), occhio per il movimento (0,6 m/s), contatto (1,3 m) |
-| `watch_awareness.tres` | `AwarenessProfile` | Guadagni della vista (1,6) e della presenza (0,8), sospetto dalla periferia (0,3), oblio (0,22/s), inquietudine (0,25), soglia d'indagine (0,4) |
+| `watch_awareness.tres` | `AwarenessProfile` | Guadagni della vista (1,6) e della presenza (0,8), sospetto dalla periferia (0,3), oblio (0,22/s), inquietudine (0,25), soglia d'indagine (0,4); allerta (§22.7): grazia (60 s), ritmo del tempo (1/60 al s), peso di indagini (0,35) e scatti di testa (0,10), soglia della caccia (0,8), ritorno alla calma (1/120 al s), i tre gradini sopra il calmo |
+| `watch_alert_restless.tres`, `watch_alert_suspicious.tres`, `watch_alert_hunting.tres` | `AlertLevelProfile` | Effetti dei gradini *inquieto*, *sospettoso*, *in caccia*: soste, passo, cono, vista (§22.7) |
 | `watch_gaze.tres` | `GazeProfile` | Preavviso (0,6 s), scatto (9 rad/s), fissa (1,5 s; metà per i rumori), sguardi (media 10 s, fissa 1,2 s) |
 | `watchman.tres` | `ArchetypeDef` | I tre profili; velocità (1,5 e 2,4 m/s), soste (1,5 s), sguardo attorno (3,5 s), perlustrazione (soglia 0,5, 12 m, 3 nascondigli, 2 s, oblio ×0,3), rotazione (k = 6), ricalcolo del percorso (FIX-013), lanterna (+0,35 m, k = 14) |
 
@@ -1149,6 +1150,7 @@ Il **cervello** (`Brain`) ragiona sempre con lo stesso schema, un *metodo modell
 
 ```
 Tick(dt):
+    Awareness.PassTime(dt)           il tempo nel livello avanza (allerta, §22.7; dal M1.6)
     se non è in allarme:
         percetti = Perceive()        i sensi dicono che cosa c'è
         Appraise(percetti)           quanto preoccuparsi; dove guardare
@@ -1257,10 +1259,13 @@ Tempi misurati dagli scenari automatici:
 Durante la ronda la guardia si guarda attorno da sola. L'attesa fino al prossimo sguardo è casuale con distribuzione **esponenziale**: non ha memoria, quindi non si può "contare" il ritmo della guardia.
 
 ```
-media = 10 s (5 s se il sospetto è ≥ 0,25)
+n = max(livello d'allerta, 1 se il sospetto è ≥ 0,25 altrimenti 0)     calmo 0, inquieto 1, sospettoso 2, in caccia 3
+media = 10 s × 0,5^n                 10 s, 5 s, 2,5 s, 1,25 s
 attesa = −media × ln(1 − u)          u casuale in [0, 1)
 attesa limitata tra 2,5 s e 2,5 × media
 ```
+
+Dal M1.6 (CR-025, D-06) la media si **dimezza a ogni gradino** dell'allerta (§22.7); da *calmo* il comportamento è identico a prima (media 10 s, 5 s se il sospetto è ≥ 0,25). Il minimo di 2,5 s resta: *in caccia* gli sguardi arrivano ogni 2,5–3,1 s. L'esponente è `AwarenessRules.GlanceExponent`, l'attesa `PerceptionRules.NextGlanceDelay(u, media, n)`. Il dimezzamento non dipende dalla difficoltà (D-22).
 
 Lo sguardo va, metà delle volte, verso uno dei **nascondigli** entro 12 m che la guardia non sta già guardando (vicoli, dietro il carro, i lati delle casse e dei barili: i marcatori sotto `SearchPoints`, D-08); altrimenti alle spalle o di lato (180° o ±90°, con ±20° di variazione). Ogni sguardo ha il preavviso di 0,6 s (valore base; nel prologo a *normale* 0,78 s, §22.8): è ciò che rende la difficoltà leggibile.
 
@@ -1289,13 +1294,89 @@ Un rumore porta il sospetto almeno a 0,4 (indagine), fino a 0,7 se è molto vici
 - **Orientamento:** si gira verso la direzione di marcia con smorzamento k = 6; negli sguardi ruota invece a velocità fissa, di scatto. In allarme si volta verso il giocatore.
 - **La lanterna** è una luce come le altre (gruppo `stealth_light`): chi le sta vicino viene illuminato. Dall'iterazione 2 è una lanterna a candela, raggio 4,5 m ed energia 1,3 (prima 6,5 m e 1,6): illumina bene entro circa 2–3 m.
 
+### 22.7 L'allerta a livelli (M1.6, CR-025, D-07)
+
+**Codice:** `shared/rules/AwarenessRules.cs` (regole pure), `AwarenessComponent` (stato), `shared/actors/archetypes/AlertLevelProfile.cs` e `watch_alert_*.tres` (effetti). **Test:** `AwarenessRulesTests`, `PerceptionRulesTests` (sguardi), `ArchetypeTests`, `ArchitectureTests` (A10).
+
+Il tempo è un avversario, ma graduale. Ogni guardia ha un **livello di allerta** a quattro gradini (D-07): *calmo*, *inquieto*, *sospettoso*, *in caccia*. Il giocatore lo legge dal comportamento (soste, passo, sguardi, e da M1.6 passo 5 la ronda) e dal segno sopra la testa, **mai dall'HUD** (D-07b): l'HUD non conosce né il livello né la difficoltà, e lo controlla `ArchitectureTests`.
+
+**Il modello.** Dietro i gradini c'è un numero nascosto, l'**inquietudine** (`Unrest`, da 0 a poco meno di 4), fatto di due parti:
+
+```
+parte del tempo   = min(TettoTempo, max(0, t − Grazia) × RitmoDelTempo)      non scende mai
+parte degli eventi: sale a ogni evento (al massimo appena sotto 4), scende di RitornoAllaCalma al secondo nella ronda tranquilla
+Unrest  = min(appena sotto 4, tempo + eventi)        «appena sotto 4» = il float che precede 4 (MathF.BitDecrement)
+livello = min(3, floor(Unrest))    0 calmo, 1 inquieto, 2 sospettoso, 3 in caccia
+```
+
+`t` sono i secondi di gioco dall'ingresso della guardia nel livello, sommati con il `dt` del passo del cervello (`AwarenessComponent.PassTime`, primo passo di `Brain.Tick`). Il comportamento dipende **solo dal livello**, non dal numero.
+
+**Gli eventi** sono tutti già nel cervello: nessun senso nuovo.
+
+| Evento | Dove nasce | Effetto sulla parte degli eventi |
+|---|---|---|
+| Inizia un'indagine dalla ronda | `WatchBrain.Investigate`, solo se lo stato era la ronda | `+ InvestigateUnrest` (0,35) |
+| Scatto di testa per qualcosa di percepito (vista, periferia, presenza, contatto, rumore) | `Brain.LookAt`, quando `GazeComponent.React` **comincia** uno sguardo (o ne prende uno spontaneo); i ritocchi dello sguardo in corso non contano | `+ GlimpseUnrest` (0,10) |
+| Fine di un'indagine con picco ≥ `SearchAt` (0,5) | `InvestigateState`, prima di scegliere tra perlustrazione e ronda | il totale sale almeno appena sotto 3: *sospettoso* per un intero `1/EventFade` |
+| Fine di un'indagine con picco ≥ `HuntAt` (0,8) | idem | il totale sale almeno appena sotto 4: *in caccia* per un intero `1/EventFade` |
+| Ronda senza percepire nulla, con sospetto sotto `UneasyAt` (0,25) | `WatchBrain.Idle` | `− EventFade × dt` (1/120 al s), mai sotto 0 |
+
+Il **tetto** vale solo per la parte del tempo: uno spavento serio porta a *sospettoso* o *in caccia* a ogni difficoltà. **Lo spavento tiene il gradino** (decisione del committente del 5 dicembre 2026, deviazione dall'ordine M1.6 §4.4, che diceva «almeno a 2» e «almeno a 3» con l'inquietudine da 0 a 3). La parte degli eventi sale quanto basta perché tempo + eventi arrivi **in cima** al gradino N (2 per `SearchAt`, 3 per `HuntAt`), cioè al float che precede N + 1 (`AwarenessRules.TopOf`, `ToTopOf`); se il totale era già più alto non cambia. Così, quando la guardia torna alla ronda tranquilla e la parte degli eventi comincia a scendere, il gradino dello spavento dura un intero `1/EventFade`, poi il livello scende di un gradino ogni `1/EventFade`. Il livello non supera mai *in caccia*: l'inquietudine interna si ferma appena sotto 4. Con «almeno a 2» la guardia sarebbe tornata *inquieta* al primo passo di calma, e la ronda estesa da *sospettoso* dopo uno spavento non si sarebbe quasi vista.
+
+Esempio, nel prologo a *normale* (`EventFade` effettivo 1/80 al s), con la parte del tempo a 0: un'indagine con picco 0,6 lascia la guardia *sospettosa*; tornata alla ronda tranquilla resta *sospettosa* per 80 s, poi *inquieta* per altri 80 s, poi *calma*. Con picco 0,85: *in caccia* 80 s, *sospettosa* 80 s, *inquieta* 80 s, poi *calma*. Se nel frattempo la parte del tempo è salita, la discesa si ferma al gradino del tempo.
+
+**Valori base e difficoltà.** I valori di `watch_awareness.tres` sono quelli di *normale* a fine gioco; il profilo di difficoltà (§22.8) li moltiplica.
+
+| Campo | Base | Fattore | Nel prologo a *normale* |
+|---|---|---|---|
+| `AlertGrace` | 60 s | `AlertGraceScale` | 90 s |
+| `AlertTimeRate` | 1/60 al s (un gradino al minuto) | `AlertTimeRateScale` | 1/90 al s circa (un gradino ogni 89,6 s) |
+| `InvestigateUnrest` | 0,35 | `EventUnrestScale` | 0,28 |
+| `GlimpseUnrest` | 0,10 | `EventUnrestScale` | 0,08 |
+| `HuntAt` | 0,8 | — | 0,8 |
+| `EventFade` | 1/120 al s | `EventFadeScale` | 1/80 al s |
+| tetto del tempo | — | `TimeUnrestCap` (valore) | 2 |
+
+**Un esempio per difficoltà**: a che minuto si arriva a ogni gradino restando fermi, senza alcun evento (grazia + k / ritmo, fino al tetto; calcolati dalla tabella dell'ordine M1.6 §4.3.1).
+
+| Difficoltà | Momento | Grazia | Un gradino ogni | *Inquieto* | *Sospettoso* | *In caccia* |
+|---|---|---|---|---|---|---|
+| *Principiante* | prologo | 120 s | 120 s | 4:00 | — (tetto 1) | — |
+| *Principiante* | fine gioco | 75 s | 75 s | 2:30 | 3:45 | — (tetto 2) |
+| *Normale* | prologo | 90 s | 89,6 s | 3:00 | 4:29 | — (tetto 2) |
+| *Normale* | fine gioco | 60 s | 60 s | 2:00 | 3:00 | 4:00 |
+| *Difficile* | prologo | 60 s | 60 s | 2:00 | 3:00 | 4:00 |
+| *Difficile* | fine gioco | 45 s | 45,1 s | 1:30 | 2:15 | 3:00 |
+
+Il ritorno alla calma (un gradino di eventi) dura `1/EventFade`: 60 s a *principiante* nel prologo, 80 s a *normale* nel prologo, 120 s a *normale* a fine gioco e a *difficile* nel prologo, 160 s a *difficile* a fine gioco.
+
+**Gli effetti dei gradini.** Il *calmo* usa i valori base (già moltiplicati dal gruppo *Reazione*, §22.8). Gli altri tre gradini hanno ciascuno una risorsa `AlertLevelProfile`, referenziata da `AwarenessProfile` nei campi `Restless`, `Suspicious`, `Hunting`:
+
+| Campo | *Inquieto* | *Sospettoso* | *In caccia* | Dove agisce |
+|---|---|---|---|---|
+| `WaitScale` | 1,5 | 1,5 | 1,0 | Sosta ai punti di ronda (`WaitAtPoint ×`), `WatchBrain.PatrolWait` |
+| `SpeedScale` | 1,0 | 1,0 | 1,2 | Passo di ronda (`PatrolSpeed ×`), `WatchBrain.PatrolSpeed` |
+| `ViewHalfAngleBonusDegrees` | 0 | 4 | 8 | Gradi in più per lato del cono focale, oltre ai 38° base: `PerceptionComponent.ViewHalfAngleDegrees` |
+| `VisionGainScale` | 1,0 | 1,15 | 1,3 | Guadagno della vista focale, in `AwarenessComponent.See` (sopra al `SuspicionGainScale`) |
+
+Su cono e vista agisce l'intensità `LevelEffectScale` della difficoltà: il bonus d'angolo si moltiplica per il fattore e il guadagno diventa `1 + (VisionGainScale − 1) × fattore` (`AwarenessRules.ViewHalfAngleBonus`, `VisionGainFactor`). *In caccia* nel prologo a *normale* (fattore 0,6): +4,8° e ×1,18; a fine gioco a *difficile* (1,2): +9,6° e ×1,36. Soste e passo non sono scalati. Gli sguardi si dimezzano a ogni gradino (§22.4). La ronda come percorso non cambia ancora: la ronda estesa e la caccia arrivano con il passo 5 del M1.6 (§22.6).
+
+**L'evento.** A ogni cambio di gradino l'attore emette `GameEvents.AlertLevelChanged` (`GameEvents.AlertLevel(attore, livello)`), dopo il passo del cervello, come per il sospetto. È per il livello, gli strumenti e i futuri alleati: l'HUD non lo ascolta (D-07b).
+
+**Per gli strumenti di sviluppo.** `AwarenessComponent` espone in lettura `Elapsed`, `TimeUnrest`, `EventUnrest`, `Unrest`, `NaturalLevel`, `Level`, i valori effettivi (`AlertGrace`, `AlertTimeRate`, `TimeUnrestCap`, `InvestigateUnrest`, `GlimpseUnrest`, `EventFade`, `LevelEffectScale`) e gli effetti (`WaitScale`, `SpeedScale`, `ViewHalfAngleBonus`, `SightGainFactor`). Due metodi servono **solo** a `dev/` (pannello F3 e scenari) e il gioco non li chiama mai:
+
+- `ForceLevel(AlertLevel?)`: fissa il livello (`null` lo libera). Tempo ed eventi continuano a evolvere sotto e restano leggibili; il livello forzato governa tutti gli effetti e l'evento;
+- `FreezeTime(bool)`: ferma (`true`) o fa ripartire l'orologio del livello; la parte del tempo resta com'è e si muove solo quella degli eventi.
+
+**Determinismo.** Nessuna casualità nuova: l'allerta cambia solo la media degli sguardi, che usano il generatore della guardia come prima. Nessuna allocazione per passo; ordine di `Brain.Tick` invariato, con una chiamata in più all'inizio (`PassTime`, senza casualità).
+
 ### 22.8 Difficoltà e avanzamento (M1.6, D-22)
 
 **Codice:** `shared/core/difficulty/DifficultyDef.cs` e i tre profili `.tres` accanto; `shared/rules/DifficultyRules.cs`; `GameState.Difficulty` e `GameState.Progression`; `Actor.Pace`. **Test:** `DifficultyRulesTests`, `DifficultyTests`, `ArchitectureTests`.
 
 Il comportamento delle guardie dipende dal **grado di difficoltà** e dall'**avanzamento nel gioco** (D-22). La taratura agisce soprattutto sui tempi di reazione, poi sui pattern di ricognizione, poi sull'inquietudine. Restano uguali a ogni grado: l'allarme istantaneo del busto in luce (D-05), il dimezzamento degli sguardi per livello (D-06), i quattro gradini dell'allerta (D-07) e l'assenza dell'allerta dall'HUD (D-07b).
 
-**Valori base e fattori.** I numeri degli archetipi (`watch_*.tres`, §22.0) sono i **valori base**: quelli di una guardia a *normale* a **fine gioco**. Un **profilo di difficoltà** (`DifficultyDef`) li moltiplica con due serie di fattori: una per l'inizio del gioco (campi `…Start`) e una per la fine (`…End`). A *normale* la fine vale 1 per i fattori che moltiplicano un valore base già esistente. Due campi non sono fattori ma valori: `TimeUnrestCap`, il gradino massimo raggiungibile con il solo tempo (da 0 a 3), e `ExtraStopsPerPoint`, un intero.
+**Valori base e fattori.** I numeri degli archetipi (`watch_*.tres`, §22.0) sono i **valori base**: quelli di una guardia a *normale* a **fine gioco**. Un **profilo di difficoltà** (`DifficultyDef`) li moltiplica con due serie di fattori: una per l'inizio del gioco (campi `…Start`) e una per la fine (`…End`). A *normale* la fine vale 1 per i fattori che moltiplicano un valore base già esistente, con **un'eccezione**: `SearchPointsScale`, che a *normale* va da 1,0 a 1,33 (la perlustrazione passa da 3 a 4 nascondigli a fine gioco), come vuole la tabella dell'ordine M1.6 §4.3.1. Due campi non sono fattori ma valori: `TimeUnrestCap`, il gradino massimo raggiungibile con il solo tempo (da 0 a 3), e `ExtraStopsPerPoint`, un intero.
 
 I fattori stanno in `Core`, non negli archetipi, perché sono numeri della **partita**, non di un attore (eccezione dichiarata a G4 nell'ordine M1.6 §5). `Core` non conosce `Actors`: lo controlla `ArchitectureTests`. Anche qui nessun valore predefinito nel C#: i numeri esistono solo nei `.tres`.
 
@@ -1320,27 +1401,27 @@ La formula è esatta ai due estremi: con `a` = 0 vale la serie d'inizio, con `a`
 | Reazione | `ReactionTimeScale` | 1,6 → 1,2 | 1,3 → 1,0 | 1,0 → 0,8 | Preavviso (`GazeProfile.ReactionTime`, base 0,6 s): a *normale* 0,78 s nel prologo, 0,6 s a fine gioco | M1.6 |
 | Reazione | `SuspicionGainScale` | 0,7 → 0,9 | 0,85 → 1,0 | 1,0 → 1,15 | Velocità del sospetto da vista, presenza e contatto (`VisionGain`, `PresenceGain`); l'allarme istantaneo di D-05 non cambia | M1.6 |
 | Reazione | `ForgetScale` | 1,5 → 1,15 | 1,25 → 1,0 | 1,0 → 0,85 | Oblio (`Forget`): più alto = dimentica prima | M1.6 |
-| Inquietudine | `AlertGraceScale` | 2,0 → 1,25 | 1,5 → 1,0 | 1,0 → 0,75 | Grazia: a *normale* 90 s nel prologo, 60 s a fine gioco | §22.7 |
-| Inquietudine | `AlertTimeRateScale` | 0,5 → 0,8 | 0,67 → 1,0 | 1,0 → 1,33 | Ritmo del tempo dopo la grazia | §22.7 |
-| Inquietudine | `EventUnrestScale` | 0,6 → 0,85 | 0,8 → 1,0 | 1,0 → 1,2 | Peso di indagini e scatti di testa | §22.7 |
-| Inquietudine | `EventFadeScale` | 2,0 → 1,25 | 1,5 → 1,0 | 1,0 → 0,75 | Più alto = si calma prima | §22.7 |
-| Inquietudine | `TimeUnrestCap` (valore) | 1,0 → 2,0 | 2,0 → 3,0 | 3,0 → 3,0 | Gradino massimo raggiungibile con il **solo** tempo | §22.7 |
-| Inquietudine | `LevelEffectScale` | 0,4 → 0,8 | 0,6 → 1,0 | 1,0 → 1,2 | Intensità degli effetti dei gradini su cono e vista | §22.7 |
+| Inquietudine | `AlertGraceScale` | 2,0 → 1,25 | 1,5 → 1,0 | 1,0 → 0,75 | Grazia: a *normale* 90 s nel prologo, 60 s a fine gioco | M1.6, §22.7 |
+| Inquietudine | `AlertTimeRateScale` | 0,5 → 0,8 | 0,67 → 1,0 | 1,0 → 1,33 | Ritmo del tempo dopo la grazia | M1.6, §22.7 |
+| Inquietudine | `EventUnrestScale` | 0,6 → 0,85 | 0,8 → 1,0 | 1,0 → 1,2 | Peso di indagini e scatti di testa | M1.6, §22.7 |
+| Inquietudine | `EventFadeScale` | 2,0 → 1,25 | 1,5 → 1,0 | 1,0 → 0,75 | Più alto = si calma prima | M1.6, §22.7 |
+| Inquietudine | `TimeUnrestCap` (valore) | 1,0 → 2,0 | 2,0 → 3,0 | 3,0 → 3,0 | Gradino massimo raggiungibile con il **solo** tempo | M1.6, §22.7 |
+| Inquietudine | `LevelEffectScale` | 0,4 → 0,8 | 0,6 → 1,0 | 1,0 → 1,2 | Intensità degli effetti dei gradini su cono e vista | M1.6, §22.7 |
 | Ricognizione | `ExtraStopsPerPoint` (intero) | 0 → 1 | 1 → 1 | 1 → 2 | Tappe aggiuntive per punto di ronda, da *sospettoso* | §22.6 |
 | Ricognizione | `ExtraStopRadiusScale` | 0,75 → 1,0 | 1,0 → 1,0 | 1,0 → 1,5 | Raggio delle tappe (base 6 m) | §22.6 |
 | Ricognizione | `SearchPointsScale` | 0,67 → 1,0 | 1,0 → 1,33 | 1,33 → 1,67 | Nascondigli per perlustrazione (base 3) | §22.6 |
 | Ricognizione | `HidingGlanceScale` | 0,6 → 0,9 | 0,8 → 1,0 | 1,0 → 1,4 | Quota degli sguardi rivolti ai nascondigli (base 0,5) | §22.4 |
 | Ricognizione | `SweepScale` | 0,8 → 1,0 | 0,9 → 1,0 | 1,0 → 1,25 | Durata delle spazzate con la lanterna | §22.6 |
 
-Nella colonna *Applicato*, «M1.6» vuol dire che il fattore agisce già (gruppo *Reazione*); gli altri esistono nei dati e si applicano con l'allerta a livelli (§22.7) e la ricognizione (§22.4, §22.6). *Difficile* nel prologo coincide con la prima bozza dell'ordine M1.6; *normale* nel prologo è la versione più morbida chiesta dal committente.
+Nella colonna *Applicato*, «M1.6» vuol dire che il fattore agisce già (gruppi *Reazione* e *Inquietudine*, quest'ultimo con l'allerta a livelli, §22.7); gli altri esistono nei dati e si applicano con la ricognizione (§22.4, §22.6). *Difficile* nel prologo coincide con la prima bozza dell'ordine M1.6; *normale* nel prologo è la versione più morbida chiesta dal committente.
 
-**Dove si leggono i valori effettivi.** `GazeComponent.ReactionTime` (preavviso), `AwarenessComponent.VisionGain`, `PresenceGain` e `Forget`. I profili (`Gaze.Profile`, `Awareness.Profile`) restano i valori base.
+**Dove si leggono i valori effettivi.** `GazeComponent.ReactionTime` (preavviso), `AwarenessComponent.VisionGain`, `PresenceGain` e `Forget`; per l'allerta `AwarenessComponent.AlertGrace`, `AlertTimeRate`, `TimeUnrestCap`, `InvestigateUnrest`, `GlimpseUnrest`, `EventFade` e `LevelEffectScale` (§22.7). I profili (`Gaze.Profile`, `Awareness.Profile`) restano i valori base.
 
 **Come si aggiunge un fattore.**
 
 1. Un campo in `DifficultyFactors` (`shared/rules/DifficultyRules.cs`) e la sua riga in `DifficultyRules.Resolve` (`Lerp`, o `LerpInt` per un intero).
 2. Due campi esportati in `DifficultyDef`, `<Nome>Start` e `<Nome>End`, senza valore predefinito, nel gruppo giusto; aggiornare `Start`, `End` e `CheckSet` (intervallo ammesso).
-3. Il valore nei tre profili `.tres`, per inizio e fine. A *normale* la fine vale 1, se il fattore moltiplica un valore base.
+3. Il valore nei tre profili `.tres`, per inizio e fine. A *normale* la fine vale 1, se il fattore moltiplica un valore base, salvo un'eccezione decisa nell'ordine (oggi solo `SearchPointsScale`, 1,33).
 4. Il punto d'applicazione: una proprietà del componente che moltiplica il valore base per `_actor.Pace.<Nome>`. Mai rileggere `GameState` da un componente: la risoluzione è una per tentativo.
 5. I test: la tabella di `DifficultyTests`, l'elenco dei fattori nello stesso file, i casi di `DifficultyRulesTests`. È un cambio di gameplay: partite di riferimento nuove (§29.4).
 

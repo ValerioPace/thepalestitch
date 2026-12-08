@@ -194,12 +194,15 @@ public static class PerceptionRules
 
     /// <summary>
     /// Seconds to the next spontaneous glance: exponential, so glances cannot
-    /// be timed, clamped between <see cref="MinGlanceGap"/> and 2.5 × the mean, with mean <paramref name="calmMean"/> that halves when the guard
-    /// is uneasy (decision D-06). <paramref name="uniform"/> is a draw in [0, 1).
+    /// be timed, clamped between <see cref="MinGlanceGap"/> and 2.5 × the mean, with mean
+    /// <c><paramref name="calmMean"/> × 0.5^<paramref name="halvings"/></c> (decision D-06): the exponent
+    /// is <see cref="AwarenessRules.GlanceExponent"/>, 0 when calm and at ease, 1 when uneasy, the alert
+    /// level above. <paramref name="uniform"/> is a draw in [0, 1).
     /// </summary>
-    public static float NextGlanceDelay(double uniform, float calmMean, bool uneasy)
+    public static float NextGlanceDelay(double uniform, float calmMean, int halvings)
     {
-        float mean = uneasy ? calmMean * 0.5f : calmMean;
+        float mean = calmMean;
+        for (int i = 0; i < halvings; i++) mean *= 0.5f;
         double u = Math.Clamp(uniform, 0.0, 0.999999);
         float delay = (float)(-mean * Math.Log(1.0 - u));
         return Math.Clamp(delay, MinGlanceGap, MathF.Max(MinGlanceGap, mean * MaxGlanceGapOfMean));

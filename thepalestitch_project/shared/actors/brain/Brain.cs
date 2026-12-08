@@ -38,7 +38,9 @@ public abstract class State
 ///   <item><see cref="Idle"/>: what an unworried mind does by itself (glances);</item>
 ///   <item><see cref="Act"/>: the gaze or the current state acts.</item>
 /// </list>
-/// The order of these steps is part of the contract of the golden runs (G2).
+/// Before them the awareness passes the step's time (the time part of the
+/// alert, CR-025). The order of these steps is part of the contract of the
+/// golden runs (G2).
 /// </summary>
 public abstract partial class Brain : Node, IActorComponent
 {
@@ -72,15 +74,22 @@ public abstract partial class Brain : Node, IActorComponent
     /// <summary>Build the states and return the first one.</summary>
     protected abstract State Setup();
 
+    /// <summary>Anything at all came to the senses in this step (false when there is no one to perceive).</summary>
+    protected bool PerceivedNow { get; private set; }
+
     /// <summary>One physics step of thought. Not virtual: the order is the contract.</summary>
     public Vector3 Tick(float dt)
     {
         Perception.Acquire();
-        Gaze.Prime(Awareness.Uneasy);
+        // CR-025: time in the level counts before anything is perceived, so
+        // that the whole step sees the same time part. No randomness here.
+        Awareness.PassTime(dt);
+        Gaze.Prime(Awareness.GlanceExponent);
 
         if (!Alarmed)
         {
             Percepts p = Perceive();
+            PerceivedNow = p.Valid && p.Perceived;
             if (p.Valid)
             {
                 Appraise(p, dt);
@@ -148,11 +157,11 @@ public abstract partial class Brain : Node, IActorComponent
     /// <summary>A noise reached the ears (event from <see cref="PerceptionComponent.Heard"/>).</summary>
     protected abstract void Hear(NoiseEvent noise, float distance);
 
-    /// <summary>A sharp look caused by something perceived.</summary>
+    /// <summary>A sharp look caused by something perceived; one that begins unsettles the actor (CR-025).</summary>
     protected void LookAt(Vector3 point, float holdScale = 1f)
     {
         if (Alarmed) return;
-        Gaze.React(point, Gaze.Profile.LookHold * holdScale);
+        if (Gaze.React(point, Gaze.Profile.LookHold * holdScale)) Awareness.OnGlimpse();
     }
 
     protected void SwitchTo(State next)

@@ -58,7 +58,11 @@ public partial class ArchetypeDef : Resource
         Archetypes.Between(errors, owner, nameof(WaitAtPoint), WaitAtPoint, 0f, 60f);
         Archetypes.Positive(errors, owner, nameof(LookAroundTime), LookAroundTime);
         if (Awareness != null)
+        {
             Archetypes.Between(errors, owner, nameof(SearchAt), SearchAt, Awareness.InvestigateAt, 1f);
+            // A scare that sends him hunting is at least one that makes him search (CR-025).
+            Archetypes.Between(errors, owner, "Awareness.HuntAt", Awareness.HuntAt, SearchAt, 1f);
+        }
         Archetypes.Positive(errors, owner, nameof(SearchRadius), SearchRadius);
         Archetypes.Between(errors, owner, nameof(SearchPointsMax), SearchPointsMax, 0f, 20f);
         Archetypes.Positive(errors, owner, nameof(SearchSweep), SearchSweep);

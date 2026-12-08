@@ -28,7 +28,7 @@ public sealed class PatrolState : WatchState
         if (post is { Sentry: true })
         {
             if (Flat(post.PostPosition - Position).Length() > 0.4f)
-                return Brain.Legs.StepTowards(post.PostPosition, Brain.Def.PatrolSpeed, dt);
+                return Brain.Legs.StepTowards(post.PostPosition, Brain.PatrolSpeed, dt);
             return Vector3.Zero;
         }
         List<Vector3> round = Brain.Round;
@@ -40,11 +40,11 @@ public sealed class PatrolState : WatchState
             if (Wait <= 0f)
             {
                 _point = (_point + 1) % round.Count;
-                Wait = Brain.Def.WaitAtPoint;
+                Wait = Brain.PatrolWait;
             }
             return Vector3.Zero;
         }
-        return Brain.Legs.StepTowards(target, Brain.Def.PatrolSpeed, dt);
+        return Brain.Legs.StepTowards(target, Brain.PatrolSpeed, dt);
     }
 }
 
@@ -67,6 +67,7 @@ public sealed class InvestigateState : WatchState
         Wait -= dt;
         if (Wait <= 0f && Brain.Mind.Suspicion < Brain.Mind.InvestigateAt)
         {
+            Brain.EndInvestigation();
             if (Brain.Mind.Peak >= Brain.Def.SearchAt && Brain.BeginSearch()) return Vector3.Zero;
             Brain.BackToPatrol();
         }

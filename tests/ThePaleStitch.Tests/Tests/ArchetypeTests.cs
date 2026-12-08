@@ -46,8 +46,43 @@ public class ArchetypeTests
     [InlineData("Forget", 0.22)]
     [InlineData("UneasyAt", 0.25)]
     [InlineData("InvestigateAt", 0.4)]
+    // Alert levels, CR-025 (ORDINE M1.6 §4.4): base values, normal at the end of the game.
+    [InlineData("AlertGrace", 60.0)]
+    [InlineData("AlertTimeRate", 0.0166667)]
+    [InlineData("InvestigateUnrest", 0.35)]
+    [InlineData("GlimpseUnrest", 0.1)]
+    [InlineData("HuntAt", 0.8)]
+    [InlineData("EventFade", 0.0083333)]
     public void Watch_awareness_is_the_documented_one(string key, double expected) =>
         Assert.Equal(expected, Number(Resource("watch_awareness.tres"), key));
+
+    /// <summary>The effects of the levels above calm (ORDINE M1.6 §4.4). A 0 may be missing: the editor drops it when it saves.</summary>
+    [Theory]
+    [InlineData("watch_alert_restless.tres", 1.5, 1.0, 0.0, 1.0)]
+    [InlineData("watch_alert_suspicious.tres", 1.5, 1.0, 4.0, 1.15)]
+    [InlineData("watch_alert_hunting.tres", 1.0, 1.2, 8.0, 1.3)]
+    public void Watch_alert_levels_are_the_documented_ones(string file, double wait, double speed, double bonus, double gain)
+    {
+        var values = Resource(file);
+        Assert.Equal(wait, Number(values, "WaitScale"));
+        Assert.Equal(speed, Number(values, "SpeedScale"));
+        Assert.Equal(bonus, values.ContainsKey("ViewHalfAngleBonusDegrees") ? Number(values, "ViewHalfAngleBonusDegrees") : 0.0);
+        Assert.Equal(gain, Number(values, "VisionGainScale"));
+    }
+
+    [Fact]
+    public void The_watch_awareness_gathers_the_three_alert_levels()
+    {
+        string text = File.ReadAllText(Path.Combine(Folder, "watch_awareness.tres"));
+        var values = Resource("watch_awareness.tres");
+        foreach (var (field, file) in new[] { ("Restless", "watch_alert_restless.tres"), ("Suspicious", "watch_alert_suspicious.tres"), ("Hunting", "watch_alert_hunting.tres") })
+        {
+            Match ext = Regex.Match(text, $@"\[ext_resource[^\]]*path=""res://shared/actors/archetypes/{Regex.Escape(file)}""[^\]]*id=""([^""]+)""");
+            Assert.True(ext.Success, $"watch_awareness.tres does not use {file}");
+            Assert.True(values.TryGetValue(field, out string value), $"watch_awareness.tres has no {field}");
+            Assert.Equal($"ExtResource(\"{ext.Groups[1].Value}\")", value);
+        }
+    }
 
     [Theory]
     [InlineData("ReactionTime", 0.6)]

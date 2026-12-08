@@ -1,6 +1,9 @@
 [gd_resource type="Resource" script_class="AwarenessProfile" format=3]
 
 [ext_resource type="Script" path="res://shared/actors/archetypes/AwarenessProfile.cs" id="1_script"]
+[ext_resource type="Resource" path="res://shared/actors/archetypes/watch_alert_restless.tres" id="2_restless"]
+[ext_resource type="Resource" path="res://shared/actors/archetypes/watch_alert_suspicious.tres" id="3_suspicious"]
+[ext_resource type="Resource" path="res://shared/actors/archetypes/watch_alert_hunting.tres" id="4_hunting"]
 
 [resource]
 script = ExtResource("1_script")
@@ -10,3 +13,12 @@ PeripheralSuspicion = 0.3
 Forget = 0.22
 UneasyAt = 0.25
 InvestigateAt = 0.4
+AlertGrace = 60.0
+AlertTimeRate = 0.0166667
+InvestigateUnrest = 0.35
+GlimpseUnrest = 0.1
+HuntAt = 0.8
+EventFade = 0.0083333
+Restless = ExtResource("2_restless")
+Suspicious = ExtResource("3_suspicious")
+Hunting = ExtResource("4_hunting")
