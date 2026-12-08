@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Threading.Tasks;
 using Godot;
 using ThePaleStitch.Frontend;
@@ -18,7 +19,10 @@ namespace ThePaleStitch.Dev;
 /// must fail in at least 90 %. Every attempt is reproducible from its seed.
 ///
 /// Number of attempts: 10 per route in the verify run; pass <c>--runs=50</c>
-/// (the D-09 sample) with <c>--scenario=playability</c> for the full measure.
+/// (the D-09 sample) for the full measure. The routes run at normal difficulty
+/// in the prologue unless <c>--difficulty=novice|normal|hard</c> and
+/// <c>--progression=&lt;0..1&gt;</c> say otherwise (D-22); the D-09 threshold of
+/// the reference route and the reference games hold at normal, 0 only.
 /// </summary>
 public static partial class Scenarios
 {
@@ -46,75 +50,250 @@ public static partial class Scenarios
     private static async Task PlayabilityDawdlingInLight(ScenarioContext c) =>
         await Measure(c, "careless_torch", "careless: crouched under the street torch", CrouchUnderTorch, expectSuccess: false);
 
-    private static async Task Measure(ScenarioContext c, string key, string label, Func<ScenarioContext, int, Task<Attempt>> route, bool expectSuccess)
+    // ------------------------------------------------- difficulty of the bench (D-22)
+
+    /// <summary>A grade and a progression the bench runs at (D-22).</summary>
+    private readonly record struct BenchConfig(string Difficulty, float Progression)
     {
-        int runs = Runs();
+        /// <summary>Normal, prologue: the game as it ships, the only configuration with reference games and the D-09 thresholds.</summary>
+        public bool IsDefault => Difficulty == DevDifficulty.Normal && Progression == 0f;
+
+        public override string ToString() => DevDifficulty.Describe(Difficulty, Progression);
+
+        /// <summary>Appended to the names of notes and checks, except at the default (their names stay those of before D-22).</summary>
+        public string Suffix => IsDefault ? "" : $" [{this}]";
+    }
+
+    /// <summary>
+    /// The configuration asked on the command line: <c>--difficulty=novice|normal|hard</c>
+    /// and <c>--progression=&lt;0..1&gt;</c>; normal and 0 when absent. Null, with a failed
+    /// check, when a value is not valid.
+    /// </summary>
+    private static BenchConfig? AskedConfig(ScenarioContext c)
+    {
+        string difficulty = DevDifficulty.Normal;
+        float progression = 0f;
+        foreach (string arg in OS.GetCmdlineUserArgs())
+        {
+            if (arg.StartsWith("--difficulty=")) difficulty = arg["--difficulty=".Length..];
+            if (arg.StartsWith("--progression=") &&
+                !float.TryParse(arg["--progression=".Length..], NumberStyles.Float, CultureInfo.InvariantCulture, out progression))
+                progression = float.NaN;
+        }
+        if (DevDifficulty.IsKnown(difficulty) && progression is >= 0f and <= 1f) return new BenchConfig(difficulty, progression);
+        c.Check("bench configuration is valid", false,
+            $"--difficulty={difficulty} (one of {string.Join(", ", DevDifficulty.Names)}), --progression={progression} (0..1)");
+        return null;
+    }
+
+    /// <summary>Runs <paramref name="body"/> at <paramref name="config"/>, and always leaves the game at normal and 0.</summary>
+    private static async Task At(BenchConfig config, Func<Task> body)
+    {
+        try
+        {
+            DevDifficulty.Set(config.Difficulty, config.Progression);
+            await body();
+        }
+        finally
+        {
+            DevDifficulty.Reset();
+        }
+    }
+
+    /// <summary>The attempts of one route at the active configuration, seeds 1000 + i × 7919.</summary>
+    private static async Task<List<Attempt>> Play(ScenarioContext c, Func<ScenarioContext, int, Task<Attempt>> route, int runs)
+    {
         var attempts = new List<Attempt>();
         for (int i = 0; i < runs; i++)
         {
-            int seed = 1000 + i * 7919;
-            attempts.Add(await route(c, seed));
+            attempts.Add(await route(c, 1000 + i * 7919));
             ReleaseMovement();
             Input.ActionRelease(InputActions.Interact);
         }
+        return attempts;
+    }
 
+    private static float Rate(List<Attempt> attempts) =>
+        attempts.Count == 0 ? 0f : attempts.FindAll(a => a.Succeeded).Count / (float)attempts.Count;
+
+    /// <summary>Notes the success rate, the mean time, the causes and every attempt.</summary>
+    private static void Report(ScenarioContext c, string label, List<Attempt> attempts, string timeNote = "")
+    {
         int ok = attempts.FindAll(a => a.Succeeded).Count;
-        float rate = ok / (float)runs;
         double mean = 0;
         foreach (Attempt a in attempts) if (a.Succeeded) mean += a.Seconds;
         mean = ok > 0 ? mean / ok : 0;
-        c.Note($"{label}: {ok}/{runs} riusciti ({rate:P0}), tempo medio di riuscita {mean:0.0} s");
+        c.Note($"{label}: {ok}/{attempts.Count} riusciti ({Rate(attempts):P0}), tempo medio di riuscita {mean:0.0} s{timeNote}");
+        foreach (var cause in Causes(attempts)) c.Note($"  {cause.Value} × {cause.Key}");
         foreach (Attempt a in attempts)
             c.Note($"  seme {a.Seed}: {(a.Succeeded ? "riuscito" : "fallito")} in {a.Seconds:0.0} s — {a.Story}");
+    }
+
+    /// <summary>Why the failed attempts failed: verdict and phase, without the positions.</summary>
+    private static SortedDictionary<string, int> Causes(List<Attempt> attempts)
+    {
+        var causes = new SortedDictionary<string, int>();
+        foreach (Attempt a in attempts)
+        {
+            if (a.Succeeded) continue;
+            int at = a.Story.IndexOf('✗');
+            string cause = at >= 0 ? a.Story[(at + 1)..].Trim() : a.Story;
+            int cut = cause.IndexOf(" a (", StringComparison.Ordinal);
+            if (cut > 0) cause = cause[..cut];
+            causes[cause] = causes.GetValueOrDefault(cause) + 1;
+        }
+        return causes;
+    }
+
+    private static async Task Measure(ScenarioContext c, string key, string label, Func<ScenarioContext, int, Task<Attempt>> route, bool expectSuccess)
+    {
+        if (AskedConfig(c) is not { } config) return;
+        int runs = Runs();
+        List<Attempt> attempts = null;
+        await At(config, async () => attempts = await Play(c, route, runs));
+
+        int ok = attempts.FindAll(a => a.Succeeded).Count;
+        float rate = Rate(attempts);
+        Report(c, label + config.Suffix, attempts);
 
         if (expectSuccess)
-            c.Check($"{label}: succeeds in ≥ {ReferenceTarget:P0} of attempts (D-09)", rate >= ReferenceTarget, $"{ok}/{runs}");
+        {
+            // D-09 is a threshold of the game as it ships (normal, prologue). Elsewhere the
+            // reference route is measured and compared (playability_by_difficulty), not judged.
+            if (config.IsDefault)
+                c.Check($"{label}: succeeds in ≥ {ReferenceTarget:P0} of attempts (D-09)", rate >= ReferenceTarget, $"{ok}/{runs}");
+        }
         else
-            c.Check($"{label}: succeeds in ≤ {CarelessCeiling:P0} of attempts (D-09)", rate <= CarelessCeiling, $"{ok}/{runs}");
+        {
+            // No stupidity at any grade (D-22): the careless routes fail everywhere.
+            c.Check($"{label}: succeeds in ≤ {CarelessCeiling:P0} of attempts (D-09){config.Suffix}", rate <= CarelessCeiling, $"{ok}/{runs}");
+        }
 
-        GoldenRuns.Verify(c, key, attempts.ConvertAll(a => new GoldenRuns.Game(a.Seed, a.Succeeded, a.Seconds, a.Story)));
+        if (config.IsDefault)
+            GoldenRuns.Verify(c, key, attempts.ConvertAll(a => new GoldenRuns.Game(a.Seed, a.Succeeded, a.Seconds, a.Story)));
+        else
+            c.Note($"partite di riferimento non confrontate: esistono solo a {DevDifficulty.Describe(DevDifficulty.Normal, 0f)}");
+    }
+
+    // ------------------------------------------------- gradualness (D-22)
+
+    /// <summary>Tolerance between two neighbouring grades in the prologue (ORDINE M1.6 §4.6.3): 5 points.</summary>
+    private const float GradeTolerance = 0.05f;
+
+    /// <summary>How much less the reference route must succeed on hard at the end of the game than on normal in the prologue: 20 points.</summary>
+    private const float EndOfGameDrop = 0.20f;
+
+    /// <summary>Rates are multiples of 1/runs: comparisons allow for float rounding only.</summary>
+    private const float RateEpsilon = 1e-4f;
+
+    /// <summary>
+    /// The difficulty as the player feels it (D-22): the reference route at every
+    /// grade in the prologue and on hard at the end of the game, and the careless
+    /// ones on novice, each with the bench seeds and <c>--runs</c>, one configuration
+    /// after the other. Checks the gradualness (novice ≥ normal ≥ hard, 5 points of
+    /// tolerance per grade; hard at the end at least 20 points below normal in the
+    /// prologue) and that even on novice the careless routes fail. No reference
+    /// games: those exist at normal, 0 only.
+    /// </summary>
+    private static async Task PlayabilityByDifficulty(ScenarioContext c)
+    {
+        int runs = Runs();
+        var configs = new[]
+        {
+            new BenchConfig("novice", 0f), new BenchConfig(DevDifficulty.Normal, 0f),
+            new BenchConfig("hard", 0f), new BenchConfig("hard", 1f),
+        };
+        var rates = new float[configs.Length];
+        for (int i = 0; i < configs.Length; i++)
+        {
+            List<Attempt> attempts = null;
+            await At(configs[i], async () => attempts = await Play(c, ReferenceRoute, runs));
+            rates[i] = Rate(attempts);
+            Report(c, $"reference route [{configs[i]}]", attempts);
+        }
+        float novice = rates[0], normal = rates[1], hard = rates[2], hardEnd = rates[3];
+
+        c.Check("prologue: novice ≥ normal, 5 points of tolerance (D-22)", novice + GradeTolerance + RateEpsilon >= normal,
+            $"novice {novice:P0}, normal {normal:P0}");
+        c.Check("prologue: normal ≥ hard, 5 points of tolerance (D-22)", normal + GradeTolerance + RateEpsilon >= hard,
+            $"normal {normal:P0}, hard {hard:P0}");
+        c.Check("end of the game: hard at least 20 points below normal in the prologue (D-22)", hardEnd <= normal - EndOfGameDrop + RateEpsilon,
+            $"hard, 1: {hardEnd:P0}; normal, 0: {normal:P0}");
+
+        var novice0 = new BenchConfig("novice", 0f);
+        foreach (var (label, route) in new (string, Func<ScenarioContext, int, Task<Attempt>>)[]
+                 {
+                     ("careless: standing in the street near the round", StandInTheStreet),
+                     ("careless: walking straight to the door", WalkStraight),
+                     ("careless: crouched under the street torch", CrouchUnderTorch),
+                 })
+        {
+            List<Attempt> attempts = null;
+            await At(novice0, async () => attempts = await Play(c, route, runs));
+            int ok = attempts.FindAll(a => a.Succeeded).Count;
+            Report(c, label + novice0.Suffix, attempts);
+            c.Check($"{label}: succeeds in ≤ {CarelessCeiling:P0} of attempts (D-09){novice0.Suffix}", Rate(attempts) <= CarelessCeiling + RateEpsilon, $"{ok}/{runs}");
+        }
     }
 
     /// <summary>Delays, in seconds, spent still in the den before the reference route (CR-025, D-22).</summary>
     private static readonly int[] DawdlingDelays = { 0, 90, 180, 270 };
 
+    /// <summary>Dawdling: lowest success with no delay (D-09 on the reference route).</summary>
+    private const float DawdlingFirst = 0.8f;
+    /// <summary>Dawdling: the longest delay costs at least this much against no delay, 20 points (CR-025).</summary>
+    private const float DawdlingCost = 0.20f;
+    /// <summary>Dawdling: no delay may succeed more than this above the delay before it, 10 points (CR-025).</summary>
+    private const float DawdlingSlack = 0.10f;
+
     /// <summary>
-    /// How much does dawdling cost? The reference route, preceded by a delay spent still and
-    /// crouched in the den, with the bench seeds. Notes only for now: no check, no reference
-    /// games (the checks come with the alert levels).
+    /// How much does dawdling cost (CR-025, D-22)? The reference route, preceded by a
+    /// delay spent still and crouched in the den, with the bench seeds. At normal, in
+    /// the prologue, it checks that the cost grows with the delay: at 0 s at least 80 %,
+    /// at 270 s at least 20 points less, and no delay more than 10 points above the one
+    /// before. At other configurations (<c>--difficulty</c>, <c>--progression</c>) notes
+    /// only. No reference games.
     /// </summary>
     private static async Task PlayabilityDawdling(ScenarioContext c)
     {
+        if (AskedConfig(c) is not { } config) return;
         int runs = Runs();
-        foreach (int delay in DawdlingDelays)
+        var rates = new float[DawdlingDelays.Length];
+        await At(config, async () =>
         {
-            var attempts = new List<Attempt>();
-            for (int i = 0; i < runs; i++)
+            for (int d = 0; d < DawdlingDelays.Length; d++)
             {
-                attempts.Add(await ReferenceRoute(c, 1000 + i * 7919, delay));
-                ReleaseMovement();
-                Input.ActionRelease(InputActions.Interact);
+                int delay = DawdlingDelays[d];
+                var attempts = new List<Attempt>();
+                for (int i = 0; i < runs; i++)
+                {
+                    attempts.Add(await ReferenceRoute(c, 1000 + i * 7919, delay));
+                    ReleaseMovement();
+                    Input.ActionRelease(InputActions.Interact);
+                }
+                rates[d] = Rate(attempts);
+                int timedOut = attempts.FindAll(a => !a.Succeeded && a.Story.Contains("tempo scaduto")).Count;
+                Report(c, $"dawdling {delay} s{config.Suffix}", attempts, $" (ritardo compreso), tempo scaduto {timedOut}");
             }
+        });
 
-            int ok = attempts.FindAll(a => a.Succeeded).Count;
-            double mean = 0;
-            foreach (Attempt a in attempts) if (a.Succeeded) mean += a.Seconds;
-            mean = ok > 0 ? mean / ok : 0;
-            c.Note($"dawdling {delay} s: {ok}/{runs} riusciti ({ok / (float)runs:P0}), tempo medio di riuscita {mean:0.0} s (ritardo compreso)");
-            var causes = new SortedDictionary<string, int>();
-            foreach (Attempt a in attempts)
-            {
-                if (a.Succeeded) continue;
-                int at = a.Story.IndexOf('✗');
-                string cause = at >= 0 ? a.Story[(at + 1)..].Trim() : a.Story;
-                int cut = cause.IndexOf(" a (", StringComparison.Ordinal);
-                if (cut > 0) cause = cause[..cut];
-                causes[cause] = causes.GetValueOrDefault(cause) + 1;
-            }
-            foreach (var cause in causes) c.Note($"  {cause.Value} × {cause.Key}");
-            foreach (Attempt a in attempts)
-                c.Note($"  seme {a.Seed}: {(a.Succeeded ? "riuscito" : "fallito")} in {a.Seconds:0.0} s — {a.Story}");
+        if (!config.IsDefault)
+        {
+            c.Note($"indugio a {config}: solo note; i controlli valgono a {DevDifficulty.Describe(DevDifficulty.Normal, 0f)}");
+            return;
         }
+        int last = DawdlingDelays.Length - 1;
+        c.Check($"dawdling 0 s: succeeds in ≥ {DawdlingFirst:P0} of attempts (CR-025)", rates[0] + RateEpsilon >= DawdlingFirst, $"{rates[0]:P0}");
+        c.Check($"dawdling {DawdlingDelays[last]} s: at least 20 points below 0 s (CR-025)", rates[last] <= rates[0] - DawdlingCost + RateEpsilon,
+            $"{rates[last]:P0} at {DawdlingDelays[last]} s, {rates[0]:P0} at 0 s");
+        var rises = new List<string>();
+        for (int d = 1; d < DawdlingDelays.Length; d++)
+            if (rates[d] > rates[d - 1] + DawdlingSlack + RateEpsilon)
+                rises.Add($"{DawdlingDelays[d]} s {rates[d]:P0} > {DawdlingDelays[d - 1]} s {rates[d - 1]:P0}");
+        string all = string.Join(", ", Array.ConvertAll(DawdlingDelays, d => $"{d} s")) + ": " +
+                     string.Join(", ", Array.ConvertAll(rates, r => $"{r:P0}"));
+        c.Check("dawdling: no delay more than 10 points above the one before (CR-025)", rises.Count == 0,
+            rises.Count == 0 ? all : string.Join("; ", rises));
     }
 
     // ------------------------------------------------------------------ bot

@@ -1832,7 +1832,7 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `hint_keys_are_bound_keys` | FIX-009 | I suggerimenti mostrano i tasti reali, nessun segnaposto rimasto |
 | `sneak_is_a_toggle` | CR-022, FIX-005 | Interruttore del furtivo, corsa tenuta, andatura ripristinata dopo la serratura, visibilità neutra |
 | `caught_then_quit_stays_in_menu` | FIX-014 | Dopo la cattura, uscire al menu non fa ricomparire il livello |
-| `debug_overlay_toggles` | CR-020 | F3 accende e spegne il pannello |
+| `debug_overlay_toggles` | CR-020, D-22 | F3 accende e spegne il pannello; a pannello acceso F4 cicla la difficoltà e F5 l'avanzamento, effettivi dal tentativo successivo (il tentativo in corso non cambia); a pannello spento F4 non fa nulla |
 | `scene_requests_are_not_lost` | FIX-008 | Due cambi scena ravvicinati portano al secondo |
 | `motion_is_smooth_at_144hz` | FIX-002 | Movimento a schermo uniforme con l'interpolazione |
 | `standing_beside_guard_is_caught` | CR-024 | Il caso del playtest: in piedi accanto alla guardia, nella sua luce → allarme dopo il preavviso |
@@ -1841,13 +1841,30 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `lit_torso_in_cone_is_instant_alarm` | CR-023, D-05 | Busto illuminato a 7 m nel cono → allarme immediato |
 | `lit_shoulder_is_strong_suspicion` | CR-023, D-05 | Solo una spalla illuminata → forte sospetto, niente allarme, la guardia fissa il punto |
 | `far_glimpse_lengthens_the_round` | CR-024, CR-026 | Intravisto a 16 m → indagine, poi perlustrazione dei nascondigli, poi ritorno alla ronda |
-| `glances_are_warned_and_seeded` | D-06, D-10 | Ogni sguardo ha il preavviso di 0,6 s; stesso seme, stessi sguardi |
+| `glances_are_warned_and_seeded` | D-06, D-10 | Ogni sguardo ha il preavviso effettivo (`Gaze.ReactionTime`: 0,78 s nel prologo a *normale*); stesso seme, stessi sguardi |
 | `search_points_are_reachable` | D-08 | Ogni nascondiglio è su terreno calpestabile |
-| `playability_*` | CR-027, D-09 | Banco di giocabilità (§29.3) |
+| `archetypes_are_valid` | CR-031, D-17, D-22 | Ogni archetipo e ogni profilo di difficoltà (`shared/core/difficulty/`, uno per grado) supera la sua validazione; il gioco parte a *normale* con avanzamento 0 |
+| `playability_*` | CR-025, CR-027, D-09, D-22 | Banco di giocabilità, per difficoltà, e indugio (§29.3) |
+| `alert_rises_with_time` | CR-025, D-22 | Senza nessuno attorno la guardia resta *calma* per la grazia effettiva, poi sale di un gradino a ogni `1/AlertTimeRate` effettivo (± un passo fisico), mai oltre il tetto del solo tempo; a *principiante* e *difficile* con avanzamento 0 e 1, e a *normale* nel prologo. A *difficile* entra in caccia (`Hunt`) nello stesso passo |
+| `alert_fades_after_a_scare` | CR-025 | Un'indagine con picco ≥ `SearchAt` lascia la guardia *sospettosa*, anche a *principiante*; con la parte del tempo bloccata resta *sospettosa* per `1/EventFade` effettivo di ronda tranquilla, poi *inquieta* per altrettanto, poi *calma* (± 0,5 s) |
+| `reaction_time_follows_difficulty` | D-22 | Il preavviso misurato di uno scatto di testa causato da un rumore vale 0,6 s × `ReactionTimeScale` (± un passo fisico), ai tre gradi, con avanzamento 0 e 1 |
+| `calm_guard_never_enters_alley` | CR-026 | 300 s con il livello forzato a *calmo*, nessuno stimolo: la guardia non entra mai nel rettangolo del vicolo (ricavato da `World/AlleyEnd` e `Surfaces/AlleyMud`) |
+| `hunting_guard_walks_alley_to_the_end` | CR-026 | Livello forzato a *in caccia* (a *principiante*, *normale* e *difficile*, prologo): caccia al primo passo; entro un ciclo la guardia arriva a meno di 0,8 m da `AlleyDeep` e la lanterna illumina il fondo del vicolo (luce misurata lì da un `LightSensor` > 0,08; senza di lei ≤ 0,08) |
+| `suspicious_round_has_extra_stops` | CR-026, D-22 | Livello forzato a *sospettoso*, due giri: a *normale* almeno una tappa per giro, tutte entro il raggio; a *principiante* nel prologo nessuna; a *difficile* a fine gioco fino a due per punto, e due fatte |
 
 La **mappa di raggiungibilità** (`dev/ReachabilityMap.cs`) è lo strumento del principio di level design "il perimetro si verifica, non si presume": calcola una mesh di navigazione grande quanto il giocatore e conta l'area raggiungibile dal punto di partenza. Ogni livello futuro avrà il suo scenario con l'area attesa.
 
-Per aggiungere uno scenario: un metodo `async Task Nome(ScenarioContext c)` in `Scenarios.cs` (o in un altro file della stessa classe `partial`) e una riga nella lista `All`. Gli scenari usano un seme fisso (`ScenarioContext.DefaultSeed`), quindi sono ripetibili.
+Per aggiungere uno scenario: un metodo `async Task Nome(ScenarioContext c)` in `Scenarios.cs` (o in un altro file della stessa classe `partial`: gli scenari dell'allerta e della ricognizione stanno in `AlertScenarios.cs`) e una riga nella lista `All`. Gli scenari usano un seme fisso (`ScenarioContext.DefaultSeed`), quindi sono ripetibili. Il filtro `--scenario=` sceglie tutti gli scenari il cui nome **contiene** il testo: `--scenario=playability` prende anche `playability_dawdling` e `playability_by_difficulty`, quindi per una misura si lancia lo scenario per nome intero.
+
+**Difficoltà negli scenari (D-22).** Gli scenari girano a *normale* con avanzamento 0, come il gioco. Uno scenario che ne prova altri sceglie grado e avanzamento con `DevDifficulty.Set(nome, avanzamento)` **prima** di caricare il livello (gli attori li leggono una volta, al caricamento) e li riporta a *normale* e 0 con `DevDifficulty.Reset()` in un `finally`, anche se fallisce: il banco lo fa con `At(config, …)`. Le guardie degli scenari dell'allerta lavorano senza giocatore: `HidePlayer` lo porta dietro la casa del mercante, fuori portata, e lo ferma.
+
+**Metodi di sviluppo.** `AwarenessComponent.ForceLevel(livello)` fissa il livello d'allerta (`null` lo libera) e governa tutti i suoi effetti, ronda estesa e caccia comprese; `FreezeTime(true)` blocca la parte del tempo. Esistono solo per `dev/`: il gioco non li chiama.
+
+**Uno scenario deve poter fallire.** Con `--negative` gli scenari dell'allerta e della ricognizione preparano la stessa situazione **senza** il comportamento che controllano (tempo bloccato, nessuno spavento, difficoltà scelta dopo il caricamento, livello forzato all'opposto) e i loro controlli devono fallire. Non fa parte del `verify`; serve a dimostrare che un controllo verde vuol dire qualcosa:
+
+```
+godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/ScenarioRunner.tscn -- --scenario=alert_rises_with_time --negative
+```
 
 ### 29.3 Il banco di giocabilità
 
@@ -1866,6 +1883,27 @@ Nella verifica ogni percorso gira 10 volte; per la misura completa di D-09 (50 t
 godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/ScenarioRunner.tscn -- --scenario=playability_reference --runs=50
 ```
 
+**Banco per difficoltà (M1.6, D-22).** I quattro percorsi accettano `--difficulty=novice|normal|hard` e `--progression=<0..1>`; senza, girano a *normale* nel prologo (avanzamento 0), come il gioco. Un valore non valido è un controllo fallito. Lo scenario sceglie grado e avanzamento prima di ogni tentativo e li riporta a *normale* e 0 alla fine, anche se fallisce.
+
+| Controllo | Dove | Configurazione |
+|---|---|---|
+| D-09: riferimento ≥ 80 % | `playability_reference` | solo *normale*, 0 (altrove il riferimento si misura, non si giudica) |
+| D-09: ogni negligente ≤ 10 % («nessuna stupidità a ogni grado») | `playability_careless_*` | a ogni configurazione; in più a *principiante*, 0 in `playability_by_difficulty` |
+| Partite di riferimento (§29.4) | i quattro percorsi | solo *normale*, 0 |
+| Gradualità nel prologo: riferimento *principiante* ≥ *normale* ≥ *difficile*, 5 punti di tolleranza per gradino | `playability_by_difficulty` | *principiante*, *normale*, *difficile* a 0 |
+| Gradualità nel gioco: *difficile* a fine gioco almeno 20 punti sotto *normale* nel prologo | `playability_by_difficulty` | *difficile*, 1 contro *normale*, 0 |
+
+`playability_by_difficulty` gira le configurazioni una dopo l'altra nella stessa sessione, con i semi del banco e `--runs` (10 nel `verify`): i controlli comparativi hanno bisogno dei numeri di più configurazioni insieme. Nella misura completa, invece, si lancia **una configurazione per sessione** di Godot e nessun altro Godot insieme (le sessioni lunghe fanno comparire l'avviso di Jolt sul numero di job, che il `verify` conta come errore):
+
+```
+godot … -- --scenario=playability_reference --runs=50 --difficulty=hard --progression=1
+godot … -- --scenario=playability_careless --runs=50 --difficulty=novice
+```
+
+(`playability_careless` prende i tre negligenti.) A 50 semi la gradualità si legge confrontando le sessioni.
+
+**Indugio (`playability_dawdling`, CR-025).** Il percorso di riferimento, identico, preceduto da 0, 90, 180 o 270 s fermi e acquattati in `Den`, con i semi del banco. A *normale* nel prologo controlla che indugiare costi: riuscita a 0 s ≥ 80 %; a 270 s almeno 20 punti sotto quella a 0 s; nessun ritardo più di 10 punti sopra quello precedente. Alle altre configurazioni scrive solo note, compreso il numero di tentativi finiti per tempo scaduto (a *difficile* la guardia arriva alla caccia a 240 s e il percorso aspetta in `Den` una ronda diretta a est). Non ha partite di riferimento.
+
 ### 29.4 Partite di riferimento e determinismo
 
 Il banco salva, per ogni percorso e seme, esito, durata e storia del tentativo in `dev/golden/<piattaforma>/<percorso>.json` (CR-028). Il `verify` li confronta:
@@ -1881,7 +1919,7 @@ Dopo un cambiamento di gameplay **accettato**, si registrano di nuovo:
 godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/ScenarioRunner.tscn -- --scenario=playability --update-golden
 ```
 
-e il commit dice perché sono cambiate. Sul PC Windows si può eseguire la stessa riga una volta, per avere il confronto stretto anche lì (`dev/golden/windows/`).
+e il commit dice perché sono cambiate. Le partite di riferimento esistono **solo a *normale* nel prologo** (D-22): con `--difficulty` o `--progression` diversi il banco non le confronta né le registra. Dall'ordine M1.6 esistono anche quelle di Windows (`dev/golden/windows/`), registrate con 50 semi per percorso (`--runs=50`): il `verify` (10 semi) confronta i primi 10 seme per seme, una misura a 50 semi li confronta tutti. Le due cartelle si rigenerano separatamente: `windows/` nel passo che l'ordine indica, `linux/` dal Project Manager. Il filtro `--scenario` è un «contiene» (§29.2): per rigenerare si lanciano `playability_reference` e `playability_careless`, non `playability`, che prenderebbe anche l'indugio e il confronto tra difficoltà.
 
 Perché una partita dipenda **solo dal seme** valgono tre regole, scoperte costruendo le partite di riferimento:
 
@@ -1892,6 +1930,8 @@ Perché una partita dipenda **solo dal seme** valgono tre regole, scoperte costr
 Il rapporto elenca, per ogni seme, la storia del tentativo e, se fallisce, dove e perché ("preso: Riconosciuto, in *dietro i barili*…"). Ogni fallimento si riproduce con il suo seme.
 
 **Stato al 28 novembre 2026:** i tre percorsi negligenti falliscono 10 volte su 10; quello di riferimento riesce nel **92 %** dei 50 tentativi (90 % sui 10 della verifica), con le torce ormai deterministiche (FIX-016). D-09 è rispettata.
+
+**Stato all'8 dicembre 2026 (M1.6, Windows, 50 semi):** a *normale* nel prologo riferimento **92 %** (46/50, 55,8 s), negligenti 0 %; a *principiante* 94 % e negligenti 0 %; a *difficile* 92 % e negligenti 0 %; a *difficile* a fine gioco **92 %**. Indugio a *normale*: 92 % a 0 s, 96 % a 90 s, 82 % a 180 s, 54 % a 270 s. D-09 e la gradualità nel prologo sono rispettate; la gradualità nel gioco (*difficile* a fine gioco almeno 20 punti sotto *normale*) **no**: il controllo di `playability_by_difficulty` è rosso finché la taratura non lo sistema (ordine M1.6 §4.7).
 
 Il primo percorso di riferimento, scritto da Claude (seguire la ronda e nascondersi dietro i barili), si fermava al 58 %: i barili sono un nascondiglio che la guardia controlla con lo sguardo. La sequenza trovata giocando dal committente è migliore, ed è diventata il riferimento. Nota per leggere il numero: il giocatore automatico conosce sempre lo stato della guardia, quindi il 94 % è il tetto di un giocatore esperto, non la media di un principiante.
 

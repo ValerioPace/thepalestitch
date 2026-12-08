@@ -48,6 +48,13 @@ public static partial class Scenarios
         new("playability_careless_walking", "CR-027, D-09", PlayabilityWalkingStraight),
         new("playability_careless_torch", "CR-027, D-09", PlayabilityDawdlingInLight),
         new("playability_dawdling", "CR-025, D-09, D-22", PlayabilityDawdling),
+        new("playability_by_difficulty", "D-09, D-22", PlayabilityByDifficulty),
+        new("alert_rises_with_time", "CR-025, D-22", AlertRisesWithTime),
+        new("alert_fades_after_a_scare", "CR-025", AlertFadesAfterAScare),
+        new("reaction_time_follows_difficulty", "D-22", ReactionTimeFollowsDifficulty),
+        new("calm_guard_never_enters_alley", "CR-026", CalmGuardNeverEntersAlley),
+        new("hunting_guard_walks_alley_to_the_end", "CR-026", HuntingGuardWalksAlleyToTheEnd),
+        new("suspicious_round_has_extra_stops", "CR-026, D-22", SuspiciousRoundHasExtraStops),
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).
@@ -235,6 +242,40 @@ public static partial class Scenarios
         await c.Wait(0.5);
         c.Check("F3 turns it on and the sensor records rays", overlay.On && c.Player.Sensor.RecordRays && c.Player.Sensor.Rays.Count > 0,
             $"{c.Player.Sensor.Rays.Count} rays");
+
+        // D-22: F4 and F5 cycle difficulty and progression, from the next attempt only.
+        try
+        {
+            float warning = c.Guard.Gaze.ReactionTime;
+            var seen = new List<string>();
+            for (int i = 0; i < 3; i++)
+            {
+                await PressKey(c, DebugOverlay.CycleDifficultyKey);
+                seen.Add(DevDifficulty.Active);
+            }
+            c.Check("F4 cycles the difficulty: hard, novice, normal", string.Join(",", seen) == "hard,novice,normal", string.Join(",", seen));
+            seen.Clear();
+            for (int i = 0; i < 3; i++)
+            {
+                await PressKey(c, DebugOverlay.CycleProgressionKey);
+                seen.Add(DevDifficulty.Progression.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture));
+            }
+            c.Check("F5 cycles the progression: 0.5, 1, 0", string.Join(",", seen) == "0.5,1,0", string.Join(",", seen));
+            await PressKey(c, DebugOverlay.CycleDifficultyKey);   // hard
+            c.Check("the attempt in progress keeps its pace", c.Guard.Gaze.ReactionTime == warning,
+                $"warning {c.Guard.Gaze.ReactionTime:0.00} s, was {warning:0.00} s");
+            await c.Load(Routes.Prologue);
+            c.Check("the next attempt takes the new difficulty (hard: warning 0.6 s)", Mathf.IsEqualApprox(c.Guard.Gaze.ReactionTime, c.Guard.Gaze.Profile.ReactionTime),
+                $"warning {c.Guard.Gaze.ReactionTime:0.00} s");
+            await c.Tap(InputActions.DebugOverlay);
+            await PressKey(c, DebugOverlay.CycleDifficultyKey);
+            c.Check("with the panel off F4 does nothing", DevDifficulty.Active == "hard", DevDifficulty.Active);
+            await c.Tap(InputActions.DebugOverlay);
+        }
+        finally
+        {
+            DevDifficulty.Reset();
+        }
         await c.Tap(InputActions.DebugOverlay);
         await c.Frames(2);
         c.Check("F3 again turns it off", !overlay.On && !c.Player.Sensor.RecordRays);
@@ -307,6 +348,15 @@ public static partial class Scenarios
         if (local.X < -0.3f) Input.ActionPress(InputActions.MoveLeft, Mathf.Clamp(-local.X, 0, 1));
         if (local.Z > 0.3f) Input.ActionPress(InputActions.MoveBack, Mathf.Clamp(local.Z, 0, 1));
         if (local.Z < -0.3f) Input.ActionPress(InputActions.MoveForward, Mathf.Clamp(-local.Z, 0, 1));
+    }
+
+    /// <summary>Press and release a physical key, through the input pipeline (tools bound to keys, not to actions).</summary>
+    private static async Task PressKey(ScenarioContext c, Key key)
+    {
+        Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = key, Pressed = true });
+        await c.Frames(2);
+        Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = key, Pressed = false });
+        await c.Frames(2);
     }
 
     private static void ReleaseMovement()
