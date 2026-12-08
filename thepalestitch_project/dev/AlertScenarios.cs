@@ -306,13 +306,13 @@ public static partial class Scenarios
 
     // ------------------------------------------------ hunting_guard_walks_alley_to_the_end
 
-    /// <summary>Threshold of light at the bottom of the alley, and the reach to it (ORDINE M1.6 §4.6.2).</summary>
+    /// <summary>Threshold of light at the bottom of the alley, and the reach to it (ORDINE M1.6 §4.6.2; 0.85 m since revision 3: the guard stops within 0.8 m by construction).</summary>
     private const float AlleyLitAt = 0.08f;
-    private const float AlleyDeepReach = 0.8f;
+    private const float AlleyDeepReach = 0.85f;
 
     /// <summary>
     /// CR-026. Forced hunting: within one cycle of the hiding places the guard comes
-    /// within 0.8 m of <c>AlleyDeep</c>, and his lantern lights the bottom of the alley
+    /// within 0.85 m of <c>AlleyDeep</c>, and his lantern lights the bottom of the alley
     /// (light measured there &gt; 0.08, dark without him). At novice in the prologue,
     /// the softest case, as the order asks; at normal and hard too (A8: every grade).
     /// Negative: forced calm instead.

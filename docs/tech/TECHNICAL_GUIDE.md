@@ -1786,7 +1786,14 @@ powershell -ExecutionPolicy Bypass -File tools\verify.ps1
 | 1. Build | Compila il gioco con gli avvisi trattati come errori | C'è un errore o anche un solo avviso |
 | 2. Test unitari | `tests/ThePaleStitch.Tests`, 292 casi | Un caso fallisce |
 | 3. Importazione | Fa importare a Godot i file nuovi (testi, script) | — |
-| 4. Scenari di gioco | Avvia il gioco senza finestra ed esegue gli scenari | Un controllo fallisce, oppure nel log compare un errore o un avviso del motore |
+| 4. Scenari di gioco | Avvia il gioco senza finestra ed esegue gli scenari | Un controllo fallisce, oppure nel log compare un errore o un avviso del motore (con la sola eccezione dell'avviso di Jolt, sotto) |
+
+**L'eccezione per l'avviso di Jolt (ordine M1.6, revisione 3).** Sotto `--headless --fixed-fps`, ogni tanto e senza legame con uno scenario preciso, il motore fisico scrive `WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...` (`jolt_job_system.cpp`). È un difetto noto di Godot (issue #110724): il motore aspetta che si liberi un job e prosegue, e le partite non cambiano (le partite di riferimento restano identiche seme per seme anche nelle sessioni in cui compare). Prima dell'eccezione rendeva il `verify` rosso a caso, circa una volta su tre.
+
+- **Che cosa tollera.** Solo le righe che cominciano con quel testo esatto (`^WARNING: Jolt Physics job system exceeded the maximum number of jobs`), in `tools/verify.ps1` e in `tools/verify.sh`. Ogni altra riga `ERROR`, `WARNING` o `SCRIPT ERROR`, anche di Jolt, fa ancora fallire il `verify`.
+- **Come si vede.** Non è nascosta: il `verify` conta le righe tollerate e le stampa (`Known engine warning tolerated (Godot #110724, Jolt job pool): N`), e i rapporti dei subagenti riportano il conteggio di ogni esecuzione.
+- **Perché si tollera.** Non è un difetto del gioco e non si corregge dal progetto senza toccare il motore o le impostazioni della fisica; i controlli degli scenari, che sono la prova, restano tutti attivi.
+- **Quando si toglie.** Quando una versione di Godot corregge #110724: si aggiorna Godot, si toglie l'eccezione dai due script e si controlla con qualche `verify` che l'avviso non compaia più. Finché c'è, le sessioni lunghe si lanciano una alla volta, mai due Godot insieme, perché la concorrenza lo rende più frequente.
 
 **In una sessione cloud di Claude** (Linux, ambiente nuovo a ogni sessione) gli strumenti non ci sono: li installa un solo comando, che si può rilanciare senza danni.
 
@@ -1849,7 +1856,7 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `alert_fades_after_a_scare` | CR-025 | Un'indagine con picco ≥ `SearchAt` lascia la guardia *sospettosa*, anche a *principiante*; con la parte del tempo bloccata resta *sospettosa* per `1/EventFade` effettivo di ronda tranquilla, poi *inquieta* per altrettanto, poi *calma* (± 0,5 s) |
 | `reaction_time_follows_difficulty` | D-22 | Il preavviso misurato di uno scatto di testa causato da un rumore vale 0,6 s × `ReactionTimeScale` (± un passo fisico), ai tre gradi, con avanzamento 0 e 1 |
 | `calm_guard_never_enters_alley` | CR-026 | 300 s con il livello forzato a *calmo*, nessuno stimolo: la guardia non entra mai nel rettangolo del vicolo (ricavato da `World/AlleyEnd` e `Surfaces/AlleyMud`) |
-| `hunting_guard_walks_alley_to_the_end` | CR-026 | Livello forzato a *in caccia* (a *principiante*, *normale* e *difficile*, prologo): caccia al primo passo; entro un ciclo la guardia arriva a meno di 0,8 m da `AlleyDeep` e la lanterna illumina il fondo del vicolo (luce misurata lì da un `LightSensor` > 0,08; senza di lei ≤ 0,08) |
+| `hunting_guard_walks_alley_to_the_end` | CR-026 | Livello forzato a *in caccia* (a *principiante*, *normale* e *difficile*, prologo): caccia al primo passo; entro un ciclo la guardia arriva a meno di 0,85 m da `AlleyDeep` (la guardia si ferma appena entra nei 0,8 m del nascondiglio, quindi poco sotto: 0,78 m; la soglia lascia 0,07 m di margine) e la lanterna illumina il fondo del vicolo (luce misurata lì da un `LightSensor` > 0,08; senza di lei ≤ 0,08) |
 | `suspicious_round_has_extra_stops` | CR-026, D-22 | Livello forzato a *sospettoso*, due giri: a *normale* almeno una tappa per giro, tutte entro il raggio; a *principiante* nel prologo nessuna; a *difficile* a fine gioco fino a due per punto, e due fatte |
 
 La **mappa di raggiungibilità** (`dev/ReachabilityMap.cs`) è lo strumento del principio di level design "il perimetro si verifica, non si presume": calcola una mesh di navigazione grande quanto il giocatore e conta l'area raggiungibile dal punto di partenza. Ogni livello futuro avrà il suo scenario con l'area attesa.
@@ -1890,19 +1897,25 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | D-09: riferimento ≥ 80 % | `playability_reference` | solo *normale*, 0 (altrove il riferimento si misura, non si giudica) |
 | D-09: ogni negligente ≤ 10 % («nessuna stupidità a ogni grado») | `playability_careless_*` | a ogni configurazione; in più a *principiante*, 0 in `playability_by_difficulty` |
 | Partite di riferimento (§29.4) | i quattro percorsi | solo *normale*, 0 |
-| Gradualità nel prologo: riferimento *principiante* ≥ *normale* ≥ *difficile*, 5 punti di tolleranza per gradino | `playability_by_difficulty` | *principiante*, *normale*, *difficile* a 0 |
-| Gradualità nel gioco: *difficile* a fine gioco almeno 20 punti sotto *normale* nel prologo | `playability_by_difficulty` | *difficile*, 1 contro *normale*, 0 |
+| Gradualità nel prologo (A4): indugio di 180 s, *principiante* ≥ *normale* ≥ *difficile*, 5 punti di tolleranza per gradino | `playability_dawdling` | *principiante*, *normale*, *difficile* a 0 |
+| Gradualità nel gioco (A4): indugio di 180 s, *difficile* a fine gioco almeno 20 punti sotto *normale* nel prologo | `playability_dawdling` | *difficile*, 1 contro *normale*, 0 |
 
-`playability_by_difficulty` gira le configurazioni una dopo l'altra nella stessa sessione, con i semi del banco e `--runs` (10 nel `verify`): i controlli comparativi hanno bisogno dei numeri di più configurazioni insieme. Nella misura completa, invece, si lancia **una configurazione per sessione** di Godot e nessun altro Godot insieme (le sessioni lunghe fanno comparire l'avviso di Jolt sul numero di job, che il `verify` conta come errore):
+**La gradualità si misura sull'indugio, non sul percorso di riferimento** (ordine M1.6, revisione 3). Il percorso di riferimento è da esperto: non si fa mai vedere e finisce in circa 55 s, prima di qualunque gradino d'allerta, quindi i fattori di D-22 lo toccano appena (a 50 semi riesce quanto a ogni grado). Serve solo a D-09. `playability_by_difficulty` gira ancora il riferimento ai quattro gradi, ma lo scrive solo come nota; i suoi controlli sono i negligenti a *principiante*.
+
+Gli scenari comparativi girano le configurazioni una dopo l'altra nella stessa sessione, con i semi del banco e `--runs` (10 nel `verify`, un controllo rapido: a 10 semi un controllo comparativo può passare o fallire per il caso del campione). La prova di D-09 e di A4 è la misura a 50 semi, una sessione di Godot alla volta e nessun altro Godot insieme (§29, avviso di Jolt):
 
 ```
 godot … -- --scenario=playability_reference --runs=50 --difficulty=hard --progression=1
 godot … -- --scenario=playability_careless --runs=50 --difficulty=novice
 ```
 
-(`playability_careless` prende i tre negligenti.) A 50 semi la gradualità si legge confrontando le sessioni.
+(`playability_careless` prende i tre negligenti.) Per A4 basta una sessione: `--scenario=playability_dawdling --runs=50`, senza `--difficulty`, gira tutto ciò che serve.
 
-**Indugio (`playability_dawdling`, CR-025).** Il percorso di riferimento, identico, preceduto da 0, 90, 180 o 270 s fermi e acquattati in `Den`, con i semi del banco. A *normale* nel prologo controlla che indugiare costi: riuscita a 0 s ≥ 80 %; a 270 s almeno 20 punti sotto quella a 0 s; nessun ritardo più di 10 punti sopra quello precedente. Alle altre configurazioni scrive solo note, compreso il numero di tentativi finiti per tempo scaduto (a *difficile* la guardia arriva alla caccia a 240 s e il percorso aspetta in `Den` una ronda diretta a est). Non ha partite di riferimento.
+**Indugio (`playability_dawdling`, CR-025, D-22).** Il percorso di riferimento, identico, preceduto da 0, 90, 180 o 270 s fermi e acquattati in `Den`, con i semi del banco. Senza `--difficulty` e `--progression`, cioè a *normale* nel prologo:
+1. controlla che indugiare costi (§4.6.4 dell'ordine M1.6): riuscita a 0 s ≥ 80 %; a 270 s almeno 20 punti sotto quella a 0 s; nessun ritardo più di 10 punti sopra quello precedente;
+2. poi gira il solo ritardo di 180 s a *principiante* e *difficile* nel prologo e a *difficile* a fine gioco, e controlla la gradualità di A4 (tabella sopra).
+
+Con `--difficulty` o `--progression` gira i quattro ritardi a quella configurazione e scrive solo note, compreso il numero di tentativi finiti per tempo scaduto (a *difficile* la guardia arriva alla caccia a 240 s e il percorso aspetta in `Den` una ronda diretta a est, che in caccia non viene). In ogni caso riporta il gioco a *normale* e 0. Non ha partite di riferimento.
 
 ### 29.4 Partite di riferimento e determinismo
 
