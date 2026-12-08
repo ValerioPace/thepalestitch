@@ -718,6 +718,7 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 **Principi di gameplay (committente).**
 - Sta al giocatore non insospettire troppo le guardie e non restare troppi minuti a «camperare» in un nascondiglio sicuro.
 - «Difficile ma non impossibile»: il giocatore deve avere il tempo di osservare il comportamento delle guardie, ma questo tempo **non è indefinito**: dopo pochi minuti, non ore, deve muoversi e attuare la sua strategia (inquietudine che cresce con il tempo, CR-025 e D-22).
+- **Il prologo fa eccezione** (committente, 8 dicembre 2026): è il tutorial e il giocatore sta imparando i meccanismi, quindi non deve provare frustrazione. Lì il tetto del solo tempo di D-22 resta (a *normale* si ferma a *sospettoso*, a *principiante* a *inquieto*), anche se così un nascondiglio lontano dalla ronda, come il buio a ovest, resta sicuro senza limite di tempo. Dal capitolo 1 il tempo non è più indefinito e un po' di frustrazione è normale: è un gioco di furtività e di impegno.
 - Contro la frustrazione arriveranno i punti di salvataggio (CR-006).
 - Restano: schema delle ronde leggibile e imparabile dal giocatore (D-09), determinismo con pareggi fissi e casualità solo da `Actor.Random` (G8), numeri nei `.tres` (G4).
 
