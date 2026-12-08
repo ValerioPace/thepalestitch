@@ -11,6 +11,14 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 ## [Unreleased]
 
 ### Aggiunto
+- **Allerta a quattro livelli** (CR-025, D-07, M1.6): *calmo*, *inquieto*, *sospettoso*, *in caccia*. Sale con il tempo passato nel livello (dopo una grazia, fino a un tetto) e con indagini, scatti di testa e spaventi seri; scende lentamente nella ronda tranquilla. Governa sguardi (media dimezzata a ogni gradino, D-06), cono focale, guadagno della vista, soste e passo di ronda. A *normale* nel prologo, restando fermi, la guardia è inquieta dopo 3 minuti e sospettosa dopo 4 minuti e mezzo; il solo tempo non porta alla caccia. Uno spavento serio tiene il gradino per 80 s, poi scende di uno alla volta. Numeri in `watch_awareness.tres` e `watch_alert_*.tres`, regole in `AwarenessRules`.
+- **Ronda estesa e caccia** (CR-026, M1.6): da *sospettosa*, dopo ogni sosta, la guardia visita a rotazione i nascondigli vicini al punto di ronda; *in caccia* lascia la ronda (stato `Hunt`) e controlla tutti i nascondigli a ciclo, vicolo compreso fino in fondo; scendendo riprende la ronda dal punto più vicino. Regole in `ReconRules`.
+- **Difficoltà e avanzamento** (D-22, NTH-003 per i soli dati, M1.6): `DifficultyDef` con i profili *principiante*, *normale*, *difficile*, interpolati sull'avanzamento (0 nel prologo, 1 a fine gioco); `Actor.Pace` risolve i fattori una volta per tentativo. Il gioco gira a *normale* con avanzamento 0 finché non c'è il menu.
+- `GameEvents.AlertLevelChanged` al cambio di gradino; l'HUD non lo ascolta (D-07b, nuova regola d'architettura).
+- Pannello F3: livello d'allerta e inquietudine sopra ogni guardia, difficoltà e avanzamento; F4 cicla la difficoltà e F5 l'avanzamento, dal tentativo successivo (M1.6).
+- Scenari `alert_rises_with_time`, `alert_fades_after_a_scare`, `reaction_time_follows_difficulty`, `calm_guard_never_enters_alley`, `hunting_guard_walks_alley_to_the_end`, `suspicious_round_has_extra_stops`, con prova negativa; banco per difficoltà (`--difficulty`, `--progression`, `playability_by_difficulty`) e misura dell'indugio (`playability_dawdling`, con i controlli di gradualità a 180 s) (CR-025, CR-026, D-09, D-22).
+- Partite di riferimento Windows (`dev/golden/windows/`, 50 semi) accanto a quelle Linux (D-21).
+- **Lavoro per corsie** (D-29, D-30, 8 dicembre 2026): il Team Leader unisce i passi nel task e ne fa il push; fino a tre Team Leader in parallelo, ciascuno nella sua corsia; ordini di sincronizzazione e di chiusura sulla milestone in `docs/tasks/STATO.md`, turni del PC in `docs/tasks/turni/`.
 - **Subagenti nei worktree** (28 novembre 2026): ogni passo di un ordine di lavoro è eseguito da un subagente nel suo worktree git e consegnato su un branch `sub/m<n>.<k>/<agente>-<passo>` con il suo briefing (modello `docs/tasks/_modelli/BRIEFING.md`, righe del Changelog comprese); il Project Manager rivede e unisce i passi nel task e i task nella milestone; feature pubblicate e `develop` restano al committente (Guida §28.1). Permessi: worktree dalla punta corrente, push consentito solo sui `sub/*`.
 - `tools/setup-cloud.sh`: un comando installa .NET SDK 10 e Godot 4.7.2 .NET in una sessione cloud di Claude, per le verifiche del Project Manager (modalità di verifica divisa, 28 novembre 2026); con `--verify` lancia anche la verifica completa.
 - **Impianto del Team Leader** (organizzazione agentica del 28 novembre 2026): `CLAUDE.md` con ruolo e regole di Claude Code sul PC; subagenti `gameplay-ia`, `kit-di-livello` e `qualita` in `.claude/agents/`; permessi in `.claude/settings.json` (niente merge, push protetti, niente nuovi strumenti, documenti di governo in sola lettura); canale degli ordini di lavoro e dei rapporti in `docs/tasks/` con i due modelli.
@@ -35,6 +43,9 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Questo changelog.
 
 ### Modificato
+- I tempi di reazione e la ricognizione della guardia seguono la difficoltà (D-22, M1.6): a *normale* nel prologo il preavviso passa da 0,6 a 0,78 s, il sospetto da vista e presenza cresce a ×0,85, l'oblio è ×1,25; quota degli sguardi verso i nascondigli 0,4 (`GazeProfile.HidingGlanceShare`, prima fissa nel codice), spazzata 1,8 s, 3 nascondigli per perlustrazione. L'allarme istantaneo del busto in luce (D-05) e il contatto (~0,63 s, guadagno base) non cambiano con il grado.
+- Gli sguardi spontanei usano l'esponente del livello d'allerta; da *calmo* restano identici (D-06).
+- `archetypes_are_valid` valida anche i profili di difficoltà; gli scenari sul preavviso usano il preavviso effettivo (M1.6).
 - **Percezione per contratto ed eventi di gioco** (CR-010, M1.5): le guardie percepiscono un `IPerceivable` invece del giocatore; l'HUD mostra ciò che arriva da `GameEvents` invece di interrogare giocatore e guardie; il livello riceve l'allarme dagli eventi. Spezzato il ciclo tra giocatore e kit di livello. Nessun cambiamento di gioco: partite di riferimento identiche.
 - **I numeri della guardia sono un archetipo** (CR-031, M1.4, D-17): `shared/actors/archetypes/watchman.tres` con tre profili riusabili (sensi, consapevolezza, sguardo). Si modificano nell'Inspector aprendo il file; una variante è una copia. Validazione all'avvio. Nessun cambiamento di gioco: partite di riferimento identiche.
 - Branch per milestone e task (`milestone/m<n>-<nome>`, `task/m<n>.<k>-<nome>`, Guida §28.1); `feature/iterazione-3` diventa `milestone/m1-fondamenta-modulari`.
@@ -59,6 +70,7 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Backlog: CR-021 chiusa, aggiunta NTH-010 (saltare il prologo), CR-003 non più in attesa della premessa.
 - README: prerequisiti (.NET SDK 10) e indice dei documenti.
 ### Corretto
+- La guardia ricalcola il percorso solo se la meta si sposta di oltre 0,5 m (FIX-013, seconda parte).
 - Lo stesso seme ora ripete sempre la stessa partita: tremolio di torce e lanterna legato al seme e al passo fisico; scenari indipendenti dall'ordine di esecuzione (FIX-016).
 - La guardia non resta più incastrata contro gli spigoli quando va a indagare (FIX-015).
 - Giocatore e guardia non si attraversano più (FIX-001).

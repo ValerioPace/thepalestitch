@@ -240,4 +240,22 @@ public class AwarenessRulesTests
         Assert.Equal(0f, AwarenessRules.ViewHalfAngleBonus(0f, 1.2f));
         Assert.Equal(1f, AwarenessRules.VisionGainFactor(1f, 1.2f));
     }
+
+    /// <summary>Contact uses the base gain (1.6, <c>watch_awareness.tres</c>): full suspicion in ~0.63 s, never slowed by the difficulty scale (0.85 at normal in the prologue).</summary>
+    [Fact]
+    public void Bump_reaches_full_suspicion_at_the_base_gain()
+    {
+        const float baseGain = 1.6f;
+        const float dt = 1f / 60f;
+        float suspicion = 0f;
+        int ticks = 0;
+        while (suspicion < 1f && ticks < 1000)
+        {
+            suspicion = AwarenessRules.BumpSuspicion(suspicion, baseGain, dt);
+            ticks++;
+        }
+        Assert.Equal(1f, suspicion);
+        Assert.InRange(ticks * dt, 0.62f, 0.65f);
+        Assert.Equal(0.5f, AwarenessRules.BumpSuspicion(0.2f, baseGain, 0.1875f), 4);
+    }
 }

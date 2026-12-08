@@ -36,10 +36,11 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | FIX-010 | Animazioni dei suggerimenti sovrapposte | FIX | P4 | XS | Chiusa |
 | FIX-011 | Codice inutilizzato | FIX | P4 | XS | Chiusa |
 | FIX-012 | `CharacterProfile.Variant` oscura il tipo `Godot.Variant` | FIX | P4 | XS | Chiusa |
-| FIX-013 | Percorso della guardia ricalcolato a ogni passo fisico | FIX | P4 | S | In verifica (prima parte) |
+| FIX-013 | Percorso della guardia ricalcolato a ogni passo fisico | FIX | P4 | S | Chiusa |
 | FIX-014 | Il livello si ricarica sopra il menu dopo la cattura | FIX | P2 | XS | Chiusa |
 | FIX-015 | La guardia resta incastrata negli angoli del percorso | FIX | P2 | XS | In verifica |
 | FIX-016 | Partite non ripetibili con lo stesso seme | FIX | P1 | S | Chiusa |
+| FIX-017 | Avviso del motore tollerato nel `verify` (Jolt, Godot #110724) | FIX | P4 | XS | Aperta |
 | CR-001 | Edifici che coprono il personaggio | CR | P1 | M | Decisione richiesta |
 | CR-002 | Suono che gira gli angoli e passa dalle porte | CR | P2 | L | Aperta |
 | CR-003 | Interno della casa del mercante (prologo D–G) | CR | P1 | L | Aperta |
@@ -64,8 +65,8 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-022 | Furtivo a interruttore | CR | P1 | XS | Chiusa |
 | CR-023 | Percezione per parti del corpo | CR | P1 | M | In verifica |
 | CR-024 | Visione periferica e sguardi della guardia | CR | P1 | M | In verifica |
-| CR-025 | Allerta che cresce con il tempo | CR | P1 | M | Aperta |
-| CR-026 | Ronda adattiva e ricerca nei vicoli | CR | P1 | M | In corso (perlustrazione in verifica) |
+| CR-025 | Allerta che cresce con il tempo | CR | P1 | M | Chiusa |
+| CR-026 | Ronda adattiva e ricerca nei vicoli | CR | P1 | M | Chiusa |
 | CR-027 | Test di giocabilità automatici | CR | P1 | M | In verifica |
 | CR-028 | Partite di riferimento seme per seme | CR | P1 | S | Chiusa |
 | CR-029 | Test d'architettura sulle dipendenze | CR | P1 | S | Chiusa |
@@ -92,7 +93,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-050 | Arrampicata e salti contestuali | CR | P2 | M | Aperta |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
-| NTH-003 | Livelli di difficoltà | NTH | P4 | S | Aperta |
+| NTH-003 | Livelli di difficoltà | NTH | P4 | S | In corso (dati e profili fatti in M1.6; resta il menu) |
 | NTH-004 | Il volto cambia le reazioni dei personaggi | NTH | P3 | M | Decisione richiesta |
 | NTH-005 | Riepilogo della missione | NTH | P4 | S | Aperta |
 | NTH-006 | Telemetria per i playtest | NTH | P4 | M | Aperta |
@@ -286,6 +287,8 @@ La pianificazione per milestone e task, con le decisioni da prendere prima di ci
 
 **Esito, prima parte** (M1, task M1.3, 28 novembre 2026; *In verifica*). `LocomotionComponent` riassegna la meta solo quando cambia (`RetargetDistance` = 0): l'agente di Godot ricalcola il percorso a ogni assegnazione, anche dello stesso punto, quindi in ronda e in perlustrazione il calcolo passa da 60 al secondo a uno per tratto. Partite di riferimento identiche. Con la soglia di 0,5 m cambia un seme su dieci di `careless_torch` (misurato): la seconda parte si valuta in M1.6, quando le partite si rigenerano comunque.
 
+**Esito, seconda parte** (M1, task M1.6, 8 dicembre 2026; **Chiusa** dopo il playtest del committente). `RetargetDistance` = 0,5 m, con le partite rigenerate insieme agli altri cambi di gameplay di M1.6 (Guida §22.6).
+
 ---
 
 ### FIX-014 · Il livello si ricarica sopra il menu dopo la cattura
@@ -328,6 +331,20 @@ La pianificazione per milestone e task, con le decisioni da prendere prima di ci
 
 **Esito** (28 novembre 2026; **Chiusa** il 28 novembre 2026, dopo il playtest del committente). Tremolio dal seme della partita (`RunSeed.For(percorso del nodo)`) e nel passo fisico; caricamento degli scenari allineato al ciclo di 12 fotogrammi; giocatore automatico che ragiona in passi fisici. Due `verify` completi consecutivi: partite identiche. Banco a 50 semi: 92 % (prima 94 %, con le torce casuali). Regole scritte nella Guida §29.4.
 
+
+---
+
+### FIX-017 · Avviso del motore tollerato nel `verify` (Jolt, Godot #110724)
+
+| Tipo | Priorità | Stima | Componenti |
+|---|---|---|---|
+| FIX | P4 | XS | `tools/verify.ps1`, `tools/verify.sh`, Guida §29 |
+
+**Problema.** Il motore stampa un avviso del pool di lavoro di Jolt (Godot #110724) che non dipende dal nostro codice. Il `verify` fallisce su ogni riga `WARNING`, quindi la revisione 3 di M1.6 lo tollera: solo nel testo esatto, contato e riportato.
+
+**Proposta.** Togliere l'eccezione appena una versione di Godot corregge il difetto.
+
+**Criteri di accettazione.** Con la versione corretta di Godot il `verify` è verde senza eccezioni.
 ---
 
 ## CR — Change request
@@ -573,6 +590,8 @@ Le opzioni 2 e 3 sono complementari (la 3 serve comunque per gli interni del mer
 
 **Criteri di accettazione.** Con un percorso fisso, la probabilità di essere scoperti misurata dal test automatico (CR-027) cresce con il ritardo con cui il percorso viene eseguito.
 
+**Esito** (M1, task M1.6, 8 dicembre 2026; **Chiusa** dopo il playtest del committente). Quattro livelli d'allerta (D-07) che salgono con il tempo, dopo una grazia e fino a un tetto, e con indagini, scatti di testa e spaventi; governano sguardi, cono focale, guadagno della vista, soste e passo di ronda. Tutto parametrico su difficoltà e avanzamento (D-22): numeri in `watch_awareness.tres`, `watch_alert_*.tres` e nei profili di difficoltà. Indugio a *normale* nel prologo: 92 / 96 / 82 / 54 % a 0 / 90 / 180 / 270 s; a 180 s *principiante* 98 %, *normale* 82 %, *difficile* 0 %. Il contatto resta al guadagno base (~0,63 s a ogni grado). A *difficile* con avanzamento 1 il percorso dell'indugio finisce per tempo scaduto, non per cattura: accettato dal committente (8 dicembre 2026) perché fermarsi tre minuti porta alla caccia, come vuole D-22; un percorso che misuri la cattura in caccia è in CR-037.
+
 ### CR-026 · Ronda adattiva e ricerca nei vicoli
 
 | Tipo | Priorità | Stima | Origine |
@@ -589,6 +608,8 @@ Le opzioni 2 e 3 sono complementari (la 3 serve comunque per gli interni del mer
 **Criteri di accettazione.** Nel prologo, con allerta *in caccia*, la guardia percorre il vicolo fino al fondo; con allerta *calmo* non ci entra mai.
 
 **Prima parte** (iterazione 2, 28 novembre 2026; *In verifica*): stato *Perlustrazione*. Se durante un'indagine il sospetto ha superato 0,5, la guardia visita fino a 3 nascondigli entro 12 m dall'indizio (marcatori `SearchPoints` disposti a mano, D-08: imbocco e fondo del vicolo, lati del carro, delle casse e dei barili, cancello e cortile), entrando nei vicoli e spazzando con la lanterna, poi torna alla ronda. Verifica: scenari `far_glimpse_lengthens_the_round` e `search_points_are_reachable`. **Resta** la ronda estesa per livello di allerta (con CR-025).
+
+**Esito, seconda parte** (M1, task M1.6, 8 dicembre 2026; **Chiusa** dopo il playtest del committente). Da *sospettosa* la guardia fa tappe ai nascondigli vicini a ogni punto di ronda, a rotazione; *in caccia* lascia la ronda (stato `Hunt`) e visita tutti i nascondigli a ciclo, vicolo compreso fino in fondo, a ogni difficoltà; da *calma* non entra mai nel vicolo. Regole in `ReconRules`; scenari `calm_guard_never_enters_alley`, `hunting_guard_walks_alley_to_the_end`, `suspicious_round_has_extra_stops`.
 
 ### CR-027 · Test di giocabilità automatici
 
@@ -709,6 +730,8 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 **Proposta.** Solo Godot (guardrail G11, [Registro degli strumenti §4.1](tech/TOOLCHAIN.md)): il banco gira in più processi paralleli per intervalli di semi; a ogni passo controlli deterministici su attori incastrati, compenetrazioni (`IntersectShape`), uscita dalla mesh di navigazione o dal perimetro, cadute, stati dell'IA bloccati, errori nel log. Ogni partita sospetta si salva con il seme e diventa un caso riproducibile. Rapporto riassuntivo con frequenze per tipo di errore e per zona del livello.
 
 **Criteri di accettazione.** 10.000 partite del prologo in un tempo ragionevole su un PC normale; un difetto introdotto apposta (una cassa che compenetra un muro, una guardia senza uscita dall'indagine) viene trovato e riprodotto dal seme.
+
+**Nota (8 dicembre 2026, rapporto M1.6 §7.1).** Aggiungere un percorso dell'indugio adatto alla caccia, che a *difficile* con avanzamento 1 misuri la cattura e non il tempo scaduto del giocatore automatico; valutare anche di spostare i tre indugi da 180 s fuori dal `verify` (rapporto §7.2).
 
 ### CR-038 · Ronde multiple e ricognizione verso le zone di sospetto
 

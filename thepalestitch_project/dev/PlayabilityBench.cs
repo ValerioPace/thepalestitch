@@ -177,22 +177,23 @@ public static partial class Scenarios
 
     // ------------------------------------------------- gradualness (D-22)
 
-    /// <summary>Tolerance between two neighbouring grades in the prologue (ORDINE M1.6 §4.6.3): 5 points.</summary>
+    /// <summary>Tolerance between two neighbouring grades in the prologue (ORDINE M1.6 §6, A4): 5 points.</summary>
     private const float GradeTolerance = 0.05f;
 
-    /// <summary>How much less the reference route must succeed on hard at the end of the game than on normal in the prologue: 20 points.</summary>
+    /// <summary>How much less dawdling must succeed on hard at the end of the game than on normal in the prologue (A4): 20 points.</summary>
     private const float EndOfGameDrop = 0.20f;
 
     /// <summary>Rates are multiples of 1/runs: comparisons allow for float rounding only.</summary>
     private const float RateEpsilon = 1e-4f;
 
     /// <summary>
-    /// The difficulty as the player feels it (D-22): the reference route at every
-    /// grade in the prologue and on hard at the end of the game, and the careless
-    /// ones on novice, each with the bench seeds and <c>--runs</c>, one configuration
-    /// after the other. Checks the gradualness (novice ≥ normal ≥ hard, 5 points of
-    /// tolerance per grade; hard at the end at least 20 points below normal in the
-    /// prologue) and that even on novice the careless routes fail. No reference
+    /// The bench across the difficulty (D-22): the reference route at every grade in
+    /// the prologue and on hard at the end of the game, and the careless ones on
+    /// novice, each with the bench seeds and <c>--runs</c>, one configuration after
+    /// the other. Checks that even on novice the careless routes fail (D-09, A3). The
+    /// reference route is noted, not judged: it is an expert's route that ends before
+    /// any step of alert, so the gradualness of D-22 is measured on dawdling
+    /// (<c>playability_dawdling</c>, A4, revision 3 of ORDINE M1.6). No reference
     /// games: those exist at normal, 0 only.
     /// </summary>
     private static async Task PlayabilityByDifficulty(ScenarioContext c)
@@ -211,14 +212,8 @@ public static partial class Scenarios
             rates[i] = Rate(attempts);
             Report(c, $"reference route [{configs[i]}]", attempts);
         }
-        float novice = rates[0], normal = rates[1], hard = rates[2], hardEnd = rates[3];
-
-        c.Check("prologue: novice ≥ normal, 5 points of tolerance (D-22)", novice + GradeTolerance + RateEpsilon >= normal,
-            $"novice {novice:P0}, normal {normal:P0}");
-        c.Check("prologue: normal ≥ hard, 5 points of tolerance (D-22)", normal + GradeTolerance + RateEpsilon >= hard,
-            $"normal {normal:P0}, hard {hard:P0}");
-        c.Check("end of the game: hard at least 20 points below normal in the prologue (D-22)", hardEnd <= normal - EndOfGameDrop + RateEpsilon,
-            $"hard, 1: {hardEnd:P0}; normal, 0: {normal:P0}");
+        c.Note($"reference route, a note only (A4 is measured on dawdling): novice, 0 {rates[0]:P0}; normal, 0 {rates[1]:P0}; " +
+               $"hard, 0 {rates[2]:P0}; hard, 1 {rates[3]:P0}");
 
         var novice0 = new BenchConfig("novice", 0f);
         foreach (var (label, route) in new (string, Func<ScenarioContext, int, Task<Attempt>>)[]
@@ -246,13 +241,21 @@ public static partial class Scenarios
     /// <summary>Dawdling: no delay may succeed more than this above the delay before it, 10 points (CR-025).</summary>
     private const float DawdlingSlack = 0.10f;
 
+    /// <summary>The delay at which the gradualness of D-22 is judged (ORDINE M1.6 §6, A4, revision 3): 180 s.</summary>
+    private const int GradualnessDelay = 180;
+
     /// <summary>
     /// How much does dawdling cost (CR-025, D-22)? The reference route, preceded by a
-    /// delay spent still and crouched in the den, with the bench seeds. At normal, in
-    /// the prologue, it checks that the cost grows with the delay: at 0 s at least 80 %,
-    /// at 270 s at least 20 points less, and no delay more than 10 points above the one
-    /// before. At other configurations (<c>--difficulty</c>, <c>--progression</c>) notes
-    /// only. No reference games.
+    /// delay spent still and crouched in the den, with the bench seeds.
+    /// <para>Without <c>--difficulty</c> and <c>--progression</c> (normal, prologue) it
+    /// checks that the cost grows with the delay: at 0 s at least 80 %, at 270 s at least
+    /// 20 points less, and no delay more than 10 points above the one before (§4.6.4).
+    /// Then it plays the 180 s delay at novice, hard (prologue) and hard at the end of the
+    /// game, and checks the gradualness (A4, revision 3): at 180 s novice ≥ normal ≥ hard
+    /// in the prologue, 5 points of tolerance per grade, and hard at the end at least 20
+    /// points below normal in the prologue.</para>
+    /// <para>At another configuration it plays the four delays there and notes only.
+    /// It always leaves the game at normal, 0. No reference games.</para>
     /// </summary>
     private static async Task PlayabilityDawdling(ScenarioContext c)
     {
@@ -262,19 +265,7 @@ public static partial class Scenarios
         await At(config, async () =>
         {
             for (int d = 0; d < DawdlingDelays.Length; d++)
-            {
-                int delay = DawdlingDelays[d];
-                var attempts = new List<Attempt>();
-                for (int i = 0; i < runs; i++)
-                {
-                    attempts.Add(await ReferenceRoute(c, 1000 + i * 7919, delay));
-                    ReleaseMovement();
-                    Input.ActionRelease(InputActions.Interact);
-                }
-                rates[d] = Rate(attempts);
-                int timedOut = attempts.FindAll(a => !a.Succeeded && a.Story.Contains("tempo scaduto")).Count;
-                Report(c, $"dawdling {delay} s{config.Suffix}", attempts, $" (ritardo compreso), tempo scaduto {timedOut}");
-            }
+                rates[d] = Rate(await Dawdle(c, config, DawdlingDelays[d], runs));
         });
 
         if (!config.IsDefault)
@@ -294,6 +285,38 @@ public static partial class Scenarios
                      string.Join(", ", Array.ConvertAll(rates, r => $"{r:P0}"));
         c.Check("dawdling: no delay more than 10 points above the one before (CR-025)", rises.Count == 0,
             rises.Count == 0 ? all : string.Join("; ", rises));
+
+        // A4 (revision 3): the gradualness of D-22, measured on dawdling at 180 s.
+        float normal = rates[Array.IndexOf(DawdlingDelays, GradualnessDelay)];
+        float novice = 0f, hard = 0f, hardEnd = 0f;
+        var novice0 = new BenchConfig("novice", 0f);
+        var hard0 = new BenchConfig("hard", 0f);
+        var hard1 = new BenchConfig("hard", 1f);
+        await At(novice0, async () => novice = Rate(await Dawdle(c, novice0, GradualnessDelay, runs)));
+        await At(hard0, async () => hard = Rate(await Dawdle(c, hard0, GradualnessDelay, runs)));
+        await At(hard1, async () => hardEnd = Rate(await Dawdle(c, hard1, GradualnessDelay, runs)));
+
+        c.Check($"dawdling {GradualnessDelay} s, prologue: novice ≥ normal, 5 points of tolerance (D-22)", novice + GradeTolerance + RateEpsilon >= normal,
+            $"novice {novice:P0}, normal {normal:P0}");
+        c.Check($"dawdling {GradualnessDelay} s, prologue: normal ≥ hard, 5 points of tolerance (D-22)", normal + GradeTolerance + RateEpsilon >= hard,
+            $"normal {normal:P0}, hard {hard:P0}");
+        c.Check($"dawdling {GradualnessDelay} s, end of the game: hard at least 20 points below normal in the prologue (D-22)",
+            hardEnd <= normal - EndOfGameDrop + RateEpsilon, $"hard, 1: {hardEnd:P0}; normal, 0: {normal:P0}");
+    }
+
+    /// <summary>The reference route after <paramref name="delay"/> seconds in the den, at the active configuration; notes the attempts.</summary>
+    private static async Task<List<Attempt>> Dawdle(ScenarioContext c, BenchConfig config, int delay, int runs)
+    {
+        var attempts = new List<Attempt>();
+        for (int i = 0; i < runs; i++)
+        {
+            attempts.Add(await ReferenceRoute(c, 1000 + i * 7919, delay));
+            ReleaseMovement();
+            Input.ActionRelease(InputActions.Interact);
+        }
+        int timedOut = attempts.FindAll(a => !a.Succeeded && a.Story.Contains("tempo scaduto")).Count;
+        Report(c, $"dawdling {delay} s{config.Suffix}", attempts, $" (ritardo compreso), tempo scaduto {timedOut}");
+        return attempts;
     }
 
     // ------------------------------------------------------------------ bot
