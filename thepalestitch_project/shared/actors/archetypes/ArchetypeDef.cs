@@ -34,6 +34,11 @@ public partial class ArchetypeDef : Resource
     [Export] public float SearchSweep { get; set; }
     /// <summary>Suspicion fades at this fraction of the normal rate while searching.</summary>
     [Export] public float SearchForgetRate { get; set; }
+    /// <summary>
+    /// Metres around a point of the round within which a suspicious guard makes
+    /// his extra stops at the hiding places (CR-026); × <c>ExtraStopRadiusScale</c>.
+    /// </summary>
+    [Export] public float ExtraStopRadius { get; set; }
 
     [ExportGroup("Body")]
     /// <summary>Smoothing of the turn towards the walking direction (Guide §5.3).</summary>
@@ -67,6 +72,7 @@ public partial class ArchetypeDef : Resource
         Archetypes.Between(errors, owner, nameof(SearchPointsMax), SearchPointsMax, 0f, 20f);
         Archetypes.Positive(errors, owner, nameof(SearchSweep), SearchSweep);
         Archetypes.Between(errors, owner, nameof(SearchForgetRate), SearchForgetRate, 0f, 1f);
+        Archetypes.Between(errors, owner, nameof(ExtraStopRadius), ExtraStopRadius, 0.5f, 30f);
         Archetypes.Positive(errors, owner, nameof(TurnSmoothing), TurnSmoothing);
         Archetypes.Between(errors, owner, nameof(RetargetDistance), RetargetDistance, 0f, 5f);
         Archetypes.Between(errors, owner, nameof(LanternRaise), LanternRaise, 0f, 1f);

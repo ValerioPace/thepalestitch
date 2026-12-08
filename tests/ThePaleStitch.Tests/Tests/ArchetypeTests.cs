@@ -91,6 +91,7 @@ public class ArchetypeTests
     [InlineData("HearingHoldScale", 0.5)]
     [InlineData("GlanceMean", 10.0)]
     [InlineData("GlanceHold", 1.2)]
+    [InlineData("HidingGlanceShare", 0.5)]
     public void Watch_gaze_is_the_documented_one(string key, double expected) =>
         Assert.Equal(expected, Number(Resource("watch_gaze.tres"), key));
 
@@ -104,6 +105,7 @@ public class ArchetypeTests
     [InlineData("SearchPointsMax", 3.0)]
     [InlineData("SearchSweep", 2.0)]
     [InlineData("SearchForgetRate", 0.3)]
+    [InlineData("ExtraStopRadius", 6.0)]
     [InlineData("TurnSmoothing", 6.0)]
     [InlineData("RetargetDistance", 0.5)]
     [InlineData("LanternRaise", 0.35)]

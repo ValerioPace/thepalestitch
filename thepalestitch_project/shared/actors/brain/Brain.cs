@@ -12,6 +12,8 @@ public enum StateKind
     /// <summary>Unsettled after an investigation: checks the hiding places nearby (CR-026, first part).</summary>
     Search,
     Alert,
+    /// <summary>Hunting (alert level, CR-025): instead of the round, checks every hiding place in a cycle (CR-026).</summary>
+    Hunt,
 }
 
 /// <summary>

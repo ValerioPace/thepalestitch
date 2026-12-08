@@ -18,6 +18,11 @@ public partial class GazeProfile : Resource
     /// <summary>Mean seconds between spontaneous glances when calm; halved when uneasy (D-06).</summary>
     [Export] public float GlanceMean { get; set; }
     [Export] public float GlanceHold { get; set; }
+    /// <summary>
+    /// Share of spontaneous glances aimed at a hiding place within reach, 0..1
+    /// (CR-024, D-06); × <c>HidingGlanceScale</c> of the difficulty (D-22).
+    /// </summary>
+    [Export] public float HidingGlanceShare { get; set; }
 
     public void Check(string owner, List<string> errors)
     {
@@ -27,5 +32,6 @@ public partial class GazeProfile : Resource
         Archetypes.Between(errors, owner, nameof(HearingHoldScale), HearingHoldScale, 0.01f, 1f);
         Archetypes.Positive(errors, owner, nameof(GlanceMean), GlanceMean);
         Archetypes.Positive(errors, owner, nameof(GlanceHold), GlanceHold);
+        Archetypes.Between(errors, owner, nameof(HidingGlanceShare), HidingGlanceShare, 0f, 1f);
     }
 }
