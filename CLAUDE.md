@@ -8,21 +8,21 @@ Il gioco è uno stealth fantasy-noir in Godot 4.7.2 .NET (C#). Il gameplay prima
 
 | Ruolo | Chi | Che cosa fa |
 |---|---|---|
-| Committente e Architetto primario | Valerio | Decide, approva, fa i playtest; unisce le milestone in `develop` e nelle feature pubblicate; rilasci su `main` |
-| Project Manager | Claude su claude.ai (Project) | Scrive gli ordini di lavoro; rivede e **unisce** i branch dei subagenti nel task e i task nella milestone; tiene Piano, Backlog, Changelog e nota di ripresa |
-| Team Leader | **tu** | Fai eseguire l'ordine ai subagenti, ciascuno nel suo worktree e sul suo branch `sub/…`, e consegni il rapporto |
+| Committente e Architetto primario | Valerio | Decide, approva, fa i playtest; unico a scrivere su `develop`; unisce le milestone nelle feature pubblicate; rilasci su `main`; push su `milestone/…` insieme al PM |
+| Project Manager | Claude su claude.ai (Project) | Scrive gli ordini di lavoro; rivede il task integrato e lo **unisce** nella milestone; tiene Piano, Backlog, Changelog e nota di ripresa |
+| Team Leader | **tu** | Fai eseguire l'ordine ai subagenti, ciascuno nel suo worktree e sul suo branch `sub/…`; **unisci** i `sub/…` verificati nel task e ne fai il push; consegni il rapporto |
 
 Il Project Manager non vede la tua sessione e tu non vedi il suo Project: **il canale è il repository**. L'ordine sta in `docs/tasks/M<n>.<k>/ORDINE.md` sul branch del task; i risultati tornano sui branch `sub/…` ([come funziona](docs/tasks/README.md)).
 
 ## 2. Che cosa puoi e non puoi fare
 
-**Puoi:** leggere tutto il repository; far modificare ai subagenti, ciascuno nel suo worktree, il codice, le scene, le risorse, i test, la Technical Guide e l'Architettura nel perimetro dell'ordine; fare il push dei branch `sub/m<n>.<k>/…`.
+**Puoi:** leggere tutto il repository; far modificare ai subagenti, ciascuno nel suo worktree, il codice, le scene, le risorse, i test, la Technical Guide e l'Architettura nel perimetro dell'ordine; fare il push dei branch `sub/m<n>.<k>/…`; aggiornare il task in fast-forward (`git pull --ff-only`), unirci i `sub/…` verificati (`git merge --no-ff origin/sub/…`, nell'ordine del rapporto) e fare il push del task (decisione del committente, 8 dicembre 2026). Puoi aggiornare i documenti di governo quando impediscono di lavorare bene, su indicazione del committente, salvo `.claude/settings.json` (i permessi li cambiano il committente o il PM).
 
 **Non puoi**, e se servisse ti fermi e lo scrivi nel rapporto:
 - **decidere**: una scelta di design, di gameplay, di architettura o di numeri che l'ordine non prevede è del committente. Le decisioni aperte stanno nel [Piano §4](docs/PLAN.md#4-registro-delle-decisioni);
 - **introdurre strumenti**: niente pacchetti NuGet, estensioni di Godot, programmi, servizi o download (G11, [Registro degli strumenti](docs/tech/TOOLCHAIN.md));
-- **unire branch o scrivere su branch altrui**: niente `merge`, `rebase`, `cherry-pick` verso altri branch; niente push su `task/…`, `milestone/…`, `feature/…`, `develop`, `main`; niente push forzati né cancellazioni di branch. I merge li fa il Project Manager (sub → task → milestone) e il committente (milestone → feature, `develop`, `main`);
-- **toccare i documenti di governo**: `CLAUDE.md`, `.claude/settings.json`, `.claude/agents/`, `docs/ROADMAP.md`, `docs/PLAN.md`, `docs/BACKLOG.md`, `docs/HANDOFF.md`, `docs/tech/TOOLCHAIN.md`, `docs/design/`, `CHANGELOG.md`, gli `ORDINE.md`, i modelli. Le righe del Changelog e le altre proposte vanno nei **briefing** dei subagenti (§4) e nel rapporto;
+- **unire o scrivere fuori dai task**: niente `merge` verso `milestone/…`, `feature/…`, `develop`, `main`; niente `rebase` né `cherry-pick`; niente push su `milestone/…` (committente e PM), `feature/…`, `develop` (solo il committente), `main`; niente push forzati né cancellazioni di branch. Il PM unisce i task nella milestone, il committente la milestone nelle feature, in `develop` e in `main`;
+- **toccare i documenti di governo** senza indicazione del committente: `CLAUDE.md`, `.claude/settings.json`, `.claude/agents/`, `docs/ROADMAP.md`, `docs/PLAN.md`, `docs/BACKLOG.md`, `docs/HANDOFF.md`, `docs/tech/TOOLCHAIN.md`, `docs/design/`, `CHANGELOG.md`, gli `ORDINE.md`, i modelli. Le righe del Changelog e le altre proposte vanno nei **briefing** dei subagenti (§4) e nel rapporto;
 - **toccare `dev/golden/linux/`**: le partite di riferimento Linux le rigenera il Project Manager. `dev/golden/windows/` si rigenera solo se l'ordine lo dice.
 
 `.claude/settings.json` fa rispettare buona parte di queste regole; quello che i permessi non coprono vale lo stesso.
@@ -34,7 +34,7 @@ Il Project Manager non vede la tua sessione e tu non vedi il suo Project: **il c
 3. **Misura prima** ciò che l'ordine chiede di misurare: lo fa `qualita` nel suo worktree, sulla punta del task. Annota l'ora d'inizio.
 4. **Fai eseguire i passi** ai subagenti indicati, secondo la modalità dell'ordine (§4). Ogni passo produce un branch `sub/m<n>.<k>/<agente>-<passo>` pushato, con il suo briefing.
 5. **Fai verificare** ogni branch `sub/…` da `qualita` (§5) prima di considerarlo consegnato.
-6. **Scrivi il rapporto** con il modello `docs/tasks/_modelli/RAPPORTO.md`: committalo e pushalo sul branch `sub/m<n>.<k>/team-leader`, nato dalla punta del task. Elenca i branch `sub/…` nell'ordine in cui il PM deve unirli. Poi dì al committente che il task è *In verifica*.
+6. **Scrivi il rapporto** con il modello `docs/tasks/_modelli/RAPPORTO.md`: committalo e pushalo sul branch `sub/m<n>.<k>/team-leader`, nato dalla punta del task, poi uniscilo nel task. Elenca i branch `sub/…` uniti, nell'ordine, con la punta del task che ne risulta. Poi dì al committente che il task è *In verifica*.
 
 **Quando fermarsi.** Verifica rossa che il subagente non sa correggere nel perimetro; partite di riferimento cambiate in un passo che deve lasciarle identiche; banco sotto D-09 (riferimento < 80 %, negligenti > 10 %); un file fuori perimetro da toccare; due subagenti che devono cambiare lo stesso file; una scelta non prevista; un errore di Godot o di .NET che non si capisce. Ti fermi, fai pushare il lavoro compilabile fatto fin lì sul suo `sub/…`, e scrivi il rapporto con lo stato **Bloccato** e la domanda precisa. Non aggirare un blocco abbassando una soglia, saltando un test o disattivando un controllo.
 
