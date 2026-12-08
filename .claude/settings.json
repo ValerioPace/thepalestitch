@@ -66,8 +66,8 @@
       "PowerShell(git push -u origin HEAD:refs/heads/sub/*)",
       "PowerShell(git push origin HEAD:refs/heads/sub/*)",
       "PowerShell(git push -u origin sub/*)",
-      "PowerShell(git worktree list*)"
-	  "Bash(git pull --ff-only*)", "PowerShell(git pull --ff-only*)",
+      "PowerShell(git worktree list*)",
+      "Bash(git pull --ff-only*)", "PowerShell(git pull --ff-only*)",
       "Bash(git merge --no-ff sub/*)", "PowerShell(git merge --no-ff sub/*)",
       "Bash(git merge --no-ff origin/sub/*)", "PowerShell(git merge --no-ff origin/sub/*)",
       "Bash(git merge --ff-only*)", "PowerShell(git merge --ff-only*)",
