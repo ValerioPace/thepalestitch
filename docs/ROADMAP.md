@@ -150,7 +150,7 @@ Le schede dei task (M1.1…M1.8) e il quadro di avanzamento sono nel [Piano](PLA
 
 ---
 
-## 6. Organizzazione per specialità (proposta)
+## 6. Organizzazione per specialità
 
 Per ridurre il tempo di arrivo sul mercato, il lavoro si può distribuire tra **agenti specializzati**, coordinati da Claude come agente principale. Ogni specialità ha un perimetro, i documenti che "possiede" e i guardrail che deve far rispettare.
 
@@ -168,6 +168,26 @@ Per ridurre il tempo di arrivo sul mercato, il lavoro si può distribuire tra **
 **Come si realizza.** Come agenti di Claude Code definiti nel repository (`.claude/agents/`, uno per specialità, con il loro perimetro e i guardrail), più alcune **skill** con le procedure ricorrenti (per esempio "nuovo archetipo con i suoi scenari", "rifacimento con partite di riferimento", "consegna per il playtest"). Ogni agente lavora sul suo branch e consegna con `verify` verde; Claude principale integra, controlla i punti di contatto (§3) e risponde al committente.
 
 **Quando.** Un agente in più costa contesto e coordinamento: conviene quando ci sono task davvero indipendenti da fare insieme. Il committente ha deciso (28 novembre 2026) di creare gli agenti e di coordinare i task in subagenti paralleli **dopo la chiusura di M1**. Si parte da quelli che servono subito (Architettura, Gameplay e IA, Qualità); gli altri all'avvio delle milestone M2 e M3. Dentro M1 i task restano in sequenza, salvo M1.8 (kit di livello), che non tocca gli attori.
+
+### 6.1 Corsie e Team Leader in parallelo (D-30)
+
+Decisione del committente dell'8 dicembre 2026. Più Team Leader lavorano insieme, **al massimo due o tre**, ciascuno in un clone separato e in una **corsia** con proprietà esclusiva di cartelle e contratti. Lo scopo: nessuna miglioria di una corsia pregiudica le altre; ciascuna le rafforza.
+
+| Corsia | Possiede | Partite di riferimento | Subagenti |
+|---|---|---|---|
+| **Gameplay** (tracce B, C) | `shared/actors/`, `shared/rules/`, `shared/senses/`, archetipi `.tres` | **L'unica che può cambiarle**, un task alla volta | `gameplay-ia`, `qualita` |
+| **Livelli e contenuti** (E) | `shared/level_kit/`, `levels/`, momenti scritti | Identiche sui livelli esistenti; i livelli nuovi nascono con le loro | `kit-di-livello`, `qualita` |
+| **Resa** (D, regia) | `shared/render/`, `art/`, animazione, filmati, scene di vestizione | Sempre identiche (regole R1–R8 del [Design n. 2](design/02-resa-grafica-animazione-regia.md)) | `resa-grafica`, `asset-3d`, `animazione`, `regia`, `qualita` |
+| **Piattaforma** (A, F) | salvataggio, opzioni, input, `project.godot`, strumenti, prestazioni | Identiche | da definire con il primo task |
+
+**Regole.**
+1. **Le partite di riferimento sono l'arbitro della non-interferenza.** Tre corsie su quattro le lasciano identiche: il `verify` lo dimostra da solo.
+2. **Prima il contratto.** Dove due corsie si toccano, un piccolo task di contratto (evento, interfaccia, componente) si unisce nella milestone prima delle implementazioni.
+3. **Scena di gioco e scena visiva separate.** I livelli e gli attori hanno una scena di gioco (muri, collider, luci di gioco, marcatori; corsia Livelli o Gameplay) e una sotto-scena visiva istanziata dentro (mesh, materiali, nebbia; corsia Resa). Nessuna corsia apre un file che un'altra modifica.
+4. **File condivisi divisi per modulo.** Testi in un CSV per modulo; `project.godot` solo dalla corsia Piattaforma o dal PM; Backlog, Piano e Changelog solo dal PM (le corsie scrivono briefing).
+5. **Ogni ordine dichiara proprietà e dividendo**: che cosa usa senza modificarlo e che cosa regala alle altre corsie (modello d'ordine §5).
+6. **Sincronizzazione e arbitrato: PM e committente**, con la visione globale del progetto che i Team Leader non hanno e non devono avere. Quando la corsia Gameplay cambia le partite, il PM porta la milestone nei task aperti delle altre corsie, che riverificano. I conflitti tra corsie si decidono qui, mai tra Team Leader.
+7. **Un solo PC:** banchi a 50 semi e `verify` completi si alternano tra i Team Leader; il PM misura tempi e costi della prima coppia parallela (M1.7 con M1.8).
 
 ---
 

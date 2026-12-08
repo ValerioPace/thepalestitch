@@ -6,7 +6,8 @@
 | Milestone | M<n> · <nome> — [Piano §3](../../PLAN.md) |
 | Voci del backlog | <CR-…, FIX-…> — [Backlog](../../BACKLOG.md) |
 | Decisioni applicate | <D-…> (tutte prese; nessuna decisione aperta) |
-| Branch del task | `task/m<n>.<k>-<nome>`, creato dal PM da `milestone/m<n>-<nome>` a `<commit>`; ci scrive solo il PM (ordine e merge) |
+| Branch del task | `task/m<n>.<k>-<nome>`, creato dal PM da `milestone/m<n>-<nome>` a `<commit>`; il PM scrive l'ordine, il Team Leader ci unisce i passi (D-29) |
+| Corsia | Gameplay · Livelli e contenuti · Resa · Piattaforma ([Roadmap §6.1](../../ROADMAP.md#61-corsie-e-team-leader-in-parallelo-d-30)) |
 | Branch dei passi | `sub/m<n>.<k>/<agente>-<passo>`, uno per passo (§4), più `sub/m<n>.<k>/team-leader` per il rapporto |
 | Tipo | Rifacimento puro (partite identiche) · Cambio di gameplay (partite rigenerate) |
 | Modalità | Sequenziale · Parallela |
@@ -30,7 +31,7 @@ Misure da prendere sulla punta di partenza (diventano il «prima» del rapporto)
 
 ## 4. Passi
 
-Numerati, ciascuno con l'agente che lo esegue, il suo branch e i file che può toccare. In modalità parallela i passi dello stesso gruppo partono insieme dalla punta del task e toccano file disgiunti; in sequenziale un passo che dipende da un altro parte dal suo branch. Il PM unisce i branch al task nell'ordine dei numeri.
+Numerati, ciascuno con l'agente che lo esegue, il suo branch e i file che può toccare. In modalità parallela i passi dello stesso gruppo partono insieme dalla punta del task e toccano file disgiunti; in sequenziale un passo che dipende da un altro parte dal suo branch. Il Team Leader unisce i branch al task nell'ordine dei numeri (D-29).
 
 | # | Passo | Agente | Gruppo | Parte da | Branch | File |
 |---|---|---|---|---|---|---|
@@ -38,11 +39,17 @@ Numerati, ciascuno con l'agente che lo esegue, il suo branch e i file che può t
 
 Per ogni passo, il dettaglio: che cosa fare, contratti da rispettare (nomi, eventi, interfacce), numeri da usare con la loro origine (decisione, Backlog, misura).
 
-## 5. Perimetro
+## 5. Perimetro e dividendo
 
 | Si possono modificare | Non si toccano |
 |---|---|
 | `…` | tutto il resto; in particolare `…` |
+
+**Proprietà.** File e contratti che la corsia possiede in questo task, e quelli di altre corsie che usa senza modificarli (per esempio: `NoiseBus` si usa con `Emit`, non si cambia).
+
+**Dividendo.** Che cosa il task regala alle altre corsie (un contratto, un componente, una misura) e chi lo userà. Un task senza dividendo va motivato.
+
+**Partite di riferimento.** Identiche su tutti i livelli esistenti, oppure quali cambiano e perché: solo la corsia Gameplay, un task alla volta.
 
 ## 6. Criteri di accettazione
 

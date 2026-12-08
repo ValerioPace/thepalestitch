@@ -49,8 +49,13 @@ Valutazioni anticipate, per non arrivare impreparati. Nessuno è adottato: ciasc
 
 | Bisogno | Quando | Candidato open source | Alternative | Note |
 |---|---|---|---|---|
-| Modellazione, rigging, animazione | M3 (CR-019, CR-033) | **Blender** (GPL; i file prodotti non sono vincolati dalla licenza) | Maya, 3ds Max (commerciali) | Esportazione glTF 2.0, importata nativamente da Godot. Dipende da D-19 e D-20 |
+| Modellazione, rigging, animazione | M3 (CR-019, CR-033, CR-041…CR-045) | **Blender 5.2 LTS** (GPL; supportato fino a luglio 2028; i file prodotti non sono vincolati dalla licenza) | Maya, 3ds Max (commerciali) | Esportazione glTF 2.0; anche senza finestra (`blender -b -P`) per gli script di `asset-3d`. D-19; scheda all'avvio di M3 |
 | Texture e pittura | M3 | **Krita** (GPL), Blender stesso | Substance Painter (commerciale) | Lo stile low-poly di D-19 riduce molto il bisogno di texture dipinte |
+| Materiali procedurali, tratteggio, atlanti | M3 (CR-039, CR-044) | **Material Maker** (MIT, costruito con Godot) | Shader scritti a mano | Solo se lo shader a mano non basta |
+| Asset di riempimento | M2–M3 | **Kenney, Quaternius, Poly Haven, ambientCG** (CC0) | — | Licenza verificata pacchetto per pacchetto, elenco in `art/CREDITS.md` |
+| Animazioni di base | M3 (CR-045) | Librerie **CC0** | Mixamo (gratuito, proprietario, account Adobe) | D-25 |
+| Camera a priorità | — | Codice C# del progetto | Phantom Camera (MIT, GDScript): non serve, G11 | D-27 |
+| **Esclusi** per la regola sugli addebiti | — | — | Cascadeur (piani a pagamento), eseguibili di ArmorPaint, Git LFS (quote a pagamento) | Decisione del committente: nessuna possibilità di addebito |
 | Audio: montaggio ed effetti | M2 (CR-007) | **Audacity** (GPL) o **ocenaudio** | Reaper (commerciale, economico) | Godot riproduce WAV/OGG; serve solo per preparare i file |
 | Audio: musica | M2–M5 | **LMMS**, **Ardour** (GPL) | — | Dipende da chi compone (D-20) |
 | Migliaia di partite automatiche | M1–M2 | **Nessuno strumento nuovo**: Godot senza finestra in più processi paralleli, con il banco attuale | — | Vedi §4.1 |

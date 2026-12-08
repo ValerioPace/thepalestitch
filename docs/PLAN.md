@@ -465,7 +465,7 @@ D-16, D-17, D-18, D-19 e D-21 sono state prese il 28 novembre 2026 con le raccom
 | **D-17** | Dove stanno i numeri degli archetipi | (a) risorse Godot `.tres` modificabili nell'editor; (b) codice C#; (c) file JSON | **(a)**: il designer li cambia nell'Inspector, Godot ne gestisce riferimenti e copie, i test li leggono | CR-031, CR-009 |
 | **D-18** | Come si fa rispettare la separazione dei moduli | (a) un solo progetto C# con cartelle e namespace, verificati da test d'architettura; (b) più progetti C# (librerie separate) | **(a)**: Godot compila un solo progetto per gioco; i test d'architettura danno lo stesso controllo senza complicare la build. `Rules` è già una libreria di fatto (compilata dai test) | CR-029, CR-032 |
 | **D-19** | Stile e pipeline grafica | Stile: (a) low-poly stilizzato, colori smorzati, look da incisione; (b) realistico. Strumenti: Blender → glTF, scheletro umanoide standard di Godot per riusare le animazioni tra corpi | **(a) con Blender, glTF e scheletro umanoide standard**: coerente con la vista isometrica, sostenibile per una produzione piccola, leggibile per il gameplay | CR-019, CR-033 |
-| **D-20** | Chi produce modelli, animazioni e suoni | (a) il committente; (b) artista esterno; (c) asset acquistati e adattati; (d) misto | Da discutere: la Roadmap non lo presuppone. Claude può preparare graybox articolati (corpo con spalle, braccia, gambe separate) che fanno già da contratto per il gameplay | CR-019 |
+| **D-20** | Chi produce modelli, animazioni e suoni | (a) il committente; (b) artista esterno; (c) asset acquistati e adattati; (d) misto | **Misto senza acquisti** (8 dicembre 2026): subagenti per geometria, kit, shader e animazioni riadattate; CC0 per i riempitivi; committente o artista per protagonista, guardia, Negromante e ritratti ([Design n. 2](design/02-resa-grafica-animazione-regia.md) §8) | CR-019, CR-041…CR-045 |
 | **D-21** | Quanto devono essere identiche le partite di riferimento | (a) identiche seme per seme nei rifacimenti, tolleranza statistica (±5 punti sul banco) nei cambi di gameplay voluti; (b) solo statistiche | **(a)**: è l'unico modo di dimostrare che un rifacimento non ha cambiato la guardia che hai approvato | CR-028 |
 
 ### Decisioni per le milestone successive
@@ -477,6 +477,12 @@ D-16, D-17, D-18, D-19 e D-21 sono state prese il 28 novembre 2026 con le raccom
 | **D-12** | Salvataggio | Libero; solo a punti di controllo | **Punti di controllo**: in un gioco di furtività il salvataggio libero annulla il rischio | M5 |
 | **D-13** | Il volto cambia le reazioni dei personaggi? | Solo estetico; reazioni diverse | Da discutere quando esisteranno personaggi non ostili | M5 |
 | **D-14** | Il giocatore esperto può saltare il prologo? | Sì, dal menu; sì, dopo averlo completato una volta; no | **Sì, dopo averlo completato una volta** | A prologo completo |
+| **D-23** | Linguaggio visivo dell'incisione | Tratteggio a schermo intero; tratteggio nei materiali guidato dalla luce più finitura leggera; solo low-poly e nebbia | **Tratteggio nei materiali guidato dalla luce** ([Design n. 2](design/02-resa-grafica-animazione-regia.md) §11) | Pre-produzione |
+| **D-24** | Griglia del kit modulare | 1 m; 2 m in pianta e 3 m per piano; libera | **2 m e 3 m con sotto-griglia di 0,5 m** | Inizio M2 |
+| **D-25** | Fonte delle animazioni | A mano; librerie CC0; Mixamo; motion capture | **CC0 per le comuni, a mano per quelle d'autore** | Inizio M3 |
+| **D-26** | Luce indiretta | Solo dinamica; `LightmapGI` con tetto; GI dinamica | **`LightmapGI` con tetto** | Inizio M3 |
+| **D-27** | Regia e camera | Codice C# nostro; componente esterno | **Codice nostro** (G11) | Inizio M2 |
+| **D-28** | Hardware e qualità di riferimento | — | **PC del committente, 1080p, 60 fps minimi**, da confermare con i dati | Pre-produzione |
 
 ### Decisioni prese
 
@@ -507,6 +513,8 @@ D-16, D-17, D-18, D-19 e D-21 sono state prese il 28 novembre 2026 con le raccom
 | D-21 | Partite di riferimento | Identiche seme per seme nei rifacimenti; ±5 punti sul banco nei cambi di gameplay voluti | 28 novembre 2026 |
 | D-22 | Difficoltà e avanzamento | Il comportamento delle guardie dipende dal grado di difficoltà impostato (*principiante*, *normale*, *difficile*; *normale* finché non c'è il menu, NTH-003) e dall'avanzamento nel gioco (0 nel prologo, 1 a fine gioco). I valori base degli archetipi sono quelli di *normale* a fine gioco; i profili di difficoltà li moltiplicano. Prologo più morbido, difficoltà graduale; taratura soprattutto sui tempi di reazione agli stimoli, poi su pattern di ricognizione sempre più pericolosi, poi sull'inquietudine. D-05, D-06, D-07 e D-07b valgono a ogni grado; i percorsi negligenti falliscono almeno nel 90 % dei casi anche a *principiante*. Numeri nell'ordine M1.6 | 5 dicembre 2026 |
 | — | Nota a D-22: lo spavento tiene il gradino | Dopo un'indagine seria la guardia resta nel gradino raggiunto per `1/EventFade` effettivo, poi scende di uno alla volta (deciso dal committente con il Team Leader, confermato nella revisione 3 dell'ordine M1.6) | 8 dicembre 2026 |
+| D-29 | Catena di comando dei merge | Il Team Leader aggiorna il task (`pull --ff-only`), ci unisce i `sub/…` verificati (`merge --no-ff`) e ne fa il push; PM e committente la milestone; solo il committente `develop`, feature e `main`. Permessi in `.claude/settings.json`. Decisione dichiarata irrevocabile dal committente | 8 dicembre 2026 |
+| D-30 | Lavoro parallelo per corsie | Al massimo 2–3 Team Leader in parallelo, ciascuno in una corsia con proprietà esclusiva (gameplay, livelli e contenuti, resa, piattaforma); partite di riferimento come arbitro della non-interferenza; scena di gioco separata dalla scena visiva; sincronizzazione e arbitrato di PM e committente ([Roadmap §6.1](ROADMAP.md#61-corsie-e-team-leader-in-parallelo-d-30)) | 8 dicembre 2026 |
 
 ---
 

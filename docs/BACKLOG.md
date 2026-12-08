@@ -58,7 +58,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-016 | Mesh di navigazione calcolata nell'editor | CR | P4 | XS | Aperta |
 | CR-017 | Registro delle luci per il sensore | CR | P4 | S | Aperta |
 | CR-018 | Doti dei mestieri e abilità Lama, Veleno, Nerbo | CR | P2 | L | Aperta |
-| CR-019 | Modelli, animazioni e ritratti definitivi | CR | P2 | XL | Aperta |
+| CR-019 | Modelli, animazioni e ritratti definitivi | CR | P2 | XL | Aperta (epica: CR-041…CR-045) |
 | CR-020 | Pannello di debug della furtività | CR | P2 | S | Chiusa |
 | CR-021 | Chiudere i percorsi che aggirano la ronda del prologo | CR | P1 | S | Chiusa |
 | CR-022 | Furtivo a interruttore | CR | P1 | XS | Chiusa |
@@ -78,6 +78,17 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-036 | Il bestiario: nuovi archetipi sugli stessi componenti | CR | P2 | XL | Aperta |
 | CR-037 | Partite automatiche su larga scala con controlli di integrità | CR | P2 | M | Aperta |
 | CR-038 | Ronde multiple e ricognizione verso le zone di sospetto | CR | P3 | L | Aperta |
+| CR-039 | Bibbia visiva e scena di lookdev | CR | P2 | M | Decisione richiesta (D-23, D-28) |
+| CR-040 | Luce visibile coerente con la luce di gioco | CR | P2 | M | Aperta |
+| CR-041 | Pipeline degli asset 3D | CR | P2 | M | Decisione richiesta (D-20) |
+| CR-042 | Kit modulare di Harrowmere | CR | P2 | L | Decisione richiesta (D-24) |
+| CR-043 | Graybox articolato con scheletro umanoide | CR | P2 | M | Aperta |
+| CR-044 | Protagonista e guardia: modelli, tinte e volti | CR | P2 | XL | Decisione richiesta (D-20, D-23) |
+| CR-045 | Sistema di animazione | CR | P2 | L | Decisione richiesta (D-25) |
+| CR-046 | Transizioni, regia e filmati in-engine | CR | P2 | L | Decisione richiesta (D-27) |
+| CR-047 | Atmosfera ed effetti visivi | CR | P3 | M | Aperta |
+| CR-048 | Budget di rendering e livelli di qualità | CR | P2 | S | Decisione richiesta (D-28) |
+| CR-049 | Regressione visiva con immagini di riferimento | CR | P3 | S | Aperta |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | Aperta |
@@ -758,6 +769,8 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 
 **Proposta.** Pipeline degli asset: modelli in formato glTF importati in Godot, scheletro comune per protagonista e guardie, animazioni di camminata, furtivo, corsa, interazione. Tinte dei costumi applicate da shader (maschere di colore) invece che con materiali separati. Ritratti illustrati che rispettino la "regola del volto" del documento di design. `Mannequin.Apply` resta il punto d'aggancio.
 
+**Pianificazione** (8 dicembre 2026). Diventa un'epica, divisa in CR-041 (pipeline), CR-042 (kit modulare), CR-043 (graybox articolato), CR-044 (protagonista e guardia), CR-045 (animazione); direzione e regole nel [Design n. 2](design/02-resa-grafica-animazione-regia.md).
+
 ### CR-020 · Pannello di debug della furtività
 
 | Tipo | Priorità | Stima |
@@ -791,6 +804,130 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 
 ---
 
+## CR — Fronte D: resa grafica, animazione e regia
+
+Voci aggiunte l'8 dicembre 2026 dal piano del [Design n. 2](design/02-resa-grafica-animazione-regia.md), che contiene i contratti con il gameplay (regole R1–R8), le ipotesi di software e i subagenti indicati nella colonna «Agente». Nessuna parte prima che le decisioni indicate siano prese.
+
+### CR-039 · Bibbia visiva e scena di lookdev
+
+| Tipo | Priorità | Stima | Milestone | Agente | Decisioni |
+|---|---|---|---|---|---|
+| CR | P2 | M | M3 (bozza della bibbia in pre-produzione) | PM con il committente; `resa-grafica` per la scena | D-23, D-28 |
+
+**Proposta.** Documento `design/03-bibbia-visiva.md` (palette, tratteggio legato alla luce, pozze di luce, nebbia di zona, silhouette, regola del volto, R1–R8) e una **scena di lookdev** in `dev/`: un vicolo con torcia, lanterna, luna, nebbia, il personaggio in tre andature e in tre condizioni di luce, una guardia. Lì si collaudano shader e funzioni nuove della 4.7 prima di usarli nei livelli.
+
+**Criteri di accettazione.** Il committente approva la scena; in ogni punto della scena la densità del tratteggio cresce quando il `LightSensor` misura meno luce.
+
+### CR-040 · Luce visibile coerente con la luce di gioco
+
+| Tipo | Priorità | Stima | Milestone | Agente |
+|---|---|---|---|---|
+| CR | P2 (diventa P1 alla prima luce non graybox) | M | M2 prima parte, M3 seconda parte | `resa-grafica`, `qualita` |
+
+**Contesto.** ADR-004: la luce di gioco è calcolata con raycast e tarata a occhio. Con materiali, GI e luci veri lo scarto può diventare un inganno (regole R1, R2).
+
+**Proposta.**
+1. *Controllo statico* nel `verify`: ogni luce che supera una soglia d'intensità in un'area giocabile è nel gruppo `stealth_light`; luce indiretta e ambiente entro un tetto.
+2. *Sonde visive* sul PC del committente: una griglia di punti nel livello confronta la luminanza resa a schermo con la luce misurata dal sensore; rapporto degli scarti oltre tolleranza.
+3. Nel pannello F3, vista sovrapposta «luce del sensore» per tarare a occhio.
+
+**Criteri di accettazione.** Nel prologo vestito nessuna sonda supera la tolleranza; una luce decorativa aggiunta apposta sopra soglia fa fallire il controllo statico.
+
+### CR-041 · Pipeline degli asset 3D
+
+| Tipo | Priorità | Stima | Milestone | Agente | Decisioni |
+|---|---|---|---|---|---|
+| CR | P2 | M | M3 | `asset-3d`, `qualita` | D-19, D-20; scheda di Blender |
+
+**Proposta.** Blender → glTF 2.0 → Godot con le convenzioni del Design n. 2 §5 (scala, assi, nomi, suffissi d'importazione `-colonly` e `-occ`, `BoneMap` sul profilo umanoide), script di Blender senza finestra per esportare in blocco, post-importazione in C#, **validatore nel `verify`** (budget di triangoli, scala, ossa, collider, materiali di palette). Sorgenti `.blend` in git normale, senza Git LFS. Fonti CC0 elencate in `art/CREDITS.md`.
+
+**Criteri di accettazione.** Un modulo esportato da Blender arriva nel gioco senza passi manuali; un asset fuori budget o senza collider fa fallire il `verify`.
+
+### CR-042 · Kit modulare di Harrowmere
+
+| Tipo | Priorità | Stima | Milestone | Agente | Decisioni |
+|---|---|---|---|---|---|
+| CR | P2 | L | M2 prima parte (blockout con misure definitive), M3 seconda parte (modelli veri) | `asset-3d`, `kit-di-livello` | D-24 |
+
+**Proposta.** Moduli su griglia (muri, angoli, tetti, porte, finestre, scale, travi, recinti, pavimentazioni) con collider semplici propri (R6), portali per porte e finestre pronti per CR-002, parti tagliabili per CR-001. In M2 i moduli sono blockout con le **misure definitive**, così il prologo e il capitolo 1 si costruiscono già con il kit; in M3 si sostituisce solo la mesh visiva.
+
+**Criteri di accettazione.** Il prologo ricostruito con il kit ha la stessa area raggiungibile (382 m²) e le stesse partite di riferimento; sostituire la mesh visiva di un modulo non cambia nessuna partita.
+
+### CR-043 · Graybox articolato con scheletro umanoide
+
+| Tipo | Priorità | Stima | Milestone | Agente |
+|---|---|---|---|---|
+| CR | P2 | M | M3 (primo task di corpi veri) | `asset-3d`, `animazione`, `gameplay-ia` |
+
+**Proposta.** Prima dei modelli d'autore, un corpo a segmenti (testa, busto, braccia, avambracci, mani, cosce, gambe, piedi) generato con uno script di Blender e agganciato al profilo umanoide di Godot. Fa da contratto per CR-033 (punti percepibili alle ossa) e da base per CR-045. Le altezze delle ossa nelle andature corrispondono alla tabella `PerceptionRules.Body`.
+
+**Criteri di accettazione.** Protagonista e guardia usano lo stesso scheletro; scenario che confronta le ossa con `PerceptionRules.Body` per ogni andatura; banco rimisurato entro D-09 e D-22.
+
+### CR-044 · Protagonista e guardia: modelli, tinte e volti
+
+| Tipo | Priorità | Stima | Milestone | Agente | Decisioni |
+|---|---|---|---|---|---|
+| CR | P2 | XL (dipende dagli asset) | M3 | `asset-3d`, `resa-grafica`; committente o artista per i modelli d'autore | D-20, D-23 |
+
+**Proposta.** Parte di CR-019. Modelli low-poly nei budget del Design n. 2 §3.2; quattro costumi con tinte da maschera di colore (shader `dye_mask`, `Mannequin.Apply` resta l'aggancio); sei volti con dettaglio in texture e decalcomanie (regola del volto); braccia per la prima persona; guardia con lanterna che coincide con la `SpotLight3D` di gioco. Ritratti illustrati (Krita) al posto di `PortraitCard`.
+
+**Criteri di accettazione.** Nessun pezzo da scacchiera nelle scene di gioco (criterio di M3); tinte e volti scelti nella creazione del personaggio si vedono in gioco; banco entro D-09.
+
+### CR-045 · Sistema di animazione
+
+| Tipo | Priorità | Stima | Milestone | Agente | Decisioni |
+|---|---|---|---|---|---|
+| CR | P2 | L | M3 | `animazione`, `gameplay-ia` | D-25 |
+
+**Proposta.** `AnimationTree` con locomozione (*Immobile*, *Furtivo*, *Al passo*, *Di corsa*) fusa sulla velocità reale, strato superiore (lanterna, attrezzi), azioni singole (preavviso, scatto, scassinare, uccisione, trasporto), aggiunte (respiro, tensione) e correzioni dello scheletro (piedi, sguardo, mani). Animazioni guidate dagli **eventi** del cervello (R5), nessun *root motion*, tempo del passo fisico (R4). Tabella eventi → animazione nel Design n. 2 §6.2.
+
+**Criteri di accettazione.** Partite di riferimento identiche prima e dopo l'animazione, a punti percepibili invariati; il gesto del preavviso sta dentro gli 0,6 s di D-06 (scenario sui tempi); retargeting della stessa animazione su protagonista e guardia.
+
+### CR-046 · Transizioni, regia e filmati in-engine
+
+| Tipo | Priorità | Stima | Milestone | Agente | Decisioni |
+|---|---|---|---|---|---|
+| CR | P2 | L | M2 prima parte, M3–M5 filmati tra i capitoli | `regia`, `kit-di-livello` | D-27, D-11 |
+
+**Proposta.**
+1. **Libreria di transizioni** (shader: cucitura, inchiostro, sudario) scelta in `SceneRouter.GoTo`; il nero resta quello predefinito.
+2. **Passaggio isometrica → prima persona** in tre tempi, con durata dichiarata (R7).
+3. **Sequenze come dati** su `AnimationPlayer`: inquadrature, attori, sottotitoli, audio, eventi; `IntroShot` diventa un caso particolare.
+4. Componente **`ScriptedBeat`** nel kit di livello per i momenti scritti (il cadavere che gira la testa, la trappola della ronda).
+5. Filmati tra i capitoli in-engine (ADR-003).
+
+**Criteri di accettazione.** Il video iniziale rifatto come sequenza dura e si vede come oggi; un momento del prologo D–G si regola nell'editor senza codice; il passaggio alla prima persona ha la durata dichiarata, misurata da uno scenario.
+
+### CR-047 · Atmosfera ed effetti visivi
+
+| Tipo | Priorità | Stima | Milestone | Agente |
+|---|---|---|---|---|
+| CR | P3 | M | M3 prima parte, M4 seconda parte | `resa-grafica` |
+
+**Proposta.** Nebbia volumetrica per zona, polvere e braci, pioggia, decalcomanie (sporco, sangue sobrio), verde malato del soprannaturale, segni sopra la testa delle guardie nello stile della cucitura; in M4 evocazioni e demoni. Ogni effetto rispetta R2 (non illumina il buio) e ha un costo misurato (R8).
+
+### CR-048 · Budget di rendering e livelli di qualità
+
+| Tipo | Priorità | Stima | Milestone | Agente | Decisioni |
+|---|---|---|---|---|---|
+| CR | P2 | S | M3 (misure), M5 (menu) | `resa-grafica`, `qualita` | D-28 |
+
+**Proposta.** Budget di millisecondi GPU e CPU, triangoli visibili, chiamate di disegno, luci con ombre per scena, misurati sullo scenario di carico (CR-035) con i corpi veri sul PC di riferimento; profili *Basso*, *Medio*, *Alto* che cambiano solo la resa, mai la luce di gioco; più tardi l'uscita HDR della 4.7 come opzione.
+
+**Criteri di accettazione.** Il prologo vestito e lo scenario con 12 guardie stanno nel budget sul PC di riferimento; cambiare profilo non cambia nessuna partita.
+
+### CR-049 · Regressione visiva con immagini di riferimento
+
+| Tipo | Priorità | Stima | Milestone | Agente |
+|---|---|---|---|---|
+| CR | P3 | S | M2 | `qualita` |
+
+**Proposta.** Come le partite di riferimento per il comportamento: inquadrature fisse (scena di lookdev, punti del prologo, transizioni a metà) salvate come immagini e confrontate con una tolleranza sul PC del committente; si rigenerano quando un cambio visivo è voluto. Nel container del PM non si eseguono (niente scheda video).
+
+**Criteri di accettazione.** Uno shader cambiato apposta fa fallire il confronto e indica l'inquadratura.
+
+---
+
 ## NTH — Nice to have
 
 | Id | Titolo | Descrizione | Priorità | Stima |
@@ -818,3 +955,10 @@ Voci che non possono partire senza una scelta del committente.
 | NTH-004 | Il volto scelto resta solo estetico o cambia le reazioni dei personaggi? |
 | CR-006 | Salvataggio libero o solo a punti di controllo? Indicazione del committente dell'8 dicembre 2026: punti di salvataggio anti-frustrazione; da formalizzare come D-12 |
 | NTH-010 | Il giocatore esperto può saltare il prologo? (da decidere a prologo completo) |
+| CR-019, CR-041…CR-045 | D-20: chi produce gli asset (raccomandazione: misto senza acquisti) |
+| CR-039, CR-044 | D-23: linguaggio visivo dell'incisione |
+| CR-042 | D-24: griglia del kit modulare |
+| CR-045 | D-25: fonte delle animazioni |
+| CR-040 | D-26: luce indiretta |
+| CR-046 | D-27: regia e camera |
+| CR-039, CR-048 | D-28: hardware e qualità di riferimento |
