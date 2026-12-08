@@ -67,6 +67,13 @@
       "PowerShell(git push origin HEAD:refs/heads/sub/*)",
       "PowerShell(git push -u origin sub/*)",
       "PowerShell(git worktree list*)"
+	  "Bash(git pull --ff-only*)", "PowerShell(git pull --ff-only*)",
+      "Bash(git merge --no-ff sub/*)", "PowerShell(git merge --no-ff sub/*)",
+      "Bash(git merge --no-ff origin/sub/*)", "PowerShell(git merge --no-ff origin/sub/*)",
+      "Bash(git merge --ff-only*)", "PowerShell(git merge --ff-only*)",
+      "Bash(git push origin task/*)", "PowerShell(git push origin task/*)",
+      "Bash(git push -u origin HEAD:refs/heads/task/*)", 
+      "PowerShell(git push -u origin HEAD:refs/heads/task/*)"
     ],
     "ask": [
       "Bash(git stash *)",
@@ -86,7 +93,6 @@
       "WebSearch"
     ],
     "deny": [
-      "Bash(git merge *)",
       "Bash(git rebase *)",
       "Bash(git reset --hard*)",
       "Bash(git clean *)",
@@ -145,7 +151,6 @@
       "PowerShell(Invoke-RestMethod *)",
       "PowerShell(Start-BitsTransfer *)",
       "PowerShell(Remove-Item * -Recurse*)",
-      "Edit(/CLAUDE.md)",
       "Edit(/CHANGELOG.md)",
       "Edit(/docs/ROADMAP.md)",
       "Edit(/docs/PLAN.md)",
@@ -160,9 +165,6 @@
       "Read(/thepalestitch_project/.godot/**)",
       "Bash(git cherry-pick *)",
       "PowerShell(git cherry-pick *)",
-      "Bash(git push * task/*)",
-      "PowerShell(git push * task/*)",
-      "Bash(git push * HEAD:task/*)",
       "Bash(git push * HEAD:milestone/*)",
       "Bash(git push * HEAD:main*)",
       "Bash(git push * HEAD:develop*)",
@@ -183,12 +185,10 @@
       "Edit(/.claude/worktrees/*/thepalestitch_project/dev/golden/linux/**)",
       "Edit(/.claude/worktrees/*/.claude/settings.json)",
       "Edit(/.claude/worktrees/*/.claude/agents/**)",
-      "Bash(git push *refs/heads/task/*)",
       "Bash(git push *refs/heads/milestone/*)",
       "Bash(git push *refs/heads/feature/*)",
       "Bash(git push *refs/heads/main*)",
       "Bash(git push *refs/heads/develop*)",
-      "PowerShell(git push *refs/heads/task/*)",
       "PowerShell(git push *refs/heads/milestone/*)",
       "PowerShell(git push *refs/heads/feature/*)",
       "PowerShell(git push *refs/heads/main*)",
