@@ -57,7 +57,7 @@ Perché adesso: le fondamenta (M1.3–M1.5) sono chiuse e `AwarenessComponent` �
 | 6 | Scenari, F3, banco per difficoltà, partite Windows | `qualita` | `sub/m1.6/gameplay-ia-5` | `sub/m1.6/qualita-6` |
 | ~~7~~ | ~~Taratura~~: **annullato** dalla revisione 3 (§11) | — | — | — |
 | ~~8~~ | ~~Nuova misura~~: **annullato** dalla revisione 3 (§11) | — | — | — |
-| 9 | Chiusura: contatto, Guida (passo 9a); A4 sull'indugio, soglia del vicolo, verifica indipendente, partite Windows (passo 9b) | `gameplay-ia`, poi `qualita` | task (`0971c45` + la revisione 3) con i branch 1–6 | `sub/m1.6/gameplay-ia-9`, `sub/m1.6/qualita-9` |
+| 9 | Chiusura: contatto, Guida (passo 9a); A4 sull'indugio, soglia del vicolo, verifica indipendente, partite Windows (passo 9b) | `gameplay-ia`, poi `qualita` | task, con i branch 1–6 già uniti dal PM | `sub/m1.6/gameplay-ia-9`, `sub/m1.6/qualita-9` |
 
 Ogni passo dal 2 in poi è verificato da `qualita` nel suo worktree (CLAUDE.md §5) prima che parta il successivo. Il passo 6 è verificato in un worktree diverso da quello in cui è stato scritto. Il PM unisce i branch nel task nell'ordine dei numeri. I percorsi sono relativi a `thepalestitch_project/`, salvo dove indicato.
 
@@ -311,7 +311,7 @@ Origine: [rapporto del Team Leader](RAPPORTO.md) con stato *Bloccato* su A4 e su
 7. **Le scelte dei subagenti** elencate nel §6.4 del rapporto sono confermate, salvo il contatto (punto 3). Vale la tabella del §4.3.1 anche per `SearchPointsScale` di *normale* (1,0 → 1,33): la frase «a *normale* la fine vale 1 ovunque» era imprecisa.
 8. **`.claude/settings.json`**: il PM ha chiuso i varchi segnalati (push verso `refs/heads/task|milestone|feature|main|develop` in entrambe le shell; in PowerShell `HEAD:…`, `-f`, `--delete`, `git add --all`, `git add -u`).
 
-**Passo 9 (sequenziale).** Base: la punta del task con la revisione 3, più i branch 1–6 già pubblicati. Il Team Leader porta la sua cartella su `origin/sub/m1.6/qualita-6` e da lì fa partire il passo 9a: i branch sono in linea, la revisione 3 la trova sul task (`git show origin/task/m1.6-allerta-e-ronda-estesa:docs/tasks/M1.6/ORDINE.md`); `verify.ps1` e `settings.json` aggiornati arrivano con il merge del PM, quindi nel worktree il subagente usa il `verify.ps1` del task (`git checkout origin/task/m1.6-allerta-e-ronda-estesa -- tools/verify.ps1`, **senza committarlo**).
+**Passo 9 (sequenziale).** Base: la punta del task. Il PM ha già unito nel task i branch 1–6 (`merge --no-ff`, nell'ordine del rapporto), con `verify` e `settings.json` aggiornati: il Team Leader fa `git switch task/m1.6-allerta-e-ronda-estesa` e parte da lì.
 
 - **9a · `gameplay-ia`** → `sub/m1.6/gameplay-ia-9`:
   - contatto al guadagno base (punto 3), con il test che lo copre;
