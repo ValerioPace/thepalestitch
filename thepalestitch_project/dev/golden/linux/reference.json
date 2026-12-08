@@ -6,62 +6,62 @@
     {
       "Seed": 1000,
       "Succeeded": true,
-      "Seconds": 51.3,
-      "Story": "14s la ronda si allontana \u2192 25s acquattato contro la cassa \u2192 42s passa dall\u0027altra parte della cassa \u2192 45s di corsa verso il cancello \u2192 50s alla serratura"
+      "Seconds": 51.8,
+      "Story": "14s la ronda si allontana \u2192 26s acquattato contro la cassa \u2192 42s passa dall\u0027altra parte della cassa \u2192 46s di corsa verso il cancello \u2192 50s alla serratura"
     },
     {
       "Seed": 8919,
       "Succeeded": true,
-      "Seconds": 51.3,
-      "Story": "12s la ronda si allontana \u2192 25s acquattato contro la cassa \u2192 40s passa dall\u0027altra parte della cassa \u2192 45s di corsa verso il cancello \u2192 50s alla serratura"
+      "Seconds": 56.1,
+      "Story": "12s la ronda si allontana \u2192 25s acquattato contro la cassa \u2192 47s passa dall\u0027altra parte della cassa \u2192 50s di corsa verso il cancello \u2192 55s alla serratura"
     },
     {
       "Seed": 16838,
       "Succeeded": true,
-      "Seconds": 52.9,
-      "Story": "16s la ronda si allontana \u2192 27s acquattato contro la cassa \u2192 42s passa dall\u0027altra parte della cassa \u2192 47s di corsa verso il cancello \u2192 51s alla serratura"
+      "Seconds": 58.1,
+      "Story": "19s la ronda si allontana \u2192 34s acquattato contro la cassa \u2192 47s passa dall\u0027altra parte della cassa \u2192 52s di corsa verso il cancello \u2192 57s alla serratura"
     },
     {
       "Seed": 24757,
       "Succeeded": true,
-      "Seconds": 53.3,
-      "Story": "12s la ronda si allontana \u2192 25s acquattato contro la cassa \u2192 42s passa dall\u0027altra parte della cassa \u2192 47s di corsa verso il cancello \u2192 52s alla serratura"
+      "Seconds": 51.8,
+      "Story": "12s la ronda si allontana \u2192 25s acquattato contro la cassa \u2192 40s passa dall\u0027altra parte della cassa \u2192 46s di corsa verso il cancello \u2192 50s alla serratura"
     },
     {
       "Seed": 32676,
       "Succeeded": true,
-      "Seconds": 51.1,
+      "Seconds": 51.7,
       "Story": "12s la ronda si allontana \u2192 23s acquattato contro la cassa \u2192 42s passa dall\u0027altra parte della cassa \u2192 45s di corsa verso il cancello \u2192 50s alla serratura"
     },
     {
       "Seed": 40595,
       "Succeeded": true,
-      "Seconds": 82.2,
-      "Story": "16s la ronda si allontana \u2192 27s acquattato contro la cassa \u2192 39s passa dall\u0027altra parte della cassa \u2192 76s di corsa verso il cancello \u2192 81s alla serratura"
+      "Seconds": 77.8,
+      "Story": "16s la ronda si allontana \u2192 27s acquattato contro la cassa \u2192 40s passa dall\u0027altra parte della cassa \u2192 72s di corsa verso il cancello \u2192 76s alla serratura"
     },
     {
       "Seed": 48514,
       "Succeeded": true,
-      "Seconds": 53,
-      "Story": "16s la ronda si allontana \u2192 27s acquattato contro la cassa \u2192 40s passa dall\u0027altra parte della cassa \u2192 47s di corsa verso il cancello \u2192 51s alla serratura"
+      "Seconds": 53.7,
+      "Story": "16s la ronda si allontana \u2192 28s acquattato contro la cassa \u2192 40s passa dall\u0027altra parte della cassa \u2192 47s di corsa verso il cancello \u2192 52s alla serratura"
     },
     {
       "Seed": 56433,
       "Succeeded": true,
-      "Seconds": 49,
-      "Story": "14s la ronda si allontana \u2192 27s acquattato contro la cassa \u2192 40s passa dall\u0027altra parte della cassa \u2192 43s di corsa verso il cancello \u2192 47s alla serratura"
+      "Seconds": 49.3,
+      "Story": "14s la ronda si allontana \u2192 28s acquattato contro la cassa \u2192 40s passa dall\u0027altra parte della cassa \u2192 43s di corsa verso il cancello \u2192 48s alla serratura"
     },
     {
       "Seed": 64352,
-      "Succeeded": false,
-      "Seconds": 51.9,
-      "Story": "16s la ronda si allontana \u2192 31s acquattato contro la cassa \u2192 48s passa dall\u0027altra parte della cassa \u2192 51s di corsa verso il cancello \u2717 preso: Recognised, sospetto 1.00 in to the lock a (6.0, -2.4), guardia a (-3.8, -0.2) Alert"
+      "Succeeded": true,
+      "Seconds": 58.1,
+      "Story": "16s la ronda si allontana \u2192 32s acquattato contro la cassa \u2192 49s passa dall\u0027altra parte della cassa \u2192 52s di corsa verso il cancello \u2192 57s alla serratura"
     },
     {
       "Seed": 72271,
       "Succeeded": true,
-      "Seconds": 51.1,
-      "Story": "12s la ronda si allontana \u2192 25s acquattato contro la cassa \u2192 42s passa dall\u0027altra parte della cassa \u2192 45s di corsa verso il cancello \u2192 50s alla serratura"
+      "Seconds": 51.5,
+      "Story": "12s la ronda si allontana \u2192 26s acquattato contro la cassa \u2192 42s passa dall\u0027altra parte della cassa \u2192 45s di corsa verso il cancello \u2192 50s alla serratura"
     }
   ]
 }

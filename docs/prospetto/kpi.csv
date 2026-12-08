@@ -1,0 +1,8 @@
+metrica,etichetta,valore,prima,unita,riferimento,nota
+test,Test unitari,291,127,n,28 novembre,Verifica automatica a ogni consegna
+scenari,Controlli negli scenari di gioco,162,89,n,28 novembre,Partite simulate senza finestra
+riferimento,Percorso di riferimento riuscito (normale),92,92,%,28 novembre,Soglia D-09: almeno 80 %
+negligenti,Percorsi negligenti riusciti,0,0,%,28 novembre,Soglia D-09: al massimo 10 %
+indugio,Riuscita dopo 270 s di attesa (normale),54,92,%,prima di M1.6,Indugiare ora costa (CR-025)
+m1,Task di M1 chiusi,5,,n,su 8,M1.6 in chiusura
+ore,Ore di lavoro dei subagenti per M1.6,4,,h,stima 4 giornate,Poco più di un milione di token

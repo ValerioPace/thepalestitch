@@ -1,0 +1,11 @@
+tipo,stato,voci
+FIX,Chiusa,13
+FIX,In verifica,2
+FIX,Aperta,1
+CR,Chiusa,11
+CR,In verifica,3
+CR,In corso,2
+CR,Decisione richiesta,2
+CR,Aperta,20
+NTH,Decisione richiesta,2
+NTH,Aperta,8
