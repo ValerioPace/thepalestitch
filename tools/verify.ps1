@@ -50,8 +50,14 @@ Step "4/4 Gameplay scenarios (headless, simulated time)"
 $log = Join-Path $Report "scenarios.log"
 $code = Run $Godot @("--headless", "--fixed-fps", "144", "--path", $Project, "res://dev/ScenarioRunner.tscn", "--", "--report=$Report") $log
 Select-String -Path $log -Pattern "FAIL|Scenarios:" | ForEach-Object { $_.Line }
-$noise = @(Select-String -Path $log -Pattern "^(ERROR|WARNING|SCRIPT ERROR)")
+# Known engine defect, tolerated by exact text only and always reported (Guide §29):
+# Godot issue #110724, the Jolt job pool overflows now and then under --headless --fixed-fps.
+# Games are unaffected (golden runs identical). Remove this exception when Godot fixes it.
+$known = "^WARNING: Jolt Physics job system exceeded the maximum number of jobs"
+$knownCount = @(Select-String -Path $log -Pattern $known).Count
+$noise = @(Select-String -Path $log -Pattern "^(ERROR|WARNING|SCRIPT ERROR)" | Where-Object { $_.Line -notmatch $known })
 if ($code -ne 0) { $Failed = $true }
+if ($knownCount -gt 0) { Write-Host "Known engine warning tolerated (Godot #110724, Jolt job pool): $knownCount" -ForegroundColor Yellow }
 if ($noise.Count -gt 0) {
     Write-Host "Engine errors/warnings in the log: $($noise.Count)" -ForegroundColor Red
     $noise | ForEach-Object { $_.Line } | Group-Object | ForEach-Object { "{0,4} {1}" -f $_.Count, $_.Name }

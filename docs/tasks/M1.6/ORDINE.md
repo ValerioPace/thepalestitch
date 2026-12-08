@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Stato | **Approvato** il 5 dicembre 2026 dal committente (revisione 2, con gli 8 punti del §10) |
+| Stato | **Approvato**: revisione 2 il 5 dicembre 2026, **revisione 3 l'8 dicembre 2026** (§11, sblocca il rapporto del Team Leader: si esegue solo il passo 9) |
 | Milestone | M1 · Fondamenta modulari — [Piano §3, M1.6](../../PLAN.md) |
 | Voci del backlog | CR-025, CR-026 (resto: ronda estesa per livello di allerta), FIX-013 (seconda parte: soglia di 0,5 m); NTH-003 per la sola parte dei dati, senza menu — [Backlog](../../BACKLOG.md) |
 | Decisioni applicate | D-05, D-06, D-07, D-07b, D-08, D-09, D-10, D-21; **D-22**, nuova, del committente (5 dicembre 2026; §1). I numeri sono **proposte del PM** che diventano vincolanti con l'approvazione di quest'ordine |
@@ -55,8 +55,9 @@ Perché adesso: le fondamenta (M1.3–M1.5) sono chiuse e `AwarenessComponent` �
 | 4 | Allerta a quattro livelli (CR-025) | `gameplay-ia` | `sub/m1.6/gameplay-ia-3` | `sub/m1.6/gameplay-ia-4` |
 | 5 | Ricognizione: ronda estesa, caccia, sguardi ai nascondigli (CR-026, resto) | `gameplay-ia` | `sub/m1.6/gameplay-ia-4` | `sub/m1.6/gameplay-ia-5` |
 | 6 | Scenari, F3, banco per difficoltà, partite Windows | `qualita` | `sub/m1.6/gameplay-ia-5` | `sub/m1.6/qualita-6` |
-| 7 | *(solo se serve)* Taratura entro i margini del §4.7 | `gameplay-ia` | `sub/m1.6/qualita-6` | `sub/m1.6/gameplay-ia-7` |
-| 8 | *(solo se c'è il 7)* Nuova misura e partite Windows | `qualita` | `sub/m1.6/gameplay-ia-7` | `sub/m1.6/qualita-8` |
+| ~~7~~ | ~~Taratura~~: **annullato** dalla revisione 3 (§11) | — | — | — |
+| ~~8~~ | ~~Nuova misura~~: **annullato** dalla revisione 3 (§11) | — | — | — |
+| 9 | Chiusura: contatto, Guida (passo 9a); A4 sull'indugio, soglia del vicolo, verifica indipendente, partite Windows (passo 9b) | `gameplay-ia`, poi `qualita` | task (`0971c45` + la revisione 3) con i branch 1–6 | `sub/m1.6/gameplay-ia-9`, `sub/m1.6/qualita-9` |
 
 Ogni passo dal 2 in poi è verificato da `qualita` nel suo worktree (CLAUDE.md §5) prima che parta il successivo. Il passo 6 è verificato in un worktree diverso da quello in cui è stato scritto. Il PM unisce i branch nel task nell'ordine dei numeri. I percorsi sono relativi a `thepalestitch_project/`, salvo dove indicato.
 
@@ -191,7 +192,7 @@ Nessun marcatore nuovo: le tappe sono i `SearchPoints` già disposti a mano (D-0
    - `alert_fades_after_a_scare` (CR-025): un'indagine con picco ≥ `SearchAt` porta a *sospettoso*, anche a *principiante*. Con la parte del tempo bloccata, dopo `1/EventFade` effettivo la guardia torna *inquieta*.
    - `reaction_time_follows_difficulty` (D-22): il preavviso misurato di uno scatto di testa vale 0,6 s × `ReactionTimeScale` effettivo, per i tre gradi, con avanzamento 0 e 1.
    - `calm_guard_never_enters_alley` (CR-026): 300 s con il livello forzato a *calmo* e nessuno stimolo. La guardia non entra mai nel rettangolo del vicolo, ricavato da `World/AlleyEnd` e `Surfaces/AlleyMud`.
-   - `hunting_guard_walks_alley_to_the_end` (CR-026): livello forzato a *in caccia*, a *principiante* con avanzamento 0 (il caso più morbido). Entro un giro la guardia arriva a meno di 0,8 m da `AlleyDeep` e la lanterna illumina il fondo del vicolo (luce misurata lì > 0,08).
+   - `hunting_guard_walks_alley_to_the_end` (CR-026): livello forzato a *in caccia*, a *principiante* con avanzamento 0 (il caso più morbido). Entro un giro la guardia arriva a meno di 0,85 m da `AlleyDeep` (revisione 3; prima 0,8 m) e la lanterna illumina il fondo del vicolo (luce misurata lì > 0,08).
    - `suspicious_round_has_extra_stops` (CR-026, D-22): livello forzato a *sospettoso*. A *normale* almeno una tappa per giro, sempre entro il raggio; a *principiante* con avanzamento 0 nessuna; a *difficile* con avanzamento 1 fino a due per punto.
 3. **Banco per difficoltà.** Lo scenario di playability accetta `--difficulty=novice|normal|hard` e `--progression=<0..1>`; senza, gira a *normale* con avanzamento 0. Controlli:
    - **D-09 a *normale* nel prologo:** riferimento ≥ 80 %, ciascun negligente ≤ 10 %. Queste sono le partite di riferimento;
@@ -237,10 +238,10 @@ Tutto il resto non si tocca: soglie di D-09, percorsi del banco e controlli di g
 
 | # | Criterio | Prova |
 |---|---|---|
-| A1 | `verify` verde: 0 avvisi, tutti i test, nessuna riga `ERROR`/`WARNING` | `tools\verify.ps1` a ogni passo |
+| A1 | `verify` verde: 0 avvisi, tutti i test, nessuna riga `ERROR`/`WARNING` salvo l'avviso noto di Jolt (Godot #110724), tollerato solo nel testo esatto e sempre contato nel rapporto (revisione 3) | `tools\verify.ps1` a ogni passo |
 | A2 | Partite di riferimento rigenerate in `dev/golden/windows/` (*normale*, prologo); Linux entro ±5 punti (D-21) al merge | `--update-golden`; `verify` del PM |
 | A3 | D-09 a *normale* nel prologo: riferimento ≥ 80 %, ciascun negligente ≤ 10 %, su 50 semi. Negligenti ≤ 10 % anche a *principiante* | Banco |
-| A4 | D-22, gradualità: *principiante* ≥ *normale* ≥ *difficile* nel prologo; *difficile* a fine gioco almeno 20 punti sotto *normale* nel prologo | Banco per difficoltà |
+| A4 | D-22, gradualità, **misurata sull'indugio** (revisione 3): a 180 s di attesa, *principiante* ≥ *normale* ≥ *difficile* nel prologo (tolleranza 5 punti); *difficile* con avanzamento 1 almeno 20 punti sotto *normale* nel prologo. Il percorso di riferimento serve solo a D-09 (A3) | `playability_dawdling` per difficoltà, 50 semi |
 | A5 | D-22, reazione: il preavviso segue difficoltà e avanzamento | `reaction_time_follows_difficulty`, `DifficultyRulesTests` |
 | A6 | CR-025: la probabilità di essere scoperti cresce con il ritardo (soglie del §4.6.4) | `playability_dawdling` |
 | A7 | I gradini salgono con il tempo e con gli eventi, con un tetto per il solo tempo, e scendono lentamente | `alert_rises_with_time`, `alert_fades_after_a_scare`, `AwarenessRulesTests` |
@@ -295,6 +296,37 @@ Approvate dal committente il 5 dicembre 2026 con l'ordine: il Team Leader le app
 7. **Ronda estesa sui nascondigli esistenti**, senza marcatori nuovi, e **segno sopra la testa invariato**.
 8. **I numeri dei §4.3.1, §4.4 e §4.5** sono il punto di partenza; il Team Leader può tararli solo come dice il §4.7.
 
+
+## 11. Revisione 3 (8 dicembre 2026): chiusura del task
+
+Origine: [rapporto del Team Leader](RAPPORTO.md) con stato *Bloccato* su A4 e sull'avviso di Jolt. Decisioni del committente con il PM, 8 dicembre 2026. Il committente chiede di **chiudere in fretta il gameplay del prologo**: questo è l'ultimo giro del task.
+
+**Decisioni.**
+1. **A4 si misura sull'indugio, non sul percorso di riferimento.** Il percorso di riferimento è da esperto: non si fa mai vedere e finisce prima di qualunque gradino, quindi non sente D-22 (§7.1 del rapporto). Il criterio della revisione 2 era sbagliato (errore del PM). I passi 7 e 8 sono **annullati**: nessuna taratura.
+2. **Avviso di Jolt** (Godot #110724, difetto noto del motore sotto `--headless --fixed-fps`, partite non toccate): il PM ha aggiunto a `tools/verify.ps1` e `tools/verify.sh` un'eccezione per il solo testo esatto, contata e stampata a ogni `verify`. Si toglie quando Godot lo corregge.
+3. **Contatto (`Bump`) al guadagno base**, senza `SuspicionGainScale`: urtare una guardia non è uno stimolo lontano da interpretare e resta immediato a ogni grado (era 0,74 s a *normale* nel prologo, torna 0,63 s).
+4. **Soglia del fondo del vicolo 0,85 m** (§7.4 del rapporto).
+5. **`playability_by_difficulty` nel `verify` resta a 10 semi** (controllo rapido); la prova di A3 e A4 è la misura a 50 semi del passo 9b.
+6. **Lo spavento che tiene il gradino** (deviazione §6.1 del rapporto, decisa dal committente il 5 dicembre) è confermato; il PM lo registra come nota a D-22.
+7. **Le scelte dei subagenti** elencate nel §6.4 del rapporto sono confermate, salvo il contatto (punto 3). Vale la tabella del §4.3.1 anche per `SearchPointsScale` di *normale* (1,0 → 1,33): la frase «a *normale* la fine vale 1 ovunque» era imprecisa.
+8. **`.claude/settings.json`**: il PM ha chiuso i varchi segnalati (push verso `refs/heads/task|milestone|feature|main|develop` in entrambe le shell; in PowerShell `HEAD:…`, `-f`, `--delete`, `git add --all`, `git add -u`).
+
+**Passo 9 (sequenziale).** Base: la punta del task con la revisione 3, più i branch 1–6 già pubblicati. Il Team Leader porta la sua cartella su `origin/sub/m1.6/qualita-6` e da lì fa partire il passo 9a: i branch sono in linea, la revisione 3 la trova sul task (`git show origin/task/m1.6-allerta-e-ronda-estesa:docs/tasks/M1.6/ORDINE.md`); `verify.ps1` e `settings.json` aggiornati arrivano con il merge del PM, quindi nel worktree il subagente usa il `verify.ps1` del task (`git checkout origin/task/m1.6-allerta-e-ronda-estesa -- tools/verify.ps1`, **senza committarlo**).
+
+- **9a · `gameplay-ia`** → `sub/m1.6/gameplay-ia-9`:
+  - contatto al guadagno base (punto 3), con il test che lo copre;
+  - le quattro correzioni della Guida del §8 del rapporto (§22.6 `RetargetDistance` 0,5; §22.1 preavviso effettivo; §27.2 F4/F5 dal briefing di `qualita-6`; §29 numero dei test).
+- **9b · `qualita`**, da `sub/m1.6/gameplay-ia-9`, in un **worktree nuovo** (vale come verifica indipendente del passo 6) → `sub/m1.6/qualita-9`:
+  - `playability_dawdling` accetta `--difficulty` e `--progression`; controlli di A4 come nella tabella del §6 (solo a 180 s per la gradualità; quelli del §4.6.4 restano a *normale*);
+  - soglia di 0,85 m;
+  - Guida §29: l'eccezione di Jolt (che cosa, perché, quando toglierla);
+  - misura a 50 semi: quattro percorsi a *normale* nel prologo (D-09), negligenti a *principiante*, indugio a 180 s ai tre gradi nel prologo e a *difficile* con avanzamento 1;
+  - partite Windows rigenerate (il contatto può cambiarle);
+  - `verify` completo due volte.
+- **Rapporto** aggiornato su `sub/m1.6/team-leader`.
+
+**Quando fermarsi.** Solo se A3 o A4 non passano con i numeri attuali: stato *Bloccato* con le misure, **nessuna taratura**. Decide il committente con il PM.
+
 ---
 
 ## Revisioni
@@ -303,3 +335,4 @@ Approvate dal committente il 5 dicembre 2026 con l'ordine: il Team Leader le app
 |---|---|---|
 | 5 dicembre 2026 | Prima stesura (bozza del PM) | — |
 | 5 dicembre 2026 | Revisione 2, su indicazione del committente (D-22): profilo di difficoltà parametrico su grado e avanzamento; prologo più morbido; taratura soprattutto sui tempi di reazione, poi sulla ricognizione via via più pericolosa, poi sull'inquietudine. Passi da 7 a 8, stima da 3 a 4 giornate | Sì, 5 dicembre 2026 |
+| 8 dicembre 2026 | Revisione 3 (§11): A4 sull'indugio; passi 7 e 8 annullati; passo 9 di chiusura; eccezione per l'avviso di Jolt nel `verify`; contatto al guadagno base; soglia del vicolo 0,85 m; `settings.json` corretto | Sì, 8 dicembre 2026 |

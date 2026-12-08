@@ -182,7 +182,26 @@
       "Edit(/.claude/worktrees/*/docs/tasks/**/ORDINE.md)",
       "Edit(/.claude/worktrees/*/thepalestitch_project/dev/golden/linux/**)",
       "Edit(/.claude/worktrees/*/.claude/settings.json)",
-      "Edit(/.claude/worktrees/*/.claude/agents/**)"
+      "Edit(/.claude/worktrees/*/.claude/agents/**)",
+      "Bash(git push *refs/heads/task/*)",
+      "Bash(git push *refs/heads/milestone/*)",
+      "Bash(git push *refs/heads/feature/*)",
+      "Bash(git push *refs/heads/main*)",
+      "Bash(git push *refs/heads/develop*)",
+      "PowerShell(git push *refs/heads/task/*)",
+      "PowerShell(git push *refs/heads/milestone/*)",
+      "PowerShell(git push *refs/heads/feature/*)",
+      "PowerShell(git push *refs/heads/main*)",
+      "PowerShell(git push *refs/heads/develop*)",
+      "PowerShell(git push * HEAD:task/*)",
+      "PowerShell(git push * HEAD:milestone/*)",
+      "PowerShell(git push * HEAD:main*)",
+      "PowerShell(git push * HEAD:develop*)",
+      "PowerShell(git push * HEAD:feature/*)",
+      "PowerShell(git push * -f*)",
+      "PowerShell(git push --delete *)",
+      "PowerShell(git add --all*)",
+      "PowerShell(git add -u*)"
     ]
   }
 }
