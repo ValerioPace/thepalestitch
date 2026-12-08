@@ -402,10 +402,17 @@ Dal 28 novembre 2026 (M1.3, CR-030) la guardia è l'**attore a componenti** del 
 
 | Classe | Tipo | Responsabilità |
 |---|---|---|
-| `PrologueLevel` | `Node3D`, radice del livello | Orchestratore: suggerimenti del tutorial, campana, serratura, allarme, fine livello, bake della navigazione |
+| `PrologueLevel` | `Node3D`, radice del livello | Collegamento (M1.8, CR-014): gira gli eventi dei componenti all'HUD e alla camera, allarme → ripartenza, serratura aperta → menu, `RunSeed.Begin`, bake della navigazione. Nessun `_Process` |
 | `SurfaceZone` | `Area3D` | Zona di pavimento con rumorosità propria; avvisa il giocatore quando entra ed esce |
-| `Interactable` | `Area3D` | Oggetto usabile (oggi solo la porta); emette il segnale `Interacted` |
+| `Interactable` | `Area3D` | Oggetto usabile; emette il segnale `Interacted` |
+| `LockInteraction` | `Interactable` | Serratura: progresso, rumore `Tool` a battito, annullamento; eventi C# `Started`, `Progress`, `Cancelled`, `Opened`; chi scassina è un `ILockpicker` |
+| `PatrolRoute`, `SearchPointSet` | `Node3D` (base `PointSetNode`) | Ronda e nascondigli: i `Marker3D` figli in ordine d'albero; disegno nell'editor; la guardia li legge come `Node3D` qualsiasi |
+| `AmbientNoiseSource` | `Node` | Suono d'ambiente periodico (la campana): scrive `NoiseBus.AmbientMask`, evento `RingingChanged` |
+| `TutorialTrigger` | `Area3D` | Un suggerimento, una volta, col giocatore nell'area; evento `Triggered`; sospendibile |
+| `ObjectiveTracker` | `Node` | Chiave dell'obiettivo corrente, evento `Changed` |
 | `TorchFlicker` | `OmniLight3D` | Fa tremolare l'energia della luce con rumore di Perlin |
+
+I componenti non conoscono HUD, camera né giocatore concreto (`ArchitectureTests`: `LevelKit` non usa `Player` né `Actors`): espongono eventi C#, e lo script del livello li collega. Le regole pure (`BellRules`, `LockRules`, `TutorialRules`, `PointSetRules`) stanno in `shared/level_kit/rules/`, compilate anche dai test.
 
 → Guida §23.
 
@@ -477,14 +484,21 @@ Prologue (Node3D, PrologueLevel)
 ├── Player (istanza)
 ├── CameraRig (Node3D, CameraRig)
 │   └── IsoCamera (Camera3D ortografica)
-├── PatrolRound (Node3D) → Point1..Point4    tappe della ronda
-├── Watchman (istanza)
-├── MerchantDoor (Area3D, Interactable)      layer 4
+├── PatrolRound (PatrolRoute) → Point1..Point4   tappe della ronda
+├── SearchPoints (SearchPointSet) → 11 Marker3D  nascondigli (D-08)
+├── Watchman (istanza)                       PatrolPath, SearchPath
+├── MerchantDoor (Area3D, LockInteraction)   layer 4, process_priority −1
 │   ├── Shape
 │   └── Lock (Marker3D)                      dove guarda la prima persona
 ├── NoiseRings (Node3D, NoiseRingSpawner)
-└── Hud (istanza)
+├── Hud (istanza)
+├── Bell (Node, AmbientNoiseSource)          campana, process_priority −2
+├── Tutorial (Node3D)
+│   └── HintMove … HintDoor                  TutorialTrigger su layer 4, mask 2
+└── ObjectiveTracker (ObjectiveTracker)
 ```
+
+I nodi aggiunti in M1.8 (`Bell`, `Tutorial`, `ObjectiveTracker`) stanno in fondo: i corpi fisici di prima vengono creati nello stesso ordine. Le priorità di processo di `Bell` e `MerchantDoor` riproducono l'ordine del vecchio `_Process` del livello (campana, poi serratura, prima di ogni altro nodo): Guida §23.3.
 
 ### 7.4 `Hud.tscn`
 
@@ -933,18 +947,23 @@ Nessuna guardia "sa" per telepatia: tutto passa da sensi e rumori, quindi resta 
 
 ### 13.8 Il livello come composizione
 
-`PrologueLevel` si riduce a collegare componenti di livello riusabili (CR-014):
+`PrologueLevel` si riduce a collegare componenti di livello riusabili (CR-014, prima parte fatta in M1.8):
 
-| Componente | Oggi |
-|---|---|
-| `PatrolRoute` | Nodo `PatrolRound` letto dalla guardia |
-| `SearchPointSet` | Nodo `SearchPoints` |
-| `AmbientNoiseSource` | La campana dentro `PrologueLevel` |
-| `TutorialTrigger` | Le soglie sulla coordinata X in `PrologueLevel` |
-| `ObjectiveTracker`, `LevelExit` | Obiettivi e fine livello in `PrologueLevel` |
-| `LockInteraction` | La serratura in `PrologueLevel` |
+| Componente | Prima di M1.8 | Da M1.8 |
+|---|---|---|
+| `PatrolRoute` | Nodo `PatrolRound` (`Node3D`) letto dalla guardia | Script sul nodo `PatrolRound`; contratto con la guardia invariato (`Node3D` con figli `Marker3D`) |
+| `SearchPointSet` | Nodo `SearchPoints` | Script sul nodo `SearchPoints` |
+| `AmbientNoiseSource` | La campana dentro `PrologueLevel` | Nodo `Bell` |
+| `TutorialTrigger` | Le soglie sulla coordinata X in `PrologueLevel` | Sei aree sotto `Tutorial`, bordo ovest alla soglia di prima |
+| `ObjectiveTracker` | Obiettivi in `PrologueLevel` | Nodo `ObjectiveTracker` |
+| `LockInteraction` | La serratura in `PrologueLevel` | Script del nodo `MerchantDoor` |
+| `LevelExit` | Fine livello in `PrologueLevel` | Non ancora: la fine resta nello script del livello |
 
-Restano nel prologo solo i fatti del prologo: quale porta, quale sequenza di suggerimenti, quale sceneggiatura.
+Restano nel prologo solo i fatti del prologo: quale porta, quale sequenza di suggerimenti, quale sceneggiatura, quando finisce. Le regole del collegamento:
+
+- **Eventi C# dei componenti, non `GameEvents`** (scelta S3 di M1.8): i componenti non conoscono HUD né giocatore; lo script del livello gira i loro eventi all'HUD e alla camera. `GameEvents` resta per ciò che attraversa i moduli (allarme, stato del giocatore).
+- **Ordine nel frame dichiarato nella scena**: dove due componenti dipendono l'uno dall'altro nello stesso frame (la campana deve aggiornare la maschera prima che la serratura emetta) lo fissa la priorità di processo dei nodi, non la loro posizione o uno script (Guida §23.3).
+- **Il kit funziona senza script di livello**: `dev/scenes/KitSmoke.tscn` e lo scenario `kit_works_without_a_level_script` lo provano.
 
 ### 13.9 Struttura delle cartelle obiettivo
 

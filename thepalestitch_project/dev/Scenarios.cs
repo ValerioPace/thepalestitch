@@ -57,6 +57,8 @@ public static partial class Scenarios
         new("suspicious_round_has_extra_stops", "CR-026, D-22", SuspiciousRoundHasExtraStops),
         // M1.8
         new("noises_outside_physics_before", "FIX-007 (measure)", NoisesOutsidePhysicsBefore),
+        new("kit_works_without_a_level_script", "CR-014", KitWorksWithoutALevelScript),
+        new("prologue_is_wired_with_the_kit", "CR-014", PrologueIsWiredWithTheKit),
         // end M1.8
     };
 
