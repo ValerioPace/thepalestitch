@@ -23,6 +23,12 @@ public partial class GazeComponent : Node, IActorComponent
     /// <summary>The numbers of the gaze, from the archetype.</summary>
     public GazeProfile Profile => _actor.Archetype.Gaze;
 
+    /// <summary>The warning of this attempt: base <see cref="GazeProfile.ReactionTime"/> × <c>ReactionTimeScale</c> (D-06, D-22).</summary>
+    public float ReactionTime => Profile.ReactionTime * _actor.Pace.ReactionTimeScale;
+
+    /// <summary>Share of spontaneous glances aimed at a hiding place in this attempt: base <see cref="GazeProfile.HidingGlanceShare"/> × <c>HidingGlanceScale</c> (CR-026, D-22).</summary>
+    public float HidingGlanceShare => Profile.HidingGlanceShare * _actor.Pace.HidingGlanceScale;
+
     public LookPhase Look { get; private set; } = LookPhase.None;
     public Vector3 LookPoint { get; private set; }
     public bool Busy => Look != LookPhase.None;
@@ -34,31 +40,48 @@ public partial class GazeComponent : Node, IActorComponent
     private float _lookTimer;
     private float _lookHold;
     private float _glanceTimer = -1f;
+    private bool _lookPerceived;
     private readonly List<Vector3> _candidates = new();
     private static readonly float[] Turns = { 180f, 90f, -90f };
 
     public void Attach(Actor actor) => _actor = actor;
 
-    /// <summary>Draw the first glance delay, once, on the first step.</summary>
-    public void Prime(bool uneasy)
+    /// <summary>Draw the first glance delay, once, on the first step; <paramref name="halvings"/> is the exponent of D-06.</summary>
+    public void Prime(int halvings)
     {
-        if (_glanceTimer < 0f) _glanceTimer = NextGlance(uneasy);
+        if (_glanceTimer < 0f) _glanceTimer = NextGlance(halvings);
     }
 
-    /// <summary>Begin a sharp look at <paramref name="point"/>, or retarget the one in progress.</summary>
-    public void React(Vector3 point, float hold)
+    /// <summary>
+    /// Begin a sharp look at <paramref name="point"/> caused by something
+    /// perceived, or retarget the one in progress. True when this call starts
+    /// a perceived look: a new one, or one that takes over a spontaneous glance
+    /// (an event of unrest, CR-025); false when it only retargets.
+    /// </summary>
+    public bool React(Vector3 point, float hold) => Begin(point, hold, perceived: true);
+
+    /// <summary>React with the hold of a turn caused by something perceived.</summary>
+    public bool React(Vector3 point) => React(point, Profile.LookHold);
+
+    private bool Begin(Vector3 point, float hold, bool perceived)
     {
         LookPoint = point;
+        bool started = false;
         if (Look == LookPhase.None)
         {
             Look = LookPhase.Warning;
-            _lookTimer = Profile.ReactionTime;
+            _lookTimer = ReactionTime;
+            _lookPerceived = perceived;
+            started = perceived;
+        }
+        else if (perceived && !_lookPerceived)
+        {
+            _lookPerceived = true;
+            started = true;
         }
         _lookHold = Mathf.Max(_lookHold, hold);
+        return started;
     }
-
-    /// <summary>React with the hold of a turn caused by something perceived.</summary>
-    public void React(Vector3 point) => React(point, Profile.LookHold);
 
     /// <summary>Stop looking (the alarm takes over).</summary>
     public void Cancel() => Look = LookPhase.None;
@@ -93,22 +116,24 @@ public partial class GazeComponent : Node, IActorComponent
     }
 
     /// <summary>
-    /// A spontaneous glance when the timer runs out: half the time at a hiding
-    /// place within <paramref name="radius"/> he is not looking at, otherwise
-    /// over a shoulder or behind (CR-024, D-06).
+    /// A spontaneous glance when the timer runs out: with probability
+    /// <see cref="HidingGlanceShare"/> at a hiding place within
+    /// <paramref name="radius"/> he is not looking at, otherwise
+    /// over a shoulder or behind (CR-024, D-06). The mean wait is halved
+    /// <paramref name="halvings"/> times (<see cref="AwarenessRules.GlanceExponent"/>).
     /// </summary>
-    public void Glance(float dt, bool uneasy, IReadOnlyList<Vector3> hidingPlaces, float radius)
+    public void Glance(float dt, int halvings, IReadOnlyList<Vector3> hidingPlaces, float radius)
     {
         if (Look != LookPhase.None) return;
         _glanceTimer -= dt;
         if (_glanceTimer > 0f) return;
-        _glanceTimer = NextGlance(uneasy);
+        _glanceTimer = NextGlance(halvings);
         Glances++;
-        React(GlanceTarget(hidingPlaces, radius), Profile.GlanceHold);
+        Begin(GlanceTarget(hidingPlaces, radius), Profile.GlanceHold, perceived: false);
     }
 
-    private float NextGlance(bool uneasy) =>
-        PerceptionRules.NextGlanceDelay(_actor.Random.NextDouble(), Profile.GlanceMean, uneasy);
+    private float NextGlance(int halvings) =>
+        PerceptionRules.NextGlanceDelay(_actor.Random.NextDouble(), Profile.GlanceMean, halvings);
 
     private Vector3 GlanceTarget(IReadOnlyList<Vector3> hidingPlaces, float radius)
     {
@@ -121,7 +146,7 @@ public partial class GazeComponent : Node, IActorComponent
             if (to.Length() <= radius && Mathf.RadToDeg(forward.AngleTo(to.Normalized())) > 50f)
                 _candidates.Add(point);
         }
-        if (_candidates.Count > 0 && rng.NextDouble() < 0.5)
+        if (_candidates.Count > 0 && rng.NextDouble() < HidingGlanceShare)
             return _candidates[rng.Next(_candidates.Count)] + Vector3.Up;
 
         float angle = Turns[rng.Next(Turns.Length)] + (float)(rng.NextDouble() * 40.0 - 20.0);

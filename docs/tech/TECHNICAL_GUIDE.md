@@ -1123,7 +1123,7 @@ Dal 28 novembre 2026 (CR-030, D-16) la guardia non è più una classe sola. È u
 | Nodo figlio | Classe | Che cosa fa | Paragrafo |
 |---|---|---|---|
 | `Perception` | `PerceptionComponent` | Vista per parti del corpo, periferia, presenza, contatto; ascolta il `NoiseBus`. Produce i **percetti** (`Percepts`): solo fatti, nessuna decisione | §22.2, §22.5 |
-| `Awareness` | `AwarenessComponent` | Il sospetto (0–1) e il picco dell'indagine; ogni senso lo alimenta con una formula di `Rules` | §22.3 |
+| `Awareness` | `AwarenessComponent` | Il sospetto (0–1) e il picco dell'indagine; ogni senso lo alimenta con una formula di `Rules`. L'**allerta a quattro livelli** (inquietudine e livello) | §22.3, §22.7 |
 | `Gaze` | `GazeComponent` | Preavviso, scatto, fissa; sguardi spontanei con il generatore del seme | §22.1, §22.4 |
 | `Locomotion` | `LocomotionComponent` | Navigazione, rotazione, gravità | §22.6 |
 | `LightCarrier` | `LightCarrierComponent` | Alza la lanterna durante preavviso e sguardo | §22.6 |
@@ -1135,11 +1135,14 @@ Dal 28 novembre 2026 (CR-030, D-16) la guardia non è più una classe sola. È u
 | File | Classe | Contenuto |
 |---|---|---|
 | `watch_senses.tres` | `SenseProfile` | Cono focale (20 m, 38°), riconoscimento (10 m), periferia (6 m, 90°), occhio per il movimento (0,6 m/s), contatto (1,3 m) |
-| `watch_awareness.tres` | `AwarenessProfile` | Guadagni della vista (1,6) e della presenza (0,8), sospetto dalla periferia (0,3), oblio (0,22/s), inquietudine (0,25), soglia d'indagine (0,4) |
-| `watch_gaze.tres` | `GazeProfile` | Preavviso (0,6 s), scatto (9 rad/s), fissa (1,5 s; metà per i rumori), sguardi (media 10 s, fissa 1,2 s) |
-| `watchman.tres` | `ArchetypeDef` | I tre profili; velocità (1,5 e 2,4 m/s), soste (1,5 s), sguardo attorno (3,5 s), perlustrazione (soglia 0,5, 12 m, 3 nascondigli, 2 s, oblio ×0,3), rotazione (k = 6), ricalcolo del percorso (FIX-013), lanterna (+0,35 m, k = 14) |
+| `watch_awareness.tres` | `AwarenessProfile` | Guadagni della vista (1,6) e della presenza (0,8), sospetto dalla periferia (0,3), oblio (0,22/s), inquietudine (0,25), soglia d'indagine (0,4); allerta (§22.7): grazia (60 s), ritmo del tempo (1/60 al s), peso di indagini (0,35) e scatti di testa (0,10), soglia della caccia (0,8), ritorno alla calma (1/120 al s), i tre gradini sopra il calmo |
+| `watch_alert_restless.tres`, `watch_alert_suspicious.tres`, `watch_alert_hunting.tres` | `AlertLevelProfile` | Effetti dei gradini *inquieto*, *sospettoso*, *in caccia*: soste, passo, cono, vista (§22.7) |
+| `watch_gaze.tres` | `GazeProfile` | Preavviso (0,6 s), scatto (9 rad/s), fissa (1,5 s; metà per i rumori), sguardi (media 10 s, fissa 1,2 s, quota verso i nascondigli 0,5) |
+| `watchman.tres` | `ArchetypeDef` | I tre profili; velocità (1,5 e 2,4 m/s), soste (1,5 s), sguardo attorno (3,5 s), perlustrazione (soglia 0,5, 12 m, 3 nascondigli, 2 s, oblio ×0,3), raggio delle tappe della ronda estesa (6 m), rotazione (k = 6), ricalcolo del percorso (FIX-013), lanterna (+0,35 m, k = 14) |
 
 Le classi delle risorse non hanno valori predefiniti nel codice: i numeri esistono solo nei `.tres` (G4). Una risorsa nuova parte vuota; all'avvio l'attore la valida (`ArchetypeDef.Validate`) e scrive nel pannello Output un errore per ogni valore mancante o fuori intervallo. Lo stesso controllo lo fa lo scenario `archetypes_are_valid`. I test unitari `ArchetypeTests` sono la tabella ufficiale dei valori della guardia: cambiare un numero è un cambio di gameplay, da accompagnare con nuove partite di riferimento (§29.4). I componenti leggono i valori dal vivo: con il gioco avviato dall'editor puoi cambiarli nell'albero remoto (§10.3) e vederne subito l'effetto.
+
+**I valori dell'archetipo sono valori base** (M1.6, D-22): quelli di una guardia a difficoltà *normale* a fine gioco. Alcuni li moltiplica il **profilo di difficoltà**, con fattori che dipendono dal grado scelto e dall'avanzamento nel gioco; l'attore li risolve una volta per tentativo in `Actor.Pace` (§22.8).
 
 **Che cosa percepisce** (M1.5, CR-010): i sensi non conoscono la classe del giocatore, ma un contratto, `IPerceivable` (in `shared/senses`). Chiedono punti del corpo, quali sono busto, quanto spicca ciascuno, velocità e postura. Il giocatore lo implementa; in futuro lo implementeranno un cadavere, una porta aperta, un alleato in allarme. Quando una guardia dà l'allarme, l'attore lo annuncia con `GameEvents.AlarmRaised`: il livello e l'HUD lo ricevono da lì.
 
@@ -1147,6 +1150,7 @@ Il **cervello** (`Brain`) ragiona sempre con lo stesso schema, un *metodo modell
 
 ```
 Tick(dt):
+    Awareness.PassTime(dt)           il tempo nel livello avanza (allerta, §22.7; dal M1.6)
     se non è in allarme:
         percetti = Perceive()        i sensi dicono che cosa c'è
         Appraise(percetti)           quanto preoccuparsi; dove guardare
@@ -1172,11 +1176,19 @@ stateDiagram-v2
     Indagine --> Ronda: guardato attorno 3,5 s, sospetto basso
     Perlustrazione --> Indagine: nuovo indizio
     Perlustrazione --> Ronda: controllati fino a 3 nascondigli
+    Perlustrazione --> Caccia: controllati i nascondigli, livello in caccia
+    Indagine --> Caccia: guardato attorno, livello in caccia
+    Ronda --> Caccia: il livello sale a in caccia (al primo passo)
+    Caccia --> Ronda: il livello scende (dal punto di ronda più vicino)
+    Caccia --> Indagine: sospetto ≥ 0,4 per ciò che vede o sente
     Ronda --> Allarme: sospetto = 1
     Indagine --> Allarme: sospetto = 1
     Perlustrazione --> Allarme: sospetto = 1
+    Caccia --> Allarme: sospetto = 1
     Allarme --> [*]: il livello ricomincia
 ```
+
+**La caccia (`Hunt`, M1.6, CR-026)** prende il posto della ronda quando il livello d'allerta è *in caccia* (§22.7): la guardia lascia il giro e controlla **tutti** i nascondigli, a ciclo (§22.6). Dalla caccia si passa all'indagine come dalla ronda, con lo stesso evento d'inquietudine; la caccia tranquilla calma la guardia come la ronda tranquilla. «Torna al giro», dopo un'indagine o una perlustrazione, vuol dire caccia se il livello è *in caccia*, ronda altrimenti. Una sentinella (`Sentry`) non va a caccia: resta al suo posto. Da *sospettoso* lo stato resta `Patrol`, con le tappe extra della ronda estesa (§22.6).
 
 Sopra gli stati c'è lo **sguardo** (`LookPhase`), che può interrompere qualsiasi stato tranne l'allarme:
 
@@ -1188,7 +1200,7 @@ Sopra gli stati c'è lo **sguardo** (`LookPhase`), che può interrompere qualsia
 
 A ogni passo fisico la guardia:
 
-1. se non è in allarme, i sensi riferiscono (`Perceive`), il cervello valuta e decide (`Appraise`, `Decide`) e scorre il timer degli sguardi spontanei (`Idle`);
+1. se non è in allarme, i sensi riferiscono (`Perceive`), il cervello valuta e decide (`Appraise`, `Decide`) e, in ronda o in caccia, passa all'una o all'altra secondo il livello d'allerta, si calma se non percepisce nulla e scorre il timer degli sguardi spontanei (`Idle`);
 2. se uno sguardo è in corso lo esegue, altrimenti esegue lo stato corrente (`Act`);
 3. si muove con `MoveAndSlide` (`LocomotionComponent.Apply`);
 4. aggiorna lanterna e segno sopra la testa: niente, `?` sopra 0,25 di sospetto o durante il preavviso, `!` rosso in allarme.
@@ -1255,12 +1267,15 @@ Tempi misurati dagli scenari automatici:
 Durante la ronda la guardia si guarda attorno da sola. L'attesa fino al prossimo sguardo è casuale con distribuzione **esponenziale**: non ha memoria, quindi non si può "contare" il ritmo della guardia.
 
 ```
-media = 10 s (5 s se il sospetto è ≥ 0,25)
+n = max(livello d'allerta, 1 se il sospetto è ≥ 0,25 altrimenti 0)     calmo 0, inquieto 1, sospettoso 2, in caccia 3
+media = 10 s × 0,5^n                 10 s, 5 s, 2,5 s, 1,25 s
 attesa = −media × ln(1 − u)          u casuale in [0, 1)
 attesa limitata tra 2,5 s e 2,5 × media
 ```
 
-Lo sguardo va, metà delle volte, verso uno dei **nascondigli** entro 12 m che la guardia non sta già guardando (vicoli, dietro il carro, i lati delle casse e dei barili: i marcatori sotto `SearchPoints`, D-08); altrimenti alle spalle o di lato (180° o ±90°, con ±20° di variazione). Ogni sguardo ha il preavviso di 0,6 s: è ciò che rende la difficoltà leggibile.
+Dal M1.6 (CR-025, D-06) la media si **dimezza a ogni gradino** dell'allerta (§22.7); da *calmo* il comportamento è identico a prima (media 10 s, 5 s se il sospetto è ≥ 0,25). Il minimo di 2,5 s resta: *in caccia* gli sguardi arrivano ogni 2,5–3,1 s. L'esponente è `AwarenessRules.GlanceExponent`, l'attesa `PerceptionRules.NextGlanceDelay(u, media, n)`. Il dimezzamento non dipende dalla difficoltà (D-22).
+
+Lo sguardo va, con probabilità `HidingGlanceShare` (base 0,5 in `watch_gaze.tres`, × `HidingGlanceScale`: 0,4 nel prologo a *normale*, §22.8), verso uno dei **nascondigli** entro 12 m che la guardia non sta già guardando (vicoli, dietro il carro, i lati delle casse e dei barili: i marcatori sotto `SearchPoints`, D-08); altrimenti alle spalle o di lato (180° o ±90°, con ±20° di variazione). Ogni sguardo ha il preavviso di 0,6 s (valore base; nel prologo a *normale* 0,78 s, §22.8): è ciò che rende la difficoltà leggibile.
 
 Il generatore casuale è uno per guardia, derivato dal **seme della partita** (`Core/RunSeed`): un seme nuovo a ogni tentativo, stampato nel pannello Output (`[run] seed …`) e mostrato dal pannello F3. Con lo stesso seme la partita si ripete identica: per riprodurre un caso segnalato si imposta `RunSeed.Forced`.
 
@@ -1281,11 +1296,147 @@ Un rumore porta il sospetto almeno a 0,4 (indagine), fino a 0,7 se è molto vici
 
 - **Ronda:** le tappe sono i figli del nodo indicato da `PatrolPath` (in ordine). Arrivata entro 0,4 m da una tappa, aspetta 1,5 s e passa alla successiva, ciclicamente. Velocità 1,5 m/s. Con `Sentry` attivo la guardia resta di piantone dov'è (si guarda comunque attorno).
 - **Indagine:** va al punto d'interesse a 2,4 m/s. Arrivata entro 1,2 m, ruota di 70°/s cambiando verso periodicamente, come se spazzasse con la lanterna, per 3,5 s.
-- **Perlustrazione** (prima parte di CR-026): se durante l'indagine il sospetto aveva superato 0,5, la guardia non torna subito alla ronda. Prende fino a **3 nascondigli** entro 12 m dal punto dell'indizio, in ordine di distanza, ci va e ci spazza la lanterna per 2 s ciascuno, entrando nei vicoli. Poi riprende la ronda. È la "ronda che si allunga" quando la guardia è insospettita.
+- **Perlustrazione** (prima parte di CR-026): se durante l'indagine il sospetto aveva superato 0,5, la guardia non torna subito alla ronda. Prende fino a `SearchPointsMax` nascondigli (base **3**, × `SearchPointsScale` arrotondato a `floor(x + 0,5)`: 3 nel prologo a *normale*, 2 a *principiante*, 4 a *difficile*) entro 12 m dal punto dell'indizio, in ordine di distanza, ci va e ci spazza la lanterna per `SearchSweep` ciascuno (base **2 s**, × `SweepScale`: 1,8 s nel prologo a *normale*), entrando nei vicoli. Poi torna al giro. La perlustrazione porta sempre almeno a *sospettoso* (§22.7).
+- **Il giro secondo il livello d'allerta** (M1.6, CR-026; nessun marcatore nuovo: le tappe sono i `SearchPoints`, D-08):
+  - *calmo*, *inquieto*: la ronda come sopra, con le soste e il passo del gradino (§22.7). **Garanzia:** da *calmo* e *inquieto* la guardia entra in un nascondiglio solo dentro una perlustrazione, e la perlustrazione la porta già a *sospettoso*; ronda estesa e caccia esistono solo da *sospettoso* in su.
+  - *sospettoso*, **ronda estesa**: dopo la sosta a un punto di ronda la guardia visita gli `ExtraStopsPerPoint` nascondigli più vicini a quel punto entro `ExtraStopRadius` (base **6 m** in `watchman.tres`, × `ExtraStopRadiusScale`), al passo di ronda, e spazza la lanterna a ciascuno per `SearchSweep`; poi va al punto successivo. A ogni giro, da quel punto, comincia dai nascondigli che non ha spazzato la volta prima (rotazione, memoria per punto); una tappa interrotta da un'indagine non conta come fatta. Se il livello scende sotto *sospettoso* lascia le tappe rimaste. Con `ExtraStopsPerPoint` = 0 (*principiante* nel prologo) non ci sono tappe. Nel prologo, a 6 m: Point1 → carro est o casse ovest; Point2 e Point3 → barili est o ovest; Point4 → casse ovest o **imbocco del vicolo**: 4 tappe a giro a *normale*. A *difficile* a fine gioco (9 m, 2 tappe per punto) entrano anche il fondo del vicolo e il cortile: 8 tappe a giro.
+  - *in caccia*, **stato `Hunt`**: al posto della ronda la guardia visita **tutti** i nascondigli a ciclo, al passo del gradino (`PatrolSpeed × SpeedScale`, 1,8 m/s), spazzando a ciascuno per `SearchSweep`. Il ciclo comincia dal nascondiglio più vicino e prosegue ogni volta verso il più vicino non ancora visitato; finito il ciclo, ricomincia nello stesso ordine. Comprende sempre `AlleyMouth` e `AlleyDeep`, a ogni difficoltà: *in caccia* la lanterna arriva in fondo al vicolo. Gli sguardi spontanei continuano (§22.4).
+  - Il livello si segue **al primo passo**: salendo a *in caccia* durante la ronda la guardia passa subito alla caccia; scendendo riprende la ronda dal punto di ronda più vicino. Una guardia arriva a un nascondiglio quando è entro 0,8 m (come nella perlustrazione).
 - **Percorso ricalcolato solo quando serve** (FIX-013): l'agente di Godot ricalcola il percorso a ogni assegnazione della meta, anche se è la stessa. `LocomotionComponent` la riassegna solo quando cambia (`RetargetDistance` = 0): durante ronda e perlustrazione il percorso si calcola una volta per tratto invece che 60 volte al secondo. Una soglia di 0,5 m risparmierebbe di più, ma cambia una partita su quaranta: si valuta in M1.6, insieme agli altri cambi di gameplay.
 - **Percorso:** il nodo `World` del livello è una `NavigationRegion3D`. All'avvio `PrologueLevel` calcola (*bake*) la **mesh di navigazione**. Il `NavigationAgent3D` della guardia, data una meta, restituisce il prossimo punto del percorso (`GetNextPathPosition()`), che aggira gli ostacoli. Il percorso calcolato sta circa 0,5 m sopra il pavimento: l'agente ha `path_height_offset = 0,5`, altrimenti misura le distanze dagli angoli in diagonale e non li considera mai raggiunti (FIX-015: la guardia restava incastrata contro la pila di casse).
 - **Orientamento:** si gira verso la direzione di marcia con smorzamento k = 6; negli sguardi ruota invece a velocità fissa, di scatto. In allarme si volta verso il giocatore.
 - **La lanterna** è una luce come le altre (gruppo `stealth_light`): chi le sta vicino viene illuminato. Dall'iterazione 2 è una lanterna a candela, raggio 4,5 m ed energia 1,3 (prima 6,5 m e 1,6): illumina bene entro circa 2–3 m.
+
+### 22.7 L'allerta a livelli (M1.6, CR-025, D-07)
+
+**Codice:** `shared/rules/AwarenessRules.cs` (regole pure), `AwarenessComponent` (stato), `shared/actors/archetypes/AlertLevelProfile.cs` e `watch_alert_*.tres` (effetti). **Test:** `AwarenessRulesTests`, `PerceptionRulesTests` (sguardi), `ArchetypeTests`, `ArchitectureTests` (A10).
+
+Il tempo è un avversario, ma graduale. Ogni guardia ha un **livello di allerta** a quattro gradini (D-07): *calmo*, *inquieto*, *sospettoso*, *in caccia*. Il giocatore lo legge dal comportamento (soste, passo, sguardi, il giro: ronda estesa da *sospettoso*, caccia da *in caccia*, §22.6) e dal segno sopra la testa, **mai dall'HUD** (D-07b): l'HUD non conosce né il livello né la difficoltà, e lo controlla `ArchitectureTests`.
+
+**Il modello.** Dietro i gradini c'è un numero nascosto, l'**inquietudine** (`Unrest`, da 0 a poco meno di 4), fatto di due parti:
+
+```
+parte del tempo   = min(TettoTempo, max(0, t − Grazia) × RitmoDelTempo)      non scende mai
+parte degli eventi: sale a ogni evento (al massimo appena sotto 4), scende di RitornoAllaCalma al secondo nella ronda tranquilla
+Unrest  = min(appena sotto 4, tempo + eventi)        «appena sotto 4» = il float che precede 4 (MathF.BitDecrement)
+livello = min(3, floor(Unrest))    0 calmo, 1 inquieto, 2 sospettoso, 3 in caccia
+```
+
+`t` sono i secondi di gioco dall'ingresso della guardia nel livello, sommati con il `dt` del passo del cervello (`AwarenessComponent.PassTime`, primo passo di `Brain.Tick`). Il comportamento dipende **solo dal livello**, non dal numero.
+
+**Gli eventi** sono tutti già nel cervello: nessun senso nuovo.
+
+| Evento | Dove nasce | Effetto sulla parte degli eventi |
+|---|---|---|
+| Inizia un'indagine dalla ronda | `WatchBrain.Investigate`, solo se lo stato era la ronda | `+ InvestigateUnrest` (0,35) |
+| Scatto di testa per qualcosa di percepito (vista, periferia, presenza, contatto, rumore) | `Brain.LookAt`, quando `GazeComponent.React` **comincia** uno sguardo (o ne prende uno spontaneo); i ritocchi dello sguardo in corso non contano | `+ GlimpseUnrest` (0,10) |
+| Fine di un'indagine con picco ≥ `SearchAt` (0,5) | `InvestigateState`, prima di scegliere tra perlustrazione e ronda | il totale sale almeno appena sotto 3: *sospettoso* per un intero `1/EventFade` |
+| Fine di un'indagine con picco ≥ `HuntAt` (0,8) | idem | il totale sale almeno appena sotto 4: *in caccia* per un intero `1/EventFade` |
+| Ronda senza percepire nulla, con sospetto sotto `UneasyAt` (0,25) | `WatchBrain.Idle` | `− EventFade × dt` (1/120 al s), mai sotto 0 |
+
+Il **tetto** vale solo per la parte del tempo: uno spavento serio porta a *sospettoso* o *in caccia* a ogni difficoltà. **Lo spavento tiene il gradino** (decisione del committente del 5 dicembre 2026, deviazione dall'ordine M1.6 §4.4, che diceva «almeno a 2» e «almeno a 3» con l'inquietudine da 0 a 3). La parte degli eventi sale quanto basta perché tempo + eventi arrivi **in cima** al gradino N (2 per `SearchAt`, 3 per `HuntAt`), cioè al float che precede N + 1 (`AwarenessRules.TopOf`, `ToTopOf`); se il totale era già più alto non cambia. Così, quando la guardia torna alla ronda tranquilla e la parte degli eventi comincia a scendere, il gradino dello spavento dura un intero `1/EventFade`, poi il livello scende di un gradino ogni `1/EventFade`. Il livello non supera mai *in caccia*: l'inquietudine interna si ferma appena sotto 4. Con «almeno a 2» la guardia sarebbe tornata *inquieta* al primo passo di calma, e la ronda estesa da *sospettoso* dopo uno spavento non si sarebbe quasi vista.
+
+Esempio, nel prologo a *normale* (`EventFade` effettivo 1/80 al s), con la parte del tempo a 0: un'indagine con picco 0,6 lascia la guardia *sospettosa*; tornata alla ronda tranquilla resta *sospettosa* per 80 s, poi *inquieta* per altri 80 s, poi *calma*. Con picco 0,85: *in caccia* 80 s, *sospettosa* 80 s, *inquieta* 80 s, poi *calma*. Se nel frattempo la parte del tempo è salita, la discesa si ferma al gradino del tempo.
+
+**Valori base e difficoltà.** I valori di `watch_awareness.tres` sono quelli di *normale* a fine gioco; il profilo di difficoltà (§22.8) li moltiplica.
+
+| Campo | Base | Fattore | Nel prologo a *normale* |
+|---|---|---|---|
+| `AlertGrace` | 60 s | `AlertGraceScale` | 90 s |
+| `AlertTimeRate` | 1/60 al s (un gradino al minuto) | `AlertTimeRateScale` | 1/90 al s circa (un gradino ogni 89,6 s) |
+| `InvestigateUnrest` | 0,35 | `EventUnrestScale` | 0,28 |
+| `GlimpseUnrest` | 0,10 | `EventUnrestScale` | 0,08 |
+| `HuntAt` | 0,8 | — | 0,8 |
+| `EventFade` | 1/120 al s | `EventFadeScale` | 1/80 al s |
+| tetto del tempo | — | `TimeUnrestCap` (valore) | 2 |
+
+**Un esempio per difficoltà**: a che minuto si arriva a ogni gradino restando fermi, senza alcun evento (grazia + k / ritmo, fino al tetto; calcolati dalla tabella dell'ordine M1.6 §4.3.1).
+
+| Difficoltà | Momento | Grazia | Un gradino ogni | *Inquieto* | *Sospettoso* | *In caccia* |
+|---|---|---|---|---|---|---|
+| *Principiante* | prologo | 120 s | 120 s | 4:00 | — (tetto 1) | — |
+| *Principiante* | fine gioco | 75 s | 75 s | 2:30 | 3:45 | — (tetto 2) |
+| *Normale* | prologo | 90 s | 89,6 s | 3:00 | 4:29 | — (tetto 2) |
+| *Normale* | fine gioco | 60 s | 60 s | 2:00 | 3:00 | 4:00 |
+| *Difficile* | prologo | 60 s | 60 s | 2:00 | 3:00 | 4:00 |
+| *Difficile* | fine gioco | 45 s | 45,1 s | 1:30 | 2:15 | 3:00 |
+
+Il ritorno alla calma (un gradino di eventi) dura `1/EventFade`: 60 s a *principiante* nel prologo, 80 s a *normale* nel prologo, 120 s a *normale* a fine gioco e a *difficile* nel prologo, 160 s a *difficile* a fine gioco.
+
+**Gli effetti dei gradini.** Il *calmo* usa i valori base (già moltiplicati dal gruppo *Reazione*, §22.8). Gli altri tre gradini hanno ciascuno una risorsa `AlertLevelProfile`, referenziata da `AwarenessProfile` nei campi `Restless`, `Suspicious`, `Hunting`:
+
+| Campo | *Inquieto* | *Sospettoso* | *In caccia* | Dove agisce |
+|---|---|---|---|---|
+| `WaitScale` | 1,5 | 1,5 | 1,0 | Sosta ai punti di ronda (`WaitAtPoint ×`), `WatchBrain.PatrolWait` |
+| `SpeedScale` | 1,0 | 1,0 | 1,2 | Passo di ronda (`PatrolSpeed ×`), `WatchBrain.PatrolSpeed` |
+| `ViewHalfAngleBonusDegrees` | 0 | 4 | 8 | Gradi in più per lato del cono focale, oltre ai 38° base: `PerceptionComponent.ViewHalfAngleDegrees` |
+| `VisionGainScale` | 1,0 | 1,15 | 1,3 | Guadagno della vista focale, in `AwarenessComponent.See` (sopra al `SuspicionGainScale`) |
+
+Su cono e vista agisce l'intensità `LevelEffectScale` della difficoltà: il bonus d'angolo si moltiplica per il fattore e il guadagno diventa `1 + (VisionGainScale − 1) × fattore` (`AwarenessRules.ViewHalfAngleBonus`, `VisionGainFactor`). *In caccia* nel prologo a *normale* (fattore 0,6): +4,8° e ×1,18; a fine gioco a *difficile* (1,2): +9,6° e ×1,36. Soste e passo non sono scalati. Gli sguardi si dimezzano a ogni gradino (§22.4). Il livello cambia anche il giro: ronda estesa da *sospettoso*, caccia da *in caccia* (§22.1, §22.6).
+
+**L'evento.** A ogni cambio di gradino l'attore emette `GameEvents.AlertLevelChanged` (`GameEvents.AlertLevel(attore, livello)`), dopo il passo del cervello, come per il sospetto. È per il livello, gli strumenti e i futuri alleati: l'HUD non lo ascolta (D-07b).
+
+**Per gli strumenti di sviluppo.** `AwarenessComponent` espone in lettura `Elapsed`, `TimeUnrest`, `EventUnrest`, `Unrest`, `NaturalLevel`, `Level`, i valori effettivi (`AlertGrace`, `AlertTimeRate`, `TimeUnrestCap`, `InvestigateUnrest`, `GlimpseUnrest`, `EventFade`, `LevelEffectScale`) e gli effetti (`WaitScale`, `SpeedScale`, `ViewHalfAngleBonus`, `SightGainFactor`). Due metodi servono **solo** a `dev/` (pannello F3 e scenari) e il gioco non li chiama mai:
+
+- `ForceLevel(AlertLevel?)`: fissa il livello (`null` lo libera). Tempo ed eventi continuano a evolvere sotto e restano leggibili; il livello forzato governa tutti gli effetti e l'evento;
+- `FreezeTime(bool)`: ferma (`true`) o fa ripartire l'orologio del livello; la parte del tempo resta com'è e si muove solo quella degli eventi.
+
+**Determinismo.** Nessuna casualità nuova: l'allerta cambia solo la media degli sguardi, che usano il generatore della guardia come prima. Nessuna allocazione per passo; ordine di `Brain.Tick` invariato, con una chiamata in più all'inizio (`PassTime`, senza casualità).
+
+### 22.8 Difficoltà e avanzamento (M1.6, D-22)
+
+**Codice:** `shared/core/difficulty/DifficultyDef.cs` e i tre profili `.tres` accanto; `shared/rules/DifficultyRules.cs`; `GameState.Difficulty` e `GameState.Progression`; `Actor.Pace`. **Test:** `DifficultyRulesTests`, `DifficultyTests`, `ArchitectureTests`.
+
+Il comportamento delle guardie dipende dal **grado di difficoltà** e dall'**avanzamento nel gioco** (D-22). La taratura agisce soprattutto sui tempi di reazione, poi sui pattern di ricognizione, poi sull'inquietudine. Restano uguali a ogni grado: l'allarme istantaneo del busto in luce (D-05), il dimezzamento degli sguardi per livello (D-06), i quattro gradini dell'allerta (D-07) e l'assenza dell'allerta dall'HUD (D-07b).
+
+**Valori base e fattori.** I numeri degli archetipi (`watch_*.tres`, §22.0) sono i **valori base**: quelli di una guardia a *normale* a **fine gioco**. Un **profilo di difficoltà** (`DifficultyDef`) li moltiplica con due serie di fattori: una per l'inizio del gioco (campi `…Start`) e una per la fine (`…End`). A *normale* la fine vale 1 per i fattori che moltiplicano un valore base già esistente, con **un'eccezione**: `SearchPointsScale`, che a *normale* va da 1,0 a 1,33 (la perlustrazione passa da 3 a 4 nascondigli a fine gioco), come vuole la tabella dell'ordine M1.6 §4.3.1. Due campi non sono fattori ma valori: `TimeUnrestCap`, il gradino massimo raggiungibile con il solo tempo (da 0 a 3), e `ExtraStopsPerPoint`, un intero.
+
+I fattori stanno in `Core`, non negli archetipi, perché sono numeri della **partita**, non di un attore (eccezione dichiarata a G4 nell'ordine M1.6 §5). `Core` non conosce `Actors`: lo controlla `ArchitectureTests`. Anche qui nessun valore predefinito nel C#: i numeri esistono solo nei `.tres`.
+
+**Interpolazione.** L'avanzamento `a` va da 0 (il prologo) a 1 (la fine del gioco). `DifficultyRules.Resolve` calcola i fattori effettivi:
+
+```
+fattore effettivo = inizio × (1 − a) + fine × a        a limitato a [0, 1]
+campo intero      = floor(inizio × (1 − a) + fine × a + 0,5)
+valore effettivo  = valore base × fattore effettivo
+```
+
+La formula è esatta ai due estremi: con `a` = 0 vale la serie d'inizio, con `a` = 1 quella di fine. Un avanzamento fuori da [0, 1] (o non numerico) viene riportato nell'intervallo: è un errore di chi lo imposta, non una partita più difficile.
+
+**Una risoluzione per tentativo.** Quando il cervello si prepara (`Brain.Attach`, subito prima di `Setup`), l'attore legge `GameState.Difficulty` e `GameState.Progression` e salva i fattori effettivi in `Actor.Pace`, una struttura immutabile senza Godot (`DifficultyFactors`). Tutti i componenti leggono i moltiplicatori da lì. Un cambio di difficoltà o di avanzamento vale quindi **dal tentativo successivo**: dentro un tentativo i numeri non cambiano mai, e la partita resta una funzione del suo seme (G8).
+
+**Stato della partita.** All'avvio `GameState` carica `difficulty_normal.tres` (`DifficultyDef.NormalPath`) e mette l'avanzamento a 0. `SetDifficulty(DifficultyDef)` e `SetProgression(float)` servono al pannello F3 e agli scenari; il menu (NTH-003) e la campagna (da M2) li useranno. `SetDifficulty` valida il profilo (`DifficultyDef.Check`: fattori > 0, `TimeUnrestCap` tra 0 e 3, `ExtraStopsPerPoint` intero ≥ 0) e scrive nel pannello Output un errore per ogni valore sbagliato.
+
+**I fattori** (ordine M1.6 §4.3.1). Ogni cella dà il valore a *inizio → fine* del gioco.
+
+| Gruppo | Fattore | *Principiante* | *Normale* | *Difficile* | Effetto | Applicato |
+|---|---|---|---|---|---|---|
+| Reazione | `ReactionTimeScale` | 1,6 → 1,2 | 1,3 → 1,0 | 1,0 → 0,8 | Preavviso (`GazeProfile.ReactionTime`, base 0,6 s): a *normale* 0,78 s nel prologo, 0,6 s a fine gioco | M1.6 |
+| Reazione | `SuspicionGainScale` | 0,7 → 0,9 | 0,85 → 1,0 | 1,0 → 1,15 | Velocità del sospetto da vista, presenza e contatto (`VisionGain`, `PresenceGain`); l'allarme istantaneo di D-05 non cambia | M1.6 |
+| Reazione | `ForgetScale` | 1,5 → 1,15 | 1,25 → 1,0 | 1,0 → 0,85 | Oblio (`Forget`): più alto = dimentica prima | M1.6 |
+| Inquietudine | `AlertGraceScale` | 2,0 → 1,25 | 1,5 → 1,0 | 1,0 → 0,75 | Grazia: a *normale* 90 s nel prologo, 60 s a fine gioco | M1.6, §22.7 |
+| Inquietudine | `AlertTimeRateScale` | 0,5 → 0,8 | 0,67 → 1,0 | 1,0 → 1,33 | Ritmo del tempo dopo la grazia | M1.6, §22.7 |
+| Inquietudine | `EventUnrestScale` | 0,6 → 0,85 | 0,8 → 1,0 | 1,0 → 1,2 | Peso di indagini e scatti di testa | M1.6, §22.7 |
+| Inquietudine | `EventFadeScale` | 2,0 → 1,25 | 1,5 → 1,0 | 1,0 → 0,75 | Più alto = si calma prima | M1.6, §22.7 |
+| Inquietudine | `TimeUnrestCap` (valore) | 1,0 → 2,0 | 2,0 → 3,0 | 3,0 → 3,0 | Gradino massimo raggiungibile con il **solo** tempo | M1.6, §22.7 |
+| Inquietudine | `LevelEffectScale` | 0,4 → 0,8 | 0,6 → 1,0 | 1,0 → 1,2 | Intensità degli effetti dei gradini su cono e vista | M1.6, §22.7 |
+| Ricognizione | `ExtraStopsPerPoint` (intero) | 0 → 1 | 1 → 1 | 1 → 2 | Tappe aggiuntive per punto di ronda, da *sospettoso* | M1.6, §22.6 |
+| Ricognizione | `ExtraStopRadiusScale` | 0,75 → 1,0 | 1,0 → 1,0 | 1,0 → 1,5 | Raggio delle tappe (base 6 m) | M1.6, §22.6 |
+| Ricognizione | `SearchPointsScale` | 0,67 → 1,0 | 1,0 → 1,33 | 1,33 → 1,67 | Nascondigli per perlustrazione (base 3) | M1.6, §22.6 |
+| Ricognizione | `HidingGlanceScale` | 0,6 → 0,9 | 0,8 → 1,0 | 1,0 → 1,4 | Quota degli sguardi rivolti ai nascondigli (base 0,5) | M1.6, §22.4 |
+| Ricognizione | `SweepScale` | 0,8 → 1,0 | 0,9 → 1,0 | 1,0 → 1,25 | Durata delle spazzate con la lanterna | M1.6, §22.6 |
+
+Nella colonna *Applicato*, «M1.6» vuol dire che il fattore agisce: tutti, dai tempi di reazione all'allerta a livelli (§22.7) fino alla ricognizione (§22.4, §22.6). *Difficile* nel prologo coincide con la prima bozza dell'ordine M1.6; *normale* nel prologo è la versione più morbida chiesta dal committente.
+
+**Dove si leggono i valori effettivi.** `GazeComponent.ReactionTime` (preavviso), `AwarenessComponent.VisionGain`, `PresenceGain` e `Forget`; per l'allerta `AwarenessComponent.AlertGrace`, `AlertTimeRate`, `TimeUnrestCap`, `InvestigateUnrest`, `GlimpseUnrest`, `EventFade` e `LevelEffectScale` (§22.7). Per la ricognizione `GazeComponent.HidingGlanceShare` e, in `WatchBrain` (`Watchman.Watch`), `SearchSweep`, `SearchPointsMax`, `ExtraStopRadius` ed `ExtraStopsPerPoint` (§22.6). I profili (`Gaze.Profile`, `Awareness.Profile`) restano i valori base.
+
+**Come si aggiunge un fattore.**
+
+1. Un campo in `DifficultyFactors` (`shared/rules/DifficultyRules.cs`) e la sua riga in `DifficultyRules.Resolve` (`Lerp`, o `LerpInt` per un intero).
+2. Due campi esportati in `DifficultyDef`, `<Nome>Start` e `<Nome>End`, senza valore predefinito, nel gruppo giusto; aggiornare `Start`, `End` e `CheckSet` (intervallo ammesso).
+3. Il valore nei tre profili `.tres`, per inizio e fine. A *normale* la fine vale 1, se il fattore moltiplica un valore base, salvo un'eccezione decisa nell'ordine (oggi solo `SearchPointsScale`, 1,33).
+4. Il punto d'applicazione: una proprietà del componente che moltiplica il valore base per `_actor.Pace.<Nome>`. Mai rileggere `GameState` da un componente: la risoluzione è una per tentativo.
+5. I test: la tabella di `DifficultyTests`, l'elenco dei fattori nello stesso file, i casi di `DifficultyRulesTests`. È un cambio di gameplay: partite di riferimento nuove (§29.4).
 
 ---
 
@@ -1681,7 +1832,7 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `hint_keys_are_bound_keys` | FIX-009 | I suggerimenti mostrano i tasti reali, nessun segnaposto rimasto |
 | `sneak_is_a_toggle` | CR-022, FIX-005 | Interruttore del furtivo, corsa tenuta, andatura ripristinata dopo la serratura, visibilità neutra |
 | `caught_then_quit_stays_in_menu` | FIX-014 | Dopo la cattura, uscire al menu non fa ricomparire il livello |
-| `debug_overlay_toggles` | CR-020 | F3 accende e spegne il pannello |
+| `debug_overlay_toggles` | CR-020, D-22 | F3 accende e spegne il pannello; a pannello acceso F4 cicla la difficoltà e F5 l'avanzamento, effettivi dal tentativo successivo (il tentativo in corso non cambia); a pannello spento F4 non fa nulla |
 | `scene_requests_are_not_lost` | FIX-008 | Due cambi scena ravvicinati portano al secondo |
 | `motion_is_smooth_at_144hz` | FIX-002 | Movimento a schermo uniforme con l'interpolazione |
 | `standing_beside_guard_is_caught` | CR-024 | Il caso del playtest: in piedi accanto alla guardia, nella sua luce → allarme dopo il preavviso |
@@ -1690,13 +1841,30 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `lit_torso_in_cone_is_instant_alarm` | CR-023, D-05 | Busto illuminato a 7 m nel cono → allarme immediato |
 | `lit_shoulder_is_strong_suspicion` | CR-023, D-05 | Solo una spalla illuminata → forte sospetto, niente allarme, la guardia fissa il punto |
 | `far_glimpse_lengthens_the_round` | CR-024, CR-026 | Intravisto a 16 m → indagine, poi perlustrazione dei nascondigli, poi ritorno alla ronda |
-| `glances_are_warned_and_seeded` | D-06, D-10 | Ogni sguardo ha il preavviso di 0,6 s; stesso seme, stessi sguardi |
+| `glances_are_warned_and_seeded` | D-06, D-10 | Ogni sguardo ha il preavviso effettivo (`Gaze.ReactionTime`: 0,78 s nel prologo a *normale*); stesso seme, stessi sguardi |
 | `search_points_are_reachable` | D-08 | Ogni nascondiglio è su terreno calpestabile |
-| `playability_*` | CR-027, D-09 | Banco di giocabilità (§29.3) |
+| `archetypes_are_valid` | CR-031, D-17, D-22 | Ogni archetipo e ogni profilo di difficoltà (`shared/core/difficulty/`, uno per grado) supera la sua validazione; il gioco parte a *normale* con avanzamento 0 |
+| `playability_*` | CR-025, CR-027, D-09, D-22 | Banco di giocabilità, per difficoltà, e indugio (§29.3) |
+| `alert_rises_with_time` | CR-025, D-22 | Senza nessuno attorno la guardia resta *calma* per la grazia effettiva, poi sale di un gradino a ogni `1/AlertTimeRate` effettivo (± un passo fisico), mai oltre il tetto del solo tempo; a *principiante* e *difficile* con avanzamento 0 e 1, e a *normale* nel prologo. A *difficile* entra in caccia (`Hunt`) nello stesso passo |
+| `alert_fades_after_a_scare` | CR-025 | Un'indagine con picco ≥ `SearchAt` lascia la guardia *sospettosa*, anche a *principiante*; con la parte del tempo bloccata resta *sospettosa* per `1/EventFade` effettivo di ronda tranquilla, poi *inquieta* per altrettanto, poi *calma* (± 0,5 s) |
+| `reaction_time_follows_difficulty` | D-22 | Il preavviso misurato di uno scatto di testa causato da un rumore vale 0,6 s × `ReactionTimeScale` (± un passo fisico), ai tre gradi, con avanzamento 0 e 1 |
+| `calm_guard_never_enters_alley` | CR-026 | 300 s con il livello forzato a *calmo*, nessuno stimolo: la guardia non entra mai nel rettangolo del vicolo (ricavato da `World/AlleyEnd` e `Surfaces/AlleyMud`) |
+| `hunting_guard_walks_alley_to_the_end` | CR-026 | Livello forzato a *in caccia* (a *principiante*, *normale* e *difficile*, prologo): caccia al primo passo; entro un ciclo la guardia arriva a meno di 0,8 m da `AlleyDeep` e la lanterna illumina il fondo del vicolo (luce misurata lì da un `LightSensor` > 0,08; senza di lei ≤ 0,08) |
+| `suspicious_round_has_extra_stops` | CR-026, D-22 | Livello forzato a *sospettoso*, due giri: a *normale* almeno una tappa per giro, tutte entro il raggio; a *principiante* nel prologo nessuna; a *difficile* a fine gioco fino a due per punto, e due fatte |
 
 La **mappa di raggiungibilità** (`dev/ReachabilityMap.cs`) è lo strumento del principio di level design "il perimetro si verifica, non si presume": calcola una mesh di navigazione grande quanto il giocatore e conta l'area raggiungibile dal punto di partenza. Ogni livello futuro avrà il suo scenario con l'area attesa.
 
-Per aggiungere uno scenario: un metodo `async Task Nome(ScenarioContext c)` in `Scenarios.cs` (o in un altro file della stessa classe `partial`) e una riga nella lista `All`. Gli scenari usano un seme fisso (`ScenarioContext.DefaultSeed`), quindi sono ripetibili.
+Per aggiungere uno scenario: un metodo `async Task Nome(ScenarioContext c)` in `Scenarios.cs` (o in un altro file della stessa classe `partial`: gli scenari dell'allerta e della ricognizione stanno in `AlertScenarios.cs`) e una riga nella lista `All`. Gli scenari usano un seme fisso (`ScenarioContext.DefaultSeed`), quindi sono ripetibili. Il filtro `--scenario=` sceglie tutti gli scenari il cui nome **contiene** il testo: `--scenario=playability` prende anche `playability_dawdling` e `playability_by_difficulty`, quindi per una misura si lancia lo scenario per nome intero.
+
+**Difficoltà negli scenari (D-22).** Gli scenari girano a *normale* con avanzamento 0, come il gioco. Uno scenario che ne prova altri sceglie grado e avanzamento con `DevDifficulty.Set(nome, avanzamento)` **prima** di caricare il livello (gli attori li leggono una volta, al caricamento) e li riporta a *normale* e 0 con `DevDifficulty.Reset()` in un `finally`, anche se fallisce: il banco lo fa con `At(config, …)`. Le guardie degli scenari dell'allerta lavorano senza giocatore: `HidePlayer` lo porta dietro la casa del mercante, fuori portata, e lo ferma.
+
+**Metodi di sviluppo.** `AwarenessComponent.ForceLevel(livello)` fissa il livello d'allerta (`null` lo libera) e governa tutti i suoi effetti, ronda estesa e caccia comprese; `FreezeTime(true)` blocca la parte del tempo. Esistono solo per `dev/`: il gioco non li chiama.
+
+**Uno scenario deve poter fallire.** Con `--negative` gli scenari dell'allerta e della ricognizione preparano la stessa situazione **senza** il comportamento che controllano (tempo bloccato, nessuno spavento, difficoltà scelta dopo il caricamento, livello forzato all'opposto) e i loro controlli devono fallire. Non fa parte del `verify`; serve a dimostrare che un controllo verde vuol dire qualcosa:
+
+```
+godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/ScenarioRunner.tscn -- --scenario=alert_rises_with_time --negative
+```
 
 ### 29.3 Il banco di giocabilità
 
@@ -1715,6 +1883,27 @@ Nella verifica ogni percorso gira 10 volte; per la misura completa di D-09 (50 t
 godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/ScenarioRunner.tscn -- --scenario=playability_reference --runs=50
 ```
 
+**Banco per difficoltà (M1.6, D-22).** I quattro percorsi accettano `--difficulty=novice|normal|hard` e `--progression=<0..1>`; senza, girano a *normale* nel prologo (avanzamento 0), come il gioco. Un valore non valido è un controllo fallito. Lo scenario sceglie grado e avanzamento prima di ogni tentativo e li riporta a *normale* e 0 alla fine, anche se fallisce.
+
+| Controllo | Dove | Configurazione |
+|---|---|---|
+| D-09: riferimento ≥ 80 % | `playability_reference` | solo *normale*, 0 (altrove il riferimento si misura, non si giudica) |
+| D-09: ogni negligente ≤ 10 % («nessuna stupidità a ogni grado») | `playability_careless_*` | a ogni configurazione; in più a *principiante*, 0 in `playability_by_difficulty` |
+| Partite di riferimento (§29.4) | i quattro percorsi | solo *normale*, 0 |
+| Gradualità nel prologo: riferimento *principiante* ≥ *normale* ≥ *difficile*, 5 punti di tolleranza per gradino | `playability_by_difficulty` | *principiante*, *normale*, *difficile* a 0 |
+| Gradualità nel gioco: *difficile* a fine gioco almeno 20 punti sotto *normale* nel prologo | `playability_by_difficulty` | *difficile*, 1 contro *normale*, 0 |
+
+`playability_by_difficulty` gira le configurazioni una dopo l'altra nella stessa sessione, con i semi del banco e `--runs` (10 nel `verify`): i controlli comparativi hanno bisogno dei numeri di più configurazioni insieme. Nella misura completa, invece, si lancia **una configurazione per sessione** di Godot e nessun altro Godot insieme (le sessioni lunghe fanno comparire l'avviso di Jolt sul numero di job, che il `verify` conta come errore):
+
+```
+godot … -- --scenario=playability_reference --runs=50 --difficulty=hard --progression=1
+godot … -- --scenario=playability_careless --runs=50 --difficulty=novice
+```
+
+(`playability_careless` prende i tre negligenti.) A 50 semi la gradualità si legge confrontando le sessioni.
+
+**Indugio (`playability_dawdling`, CR-025).** Il percorso di riferimento, identico, preceduto da 0, 90, 180 o 270 s fermi e acquattati in `Den`, con i semi del banco. A *normale* nel prologo controlla che indugiare costi: riuscita a 0 s ≥ 80 %; a 270 s almeno 20 punti sotto quella a 0 s; nessun ritardo più di 10 punti sopra quello precedente. Alle altre configurazioni scrive solo note, compreso il numero di tentativi finiti per tempo scaduto (a *difficile* la guardia arriva alla caccia a 240 s e il percorso aspetta in `Den` una ronda diretta a est). Non ha partite di riferimento.
+
 ### 29.4 Partite di riferimento e determinismo
 
 Il banco salva, per ogni percorso e seme, esito, durata e storia del tentativo in `dev/golden/<piattaforma>/<percorso>.json` (CR-028). Il `verify` li confronta:
@@ -1730,7 +1919,7 @@ Dopo un cambiamento di gameplay **accettato**, si registrano di nuovo:
 godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/ScenarioRunner.tscn -- --scenario=playability --update-golden
 ```
 
-e il commit dice perché sono cambiate. Sul PC Windows si può eseguire la stessa riga una volta, per avere il confronto stretto anche lì (`dev/golden/windows/`).
+e il commit dice perché sono cambiate. Le partite di riferimento esistono **solo a *normale* nel prologo** (D-22): con `--difficulty` o `--progression` diversi il banco non le confronta né le registra. Dall'ordine M1.6 esistono anche quelle di Windows (`dev/golden/windows/`), registrate con 50 semi per percorso (`--runs=50`): il `verify` (10 semi) confronta i primi 10 seme per seme, una misura a 50 semi li confronta tutti. Le due cartelle si rigenerano separatamente: `windows/` nel passo che l'ordine indica, `linux/` dal Project Manager. Il filtro `--scenario` è un «contiene» (§29.2): per rigenerare si lanciano `playability_reference` e `playability_careless`, non `playability`, che prenderebbe anche l'indugio e il confronto tra difficoltà.
 
 Perché una partita dipenda **solo dal seme** valgono tre regole, scoperte costruendo le partite di riferimento:
 
@@ -1741,6 +1930,8 @@ Perché una partita dipenda **solo dal seme** valgono tre regole, scoperte costr
 Il rapporto elenca, per ogni seme, la storia del tentativo e, se fallisce, dove e perché ("preso: Riconosciuto, in *dietro i barili*…"). Ogni fallimento si riproduce con il suo seme.
 
 **Stato al 28 novembre 2026:** i tre percorsi negligenti falliscono 10 volte su 10; quello di riferimento riesce nel **92 %** dei 50 tentativi (90 % sui 10 della verifica), con le torce ormai deterministiche (FIX-016). D-09 è rispettata.
+
+**Stato all'8 dicembre 2026 (M1.6, Windows, 50 semi):** a *normale* nel prologo riferimento **92 %** (46/50, 55,8 s), negligenti 0 %; a *principiante* 94 % e negligenti 0 %; a *difficile* 92 % e negligenti 0 %; a *difficile* a fine gioco **92 %**. Indugio a *normale*: 92 % a 0 s, 96 % a 90 s, 82 % a 180 s, 54 % a 270 s. D-09 e la gradualità nel prologo sono rispettate; la gradualità nel gioco (*difficile* a fine gioco almeno 20 punti sotto *normale*) **no**: il controllo di `playability_by_difficulty` è rosso finché la taratura non lo sistema (ordine M1.6 §4.7).
 
 Il primo percorso di riferimento, scritto da Claude (seguire la ronda e nascondersi dietro i barili), si fermava al 58 %: i barili sono un nascondiglio che la guardia controlla con lo sguardo. La sequenza trovata giocando dal committente è migliore, ed è diventata il riferimento. Nota per leggere il numero: il giocatore automatico conosce sempre lo stato della guardia, quindi il 94 % è il tetto di un giocatore esperto, non la media di un principiante.
 

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Versione del documento | 1.5 |
-| Data | 28 novembre 2026 |
+| Versione del documento | 1.6 |
+| Data | 5 dicembre 2026 |
 | Stato del software | 0.0.1 + M0 (iterazioni 1 e 2, integrate in `feature/prologue`) + M1 in corso (branch `milestone/m1-fondamenta-modulari`) |
 | Documenti collegati | [Roadmap](ROADMAP.md) · [Backlog](BACKLOG.md) · [Architettura](tech/ARCHITECTURE.md) · [Technical Guide](tech/TECHNICAL_GUIDE.md) · [Design](design/01-prologo-video-schermate.md) · [Changelog](../CHANGELOG.md) |
 
@@ -108,11 +108,11 @@ Stati di un task: **Da fare** → **In corso** → **In verifica** (consegnato, 
 | M1.3 | Attore a componenti | Chiuso | 4 g | 28 nov 2026 · `aef5c36` | Partite identiche, banco 92 %; FIX-013 prima parte (meta riassegnata solo se cambia). Accettato nel playtest del 28 novembre 2026 |
 | M1.4 | Archetipi come dati | Chiuso | 1½ g | 28 nov 2026 · `56c2bd6` | `watchman.tres` e tre profili; validazione; partite identiche, banco 92 %. Con `.editorconfig` e controllo dei rientri. Accettato nel playtest del 28 novembre 2026 |
 | M1.5 | Percezione per contratto ed eventi | Chiuso | 2 g | 28 nov 2026 · `164dbb0` | `IPerceivable`, `GameEvents`, ciclo Player↔LevelKit rotto; partite identiche, banco 92 %. Accettato nel playtest di controllo del 28 novembre 2026: nulla è cambiato |
-| M1.6 | Allerta a livelli e ronda estesa | Da fare | 3 g | — | Cambia il gameplay: nuove partite di riferimento, banco a 50 semi. Primo task eseguito dal Team Leader (modalità sequenziale) |
+| M1.6 | Allerta a livelli e ronda estesa, parametriche su difficoltà e avanzamento | In corso | 4 g | 8 dic 2026 · passi 1–6 | Ordine approvato il 5 dicembre 2026 (D-22), revisione 3 l'8 dicembre (A4 sull'indugio). Passi 1–6 uniti nel task e **nella milestone l'8 dicembre per decisione del committente**, dopo il `verify` Linux verde (291 test, 162 controlli, partite Linux rigenerate). Restano il passo 9 e il playtest; subagenti ~4 h, ~1,07 M token |
 | M1.7 | Due guardie e variante solo-dati | Da fare | 2½ g | — | Poi **consegna per playtest** (gameplay nuovo) |
 | M1.8 | Kit di livello e tempo fisico | Da fare | 2 g | — | Parallelo a M1.3…M1.5. Pilota della modalità parallela dei subagenti (tempi e costi) |
 
-Avanzamento: **5 di 8 task chiusi**, circa 9½ giornate su 17 stimate. Pausa prima di M1.6: vedi il [Briefing](BRIEFING.md). Prima di M1.6, impianto del Team Leader (`task/m1-impianto-team-leader`), unito alla milestone il 28 novembre 2026.
+Avanzamento: **5 di 8 task chiusi**, circa 9½ giornate su 18 stimate (M1.6 passa da 3 a 4 giornate, D-22). Pausa prima di M1.6: vedi il [Briefing](BRIEFING.md). Prima di M1.6, impianto del Team Leader (`task/m1-impianto-team-leader`), unito alla milestone il 28 novembre 2026.
 
 ---
 
@@ -392,11 +392,11 @@ Consegne intermedie per il playtest: dopo M1.5 (verifica che nulla sia cambiato)
 
 | | |
 |---|---|
-| Voci | CR-025, CR-026 (resto) |
-| Dipende da | M1.3, M1.4 |
-| Stima | 3 giornate |
+| Voci | CR-025, CR-026 (resto), FIX-013 (seconda parte), NTH-003 (solo i dati) |
+| Dipende da | M1.3, M1.4, D-22 |
+| Stima | 4 giornate |
 
-**Passi.** `AwarenessComponent` con i quattro livelli di D-07 e le regole in `Rules/AwarenessRules` (test); l'allerta governa frequenza degli sguardi, coni, tappe aggiuntive della ronda, ingresso nei vicoli. **È un cambiamento di gameplay**: partite di riferimento rigenerate, banco rimisurato a 50 semi, playtest del committente.
+**Passi.** `AwarenessComponent` con i quattro livelli di D-07 e le regole in `Rules/AwarenessRules` (test); l'allerta governa frequenza degli sguardi, coni, tappe aggiuntive della ronda, ingresso nei vicoli. Profilo di difficoltà e avanzamento (D-22): tempi di reazione, ricognizione e inquietudine parametrici sul grado scelto e sull'avanzamento nel gioco. **È un cambiamento di gameplay**: partite di riferimento rigenerate, banco rimisurato a 50 semi per difficoltà, playtest del committente. Dettaglio nell'ordine `docs/tasks/M1.6/ORDINE.md`.
 
 #### M1.7 · Due guardie, allarme condiviso, una variante solo-dati
 
@@ -505,6 +505,8 @@ D-16, D-17, D-18, D-19 e D-21 sono state prese il 28 novembre 2026 con le raccom
 | D-18 | Separazione dei moduli | Un solo progetto C# con cartelle e namespace, verificati da test d'architettura | 28 novembre 2026 |
 | D-19 | Stile e pipeline grafica | Low-poly stilizzato, colori smorzati, look da incisione; Blender → glTF; scheletro umanoide standard di Godot. Blender va adottato con la sua scheda all'avvio di M3 | 28 novembre 2026 |
 | D-21 | Partite di riferimento | Identiche seme per seme nei rifacimenti; ±5 punti sul banco nei cambi di gameplay voluti | 28 novembre 2026 |
+| D-22 | Difficoltà e avanzamento | Il comportamento delle guardie dipende dal grado di difficoltà impostato (*principiante*, *normale*, *difficile*; *normale* finché non c'è il menu, NTH-003) e dall'avanzamento nel gioco (0 nel prologo, 1 a fine gioco). I valori base degli archetipi sono quelli di *normale* a fine gioco; i profili di difficoltà li moltiplicano. Prologo più morbido, difficoltà graduale; taratura soprattutto sui tempi di reazione agli stimoli, poi su pattern di ricognizione sempre più pericolosi, poi sull'inquietudine. D-05, D-06, D-07 e D-07b valgono a ogni grado; i percorsi negligenti falliscono almeno nel 90 % dei casi anche a *principiante*. Numeri nell'ordine M1.6 | 5 dicembre 2026 |
+| — | Nota a D-22: lo spavento tiene il gradino | Dopo un'indagine seria la guardia resta nel gradino raggiunto per `1/EventFade` effettivo, poi scende di uno alla volta (deciso dal committente con il Team Leader, confermato nella revisione 3 dell'ordine M1.6) | 8 dicembre 2026 |
 
 ---
 

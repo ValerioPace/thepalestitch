@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="DifficultyDef" format=3]
+
+[ext_resource type="Script" path="res://shared/core/difficulty/DifficultyDef.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+ReactionTimeScaleStart = 1.6
+ReactionTimeScaleEnd = 1.2
+SuspicionGainScaleStart = 0.7
+SuspicionGainScaleEnd = 0.9
+ForgetScaleStart = 1.5
+ForgetScaleEnd = 1.15
+AlertGraceScaleStart = 2.0
+AlertGraceScaleEnd = 1.25
+AlertTimeRateScaleStart = 0.5
+AlertTimeRateScaleEnd = 0.8
+EventUnrestScaleStart = 0.6
+EventUnrestScaleEnd = 0.85
+EventFadeScaleStart = 2.0
+EventFadeScaleEnd = 1.25
+TimeUnrestCapStart = 1.0
+TimeUnrestCapEnd = 2.0
+LevelEffectScaleStart = 0.4
+LevelEffectScaleEnd = 0.8
+ExtraStopsPerPointStart = 0
+ExtraStopsPerPointEnd = 1
+ExtraStopRadiusScaleStart = 0.75
+ExtraStopRadiusScaleEnd = 1.0
+SearchPointsScaleStart = 0.67
+SearchPointsScaleEnd = 1.0
+HidingGlanceScaleStart = 0.6
+HidingGlanceScaleEnd = 0.9
+SweepScaleStart = 0.8
+SweepScaleEnd = 1.0

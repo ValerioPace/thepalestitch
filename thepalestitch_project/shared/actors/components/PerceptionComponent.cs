@@ -57,6 +57,12 @@ public partial class PerceptionComponent : Node, IActorComponent
     /// <summary>The numbers of the senses, from the archetype (read live: tunable while playing).</summary>
     public SenseProfile Profile => _actor.Archetype.Senses;
 
+    /// <summary>
+    /// Half-angle of the focal cone now, degrees: the base one plus the bonus
+    /// of the alert level (CR-025, scaled by <c>LevelEffectScale</c>).
+    /// </summary>
+    public float ViewHalfAngleDegrees => Profile.ViewHalfAngleDegrees + (_actor.Awareness?.ViewHalfAngleBonus ?? 0f);
+
     /// <summary>Per body point, the zone it fell in during the last step (Outside if hidden by a wall).</summary>
     public ViewZone[] PartZones { get; } = new ViewZone[PerceptionRules.Body.Length];
 
@@ -103,6 +109,7 @@ public partial class PerceptionComponent : Node, IActorComponent
         bool peripheral = false;
         SenseProfile sense = Profile;
         bool moving = target.GroundSpeed > sense.MovementCatchesEye;
+        float focalHalfAngle = ViewHalfAngleDegrees;
 
         int points = Mathf.Min(target.BodyPointCount, PartZones.Length);
         for (int i = 0; i < points; i++)
@@ -112,7 +119,7 @@ public partial class PerceptionComponent : Node, IActorComponent
             Vector3 to = point - eyes;
             float distance = to.Length();
             float angle = Mathf.RadToDeg(forward.AngleTo(Planar.Flat(to).Normalized()));
-            ViewZone zone = PerceptionRules.Zone(angle, distance, sense.ViewHalfAngleDegrees, sense.ViewRange,
+            ViewZone zone = PerceptionRules.Zone(angle, distance, focalHalfAngle, sense.ViewRange,
                 sense.PeripheralHalfAngleDegrees, sense.PeripheralRange);
             if (zone == ViewZone.Outside || Blocked(space, eyes, point)) continue;
             PartZones[i] = zone;

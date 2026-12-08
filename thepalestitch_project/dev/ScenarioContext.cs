@@ -37,6 +37,16 @@ public sealed class ScenarioContext
     /// <summary>Seed every attempt uses unless a scenario sets another (D-10: reproducible runs).</summary>
     public const int DefaultSeed = 20261128;
 
+    /// <summary>
+    /// <c>--negative</c> on the command line: the scenarios that support it set up the
+    /// situation without the behaviour they check (Guide §29.2), so their checks must
+    /// fail. It proves that a scenario can fail; never used by the verify run.
+    /// </summary>
+    public static bool Negative => System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--negative") >= 0;
+
+    /// <summary>Seconds of one physics step.</summary>
+    public static double Step => 1.0 / Engine.PhysicsTicksPerSecond;
+
     public async Task Load(string path, int seed = DefaultSeed)
     {
         Core.RunSeed.Forced = seed;

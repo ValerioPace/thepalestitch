@@ -766,13 +766,19 @@ classDiagram
     }
     class AwarenessComponent {
         +float Suspicion
+        +float Unrest
         +AlertLevel Level
-        +Apply(Percepts, dt)
+        +See(Percepts, dt)
+        +PassTime(dt)
+        +OnInvestigationStarted()
+        +OnGlimpse()
+        +OnInvestigationEnded(searchAt)
+        +Settle(dt)
     }
     class GazeComponent {
         +LookPhase Phase
-        +React(point, hold)
-        +GlanceEvery(mean)
+        +React(point, hold) bool
+        +Glance(dt, n, places, radius)
     }
     class LocomotionComponent {
         +MoveTo(point, speed)
@@ -820,6 +826,27 @@ classDiagram
 | `Brain` | Il "modo di pensare": sceglie lo stato in base ai percetti e all'allerta | `Watchman._PhysicsProcess` e lo `switch` |
 | `MarkComponent` (presentazione) | `?` e `!` sopra la testa, ascoltando gli eventi | `Watchman.UpdateMark` |
 
+**L'allerta a livelli (5 dicembre 2026, M1.6, CR-025, D-07).** L'allerta vive in `AwarenessComponent`, con le regole pure in `Rules/AwarenessRules` (`AlertLevel`, parte del tempo, parte degli eventi, livello, esponente degli sguardi, intensità degli effetti). Il componente non ha un `_PhysicsProcess`: il cervello lo fa avanzare dentro il suo passo.
+
+```
+Brain.Tick(dt)
+    Perception.Acquire()
+    Awareness.PassTime(dt)               ← nuovo: parte del tempo (nessuna casualità)
+    Gaze.Prime(Awareness.GlanceExponent) ← l'esponente sostituisce il booleano «inquieto»
+    Perceive · Appraise · Decide · Idle  ← gli eventi nascono qui (vedi sotto)
+    Act
+Actor._PhysicsProcess: dopo il passo, GameEvents.AlertLevel(attore, livello) se il gradino è cambiato
+```
+
+| Evento | Chiamata | Da dove |
+|---|---|---|
+| Inizio di un'indagine dalla ronda | `Awareness.OnInvestigationStarted()` | `WatchBrain.Investigate` |
+| Scatto di testa per qualcosa di percepito | `Awareness.OnGlimpse()` quando `Gaze.React` restituisce `true` | `Brain.LookAt` |
+| Fine dell'indagine (picco ≥ `SearchAt` o ≥ `HuntAt`) | `Awareness.OnInvestigationEnded(SearchAt)` | `InvestigateState` → `WatchBrain.EndInvestigation` |
+| Ronda tranquilla | `Awareness.Settle(dt)` | `WatchBrain.Idle` |
+
+Gli effetti si leggono dal livello, sempre attraverso il componente: `PerceptionComponent.ViewHalfAngleDegrees` (cono), `AwarenessComponent.FocalGain` (vista), `WatchBrain.PatrolWait` e `PatrolSpeed` (ronda), `GlanceExponent` (sguardi). I numeri sono in `AwarenessProfile` e nelle tre `AlertLevelProfile` (§13.5); i moltiplicatori della difficoltà in `Actor.Pace`. L'evento `GameEvents.AlertLevelChanged` è per il livello e gli strumenti: l'HUD non lo ascolta (D-07b, regola A10 in `ArchitectureTests`). Due metodi di sviluppo, `ForceLevel(AlertLevel?)` e `FreezeTime(bool)`, servono solo a `dev/`. Dettagli e numeri: [Guida §22.7](TECHNICAL_GUIDE.md#227-lallerta-a-livelli-m16-cr-025-d-07).
+
 ### 13.4 Il cervello: metodo modello e stati polimorfici
 
 `Brain` fissa lo **scheletro** del ragionamento, uguale per ogni attore non stupido (G3):
@@ -842,7 +869,9 @@ public abstract partial class Brain : Node
 }
 ```
 
-- **Gli stati sono classi** (`PatrolState`, `InvestigateState`, `SearchState`, `AlarmState`…) riusabili tra archetipi e testabili da soli.
+- **Gli stati sono classi** (`PatrolState`, `InvestigateState`, `SearchState`, `HuntState`, `AlarmState`…) riusabili tra archetipi e testabili da soli. Quelli che spazzano un nascondiglio con la lanterna (perlustrazione, tappe della ronda estesa, caccia) condividono `WatchState.SweepAt`.
+- **Il livello d'allerta sceglie il giro (M1.6, CR-026).** «Il giro» non è uno stato solo: da *calmo* a *sospettoso* è `PatrolState` (da *sospettoso* con le tappe extra ai nascondigli vicini a ogni punto), *in caccia* è `HuntState`. La scelta sta in `WatchBrain`, non negli stati: `Idle` (nel passo di ronda o di caccia) chiama `FollowLevel`, che passa all'altro stato **al primo passo** in cui il livello lo chiede; il ritorno dal giro dopo indagine o perlustrazione (`BackToPatrol`) sceglie allo stesso modo. Scendendo dalla caccia la ronda riprende dal punto più vicino. Così l'ordine di `Brain.Tick` non cambia e il livello forzato (`AwarenessComponent.ForceLevel`, solo sviluppo) pilota anche ronda estesa e caccia.
+- **Geometria della ricognizione** in `shared/rules/ReconRules.cs`, pura e con test: nascondigli entro un raggio in ordine di distanza, rotazione delle tappe, ciclo della caccia (il più vicino non ancora visitato), arrotondamento dei conteggi scalati. `WatchBrain` calcola al `Setup` i candidati di ogni punto di ronda (il raggio effettivo è fisso per il tentativo) e prealloca i buffer del ciclo: nessuna allocazione per passo.
 - **`WatchBrain`** è il cervello della ronda umana di oggi; **`SentryBrain`** ne eredita tutto e cambia solo `Decide` (non si allontana dal posto).
 - Un archetipo nuovo aggiunge stati suoi (`ChargeState` per il berserk, `SummonState` per il Negromante, `SwarmState` per lo zombie) e riusa gli altri.
 
@@ -855,11 +884,22 @@ I numeri di un tipo di attore stanno in **risorse dell'editor** (`[GlobalClass]`
 | Risorsa | Contenuto | Esempio |
 |---|---|---|
 | `SenseProfile` | Coni focale e periferico, raggio di riconoscimento, presenza, guadagni, udito | `watch_senses.tres`, `undead_senses.tres` (vede poco, sente molto, nessuna presenza) |
-| `AwarenessProfile` | Soglie dei livelli di allerta, velocità di salita e discesa, effetti di ogni livello | `watch_awareness.tres` |
+| `AwarenessProfile` | Soglie dei livelli di allerta, velocità di salita e discesa; referenzia gli effetti di ogni livello (`AlertLevelProfile`, M1.6) | `watch_awareness.tres`, `watch_alert_restless.tres`, `watch_alert_suspicious.tres`, `watch_alert_hunting.tres` |
 | `GazeProfile` | Preavviso, velocità dello scatto, media degli sguardi | `watch_gaze.tres` |
 | `ArchetypeDef` | Riunisce i profili, la scena del corpo, il cervello da usare, le velocità | `watchman.tres`, `sentry.tres`, `mercenary.tres` |
 
 Un'istanza nella scena dice solo **quale archetipo** è e **dove** fa la ronda. Due guardie identiche condividono la stessa risorsa; una variante è una copia della risorsa con qualche numero diverso.
+
+**Archetipi più profilo di difficoltà (5 dicembre 2026, M1.6, D-22).** I numeri di un archetipo sono **valori base**: quelli di *normale* a fine gioco. Sopra di loro c'è un **profilo di difficoltà**, `DifficultyDef` in `shared/core/difficulty/` (`difficulty_novice.tres`, `difficulty_normal.tres`, `difficulty_hard.tres`), con due serie di fattori, d'inizio e di fine gioco. Il profilo sta in `Core` perché è un numero della partita, non di un attore; `Core` non conosce `Actors` (regola in `ArchitectureTests`), e sono gli attori a leggere `Core`.
+
+```
+GameState.Difficulty  ─┐
+GameState.Progression ─┴─► DifficultyRules.Resolve (Rules, puro) ─► Actor.Pace (DifficultyFactors, immutabile)
+                                                                          │
+                     valore base (archetipo) × fattore (Actor.Pace) ◄─────┘  nei componenti
+```
+
+**Risoluzione per tentativo.** `Brain.Attach` fa risolvere all'attore i fattori effettivi (`Actor.ResolvePace`) prima di `Setup`: una volta sola, all'ingresso dell'attore nella scena. I componenti leggono i moltiplicatori da `Actor.Pace` e i valori base dal profilo dell'archetipo; non rileggono mai `GameState`. Così un cambio di difficoltà o di avanzamento vale dal tentativo successivo, i numeri non cambiano dentro un tentativo e il determinismo (G8) resta intatto. Tabella dei fattori e come se ne aggiunge uno: [Guida §22.8](TECHNICAL_GUIDE.md#228-difficoltà-e-avanzamento-m16-d-22).
 
 ### 13.6 Il contratto della percezione
 

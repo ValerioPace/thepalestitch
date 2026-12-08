@@ -1,11 +1,13 @@
 using Godot;
 using ThePaleStitch.Character;
+using ThePaleStitch.Rules;
 
 namespace ThePaleStitch.Core;
 
 /// <summary>
 /// Autoload. Holds what must survive a scene change: the character the player
-/// built, the chosen language and whether the opening film was already shown.
+/// built, the chosen language, whether the opening film was already shown, and
+/// the difficulty and progression of the game (D-22).
 /// </summary>
 public partial class GameState : Node
 {
@@ -20,10 +22,40 @@ public partial class GameState : Node
 
     public string Locale { get; private set; } = "en";
 
+    /// <summary>
+    /// The active difficulty profile (D-22). Loaded at start-up from
+    /// <see cref="DifficultyDef.NormalPath"/>; the actors read it once per
+    /// attempt, so a change takes effect from the next attempt.
+    /// </summary>
+    public DifficultyDef Difficulty { get; private set; }
+
+    /// <summary>Progression through the game, 0 (prologue) to 1 (end); 0 at the start of a game (D-22).</summary>
+    public float Progression { get; private set; }
+
     public override void _EnterTree()
     {
         Instance = this;
         LoadSettings();
+        SetDifficulty(GD.Load<DifficultyDef>(DifficultyDef.NormalPath));
+        SetProgression(0f);
+    }
+
+    /// <summary>Choose the difficulty profile (F3 panel, scenarios; the menu of NTH-003). Effective from the next attempt.</summary>
+    public void SetDifficulty(DifficultyDef difficulty)
+    {
+        if (difficulty == null)
+        {
+            GD.PushError("GameState: no difficulty profile");
+            return;
+        }
+        foreach (string error in difficulty.Validate()) GD.PushError($"GameState: {error}");
+        Difficulty = difficulty;
+    }
+
+    /// <summary>Set the progression through the game, clamped to 0..1 (F3 panel, scenarios; the campaign from M2). Effective from the next attempt.</summary>
+    public void SetProgression(float progression)
+    {
+        Progression = DifficultyRules.Progression(progression);
     }
 
     public void CommitProfile(CharacterProfile profile)

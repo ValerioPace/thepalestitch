@@ -6,21 +6,63 @@ namespace ThePaleStitch.Actors;
 /// <summary>Base of the states of a <see cref="WatchBrain"/>.</summary>
 public abstract class WatchState : State
 {
+    /// <summary>Close enough to a hiding place to sweep it with the lantern, metres (search, extra stops, hunt).</summary>
+    protected const float HidingPlaceReach = 0.8f;
+
     protected readonly WatchBrain Brain;
     protected WatchState(WatchBrain brain) => Brain = brain;
     protected Vector3 Position => Brain.Self.GlobalPosition;
     protected static Vector3 Flat(Vector3 v) => Planar.Flat(v);
+
+    /// <summary>Walk to <paramref name="place"/> at <paramref name="speed"/>, then sweep the lantern there; true once the sweep is over.</summary>
+    protected bool SweepAt(Vector3 place, float speed, ref float wait, float dt, out Vector3 move)
+    {
+        if (Flat(place - Position).Length() > HidingPlaceReach)
+        {
+            move = Brain.Legs.StepTowards(place, speed, dt);
+            return false;
+        }
+        move = Vector3.Zero;
+        Brain.Legs.Sweep(wait, dt);
+        wait -= dt;
+        return wait <= 0f;
+    }
 }
 
-/// <summary>Walks the round point by point, waiting at each; a sentry keeps his post.</summary>
+/// <summary>
+/// Walks the round point by point, waiting at each; a sentry keeps his post.
+/// When suspicious, after the rest at a point he makes the extra stops at the
+/// hiding places nearest to it (CR-026), beginning each time with those he
+/// did not check the time before.
+/// </summary>
 public sealed class PatrolState : WatchState
 {
-    /// <summary>Seconds still to wait at the current point.</summary>
+    /// <summary>Seconds still to wait at the current point, or to sweep at the current extra stop.</summary>
     public float Wait;
     private int _point;
+    private int _extraLeft;
 
     public PatrolState(WatchBrain brain) : base(brain) { }
     public override StateKind Kind => StateKind.Patrol;
+
+    /// <summary>Index of the point of the round he is walking to or resting at.</summary>
+    public int Point => _point;
+
+    /// <summary>Extra stops still to make at the current point.</summary>
+    public int ExtraStopsLeft => _extraLeft;
+
+    /// <summary>The extra stop he is heading to or sweeping, if any.</summary>
+    public Vector3? Stop => _extraLeft > 0 ? Brain.ExtraStop(_point) : null;
+
+    /// <summary>Take the round up again from point <paramref name="point"/>, without pending extra stops (down from the hunt).</summary>
+    internal void ResumeAt(int point)
+    {
+        if (point >= 0) _point = point;
+        _extraLeft = 0;
+    }
+
+    /// <summary>Back to the round: the rest of the point, or the sweep of the pending extra stop, at the current level.</summary>
+    internal void Resume() => Wait = _extraLeft > 0 ? Brain.SearchSweep : Brain.PatrolWait;
 
     public override Vector3 Tick(float dt)
     {
@@ -28,23 +70,51 @@ public sealed class PatrolState : WatchState
         if (post is { Sentry: true })
         {
             if (Flat(post.PostPosition - Position).Length() > 0.4f)
-                return Brain.Legs.StepTowards(post.PostPosition, Brain.Def.PatrolSpeed, dt);
+                return Brain.Legs.StepTowards(post.PostPosition, Brain.PatrolSpeed, dt);
             return Vector3.Zero;
         }
         List<Vector3> round = Brain.Round;
         if (round.Count == 0) return Vector3.Zero;
+
+        if (_extraLeft > 0)
+        {
+            // No longer suspicious: the hiding places are left for a search (CR-026).
+            if (!Brain.ExtendsRound)
+            {
+                _extraLeft = 0;
+                NextPoint(round.Count);
+                return Vector3.Zero;
+            }
+            if (SweepAt(Brain.ExtraStop(_point), Brain.PatrolSpeed, ref Wait, dt, out Vector3 move))
+            {
+                Brain.ExtraStopSwept(_point);
+                _extraLeft--;
+                if (_extraLeft > 0) Wait = Brain.SearchSweep;
+                else NextPoint(round.Count);
+            }
+            return move;
+        }
+
         Vector3 target = round[_point];
         if (Flat(target - Position).Length() < 0.4f)
         {
             Wait -= dt;
             if (Wait <= 0f)
             {
-                _point = (_point + 1) % round.Count;
-                Wait = Brain.Def.WaitAtPoint;
+                _extraLeft = Brain.PlanExtraStops(_point);
+                if (_extraLeft > 0) Wait = Brain.SearchSweep;
+                else NextPoint(round.Count);
             }
             return Vector3.Zero;
         }
-        return Brain.Legs.StepTowards(target, Brain.Def.PatrolSpeed, dt);
+        return Brain.Legs.StepTowards(target, Brain.PatrolSpeed, dt);
+    }
+
+    private void NextPoint(int count)
+    {
+        _point = (_point + 1) % count;
+        Wait = Brain.PatrolWait;
+        Brain.LeftPoint(_point == 0);
     }
 }
 
@@ -67,6 +137,7 @@ public sealed class InvestigateState : WatchState
         Wait -= dt;
         if (Wait <= 0f && Brain.Mind.Suspicion < Brain.Mind.InvestigateAt)
         {
+            Brain.EndInvestigation();
             if (Brain.Mind.Peak >= Brain.Def.SearchAt && Brain.BeginSearch()) return Vector3.Zero;
             Brain.BackToPatrol();
         }
@@ -84,6 +155,9 @@ public sealed class SearchState : WatchState
 
     public SearchState(WatchBrain brain) : base(brain) { }
     public override StateKind Kind => StateKind.Search;
+
+    /// <summary>The hiding place he is heading to or sweeping, if any.</summary>
+    public Vector3? Target => _queue.Count > 0 ? _queue.Peek() : null;
 
     public void Clear() => _queue.Clear();
 
@@ -107,17 +181,72 @@ public sealed class SearchState : WatchState
             return Vector3.Zero;
         }
         Vector3 target = _queue.Peek();
-        if (Flat(target - Position).Length() > 0.8f)
-            return Brain.Legs.StepTowards(target, Brain.Def.InvestigateSpeed, dt);
-
-        Brain.Legs.Sweep(Wait, dt);
-        Wait -= dt;
-        if (Wait <= 0f)
+        if (SweepAt(target, Brain.Def.InvestigateSpeed, ref Wait, dt, out Vector3 move))
         {
             _queue.Dequeue();
-            Wait = Brain.Def.SearchSweep;
+            Brain.Swept(target);
+            Wait = Brain.SearchSweep;
         }
-        return Vector3.Zero;
+        return move;
+    }
+}
+
+/// <summary>
+/// Hunting (CR-025, CR-026): instead of the round, he checks every hiding place
+/// he knows of in a cycle, beginning with the nearest and going on each time to
+/// the nearest not yet checked, sweeping the lantern at each, at the step of the
+/// level; then he begins the cycle again.
+/// </summary>
+public sealed class HuntState : WatchState
+{
+    /// <summary>Seconds of sweeping still to go at the current hiding place.</summary>
+    public float Wait;
+    private readonly int[] _cycle;
+    private readonly bool[] _used;
+    private int _count;
+    private int _next;
+
+    /// <param name="places">How many hiding places he knows of: the buffers of the cycle are allocated once, here.</param>
+    public HuntState(WatchBrain brain, int places) : base(brain)
+    {
+        _cycle = new int[places];
+        _used = new bool[places];
+    }
+
+    public override StateKind Kind => StateKind.Hunt;
+
+    /// <summary>Complete cycles so far.</summary>
+    public int Laps { get; private set; }
+
+    /// <summary>Position of the current hiding place in the cycle.</summary>
+    public int Next => _next;
+
+    /// <summary>The hiding place he is heading to or sweeping, if any.</summary>
+    public Vector3? Target => _count > 0 ? Brain.HidingPlaces[_cycle[_next]] : null;
+
+    /// <summary>A new cycle from where he stands.</summary>
+    public override void Enter()
+    {
+        _count = Brain.PlanHunt(_cycle, _used);
+        _next = 0;
+        Wait = Brain.SearchSweep;
+    }
+
+    public override Vector3 Tick(float dt)
+    {
+        if (_count == 0) return Vector3.Zero;
+        Vector3 target = Brain.HidingPlaces[_cycle[_next]];
+        if (SweepAt(target, Brain.PatrolSpeed, ref Wait, dt, out Vector3 move))
+        {
+            Brain.Swept(target);
+            if (++_next == _count)
+            {
+                _next = 0;
+                Laps++;
+            }
+            Wait = Brain.SearchSweep;
+        }
+        return move;
     }
 }
 

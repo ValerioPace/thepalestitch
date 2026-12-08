@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using ThePaleStitch.Core;
+using ThePaleStitch.Rules;
 
 namespace ThePaleStitch.Actors;
 
@@ -22,6 +23,7 @@ public abstract partial class Actor : CharacterBody3D
     private readonly List<IActorPresenter> _presenters = new();
     private Random _random;
     private float _reportedSuspicion;
+    private AlertLevel _reportedLevel = AlertLevel.Calm;
 
     /// <summary>What kind of actor this is: all its numbers (D-17). Set in the scene of the body.</summary>
     [Export] public ArchetypeDef Archetype { get; set; }
@@ -33,6 +35,15 @@ public abstract partial class Actor : CharacterBody3D
     public AwarenessComponent Awareness { get; private set; }
     public GazeComponent Gaze { get; private set; }
     public LocomotionComponent Locomotion { get; private set; }
+
+    /// <summary>
+    /// The effective difficulty factors of this attempt (D-22, Architecture §13.5):
+    /// the active <see cref="DifficultyDef"/> resolved at the progression of the
+    /// game, once, when the brain is set up. Immutable for the whole attempt:
+    /// every component reads its multipliers here, and a change of difficulty or
+    /// progression takes effect from the next attempt.
+    /// </summary>
+    public DifficultyFactors Pace { get; private set; }
 
     /// <summary>This actor's generator, derived from the run seed and its name (D-10, ADR-016).</summary>
     public Random Random => _random ??= RunSeed.For(Name);
@@ -67,6 +78,14 @@ public abstract partial class Actor : CharacterBody3D
         Brain.Attach(this);
     }
 
+    /// <summary>Fix <see cref="Pace"/> for this attempt; called once by <see cref="Brain.Attach"/> before its setup.</summary>
+    internal void ResolvePace()
+    {
+        GameState state = GameState.Instance;
+        if (state?.Difficulty == null) throw new InvalidOperationException($"{Name}: no difficulty profile (GameState.Difficulty).");
+        Pace = state.Difficulty.Resolve(state.Progression);
+    }
+
     public override void _PhysicsProcess(double delta)
     {
         float dt = (float)delta;
@@ -78,6 +97,13 @@ public abstract partial class Actor : CharacterBody3D
         {
             _reportedSuspicion = Awareness.Suspicion;
             GameEvents.Suspicion(this, _reportedSuspicion);
+        }
+
+        // Only at a change of level (CR-025): a value for listeners, never a decision (G2).
+        if (Awareness != null && Awareness.Level != _reportedLevel)
+        {
+            _reportedLevel = Awareness.Level;
+            GameEvents.AlertLevel(this, _reportedLevel);
         }
     }
 
