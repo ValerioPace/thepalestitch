@@ -63,7 +63,7 @@ public static partial class Scenarios
         c.Note($"start: {Parts(guard, player)}");
         double t = await TimeToAlarm(c, guard, 4.0);
         c.Check("standing beside him in his lantern light: caught", t >= 0, t >= 0 ? $"alarm after {t:0.00} s" : $"no alarm, suspicion {guard.Suspicion:0.00}");
-        c.Check("after a visible warning, not at once", t >= guard.Gaze.Profile.ReactionTime, $"{t:0.00} s ≥ warning {guard.Gaze.Profile.ReactionTime} s");
+        c.Check("after a visible warning, not at once", t >= guard.Gaze.ReactionTime, $"{t:0.00} s ≥ warning {guard.Gaze.ReactionTime:0.00} s");
     }
 
     // Playtest of 28 November: standing right behind the crate stack, the guard on the other side.
@@ -180,7 +180,7 @@ public static partial class Scenarios
             {
                 double min = double.MaxValue;
                 foreach (double w in warnings) min = System.Math.Min(min, w);
-                c.Check($"seed {seed}: warnings last the D-06 time", min >= guard.Gaze.Profile.ReactionTime - 0.03, $"shortest {min:0.00} s");
+                c.Check($"seed {seed}: warnings last the D-06 time", min >= guard.Gaze.ReactionTime - 0.03, $"shortest {min:0.00} s");
             }
             return starts;
         }
@@ -229,6 +229,24 @@ public static partial class Scenarios
             c.Check($"{file} is valid", errors.Count == 0, string.Join("; ", errors));
         }
         c.Check("there is at least one archetype", found >= 1, $"{found} found");
+
+        // The difficulty profiles (D-22): the multipliers of the base numbers, also only in .tres files (A11).
+        var grades = new List<string>();
+        foreach (string file in DirAccess.GetFilesAt(DevDifficulty.Folder))
+        {
+            if (!file.EndsWith(".tres")) continue;
+            string path = $"{DevDifficulty.Folder}/{file}";
+            if (ResourceLoader.Load(path) is not DifficultyDef profile) continue;
+            grades.Add(file);
+            var errors = profile.Validate();
+            c.Check($"{file} is valid", errors.Count == 0, string.Join("; ", errors));
+        }
+        bool everyGrade = grades.Count == DevDifficulty.Names.Length;
+        foreach (string grade in DevDifficulty.Names) everyGrade &= grades.Contains(DevDifficulty.PathOf(grade).GetFile());
+        c.Check("one difficulty profile per grade (novice, normal, hard)", everyGrade, string.Join(", ", grades));
+        c.Check("the game runs at normal, in the prologue",
+            GameState.Instance.Difficulty?.ResourcePath == DifficultyDef.NormalPath && GameState.Instance.Progression == 0f,
+            $"{GameState.Instance.Difficulty?.ResourcePath}, {GameState.Instance.Progression}");
 
         await c.Load(Routes.Prologue);
         Watchman guard = c.Guard;

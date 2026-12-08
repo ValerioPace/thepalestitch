@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using Godot;
 using ThePaleStitch.Actors;
@@ -16,16 +17,30 @@ namespace ThePaleStitch.Dev;
 /// points of the player as crosses (white hidden, grey dark, yellow lit, red lit
 /// and in the focal cone); every light ray the player's light sensor tested
 /// (yellow lights him, dark red blocked). On screen: the numbers behind it all.
+///
+/// Above each guard his alert level and unrest (CR-025). In the top right
+/// corner the difficulty and progression (D-22): while the panel is on, F4
+/// cycles the grade (novice, normal, hard) and F5 the progression (0, 0.5, 1),
+/// effective from the next attempt. The texts live here only, in dev/: no
+/// localisation keys (a tool, not the game).
 /// </summary>
 public partial class DebugOverlay : Node
 {
     private static readonly StringName Toggle = "debug_overlay";
+
+    /// <summary>Cycles the difficulty while the panel is on (not an input action: a tool of the debug build, D-22).</summary>
+    public const Key CycleDifficultyKey = Key.F4;
+
+    /// <summary>Cycles the progression while the panel is on.</summary>
+    public const Key CycleProgressionKey = Key.F5;
 
     private MeshInstance3D _lines;
     private ImmediateMesh _mesh;
     private StandardMaterial3D _material;
     private CanvasLayer _layer;
     private Label _text;
+    private Label _corner;
+    private readonly List<Label3D> _marks = new();
     private bool _on;
 
     public bool On => _on;
@@ -64,14 +79,46 @@ public partial class DebugOverlay : Node
         _text.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
         panel.AddChild(_text);
         _layer.AddChild(panel);
+
+        var corner = new PanelContainer();
+        _corner = new Label { AutoTranslateMode = AutoTranslateModeEnum.Disabled, HorizontalAlignment = HorizontalAlignment.Right };
+        _corner.AddThemeFontSizeOverride("font_size", 18);
+        corner.AddChild(_corner);
+        _layer.AddChild(corner);
+        corner.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight, Control.LayoutPresetMode.Minsize, 24);
+        corner.GrowHorizontal = Control.GrowDirection.Begin;
         AddChild(_layer);
     }
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (!@event.IsActionPressed(Toggle)) return;
-        SetOn(!_on);
+        if (@event.IsActionPressed(Toggle))
+        {
+            SetOn(!_on);
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (!_on || @event is not InputEventKey { Pressed: true, Echo: false } key) return;
+        if (key.PhysicalKeycode == CycleDifficultyKey) CycleDifficulty();
+        else if (key.PhysicalKeycode == CycleProgressionKey) CycleProgression();
+        else return;
         GetViewport().SetInputAsHandled();
+    }
+
+    /// <summary>Next grade: novice → normal → hard → novice. Effective from the next attempt.</summary>
+    public void CycleDifficulty()
+    {
+        int at = System.Array.IndexOf(DevDifficulty.Names, DevDifficulty.Active);
+        string next = DevDifficulty.Names[(at + 1) % DevDifficulty.Names.Length];
+        DevDifficulty.Set(next, DevDifficulty.Progression);
+    }
+
+    /// <summary>Next progression: 0 → 0.5 → 1 → 0. Effective from the next attempt.</summary>
+    public void CycleProgression()
+    {
+        float[] steps = DevDifficulty.Steps;
+        int at = System.Array.FindIndex(steps, s => Mathf.IsEqualApprox(s, DevDifficulty.Progression));
+        GameState.Instance.SetProgression(steps[(at + 1) % steps.Length]);
     }
 
     public void SetOn(bool on)
@@ -82,6 +129,7 @@ public partial class DebugOverlay : Node
         if (GetTree().GetFirstNodeInGroup(PlayerController.Group) is PlayerController player && player.Sensor != null)
             player.Sensor.RecordRays = on;
         if (!on) _mesh.ClearSurfaces();
+        if (!on) foreach (Label3D mark in _marks) mark.Visible = false;
     }
 
     public override void _Process(double delta)
@@ -135,6 +183,7 @@ public partial class DebugOverlay : Node
             text.AppendLine(parts.ToString().TrimEnd());
         }
 
+        int marks = 0;
         foreach (Node node in GetTree().GetNodesInGroup(Watchman.Group))
         {
             if (node is not Watchman guard) continue;
@@ -143,13 +192,15 @@ public partial class DebugOverlay : Node
                 StateKind.Alert => new Color(0.9f, 0.15f, 0.1f),
                 StateKind.Investigate => new Color(1f, 0.75f, 0.2f),
                 StateKind.Search => new Color(0.95f, 0.5f, 0.15f),
+                StateKind.Hunt => new Color(0.8f, 0.3f, 0.75f),
                 _ => new Color(0.85f, 0.85f, 0.85f),
             };
             Vector3 eyes = guard.EyesPosition;
             Vector3 ground = new(eyes.X, guard.GlobalPosition.Y + 0.05f, eyes.Z);
             Vector3 forward = -guard.GlobalBasis.Z;
             forward = new Vector3(forward.X, 0, forward.Z).Normalized();
-            float half = Mathf.DegToRad(guard.Perception.Profile.ViewHalfAngleDegrees);
+            // The cone of the alert level (CR-025), not the base one.
+            float half = Mathf.DegToRad(guard.Perception.ViewHalfAngleDegrees);
 
             // Cone: two edges and an arc at full range.
             Vector3 left = forward.Rotated(Vector3.Up, half) * guard.Perception.Profile.ViewRange;
@@ -201,7 +252,38 @@ public partial class DebugOverlay : Node
                 Line(eyes, target, blocked ? new Color(0.6f, 0.1f, 0.1f, 0.5f) : new Color(0.3f, 0.9f, 0.4f, 0.8f));
             }
             text.AppendLine($"{guard.Name}  {guard.Current}  sguardo {guard.Look}  sospetto {guard.Suspicion:0.00}  vista {guard.LastVerdict} {guard.LastSight:0.00}  distanza {distance:0.0} m  occhiate {guard.Glances}");
+            AwarenessComponent mind = guard.Awareness;
+            text.AppendLine($"  allerta {mind.Level}{(mind.ForcedLevel != null ? " (forzata)" : "")}  inquietudine {mind.Unrest:0.00} = tempo {mind.TimeUnrest:0.00} + eventi {mind.EventUnrest:0.00}" +
+                            $"  ({mind.Elapsed:0} s)  cono ±{guard.Perception.ViewHalfAngleDegrees:0.#}°  preavviso {guard.Gaze.ReactionTime:0.00} s");
+
+            // Above his head: level and unrest (CR-025), never in the HUD (D-07b).
+            if (marks == _marks.Count)
+            {
+                var label = new Label3D
+                {
+                    Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+                    NoDepthTest = true,
+                    FixedSize = true,
+                    PixelSize = 0.0012f,
+                    FontSize = 28,
+                    OutlineSize = 8,
+                    TopLevel = true,
+                    AutoTranslateMode = AutoTranslateModeEnum.Disabled,
+                    PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off,
+                };
+                AddChild(label);
+                _marks.Add(label);
+            }
+            Label3D mark = _marks[marks++];
+            mark.Visible = true;
+            mark.Modulate = state;
+            mark.GlobalPosition = guard.GetGlobalTransformInterpolated().Origin + Vector3.Up * 2.3f;
+            mark.Text = $"{mind.Level} · {mind.Unrest:0.00}";
         }
+        for (int i = marks; i < _marks.Count; i++) _marks[i].Visible = false;
+
+        _corner.Text = $"difficoltà {DevDifficulty.Active} · avanzamento {DevDifficulty.Progression:0.##}\n" +
+                       $"F4 difficoltà · F5 avanzamento (dal prossimo tentativo)";
 
         if (begun) _mesh.SurfaceEnd();
         static string ZoneMark(ViewZone zone) => zone switch { ViewZone.Focal => "F", ViewZone.Peripheral => "p", _ => "" };
