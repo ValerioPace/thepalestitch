@@ -113,4 +113,12 @@ public static class AwarenessRules
     /// <summary>Multiplier of the focal sight gain: <c>1 + (VisionGainScale − 1) × LevelEffectScale</c>.</summary>
     public static float VisionGainFactor(float visionGainScale, float levelEffectScale) =>
         1f + (visionGainScale - 1f) * levelEffectScale;
+
+    /// <summary>
+    /// Suspicion after bumping into the actor for <paramref name="dt"/> seconds:
+    /// <c>min(1, current + baseGain × dt)</c>. The gain is the archetype's base one,
+    /// never scaled by difficulty or progression: contact is always immediate.
+    /// </summary>
+    public static float BumpSuspicion(float current, float baseGain, float dt) =>
+        MathF.Min(1f, current + baseGain * dt);
 }

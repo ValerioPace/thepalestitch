@@ -66,8 +66,12 @@ public partial class AwarenessComponent : Node, IActorComponent
     public void FeelPresence(float distance, float radius, float dt) =>
         Suspicion = PerceptionRules.SuspicionFromPresence(Suspicion, distance, radius, PresenceGain, dt);
 
-    /// <summary>Bumping into him: no doubt left, whatever the light.</summary>
-    public void Bump(float dt) => Suspicion = Mathf.Min(1f, Suspicion + VisionGain * dt);
+    /// <summary>
+    /// Bumping into him: no doubt left, whatever the light. Uses the archetype's
+    /// base focal gain, not <see cref="VisionGain"/>: contact stays immediate at
+    /// every difficulty and progression (ORDINE M1.6 §11).
+    /// </summary>
+    public void Bump(float dt) => Suspicion = AwarenessRules.BumpSuspicion(Suspicion, Profile.VisionGain, dt);
 
     /// <summary>Nothing perceived: suspicion fades, slower when <paramref name="rate"/> is below 1.</summary>
     public void Fade(float rate, float dt) => Suspicion = Mathf.Max(0f, Suspicion - Forget * rate * dt);
