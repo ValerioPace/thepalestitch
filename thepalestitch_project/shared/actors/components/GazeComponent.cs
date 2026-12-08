@@ -23,6 +23,9 @@ public partial class GazeComponent : Node, IActorComponent
     /// <summary>The numbers of the gaze, from the archetype.</summary>
     public GazeProfile Profile => _actor.Archetype.Gaze;
 
+    /// <summary>The warning of this attempt: base <see cref="GazeProfile.ReactionTime"/> × <c>ReactionTimeScale</c> (D-06, D-22).</summary>
+    public float ReactionTime => Profile.ReactionTime * _actor.Pace.ReactionTimeScale;
+
     public LookPhase Look { get; private set; } = LookPhase.None;
     public Vector3 LookPoint { get; private set; }
     public bool Busy => Look != LookPhase.None;
@@ -52,7 +55,7 @@ public partial class GazeComponent : Node, IActorComponent
         if (Look == LookPhase.None)
         {
             Look = LookPhase.Warning;
-            _lookTimer = Profile.ReactionTime;
+            _lookTimer = ReactionTime;
         }
         _lookHold = Mathf.Max(_lookHold, hold);
     }

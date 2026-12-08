@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using ThePaleStitch.Core;
+using ThePaleStitch.Rules;
 
 namespace ThePaleStitch.Actors;
 
@@ -34,6 +35,15 @@ public abstract partial class Actor : CharacterBody3D
     public GazeComponent Gaze { get; private set; }
     public LocomotionComponent Locomotion { get; private set; }
 
+    /// <summary>
+    /// The effective difficulty factors of this attempt (D-22, Architecture §13.5):
+    /// the active <see cref="DifficultyDef"/> resolved at the progression of the
+    /// game, once, when the brain is set up. Immutable for the whole attempt:
+    /// every component reads its multipliers here, and a change of difficulty or
+    /// progression takes effect from the next attempt.
+    /// </summary>
+    public DifficultyFactors Pace { get; private set; }
+
     /// <summary>This actor's generator, derived from the run seed and its name (D-10, ADR-016).</summary>
     public Random Random => _random ??= RunSeed.For(Name);
 
@@ -65,6 +75,14 @@ public abstract partial class Actor : CharacterBody3D
         foreach (IActorComponent component in _components)
             if (component != Brain) component.Attach(this);
         Brain.Attach(this);
+    }
+
+    /// <summary>Fix <see cref="Pace"/> for this attempt; called once by <see cref="Brain.Attach"/> before its setup.</summary>
+    internal void ResolvePace()
+    {
+        GameState state = GameState.Instance;
+        if (state?.Difficulty == null) throw new InvalidOperationException($"{Name}: no difficulty profile (GameState.Difficulty).");
+        Pace = state.Difficulty.Resolve(state.Progression);
     }
 
     public override void _PhysicsProcess(double delta)
