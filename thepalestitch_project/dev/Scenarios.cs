@@ -47,6 +47,7 @@ public static partial class Scenarios
         new("playability_careless_standing", "CR-027, D-09", PlayabilityStandingNearGuard),
         new("playability_careless_walking", "CR-027, D-09", PlayabilityWalkingStraight),
         new("playability_careless_torch", "CR-027, D-09", PlayabilityDawdlingInLight),
+        new("playability_dawdling", "CR-025, D-09, D-22", PlayabilityDawdling),
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).
