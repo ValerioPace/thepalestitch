@@ -11,6 +11,9 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 ## [Unreleased]
 
 ### Aggiunto
+- **Kit di livello** (CR-014 parte 1, M1.8): `PatrolRoute`, `SearchPointSet`, `AmbientNoiseSource`, `TutorialTrigger`, `ObjectiveTracker`, `LockInteraction` (con `ILockpicker`), configurabili nell'Inspector, con regole pure in `shared/level_kit/rules/`; scena `dev/scenes/KitSmoke.tscn` fatta solo di componenti e senza script di livello; scenari `kit_works_without_a_level_script` e `prologue_is_wired_with_the_kit`.
+- **Scena visiva separata** (CR-014, D-30, ADR-021, M1.8): `levels/prologue/prologue_visual.tscn`, istanziata come `Visual`, con mesh, aspetto delle superfici, fiamme e ambiente; la scena di gioco tiene collider, luci di gioco, aree, marcatori e componenti. `SceneSeparationTests` lo fa rispettare a ogni livello; Guida §23.5 e §26.11.
+- Scenari `noises_are_emitted_in_physics` e `lock_time_is_fps_independent` (FIX-007, M1.8).
 - **Allerta a quattro livelli** (CR-025, D-07, M1.6): *calmo*, *inquieto*, *sospettoso*, *in caccia*. Sale con il tempo passato nel livello (dopo una grazia, fino a un tetto) e con indagini, scatti di testa e spaventi seri; scende lentamente nella ronda tranquilla. Governa sguardi (media dimezzata a ogni gradino, D-06), cono focale, guadagno della vista, soste e passo di ronda. A *normale* nel prologo, restando fermi, la guardia è inquieta dopo 3 minuti e sospettosa dopo 4 minuti e mezzo; il solo tempo non porta alla caccia. Uno spavento serio tiene il gradino per 80 s, poi scende di uno alla volta. Numeri in `watch_awareness.tres` e `watch_alert_*.tres`, regole in `AwarenessRules`.
 - **Ronda estesa e caccia** (CR-026, M1.6): da *sospettosa*, dopo ogni sosta, la guardia visita a rotazione i nascondigli vicini al punto di ronda; *in caccia* lascia la ronda (stato `Hunt`) e controlla tutti i nascondigli a ciclo, vicolo compreso fino in fondo; scendendo riprende la ronda dal punto più vicino. Regole in `ReconRules`.
 - **Difficoltà e avanzamento** (D-22, NTH-003 per i soli dati, M1.6): `DifficultyDef` con i profili *principiante*, *normale*, *difficile*, interpolati sull'avanzamento (0 nel prologo, 1 a fine gioco); `Actor.Pace` risolve i fattori una volta per tentativo. Il gioco gira a *normale* con avanzamento 0 finché non c'è il menu.
@@ -43,6 +46,8 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Questo changelog.
 
 ### Modificato
+- Il prologo è composto con il kit di livello e diviso in scena di gioco e scena visiva; `PrologueLevel` collega soltanto e non ha più `_Process`. Il gioco non cambia: partite di riferimento identiche su Windows e Linux, banco a 50 semi 46/50 (CR-014, M1.8).
+- **Regole di verifica** (D-37, 12 dicembre 2026): controllo rapido a ogni passo, `verify` completo una volta per task, banco in due tempi (30 semi appaiati, 50 nella zona grigia e nelle accettazioni), registro del banco in `docs/tasks/STATO.md` §5, tempi divisi tra produzione e qualità ([CLAUDE.md §5](CLAUDE.md)).
 - I tempi di reazione e la ricognizione della guardia seguono la difficoltà (D-22, M1.6): a *normale* nel prologo il preavviso passa da 0,6 a 0,78 s, il sospetto da vista e presenza cresce a ×0,85, l'oblio è ×1,25; quota degli sguardi verso i nascondigli 0,4 (`GazeProfile.HidingGlanceShare`, prima fissa nel codice), spazzata 1,8 s, 3 nascondigli per perlustrazione. L'allarme istantaneo del busto in luce (D-05) e il contatto (~0,63 s, guadagno base) non cambiano con il grado.
 - Gli sguardi spontanei usano l'esponente del livello d'allerta; da *calmo* restano identici (D-06).
 - `archetypes_are_valid` valida anche i profili di difficoltà; gli scenari sul preavviso usano il preavviso effettivo (M1.6).
@@ -70,6 +75,8 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Backlog: CR-021 chiusa, aggiunta NTH-010 (saltare il prologo), CR-003 non più in attesa della premessa.
 - README: prerequisiti (.NET SDK 10) e indice dei documenti.
 ### Corretto
+- Serratura e campana avanzano nel passo fisico invece che a ogni frame disegnato: durata dello scasso, raschi e mascheramento della campana non dipendono più dalla frequenza del monitor, e nessun rumore viene emesso fuori dal passo fisico (prima 9 in tre partite, ora 0). Partite di riferimento e banco invariati (FIX-007, M1.8).
+- La campana, uscendo dalla scena mentre suona, azzera il mascheramento dei passi (CR-014, M1.8).
 - La guardia ricalcola il percorso solo se la meta si sposta di oltre 0,5 m (FIX-013, seconda parte).
 - Lo stesso seme ora ripete sempre la stessa partita: tremolio di torce e lanterna legato al seme e al passo fisico; scenari indipendenti dall'ordine di esecuzione (FIX-016).
 - La guardia non resta più incastrata contro gli spigoli quando va a indagare (FIX-015).

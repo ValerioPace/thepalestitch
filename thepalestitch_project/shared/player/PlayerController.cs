@@ -17,7 +17,7 @@ namespace ThePaleStitch.Player;
 /// the legs are locked by an action (a lock, first person) the stance is
 /// <see cref="Stance.Busy"/>, which does not touch the chosen one.
 /// </summary>
-public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceWalker
+public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceWalker, ILockpicker
 {
     public const string Group = "player";
 
@@ -105,6 +105,12 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
     public Interactable Focus { get; private set; }
 
     public CharacterProfile Profile { get; private set; }
+
+    // ILockpicker (CR-014): the lock reads the profile of the character, as the prologue did.
+    float ILockpicker.LockpickSeconds => Profile.LockpickSeconds;
+    float ILockpicker.NoiseMultiplier => Profile.NoiseMultiplier;
+    Node3D ILockpicker.NoiseSource => this;
+
     public Node3D Head { get; private set; }
     public Camera3D FirstPersonCamera { get; private set; }
     public Node3D Visual { get; private set; }

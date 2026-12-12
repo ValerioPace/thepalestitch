@@ -8,7 +8,7 @@ namespace ThePaleStitch.Actors;
 [GlobalClass]
 public partial class GazeProfile : Resource
 {
-    /// <summary>Kept loaded for the whole run, see <see cref="ResidentResources"/> (ADR-021).</summary>
+    /// <summary>Kept loaded for the whole run, see <see cref="ResidentResources"/> (ADR-022).</summary>
     public GazeProfile() => ResidentResources.Keep(this);
 
     /// <summary>Warning before every sharp turn: he stops and raises the lantern (D-06).</summary>

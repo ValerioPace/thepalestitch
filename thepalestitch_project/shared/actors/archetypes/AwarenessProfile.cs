@@ -14,7 +14,7 @@ namespace ThePaleStitch.Actors;
 [GlobalClass]
 public partial class AwarenessProfile : Resource
 {
-    /// <summary>Kept loaded for the whole run, see <see cref="ResidentResources"/> (ADR-021).</summary>
+    /// <summary>Kept loaded for the whole run, see <see cref="ResidentResources"/> (ADR-022).</summary>
     public AwarenessProfile() => ResidentResources.Keep(this);
 
     [ExportGroup("Suspicion")]

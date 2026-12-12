@@ -13,7 +13,7 @@ namespace ThePaleStitch.Actors;
 [GlobalClass]
 public partial class ArchetypeDef : Resource
 {
-    /// <summary>Kept loaded for the whole run, see <see cref="ResidentResources"/> (ADR-021).</summary>
+    /// <summary>Kept loaded for the whole run, see <see cref="ResidentResources"/> (ADR-022).</summary>
     public ArchetypeDef() => ResidentResources.Keep(this);
 
     [ExportGroup("Profiles")]

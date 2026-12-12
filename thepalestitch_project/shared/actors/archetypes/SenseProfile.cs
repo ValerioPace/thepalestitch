@@ -13,7 +13,7 @@ namespace ThePaleStitch.Actors;
 [GlobalClass]
 public partial class SenseProfile : Resource
 {
-    /// <summary>Kept loaded for the whole run, see <see cref="ResidentResources"/> (ADR-021).</summary>
+    /// <summary>Kept loaded for the whole run, see <see cref="ResidentResources"/> (ADR-022).</summary>
     public SenseProfile() => ResidentResources.Keep(this);
 
     [ExportGroup("Focal cone")]

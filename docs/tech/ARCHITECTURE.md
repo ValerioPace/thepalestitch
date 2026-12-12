@@ -402,10 +402,17 @@ Dal 28 novembre 2026 (M1.3, CR-030) la guardia è l'**attore a componenti** del 
 
 | Classe | Tipo | Responsabilità |
 |---|---|---|
-| `PrologueLevel` | `Node3D`, radice del livello | Orchestratore: suggerimenti del tutorial, campana, serratura, allarme, fine livello, bake della navigazione |
+| `PrologueLevel` | `Node3D`, radice del livello | Collegamento (M1.8, CR-014): gira gli eventi dei componenti all'HUD e alla camera, allarme → ripartenza, serratura aperta → menu, `RunSeed.Begin`, bake della navigazione. Nessun `_Process` |
 | `SurfaceZone` | `Area3D` | Zona di pavimento con rumorosità propria; avvisa il giocatore quando entra ed esce |
-| `Interactable` | `Area3D` | Oggetto usabile (oggi solo la porta); emette il segnale `Interacted` |
+| `Interactable` | `Area3D` | Oggetto usabile; emette il segnale `Interacted` |
+| `LockInteraction` | `Interactable` | Serratura: progresso, rumore `Tool` a battito, annullamento; eventi C# `Started`, `Progress`, `Cancelled`, `Opened`; chi scassina è un `ILockpicker` |
+| `PatrolRoute`, `SearchPointSet` | `Node3D` (base `PointSetNode`) | Ronda e nascondigli: i `Marker3D` figli in ordine d'albero; disegno nell'editor; la guardia li legge come `Node3D` qualsiasi |
+| `AmbientNoiseSource` | `Node` | Suono d'ambiente periodico (la campana): scrive `NoiseBus.AmbientMask`, evento `RingingChanged` |
+| `TutorialTrigger` | `Area3D` | Un suggerimento, una volta, col giocatore nell'area; evento `Triggered`; sospendibile |
+| `ObjectiveTracker` | `Node` | Chiave dell'obiettivo corrente, evento `Changed` |
 | `TorchFlicker` | `OmniLight3D` | Fa tremolare l'energia della luce con rumore di Perlin |
+
+I componenti non conoscono HUD, camera né giocatore concreto (`ArchitectureTests`: `LevelKit` non usa `Player` né `Actors`): espongono eventi C#, e lo script del livello li collega. Le regole pure (`BellRules`, `LockRules`, `TutorialRules`, `PointSetRules`) stanno in `shared/level_kit/rules/`, compilate anche dai test.
 
 → Guida §23.
 
@@ -464,27 +471,46 @@ Watchman (CharacterBody3D, Watchman : Actor)  layer 3 "guards", mask 3 "world" +
 
 ```
 Prologue (Node3D, PrologueLevel)
-├── Environment (WorldEnvironment)           notte, nebbia, glow
 ├── Moon (DirectionalLight3D)                gruppo "stealth_light"
 ├── World (NavigationRegion3D)               tutto ciò che è solido; sorgente del navmesh
-│   └── Ground, case, muri, ripari, porta,   StaticBody3D su layer 1
+│   └── Ground, case, muri, ripari, porta,   StaticBody3D su layer 1, solo Shape (CollisionShape3D)
 │       chiusure del perimetro (CR-021)
 ├── Surfaces (Node3D)
-│   └── Straw, GravelStreet, GravelYard,     SurfaceZone su layer 5, mask 2
+│   └── Straw, GravelStreet, GravelYard,     SurfaceZone su layer 5, mask 2, solo Shape
 │       YardPlanks (priority 1), AlleyMud
 ├── Torches (Node3D)
 │   └── TorchAlley, TorchStreet, TorchGate   OmniLight3D + TorchFlicker, gruppo "stealth_light"
 ├── Player (istanza)
 ├── CameraRig (Node3D, CameraRig)
 │   └── IsoCamera (Camera3D ortografica)
-├── PatrolRound (Node3D) → Point1..Point4    tappe della ronda
-├── Watchman (istanza)
-├── MerchantDoor (Area3D, Interactable)      layer 4
+├── PatrolRound (PatrolRoute) → Point1..Point4   tappe della ronda
+├── SearchPoints (SearchPointSet) → 11 Marker3D  nascondigli (D-08)
+├── Watchman (istanza)                       PatrolPath, SearchPath
+├── MerchantDoor (Area3D, LockInteraction)   layer 4, process_physics_priority −1
 │   ├── Shape
 │   └── Lock (Marker3D)                      dove guarda la prima persona
 ├── NoiseRings (Node3D, NoiseRingSpawner)
-└── Hud (istanza)
+├── Hud (istanza)
+├── Bell (Node, AmbientNoiseSource)          campana, process_physics_priority −2
+├── Tutorial (Node3D)
+│   └── HintMove … HintDoor                  TutorialTrigger su layer 4, mask 2
+├── ObjectiveTracker (ObjectiveTracker)
+└── Visual (istanza di prologue_visual.tscn) la resa, senza gioco (ADR-021)
+
+levels/prologue/prologue_visual.tscn
+PrologueVisual (Node3D)
+├── Environment (WorldEnvironment)           notte, nebbia, glow
+├── World (Node3D)
+│   └── Ground … Door (MeshInstance3D)       una mesh per corpo di World, stessa posizione globale
+├── Surfaces (Node3D)
+│   └── Straw … AlleyMud (CSGBox3D)          l'aspetto delle superfici, senza collisione
+└── Torches (Node3D)
+    └── TorchAlley … TorchGate (CSGBox3D)    le fiamme, senza ombra
 ```
+
+I nodi aggiunti in M1.8 (`Bell`, `Tutorial`, `ObjectiveTracker`, `Visual`) stanno in fondo: i corpi fisici di prima vengono creati nello stesso ordine. Le priorità del passo fisico (`process_physics_priority`) di `Bell` e `MerchantDoor` riproducono l'ordine del vecchio `_Process` del livello (campana, poi serratura, prima di ogni altro nodo), ora che i due componenti avanzano nel passo fisico (FIX-007): Guida §23.3.
+
+**Scena di gioco e scena visiva (ADR-021).** Tutto ciò che il gioco legge (collider, luci del gruppo `stealth_light`, aree, marcatori, componenti) sta nella scena del prologo; ciò che si vede soltanto sta in `prologue_visual.tscn`. Le mesh della scena visiva hanno le trasformazioni globali dei corpi di prima (i corpi sono figli diretti di `World`, che è nell'origine); le superfici e le fiamme hanno la posizione dell'area o della torcia più lo scostamento del vecchio figlio. I nomi dei nodi visivi ripetono quelli dei corpi a cui corrispondono. `SceneSeparationTests` impedisce mesh, CSG, `WorldEnvironment`, particelle e decal nella scena di gioco di ogni livello e corpi, collider, marcatori, luci di gioco e CSG con collisione nella scena visiva.
 
 ### 7.4 `Hud.tscn`
 
@@ -691,7 +717,8 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 | ADR-018 | Attori a componenti, cervello con metodo modello e stati polimorfici (§13.3–13.4); archetipi come risorse senza valori nel codice (§13.5, M1.4) | Varianti e nuovi nemici senza copiare l'intelligenza; numeri nell'editor | Fatto in M1.3: partite di riferimento identiche, banco 92 % come prima. I componenti non hanno callback propri: l'attore li scandisce in ordine fisso (determinismo). Decisioni D-16, D-17 |
 | ADR-019 | Separazione `shared/`, `frontend/`, `levels/`, `dev/` verificata da test | Riuso tra scene; il prologo non contamina il condiviso | Fatta in M1.2 (CR-029, CR-032); decisione D-18 |
 | ADR-020 | Percezione per contratto (`IPerceivable`) e bus di eventi tipizzati (`GameEvents`) per HUD e livello | Le guardie potranno vedere cadaveri, porte, alleati; l'HUD non cresce con il numero di attori; nessun ciclo tra namespace | Eventi statici: ascoltatori in `_EnterTree`/`_ExitTree`; gli eventi portano valori, mai decisioni di gioco (G2). Fatto in M1.5 (CR-010) |
-| ADR-021 | Due cicli di vita: **dati globali dell'applicazione** (archetipi, profili, modelli, difficoltà: caricati una volta, vivi per tutto il gioco, mai liberati né ricaricati) e **oggetti di scena** (attori, componenti, geometria: nascono e muoiono con la scena); **un'unica porta** per i cambi di scena, `SceneRouter`, che prima di caricare svuota la coda dei finalizzatori (§13.11) | Incidente del 12 dicembre 2026 in M1.7: crash fatale di Godot .NET (`gchandle.is_released()`, guardia senza archetipo) per una corsa tra il GC e la cache delle risorse su una risorsa C# ricaricata. Principio del committente, stesso giorno | Nessun `Dispose`/`using`/`Free` su ciò che non si possiede; nessun riferimento da un globale a un oggetto di scena; cambio di scena solo da `SceneRouter` (test d'architettura); scenario di regressione che apre la finestra del GC. Correzione nel router in M1.7 (passo 3b); registro delle risorse globali proposto al PM come correzione alla radice |
+| ADR-021 | Scena di gioco e scena visiva separate per ogni livello: la scena di gioco (corpi, collider, luci di gioco, aree, marcatori, componenti) istanzia in fondo una `<livello>_visual.tscn` come nodo `Visual` (mesh, CSG di resa, `WorldEnvironment`, particelle, decal) | Navmesh, sensore di luce e rumori leggono solo i collider (ADR-004, ADR-008): la resa può cambiare senza cambiare il gioco; le corsie Livelli e Resa lavorano su file diversi (M1.8, scelta S1) | Fatto in M1.8 per il prologo, a partite di riferimento invariate (A2). `SceneSeparationTests` lo controlla per ogni `.tscn` di `levels/`; spostare un muro vuol dire spostarlo in due scene (Guida §26.11). I nodi delle scene istanziate (giocatore, guardia) restano fuori fino a M3 (CR-043) |
+| ADR-022 | Due cicli di vita: **dati globali dell'applicazione** (archetipi, profili, modelli, difficoltà: caricati una volta, vivi per tutto il gioco, mai liberati né ricaricati) e **oggetti di scena** (attori, componenti, geometria: nascono e muoiono con la scena); **un'unica porta** per i cambi di scena, `SceneRouter`, che prima di caricare svuota la coda dei finalizzatori (§13.11) | Incidente del 12 dicembre 2026 in M1.7: crash fatale di Godot .NET (`gchandle.is_released()`, guardia senza archetipo) per una corsa tra il GC e la cache delle risorse su una risorsa C# ricaricata. Principio del committente, stesso giorno | Nessun `Dispose`/`using`/`Free` su ciò che non si possiede; nessun riferimento da un globale a un oggetto di scena; cambio di scena solo da `SceneRouter` (test d'architettura); scenario di regressione che apre la finestra del GC. Correzione nel router in M1.7 (passo 3b); registro delle risorse globali proposto al PM come correzione alla radice |
 
 ---
 
@@ -970,18 +997,23 @@ GroupRules (shared/rules, puro)               Shouts, LevelAfterShout/Sight, Eve
 
 ### 13.8 Il livello come composizione
 
-`PrologueLevel` si riduce a collegare componenti di livello riusabili (CR-014):
+`PrologueLevel` si riduce a collegare componenti di livello riusabili (CR-014, prima parte fatta in M1.8):
 
-| Componente | Oggi |
-|---|---|
-| `PatrolRoute` | Nodo `PatrolRound` letto dalla guardia |
-| `SearchPointSet` | Nodo `SearchPoints` |
-| `AmbientNoiseSource` | La campana dentro `PrologueLevel` |
-| `TutorialTrigger` | Le soglie sulla coordinata X in `PrologueLevel` |
-| `ObjectiveTracker`, `LevelExit` | Obiettivi e fine livello in `PrologueLevel` |
-| `LockInteraction` | La serratura in `PrologueLevel` |
+| Componente | Prima di M1.8 | Da M1.8 |
+|---|---|---|
+| `PatrolRoute` | Nodo `PatrolRound` (`Node3D`) letto dalla guardia | Script sul nodo `PatrolRound`; contratto con la guardia invariato (`Node3D` con figli `Marker3D`) |
+| `SearchPointSet` | Nodo `SearchPoints` | Script sul nodo `SearchPoints` |
+| `AmbientNoiseSource` | La campana dentro `PrologueLevel` | Nodo `Bell` |
+| `TutorialTrigger` | Le soglie sulla coordinata X in `PrologueLevel` | Sei aree sotto `Tutorial`, bordo ovest alla soglia di prima |
+| `ObjectiveTracker` | Obiettivi in `PrologueLevel` | Nodo `ObjectiveTracker` |
+| `LockInteraction` | La serratura in `PrologueLevel` | Script del nodo `MerchantDoor` |
+| `LevelExit` | Fine livello in `PrologueLevel` | Non ancora: la fine resta nello script del livello |
 
-Restano nel prologo solo i fatti del prologo: quale porta, quale sequenza di suggerimenti, quale sceneggiatura.
+Restano nel prologo solo i fatti del prologo: quale porta, quale sequenza di suggerimenti, quale sceneggiatura, quando finisce. Le regole del collegamento:
+
+- **Eventi C# dei componenti, non `GameEvents`** (scelta S3 di M1.8): i componenti non conoscono HUD né giocatore; lo script del livello gira i loro eventi all'HUD e alla camera. `GameEvents` resta per ciò che attraversa i moduli (allarme, stato del giocatore).
+- **Ordine nel passo fisico dichiarato nella scena**: ciò che influisce sul gioco avanza in `_PhysicsProcess` (FIX-007, Guida §21.7); dove due componenti dipendono l'uno dall'altro nello stesso passo (la campana deve aggiornare la maschera prima che la serratura emetta) lo fissa la `process_physics_priority` dei nodi, non la loro posizione o uno script (Guida §23.3).
+- **Il kit funziona senza script di livello**: `dev/scenes/KitSmoke.tscn` e lo scenario `kit_works_without_a_level_script` lo provano.
 
 ### 13.9 Struttura delle cartelle obiettivo
 
@@ -1018,7 +1050,7 @@ thepalestitch_project/
 
 ### 13.11 Ciclo di vita degli oggetti e della memoria
 
-Principio del committente (12 dicembre 2026, ADR-021), dopo il crash della verifica finale di M1.7. In Godot .NET ogni oggetto del motore esiste due volte: la parte nativa, che possiede la memoria, e un piccolo wrapper C#. Chi libera la parte nativa dipende dalla famiglia dell'oggetto, e il codice deve rispettarlo.
+Principio del committente (12 dicembre 2026, ADR-022), dopo il crash della verifica finale di M1.7. In Godot .NET ogni oggetto del motore esiste due volte: la parte nativa, che possiede la memoria, e un piccolo wrapper C#. Chi libera la parte nativa dipende dalla famiglia dell'oggetto, e il codice deve rispettarlo.
 
 | Famiglia | Chi la libera | Esempi |
 |---|---|---|

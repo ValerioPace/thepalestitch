@@ -30,7 +30,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | FIX-004 | La campana cancella le istruzioni della serratura | FIX | P2 | S | Chiusa |
 | FIX-005 | Bloccare l'input rende il personaggio meno visibile | FIX | P3 | S | Chiusa |
 | FIX-006 | Formula del mascheramento sonoro duplicata | FIX | P3 | XS | Chiusa |
-| FIX-007 | Rumori e raycast eseguiti fuori dal passo fisico | FIX | P3 | S | Aperta |
+| FIX-007 | Rumori e raycast eseguiti fuori dal passo fisico | FIX | P3 | S | In verifica (M1.8) |
 | FIX-008 | Cambi scena persi ed eccezioni silenziose | FIX | P3 | S | Chiusa |
 | FIX-009 | Nomi dei tasti scritti nei testi del tutorial | FIX | P3 | S | Chiusa |
 | FIX-010 | Animazioni dei suggerimenti sovrapposte | FIX | P4 | XS | Chiusa |
@@ -54,7 +54,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-011 | Test automatici e integrazione continua | CR | P2 | M | In corso (parte 1 chiusa) |
 | CR-012 | Fissare la versione dell'SDK | CR | P3 | XS | Chiusa |
 | CR-013 | Gamepad e navigazione dei menu da tastiera | CR | P3 | M | Aperta |
-| CR-014 | Livelli guidati da dati: trigger, obiettivi, eventi | CR | P2 | L | Aperta |
+| CR-014 | Livelli guidati da dati: trigger, obiettivi, eventi | CR | P2 | L | In corso (parte 1 in verifica, M1.8) |
 | CR-015 | IA delle guardie, seconda versione (epica) | CR | P2 | L | Aperta |
 | CR-016 | Mesh di navigazione calcolata nell'editor | CR | P4 | XS | Aperta |
 | CR-017 | Registro delle luci per il sensore | CR | P4 | S | Aperta |
@@ -96,6 +96,9 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-053 | Notorietà e civili che riconoscono il protagonista | CR | P2 | M | Aperta |
 | CR-054 | Cani e olfatto: inseguimento nelle fogne | CR | P2 | L | Aperta |
 | CR-055 | Documenti da esaminare e tabellone delle prove | CR | P3 | M | Aperta |
+| CR-056 | Mesh di navigazione cotta dal kit (`NavigationBaker`) | CR | P3 | S | Aperta |
+| CR-057 | Controllo della forma dell'area raggiungibile | CR | P3 | S | Aperta |
+| CR-058 | Portata di `SceneSeparationTests` (mesh a runtime, `GridMap`, scene di `dev/`) | CR | P3 | S | Aperta |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | In corso (dati e profili fatti in M1.6; resta il menu) |
@@ -215,6 +218,8 @@ La pianificazione per milestone e task, con le decisioni da prendere prima di ci
 **Proposta.** Spostare la logica della serratura in `_PhysicsProcess`; in generale, far accodare i rumori a `NoiseBus` e consegnarli all'inizio del passo fisico successivo.
 
 **Criteri di accettazione.** Nessun raycast eseguito fuori da `_PhysicsProcess` (verificabile con un controllo in debug).
+
+**Esito** (M1, task M1.8, 12 dicembre 2026; *In verifica*, si chiude con il playtest a 60 e 144 Hz alla chiusura di M1). Serratura (`LockInteraction`) e campana (`AmbientNoiseSource`) avanzano nel passo fisico; l'ordine campana → serratura è dato da `process_physics_priority` (−2, −1); `NoiseBus` invariato (arbitrato del PM). Scenari `noises_are_emitted_in_physics` (0 rumori fuori dal passo fisico, prima 9 in tre partite) e `lock_time_is_fps_independent` (90 passi fisici a 60 e 144 Hz). Partite di riferimento identiche su Windows e Linux, banco a 50 semi invariato (46/50, negligenti 0/50).
 
 ### FIX-008 · Cambi scena persi ed eccezioni silenziose
 
@@ -509,6 +514,32 @@ Le opzioni 2 e 3 sono complementari (la 3 serve comunque per gli interni del mer
 **Contesto.** `PrologueLevel` contiene logica valida solo per quel livello: soglie sulla coordinata X per il tutorial, campana, serratura, fine livello. Ogni nuovo livello richiederebbe una classe nuova.
 
 **Proposta.** Componenti riusabili configurati nell'editor: `TutorialTrigger` (area che mostra un suggerimento), `ObjectiveTracker`, `AmbientNoiseSource` (la campana come nodo con inviluppo configurabile), `LevelExit`. La classe del livello si riduce a collegare questi componenti, o sparisce.
+
+**Esito della parte 1** (M1, task M1.8, 12 dicembre 2026; *In verifica* fino al playtest di M1). Kit in `shared/level_kit/`: `PatrolRoute`, `SearchPointSet` (base comune `PointSetNode`, contratto con la guardia invariato), `AmbientNoiseSource`, `TutorialTrigger`, `ObjectiveTracker`, `LockInteraction` con `ILockpicker`; regole pure in `shared/level_kit/rules/`. `PrologueLevel` collega soltanto, senza `_Process`; `dev/scenes/KitSmoke.tscn` funziona senza script di livello. Scena di gioco separata dalla scena visiva (`prologue_visual.tscn`, `SceneSeparationTests`, ADR-021). Area raggiungibile 385 m², partite identiche. Restano per la parte 2 (M2.4): `LevelAttempt`, `InteriorZone`, uscita del livello.
+
+### CR-056 · Mesh di navigazione cotta dal kit
+
+| Tipo | Priorità | Stima |
+|---|---|---|
+| CR | P3 | S |
+
+**Contesto** (rapporto M1.8 §7.1). Senza script di livello nessuno cuoce la mesh di navigazione: in `KitSmoke` la guardia va dritta al punto. **Proposta.** Un componente del kit (`NavigationBaker`) che cuoce la mesh dai collider statici all'avvio del livello. Da valutare insieme a `LevelAttempt` in M2.4.
+
+### CR-057 · Controllo della forma dell'area raggiungibile
+
+| Tipo | Priorità | Stima |
+|---|---|---|
+| CR | P3 | S |
+
+**Contesto** (rapporto M1.8 §7.3). `prologue_reachability` confronta area e punti irraggiungibili, non la forma. **Proposta.** Confronto con una mappa di riferimento salvata, con tolleranza in celle. Utile da M2.3 (vestizione) in poi.
+
+### CR-058 · Portata di `SceneSeparationTests`
+
+| Tipo | Priorità | Stima |
+|---|---|---|
+| CR | P3 | S |
+
+**Contesto** (rapporto M1.8 §7.4). Il test non vede mesh create a runtime, `GridMap`, `SoftBody3D`, né le scene di `dev/` (`KitSmoke` mescola mesh e collider). **Proposta.** Estenderlo con la corsia Resa (M2.3 o M3), insieme alla separazione per gli attori (rilievo C-3 della verifica del 12 dicembre).
 
 ### CR-015 · IA delle guardie, seconda versione (epica)
 

@@ -5,7 +5,7 @@ namespace ThePaleStitch.Core;
 
 /// <summary>
 /// The registry of the global data resources that stay loaded for the whole run
-/// (ADR-021, Architecture §13.11): the archetypes and their profiles, and the
+/// (ADR-022, Architecture §13.11): the archetypes and their profiles, and the
 /// difficulty profiles. Each of their resource classes calls <see cref="Keep"/>
 /// from its constructor, so every loaded file is registered once, like a
 /// preloaded resource: every scene and every <c>ResourceLoader.Load</c> of its

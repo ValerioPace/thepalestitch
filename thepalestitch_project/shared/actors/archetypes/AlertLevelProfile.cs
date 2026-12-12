@@ -15,7 +15,7 @@ namespace ThePaleStitch.Actors;
 [GlobalClass]
 public partial class AlertLevelProfile : Resource
 {
-    /// <summary>Kept loaded for the whole run, see <see cref="ResidentResources"/> (ADR-021).</summary>
+    /// <summary>Kept loaded for the whole run, see <see cref="ResidentResources"/> (ADR-022).</summary>
     public AlertLevelProfile() => ResidentResources.Keep(this);
 
     /// <summary>× the rest at each point of the round (<c>WaitAtPoint</c>).</summary>

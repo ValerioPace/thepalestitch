@@ -68,6 +68,12 @@ public static partial class Scenarios
         new("group_playability_careless_gate", "G3, D-09", GroupPlayabilityStandingInTheGateLight),
         new("group_playability_careless_crossing", "G3, D-09", GroupPlayabilityCrossingTheCentre),
         new("load_twelve_actors", "CR-035, S4", LoadTwelveActors),
+        // M1.8
+        new("noises_are_emitted_in_physics", "FIX-007", NoisesAreEmittedInPhysics),
+        new("lock_time_is_fps_independent", "FIX-007", LockTimeIsFpsIndependent),
+        new("kit_works_without_a_level_script", "CR-014", KitWorksWithoutALevelScript),
+        new("prologue_is_wired_with_the_kit", "CR-014", PrologueIsWiredWithTheKit),
+        // end M1.8
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).
