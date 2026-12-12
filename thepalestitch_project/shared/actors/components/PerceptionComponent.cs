@@ -76,6 +76,7 @@ public partial class PerceptionComponent : Node, IActorComponent
     public event Action<NoiseEvent, float> Heard;
 
     private Actor _actor;
+    private AlliesComponent _allies;
     private Node3D _eyes;
     /// <summary>One reusable query: up to nine rays per step, no garbage.</summary>
     private PhysicsRayQueryParameters3D _ray;
@@ -83,6 +84,7 @@ public partial class PerceptionComponent : Node, IActorComponent
     public void Attach(Actor actor)
     {
         _actor = actor;
+        _allies = actor.Get<AlliesComponent>();
         _eyes = actor.GetNode<Node3D>("Eyes");
     }
 
@@ -165,6 +167,23 @@ public partial class PerceptionComponent : Node, IActorComponent
         return p;
     }
 
+    /// <summary>
+    /// <paramref name="point"/> is in the focal cone now (angle and range of the
+    /// current level) and no wall stands between it and the eyes: one ray, with
+    /// the reusable query (CR-034: a companion seen searching).
+    /// </summary>
+    public bool SeesInFocus(Vector3 point)
+    {
+        Vector3 eyes = _eyes.GlobalPosition;
+        Vector3 to = point - eyes;
+        Vector3 forward = Planar.Flat(-_actor.GlobalBasis.Z).Normalized();
+        float angle = Mathf.RadToDeg(forward.AngleTo(Planar.Flat(to).Normalized()));
+        SenseProfile sense = Profile;
+        ViewZone zone = PerceptionRules.Zone(angle, to.Length(), ViewHalfAngleDegrees, sense.ViewRange,
+            sense.PeripheralHalfAngleDegrees, sense.PeripheralRange);
+        return zone == ViewZone.Focal && !Blocked(_actor.GetWorld3D().DirectSpaceState, eyes, point);
+    }
+
     private bool Blocked(PhysicsDirectSpaceState3D space, Vector3 from, Vector3 to)
     {
         if (_ray == null)
@@ -181,6 +200,16 @@ public partial class PerceptionComponent : Node, IActorComponent
     private void OnNoise(NoiseEvent noise)
     {
         if (_actor == null || noise.Source == _actor || _actor.Brain.Alarmed || !_actor.IsInsideTree()) return;
+        if (AlertNetwork.AreCompanions(_actor, noise.Source))
+        {
+            // CR-015, CR-034: a companion's footsteps are no news; his shout is a call, kept for the next step (G8).
+            if (GroupRules.Ignores(noise.Kind == NoiseKind.Footstep, true)) return;
+            if (_allies != null && noise.Kind == NoiseKind.Voice)
+            {
+                _allies.Receive(noise);
+                return;
+            }
+        }
         Vector3 ears = _eyes.GlobalPosition;
         if (!NoiseBus.CanHear(_actor.GetWorld3D().DirectSpaceState, noise, ears)) return;
         Heard?.Invoke(noise, noise.Origin.DistanceTo(ears));

@@ -825,6 +825,7 @@ classDiagram
 | `LightCarrierComponent` | Lanterna: alzarla durante il preavviso, abbassarla, spegnerla | `Watchman.UpdateLantern` |
 | `Brain` | Il "modo di pensare": sceglie lo stato in base ai percetti e all'allerta | `Watchman._PhysicsProcess` e lo `switch` |
 | `MarkComponent` (presentazione) | `?` e `!` sopra la testa, ascoltando gli eventi | `Watchman.UpdateMark` |
+| `AlliesComponent` (M1.7) | Il posto dell'attore nella rete d'allarme della sua fazione: grida, grida dei compagni in attesa del passo successivo, compagni visti perlustrare (§13.7) | nuovo |
 
 **L'allerta a livelli (5 dicembre 2026, M1.6, CR-025, D-07).** L'allerta vive in `AwarenessComponent`, con le regole pure in `Rules/AwarenessRules` (`AlertLevel`, parte del tempo, parte degli eventi, livello, esponente degli sguardi, intensità degli effetti). Il componente non ha un `_PhysicsProcess`: il cervello lo fa avanzare dentro il suo passo.
 
@@ -837,6 +838,8 @@ Brain.Tick(dt)
     Act
 Actor._PhysicsProcess: dopo il passo, GameEvents.AlertLevel(attore, livello) se il gradino è cambiato
 ```
+
+Dal M1.7 (§13.7) la rete d'allarme aggiunge due chiamate fuori da `Brain.Tick`, il cui ordine non cambia: `WatchBrain.Perceive` legge prima le notizie dei compagni (`AlliesComponent.TakeShout`, `SpotSearchingCompanions`) e poi i sensi; `Actor._PhysicsProcess`, dopo i presentatori, chiama `Allies.AfterStep()` (stato visibile del passo e grido).
 
 | Evento | Chiamata | Da dove |
 |---|---|---|
@@ -882,6 +885,8 @@ I numeri di un tipo di attore stanno in **risorse dell'editor** (`[GlobalClass]`
 **Stato (28 novembre 2026, M1.4).** Fatto per la guardia: `shared/actors/archetypes/` contiene le classi (`SenseProfile`, `AwarenessProfile`, `GazeProfile`, `ArchetypeDef`) e i file `watch_senses.tres`, `watch_awareness.tres`, `watch_gaze.tres`, `watchman.tres`. `Actor.Archetype` è esportato; i componenti leggono dal vivo dal profilo (`Perception.Profile`, `Gaze.Profile`…). Le classi non hanno valori predefiniti: i numeri esistono solo nei `.tres`. `ArchetypeDef.Validate` controlla presenza e intervalli all'avvio e nello scenario `archetypes_are_valid`; un test d'architettura vieta `[Export]` numerici nei componenti e nei cervelli. Per ora la scena del corpo e la classe del cervello restano nella scena `Watchman.tscn`, non nell'archetipo: si aggiungeranno quando ci sarà un secondo corpo (M3, M4).
 
 **Il modo di presidiare e la lanterna (12 dicembre 2026, M1.7, S1).** `ArchetypeDef.Duty` (`GuardDuty`: `Patrol` = 1, `Post` = 2) dice se l'attore fa la ronda dell'istanza o resta al posto in cui è stato messo; `Unset` (0) è il valore di un file senza il campo e la validazione lo rifiuta, così il modo viene sempre dal `.tres`. `ArchetypeDef.CarriesLantern` dice se l'attore porta la lanterna della scena del corpo: se è falso, `LightCarrierComponent` la nasconde all'avvio (il sensore di luce ignora le luci nascoste) e `LanternRaise` deve essere 0. Con questi due campi la sentinella è **solo dati**: `sentry.tres` (con `sentry_senses.tres`, `sentry_gaze.tres` e `watch_awareness.tres`) accanto a `watchman.tres`, stessa scena `Watchman.tscn`, stesso `WatchBrain`. La fazione (`Faction`) arriva con la rete d'allarme (§13.7).
+
+**Fazione e grido (12 dicembre 2026, M1.7, S2).** `ArchetypeDef.Faction` (`Faction`: `Watch` = 1) dice chi sono i compagni dell'attore: si sentono le grida, si vedono perlustrare, si ignorano i passi. Come per `Duty`, `Unset` (0) è il valore di un file senza il campo e la validazione lo rifiuta. `ArchetypeDef.ShoutRadius` è il raggio in aria libera del grido, in metri (validato fra 1 e 60). Oggi `watchman.tres` e `sentry.tres` sono entrambi `Watch`, con grido a 14 m.
 
 | Risorsa | Contenuto | Esempio |
 |---|---|---|
@@ -932,6 +937,35 @@ Un servizio di scena, `AlertNetwork`, collega gli attori di una fazione:
 - coordinamento minimo per la perlustrazione: due guardie non controllano lo stesso nascondiglio.
 
 Nessuna guardia "sa" per telepatia: tutto passa da sensi e rumori, quindi resta leggibile e sfruttabile dal giocatore.
+
+**Stato (12 dicembre 2026, M1.7, CR-034; scelte S2, S3, S6).** Fatti i primi due punti, con le regole approvate: chi sente il grido sale **almeno a *sospettoso*** (non a *in caccia*), il contagio a vista vale **un gradino fino a *sospettoso***. Il coordinamento della perlustrazione resta da fare.
+
+```
+AlertNetwork (statico, shared/actors)        registro per fazione: Of(faction), AreCompanions(actor, source)
+    ▲ Join in _EnterTree / Leave in _ExitTree
+AlliesComponent (nodo "Allies" di Watchman.tscn)
+    AfterStep()               chiamato da Actor._PhysicsProcess dopo cervello, movimento e presentatori:
+                              pubblica lo stato visibile del passo; grida se GroupRules.Shouts(...)
+    Receive(noise)            dal PerceptionComponent: grido di un compagno, tenuto per il passo successivo
+    TakeShout(out noise)      da WatchBrain.Perceive: il grido più vicino arrivato prima di questo passo e udibile da qui
+    SpotSearchingCompanions() da WatchBrain.Perceive: compagni visti perlustrare, uno per episodio
+GroupRules (shared/rules, puro)               Shouts, LevelAfterShout/Sight, EventsAfterShout/Sight, Ignores
+```
+
+| Meccanismo | Come funziona | Dove |
+|---|---|---|
+| **Grido** (S2) | All'ingresso *in caccia* (dal basso) o all'allarme, una volta per passo: `NoiseBus.Emit(posizione, ShoutRadius, Voice, attore)`. È un rumore come gli altri: maschera ambientale, muri che lo smorzano, anello sul terreno | `AlliesComponent.AfterStep`, `GroupRules.Shouts` |
+| **Ascolto del grido** | Il `PerceptionComponent` non passa al cervello la `Voice` di un compagno (`AlertNetwork.AreCompanions`: un altro `Actor` della stessa `Faction`): la consegna ad `AlliesComponent`, che la tiene col numero del passo fisico. La propria voce si ignora come ogni proprio rumore (`noise.Source == attore`). Al passo successivo `WatchBrain.Perceive` chiede il grido più vicino udibile **dalla posizione di allora** (`NoiseBus.CanHear`), poi: indagine sul **punto del grido** (o, in caccia, il punto diventa il prossimo nascondiglio da controllare, `HuntState.Call`), scatto della testa con il preavviso (D-06), livello almeno *sospettoso* (`GroupRules.EventsAfterShout`, per ultimo). Il sospetto non cambia: la guardia non ha percepito l'intruso | `PerceptionComponent.OnNoise`, `AlliesComponent.TakeShout`, `WatchBrain.AnswerShout` |
+| **Contagio a vista** (S3) | Ogni attore pubblica alla fine del passo dove ha gli occhi e se è in indagine, perlustrazione o caccia (con un numero d'episodio); tiene anche lo stato del passo prima. Chi guarda legge **sempre lo stato del passo precedente** del compagno. Se il compagno perlustra, è nel cono focale (angolo e portata del livello attuale) e un raggio dagli occhi agli occhi non trova muri, il livello sale di un gradino fino a *sospettoso* (`GroupRules.EventsAfterSight`); una volta per compagno e per episodio. Da *sospettoso* in su non si cerca nemmeno (nessun raggio) | `AlliesComponent.SpotSearchingCompanions`, `PerceptionComponent.SeesInFocus` |
+| **Passi dei compagni** (CR-015) | Un `Footstep` la cui sorgente è un compagno si ignora (`GroupRules.Ignores`); le grida no | `PerceptionComponent.OnNoise` |
+
+**Determinismo (G8).** Ciò che viene da un compagno si usa nel `Perceive` del passo **successivo**, per tutti: il grido arrivato nel passo *n* si consuma solo in un passo > *n* (numero di `Engine.GetPhysicsFrames()`), l'udibilità si calcola al consumo dalla posizione d'inizio passo, e chi guarda un compagno legge il suo stato del passo prima, qualunque sia l'ordine dei `Tick`. Nessuna estrazione casuale, nessun `_PhysicsProcess` nel componente; l'ordine di `Brain.Tick` è invariato.
+
+**Con una guardia sola non cambia nulla** (prologo, partite identiche). Il grido viene emesso lo stesso (il registro è vuoto di compagni): lo scarta il suo stesso `PerceptionComponent`, nessun altro lo ascolta tranne l'anello dei rumori (`NoiseRingSpawner`, solo grafica) e gli strumenti di `dev/`. Il contagio non lancia raggi senza compagni.
+
+**Prestazioni (G9).** Nessuna allocazione per passo: la lista delle grida in arrivo e il dizionario degli episodi contati crescono solo alla prima occorrenza. Raggi nuovi: uno per compagno in perlustrazione, nel cono e non ancora contato (con la query riusabile dei sensi), più quelli di `NoiseBus.CanHear` (al più 3) per ogni grido udito, cioè di rado.
+
+**Contratti (S6, A11).** `NoiseBus` e `GameEvents` non sono cambiati: il grido usa `Emit`/`Emitted`, la sorgente è `NoiseEvent.Source`. `AlertNetwork`, `AlliesComponent` e `GroupRules` non conoscono il giocatore né il bersaglio dei sensi e non estraggono numeri casuali: lo controlla `GroupArchitectureTests`. Dettagli e numeri: [Guida §22.9](TECHNICAL_GUIDE.md#229-la-rete-dallarme-grida-contagio-passi-dei-compagni-m17-cr-034).
 
 ### 13.8 Il livello come composizione
 

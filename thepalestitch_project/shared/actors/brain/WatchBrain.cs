@@ -143,6 +143,42 @@ public partial class WatchBrain : Brain
 
     // ------------------------------------------------------------ the brain
 
+    /// <summary>
+    /// The news from his companions comes first (CR-034): what reached him
+    /// before this step, never in it, so that the order of the actors does not
+    /// matter (G8). Then the senses, as for any brain.
+    /// </summary>
+    protected override Percepts Perceive()
+    {
+        HearCompanions();
+        return base.Perceive();
+    }
+
+    private void HearCompanions()
+    {
+        AlliesComponent allies = Body.Allies;
+        if (allies == null) return;
+        if (allies.TakeShout(out NoiseEvent shout)) AnswerShout(shout.Origin);
+        // S3: one step per companion seen searching, never past suspicious.
+        for (int seen = allies.SpotSearchingCompanions(); seen > 0; seen--) Awareness.SeeCompanion();
+    }
+
+    /// <summary>
+    /// A companion shouted (S2): he goes to look at the point of the shout, not
+    /// at the intruder he has not perceived; already hunting, he adds it to the
+    /// hiding places to check, first. He turns towards it with the warning of
+    /// any look (D-06), and the level goes at least to suspicious, last, so
+    /// that the events of the investigation and the turn are counted as for
+    /// any noise before it.
+    /// </summary>
+    private void AnswerShout(Vector3 where)
+    {
+        if (CurrentKind == StateKind.Hunt) Hunting.Call(where);
+        else Investigate(where);
+        LookAt(where + Vector3.Up, Gaze.Profile.HearingHoldScale);
+        Awareness.HearShout();
+    }
+
     protected override float ForgetRate => CurrentKind == StateKind.Search ? Def.SearchForgetRate : 1f;
 
     protected override void Decide(in Percepts p, float dt)

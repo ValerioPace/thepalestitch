@@ -62,6 +62,20 @@ public partial class ArchetypeDef : Resource
     [Export] public float LanternRaise { get; set; }
     [Export] public float LanternSmoothing { get; set; }
 
+    [ExportGroup("Allies")]
+    /// <summary>
+    /// Who his companions are (CR-034, ORDINE M1.7 §4.3): the actors of the same
+    /// faction hear each other's shouts, see each other search and ignore each
+    /// other's footsteps (<c>AlertNetwork</c>). Never <see cref="Faction.Unset"/>.
+    /// </summary>
+    [Export] public Faction Faction { get; set; }
+    /// <summary>
+    /// How far his shout carries in open air, metres (CR-034, S2): he shouts when
+    /// he enters the hunt or raises the alarm, a <c>Voice</c> noise damped by the
+    /// walls like any other.
+    /// </summary>
+    [Export] public float ShoutRadius { get; set; }
+
     /// <summary>Everything wrong with this archetype; empty when it can be used.</summary>
     public List<string> Validate()
     {
@@ -92,6 +106,8 @@ public partial class ArchetypeDef : Resource
         Archetypes.Between(errors, owner, nameof(LanternRaise), LanternRaise, 0f, 1f);
         if (!CarriesLantern && LanternRaise != 0f) errors.Add($"{owner}: {nameof(LanternRaise)} must be 0 without a lantern (is {LanternRaise})");
         Archetypes.Positive(errors, owner, nameof(LanternSmoothing), LanternSmoothing);
+        if (Faction == Faction.Unset) errors.Add($"{owner}: {nameof(Faction)} must be set (is {Faction})");
+        Archetypes.Between(errors, owner, nameof(ShoutRadius), ShoutRadius, 1f, 60f);
         return errors;
     }
 }
@@ -108,6 +124,18 @@ public enum GuardDuty
     Patrol = 1,
     /// <summary>Keeps the post where the instance stands; glances, investigates and searches near it, never hunts.</summary>
     Post = 2,
+}
+
+/// <summary>
+/// The side an actor is on (CR-034, ORDINE M1.7 §4.3). <see cref="Unset"/> is
+/// not a faction: it is what a file without the value would read, and the
+/// validation rejects it, so the faction always comes from the .tres (G4).
+/// </summary>
+public enum Faction
+{
+    Unset = 0,
+    /// <summary>The city watch: watchmen and sentries.</summary>
+    Watch = 1,
 }
 
 /// <summary>Small checks shared by the archetype resources.</summary>
