@@ -64,6 +64,9 @@ public static partial class Scenarios
         new("sentry_holds_post_and_glances", "CR-036, S1", SentryHoldsPostAndGlances),
         new("sentry_is_data_only", "CR-036, S1", SentryIsDataOnly),
         new("group_is_deterministic", "G8, CR-034", GroupIsDeterministic),
+        new("group_playability_reference", "G3, D-09", GroupPlayabilityReference),
+        new("group_playability_careless_gate", "G3, D-09", GroupPlayabilityStandingInTheGateLight),
+        new("group_playability_careless_crossing", "G3, D-09", GroupPlayabilityCrossingTheCentre),
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).

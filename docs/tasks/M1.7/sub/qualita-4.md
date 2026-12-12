@@ -59,6 +59,37 @@ Nessuna riga `ERROR` o `WARNING` in nessuna esecuzione.
 ### Corretto
 -
 
+## Salvataggio 3 · banco del cortile (solo codice) e F3
+
+| File | Modifica |
+|---|---|
+| `thepalestitch_project/dev/GroupBench.cs` (+ `.uid`) | Nuovo: banco del cortile. Un giocatore automatico (`YardBot`) dal fondo del vicolo al cancello, tre percorsi, `--runs`, semi del banco, soglie D-09 a *normale*, 0, con `Measure` e `GoldenRuns` esistenti (nessuna modifica a `PlayabilityBench.cs`). Opzione `--yard-debug`: racconta ogni secondo posizioni e stati |
+| `thepalestitch_project/dev/Scenarios.cs` | Tre righe di registrazione nel blocco `// M1.7`: `group_playability_reference`, `group_playability_careless_gate`, `group_playability_careless_crossing` |
+| `thepalestitch_project/dev/DebugOverlay.cs` | F3: gradino di allerta sopra ogni guardia (`gradino 2/3 Suspicious · 3,00`); linea magenta dal punto del grido a chi l'ha sentito (4 s), con una croce sul punto; riga «rete» per guardia (grida date e udite, compagni visti) |
+
+Percorsi (successo di un attimo per tutti: mai preso; per il riferimento e il secondo negligente, arrivare al cancello `(14,6; −1,3)`, 1,9 m dalla sentinella, fuori dal metro di presenza di chi è acquattato):
+
+| Chiave (file in `golden/windows/`) | Percorso | Si aspetta |
+|---|---|---|
+| `group_reference` | acquattato, per il nord: angolo del vicolo, lato ovest, muro nord, muro est, dietro la sentinella; si ferma solo agli *stop* e parte quando tutto il tratto fino al prossimo stop è libero (previsione delle ronde sul loro giro, cono + margine di 17°, periferia, vista entro il raggio di riconoscimento + 1,5 m) | ≥ 80 % |
+| `group_careless_gate` | come il riferimento fino al muro est, poi in piedi nella luce del cancello (10,5; −1,8) per 60 s | ≤ 10 % |
+| `group_careless_crossing` | camminando in piedi dal vicolo, dritto per il centro, al cancello | ≤ 10 % |
+
+### Misure con `--runs=3` (semi 1000, 8919, 16838; ultima versione del giocatore)
+
+| Percorso | Riusciti | Note |
+|---|---|---|
+| riferimento | **2/3** (94,6 s, 126,3 s; il terzo preso dalla sentinella a 43 s) | **non basta per dire 80 %**: con tre semi non si può misurare; vedi i dubbi |
+| negligente: luce del cancello | 0/3 | presi mentre entrano nella luce o già al muro nord |
+| negligente: centro | 0/3 | presi in 3,5 s dalla ronda ovest-est, all'angolo del vicolo |
+
+Nessuna partita del cortile è stata registrata (`--update-golden` è della fase B); finché mancano i file `group_*.json` i tre scenari del banco falliscono con «reference games exist».
+
 ## Dubbi, scelte lasciate aperte, rischi
 
-- Nessuno finora (le sezioni del banco e di F3 si aggiungono al salvataggio 3).
+1. **Il riferimento del cortile non è dimostrato all'80 %.** Con tre semi è 2/3 e il giocatore automatico è stato messo a punto su quei tre. Il cortile è aperto, con due ronde che si incrociano al centro e una sentinella dal cono lungo (24 m, 30°): senza ripari quasi ogni punto del cortile è nel cono di qualcuno entro i 20 m. La sentinella gira lo sguardo a caso (70 % verso il segnaposto «Gate» a sud-ovest di lei, il resto a caso) e **resta rivolta dove ha guardato**: il lato sud del cortile è spazzato dal suo sguardo verso il cancello, quindi il giocatore automatico va per il nord, dove però la torcia nord (0; −9,7) illumina il muro per ±7 m, proprio nel corridoio della ronda nord-sud (x ±2,5), che da sud lo vede a 16 m. Un giocatore umano attento vede il cono: il bot lo ricostruisce a stime. Con modelli di rischio più prudenti il bot non è mai preso ma non arriva (tempo scaduto in 240 s); con quelli meno prudenti arriva a 2/3. Se la misura a 50 semi non regge, **la leva è la disposizione del cortile** (ripari: una cassa o un muretto davanti al corridoio della ronda nord-sud, spostare la torcia nord), una sola volta (ORDINE §8), decisione del Team Leader.
+2. **La sentinella lascia il posto per indagare** (già nei dubbi di `gameplay-ia-2`): nei fallimenti la si vede a metà cortile, in allarme. Non è un difetto: è il comportamento dichiarato.
+3. **`--yard-debug`** serve a capire perché il giocatore automatico aspetta o è preso; non cambia le partite.
+4. **I tre scenari del banco sono nell'elenco `All`**: il `verify` li esegue con 10 partite ciascuno (come i banchi del prologo) e, finché non esistono i file `group_*.json`, fallisce. Va fatto prima della consegna: fase B.
+5. **F3 non è verificabile in modo automatico**: gli scenari provano che il pannello gira senza errori in presenza di un grido (nessuna riga `ERROR`/`WARNING`) e leggono i testi sopra le guardie; la linea e la croce si vedono solo con l'editor. Va nella checklist di playtest.
+6. **Giocatore parcheggiato a (60; 0,05; 60)** negli scenari del gruppo: fuori dai muri e da ogni senso (il prologo usa un punto dietro la casa del mercante).
