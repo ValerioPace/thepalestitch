@@ -88,6 +88,10 @@ public partial class AwarenessComponent : Node, IActorComponent
     public void HearShout() =>
         _eventUnrest = GroupRules.EventsAfterShout(_eventUnrest, _timeUnrest);
 
+    /// <summary>A companion was seen searching: one step up, at most suspicious (<see cref="GroupRules.EventsAfterSight"/>).</summary>
+    public void SeeCompanion() =>
+        _eventUnrest = GroupRules.EventsAfterSight(_eventUnrest, _timeUnrest);
+
     // ------------------------------------------------------------ alert (CR-025)
 
     private float _elapsed;

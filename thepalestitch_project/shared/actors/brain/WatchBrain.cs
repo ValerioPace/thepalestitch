@@ -159,6 +159,8 @@ public partial class WatchBrain : Brain
         AlliesComponent allies = Body.Allies;
         if (allies == null) return;
         if (allies.TakeShout(out NoiseEvent shout)) AnswerShout(shout.Origin);
+        // S3: one step per companion seen searching, never past suspicious.
+        for (int seen = allies.SpotSearchingCompanions(); seen > 0; seen--) Awareness.SeeCompanion();
     }
 
     /// <summary>

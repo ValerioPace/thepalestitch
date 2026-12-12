@@ -11,6 +11,9 @@ namespace ThePaleStitch.Actors;
 /// alarm (S2): a <see cref="NoiseKind.Voice"/> noise of the <see cref="NoiseBus"/>,
 /// from where he stands, as far as <c>ShoutRadius</c>, damped by the walls. The
 /// shouts of his companions that reach his ears wait here for his next step.
+/// He also shows his companions whether he is searching (investigation, search
+/// or hunt: lantern up and the sign above the head), and a companion who sees
+/// him so in his focal cone becomes one step more alert, at most suspicious (S3).
 ///
 /// Determinism (G8): what comes from a companion is used in the brain's
 /// <c>Perceive</c> of the next physics step, never in the step it arrives in,
@@ -28,6 +31,20 @@ public partial class AlliesComponent : Node, IActorComponent
 
     private AlertLevel _lastLevel = AlertLevel.Calm;
     private bool _wasAlarmed;
+
+    /// <summary>What a companion can see of him: where his eyes are, whether he is searching, which episode of searching.</summary>
+    private readonly record struct Bearing(Vector3 Eyes, bool Searching, int Episode);
+
+    // Two bearings: the one of this step and the one of the step before, so
+    // that a companion always reads the step before, whatever the order (G8).
+    private Bearing _now;
+    private Bearing _before;
+    private ulong _published = ulong.MaxValue;
+    private int _episode;
+    private bool _wasSearching;
+
+    /// <summary>Per companion, the episode of searching already counted (once per companion and per episode, S3).</summary>
+    private readonly Dictionary<AlliesComponent, int> _counted = new();
 
     /// <summary>His faction, from the archetype.</summary>
     public Faction Faction => _actor.Archetype.Faction;
@@ -52,6 +69,15 @@ public partial class AlliesComponent : Node, IActorComponent
     /// <summary>Who gave the last shout he acted upon.</summary>
     public Node3D LastShoutFrom { get; private set; }
 
+    /// <summary>Companions seen searching that raised his level, so far (once per companion and episode).</summary>
+    public int CompanionsSeen { get; private set; }
+
+    /// <summary>The last companion seen searching that raised his level.</summary>
+    public Node3D LastCompanionSeen { get; private set; }
+
+    /// <summary>He is searching now (investigation, search or hunt): what his companions can see.</summary>
+    public bool Searching => _now.Searching;
+
     // ------------------------------------------------------------ lifecycle
 
     public override void _EnterTree()
@@ -69,7 +95,12 @@ public partial class AlliesComponent : Node, IActorComponent
         _inbox.Clear();
     }
 
-    public void Attach(Actor actor) => _actor = actor;
+    public void Attach(Actor actor)
+    {
+        _actor = actor;
+        // Not searching until his first step: where his eyes are does not matter yet.
+        _now = _before = new Bearing(Vector3.Zero, false, 0);
+    }
 
     private static ulong Step => Engine.GetPhysicsFrames();
 
@@ -82,12 +113,28 @@ public partial class AlliesComponent : Node, IActorComponent
     /// </summary>
     public void AfterStep()
     {
+        Publish();
         AlertLevel level = _actor.Awareness.Level;
         bool alarmed = _actor.Brain.Alarmed;
         if (GroupRules.Shouts(_lastLevel, level, _wasAlarmed, alarmed)) Shout();
         _lastLevel = level;
         _wasAlarmed = alarmed;
     }
+
+    /// <summary>The bearing of this step; the one of the step before is kept for the companions who take their step after him.</summary>
+    private void Publish()
+    {
+        ulong now = Step;
+        bool searching = _actor.Brain.CurrentKind is StateKind.Investigate or StateKind.Search or StateKind.Hunt;
+        if (searching && !_wasSearching) _episode++;
+        _wasSearching = searching;
+        if (_published != now) _before = _now;
+        _now = new Bearing(_actor.Perception.Eyes, searching, _episode);
+        _published = now;
+    }
+
+    /// <summary>His bearing at the end of the step before <paramref name="now"/>, whoever asks and whenever in the step.</summary>
+    private Bearing SeenAt(ulong now) => _published == now ? _before : _now;
 
     private void Shout()
     {
@@ -140,5 +187,35 @@ public partial class AlliesComponent : Node, IActorComponent
         LastShoutHeard = heard.Origin;
         LastShoutFrom = heard.Source;
         return true;
+    }
+
+    // ------------------------------------------------------------ seeing companions
+
+    /// <summary>
+    /// The companions he sees searching, in his focal cone with a free line of
+    /// sight, as they were at the end of the step before (G8): how many raise
+    /// his level now, each once per episode of searching (S3). Nothing to look
+    /// for, and no ray, once he is suspicious or more: the sight cannot raise
+    /// him further. One ray per companion searching in the cone and not yet
+    /// counted, with the reusable query of the senses.
+    /// </summary>
+    public int SpotSearchingCompanions()
+    {
+        if (_actor.Awareness.Level >= GroupRules.SightCeiling) return 0;
+        ulong now = Step;
+        int seen = 0;
+        foreach (AlliesComponent other in AlertNetwork.Of(_joined))
+        {
+            if (other == this || other._actor == null) continue;
+            Bearing bearing = other.SeenAt(now);
+            if (!bearing.Searching) continue;
+            if (_counted.TryGetValue(other, out int episode) && episode == bearing.Episode) continue;
+            if (!_actor.Perception.SeesInFocus(bearing.Eyes)) continue;
+            _counted[other] = bearing.Episode;
+            seen++;
+            CompanionsSeen++;
+            LastCompanionSeen = other._actor;
+        }
+        return seen;
     }
 }
