@@ -26,3 +26,5 @@ RetargetDistance = 0.5
 CarriesLantern = false
 LanternRaise = 0.0
 LanternSmoothing = 14.0
+Faction = 1
+ShoutRadius = 14.0

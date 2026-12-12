@@ -212,6 +212,19 @@ public class ArchetypeTests
         Assert.True(classes.Count == 0, string.Join("; ", classes));
     }
 
+    // ------------------------------------------------ the alert network (ORDINE M1.7 §4.3, S2)
+
+    /// <summary>Both are of the watch (Faction 1; 0 is not a faction and fails the validation) and shout to 14 m.</summary>
+    [Theory]
+    [InlineData("watchman.tres")]
+    [InlineData("sentry.tres")]
+    public void The_watch_shouts_to_its_companions(string file)
+    {
+        var values = Resource(file);
+        Assert.Equal(1.0, Number(values, "Faction"));
+        Assert.Equal(14.0, Number(values, "ShoutRadius"));
+    }
+
     [Fact]
     public void Archetype_resources_hold_no_numbers_in_code()
     {
