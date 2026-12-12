@@ -113,6 +113,11 @@ public class ArchetypeTests
     public void Watchman_conduct_is_the_documented_one(string key, double expected) =>
         Assert.Equal(expected, Number(Resource("watchman.tres"), key));
 
+    /// <summary>The duty of an archetype (ORDINE M1.7, S1): 1 = Patrol, 2 = Post; 0 is not a duty and fails the validation.</summary>
+    [Fact]
+    public void The_watchman_walks_his_round() =>
+        Assert.Equal(1.0, Number(Resource("watchman.tres"), "Duty"));
+
     [Fact]
     public void The_watchman_gathers_the_watch_profiles()
     {

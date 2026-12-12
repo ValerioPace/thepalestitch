@@ -66,9 +66,9 @@ public sealed class PatrolState : WatchState
 
     public override Vector3 Tick(float dt)
     {
-        IWatchPost post = Brain.Post;
-        if (post is { Sentry: true })
+        if (Brain.KeepsPost)
         {
+            IWatchPost post = Brain.Post;
             if (Flat(post.PostPosition - Position).Length() > 0.4f)
                 return Brain.Legs.StepTowards(post.PostPosition, Brain.PatrolSpeed, dt);
             return Vector3.Zero;

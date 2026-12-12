@@ -209,8 +209,15 @@ public partial class WatchBrain : Brain
     /// <summary>Step of the round and of the hunt, at the current alert level.</summary>
     internal float PatrolSpeed => Def.PatrolSpeed * Awareness.SpeedScale;
 
+    /// <summary>
+    /// He keeps a post instead of walking the round: the duty of his archetype
+    /// is <see cref="GuardDuty.Post"/> (ORDINE M1.7, S1), or the instance forces
+    /// it (<see cref="IWatchPost.Sentry"/>, which wins when true).
+    /// </summary>
+    public bool KeepsPost => Post != null && (Post.Sentry || Def.Duty == GuardDuty.Post);
+
     /// <summary>Hunting, and able to: a sentry keeps his post, and there must be hiding places to check.</summary>
-    internal bool Hunts => Awareness.Level == AlertLevel.Hunting && Post is not { Sentry: true } && _hidingPlaces.Count > 0;
+    internal bool Hunts => Awareness.Level == AlertLevel.Hunting && !KeepsPost && _hidingPlaces.Count > 0;
 
     /// <summary>Suspicious (or above) with extra stops to make: the round is extended (CR-026).</summary>
     internal bool ExtendsRound => Awareness.Level >= AlertLevel.Suspicious && ExtraStopsPerPoint > 0;
@@ -297,7 +304,7 @@ public partial class WatchBrain : Brain
 /// <summary>The instance data of a watchman: where he walks and what he knows of the place.</summary>
 public interface IWatchPost
 {
-    /// <summary>Keeps a post instead of walking the round.</summary>
+    /// <summary>Forces a post instead of the round, whatever the duty of the archetype (scenarios).</summary>
     bool Sentry { get; }
     /// <summary>Where the post is.</summary>
     Vector3 PostPosition { get; }

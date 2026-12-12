@@ -21,7 +21,11 @@ public partial class Watchman : Actor, IWatchPost
     [Export] public NodePath PatrolPath;
     /// <summary>A Node3D whose Marker3D children are the hiding places worth checking (D-08).</summary>
     [Export] public NodePath SearchPath;
-    /// <summary>Stands where placed instead of walking the round; still glances, investigates and searches.</summary>
+    /// <summary>
+    /// Forces a post where placed instead of the round; still glances, investigates
+    /// and searches. The usual way to make a sentry is the archetype
+    /// (<c>Duty = Post</c>, <c>sentry.tres</c>): this flag wins when true.
+    /// </summary>
     [Export] public bool Sentry { get; set; }
 
     public Vector3 PostPosition { get; private set; }
@@ -43,6 +47,8 @@ public partial class Watchman : Actor, IWatchPost
     public IReadOnlyList<Vector3> SearchPoints => Watch.HidingPlaces;
     public int Glances => Gaze.Glances;
     public float SearchAt => Watch.SearchAt;
+    /// <summary>Keeps a post, by the duty of his archetype or by the instance flag (ORDINE M1.7, S1).</summary>
+    public bool KeepsPost => Watch.KeepsPost;
     /// <summary>The alert level (D-07), forced or not.</summary>
     public AlertLevel AlertLevel => Awareness.Level;
 

@@ -10,6 +10,7 @@ script = ExtResource("1_script")
 Senses = ExtResource("2_senses")
 Awareness = ExtResource("3_awareness")
 Gaze = ExtResource("4_gaze")
+Duty = 1
 PatrolSpeed = 1.5
 InvestigateSpeed = 2.4
 WaitAtPoint = 1.5
