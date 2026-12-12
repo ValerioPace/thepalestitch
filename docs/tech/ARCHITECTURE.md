@@ -486,12 +486,12 @@ Prologue (Node3D, PrologueLevel)
 ├── PatrolRound (PatrolRoute) → Point1..Point4   tappe della ronda
 ├── SearchPoints (SearchPointSet) → 11 Marker3D  nascondigli (D-08)
 ├── Watchman (istanza)                       PatrolPath, SearchPath
-├── MerchantDoor (Area3D, LockInteraction)   layer 4, process_priority −1
+├── MerchantDoor (Area3D, LockInteraction)   layer 4, process_physics_priority −1
 │   ├── Shape
 │   └── Lock (Marker3D)                      dove guarda la prima persona
 ├── NoiseRings (Node3D, NoiseRingSpawner)
 ├── Hud (istanza)
-├── Bell (Node, AmbientNoiseSource)          campana, process_priority −2
+├── Bell (Node, AmbientNoiseSource)          campana, process_physics_priority −2
 ├── Tutorial (Node3D)
 │   └── HintMove … HintDoor                  TutorialTrigger su layer 4, mask 2
 ├── ObjectiveTracker (ObjectiveTracker)
@@ -508,7 +508,7 @@ PrologueVisual (Node3D)
     └── TorchAlley … TorchGate (CSGBox3D)    le fiamme, senza ombra
 ```
 
-I nodi aggiunti in M1.8 (`Bell`, `Tutorial`, `ObjectiveTracker`, `Visual`) stanno in fondo: i corpi fisici di prima vengono creati nello stesso ordine. Le priorità di processo di `Bell` e `MerchantDoor` riproducono l'ordine del vecchio `_Process` del livello (campana, poi serratura, prima di ogni altro nodo): Guida §23.3.
+I nodi aggiunti in M1.8 (`Bell`, `Tutorial`, `ObjectiveTracker`, `Visual`) stanno in fondo: i corpi fisici di prima vengono creati nello stesso ordine. Le priorità del passo fisico (`process_physics_priority`) di `Bell` e `MerchantDoor` riproducono l'ordine del vecchio `_Process` del livello (campana, poi serratura, prima di ogni altro nodo), ora che i due componenti avanzano nel passo fisico (FIX-007): Guida §23.3.
 
 **Scena di gioco e scena visiva (ADR-021).** Tutto ciò che il gioco legge (collider, luci del gruppo `stealth_light`, aree, marcatori, componenti) sta nella scena del prologo; ciò che si vede soltanto sta in `prologue_visual.tscn`. Le mesh della scena visiva hanno le trasformazioni globali dei corpi di prima (i corpi sono figli diretti di `World`, che è nell'origine); le superfici e le fiamme hanno la posizione dell'area o della torcia più lo scostamento del vecchio figlio. I nomi dei nodi visivi ripetono quelli dei corpi a cui corrispondono. `SceneSeparationTests` impedisce mesh, CSG, `WorldEnvironment`, particelle e decal nella scena di gioco di ogni livello e corpi, collider, marcatori, luci di gioco e CSG con collisione nella scena visiva.
 
@@ -975,7 +975,7 @@ Nessuna guardia "sa" per telepatia: tutto passa da sensi e rumori, quindi resta 
 Restano nel prologo solo i fatti del prologo: quale porta, quale sequenza di suggerimenti, quale sceneggiatura, quando finisce. Le regole del collegamento:
 
 - **Eventi C# dei componenti, non `GameEvents`** (scelta S3 di M1.8): i componenti non conoscono HUD né giocatore; lo script del livello gira i loro eventi all'HUD e alla camera. `GameEvents` resta per ciò che attraversa i moduli (allarme, stato del giocatore).
-- **Ordine nel frame dichiarato nella scena**: dove due componenti dipendono l'uno dall'altro nello stesso frame (la campana deve aggiornare la maschera prima che la serratura emetta) lo fissa la priorità di processo dei nodi, non la loro posizione o uno script (Guida §23.3).
+- **Ordine nel passo fisico dichiarato nella scena**: ciò che influisce sul gioco avanza in `_PhysicsProcess` (FIX-007, Guida §21.7); dove due componenti dipendono l'uno dall'altro nello stesso passo (la campana deve aggiornare la maschera prima che la serratura emetta) lo fissa la `process_physics_priority` dei nodi, non la loro posizione o uno script (Guida §23.3).
 - **Il kit funziona senza script di livello**: `dev/scenes/KitSmoke.tscn` e lo scenario `kit_works_without_a_level_script` lo provano.
 
 ### 13.9 Struttura delle cartelle obiettivo
