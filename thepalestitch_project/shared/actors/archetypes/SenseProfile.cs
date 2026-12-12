@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using ThePaleStitch.Core;
 
 namespace ThePaleStitch.Actors;
 
@@ -12,6 +13,9 @@ namespace ThePaleStitch.Actors;
 [GlobalClass]
 public partial class SenseProfile : Resource
 {
+    /// <summary>Kept loaded for the whole run, see <see cref="ResidentResources"/> (ADR-021).</summary>
+    public SenseProfile() => ResidentResources.Keep(this);
+
     [ExportGroup("Focal cone")]
     [Export] public float ViewRange { get; set; }
     [Export] public float ViewHalfAngleDegrees { get; set; }

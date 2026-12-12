@@ -162,7 +162,6 @@ public partial class AlliesComponent : Node, IActorComponent
         if (_inbox.Count == 0) return false;
         ulong now = Step;
         Vector3 ears = _actor.Perception.Eyes;
-        PhysicsDirectSpaceState3D space = null;
         float best = float.MaxValue;
         int kept = 0;
         for (int i = 0; i < _inbox.Count; i++)
@@ -173,9 +172,8 @@ public partial class AlliesComponent : Node, IActorComponent
                 _inbox[kept++] = _inbox[i];
                 continue;
             }
-            space ??= _actor.GetWorld3D().DirectSpaceState;
             float distance = noise.Origin.DistanceTo(ears);
-            if (distance < best && NoiseBus.CanHear(space, noise, ears))
+            if (distance < best && NoiseBus.CanHear(_actor.Perception.Space, noise, ears))
             {
                 best = distance;
                 heard = noise;

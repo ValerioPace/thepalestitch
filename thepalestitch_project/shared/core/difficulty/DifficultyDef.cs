@@ -22,6 +22,9 @@ public partial class DifficultyDef : Resource
     /// <summary>The profile loaded at start-up until a menu chooses another (NTH-003).</summary>
     public const string NormalPath = "res://shared/core/difficulty/difficulty_normal.tres";
 
+    /// <summary>Kept loaded for the whole run, see <see cref="ResidentResources"/> (ADR-021).</summary>
+    public DifficultyDef() => ResidentResources.Keep(this);
+
     [ExportGroup("Reaction")]
     /// <summary>× the warning before a sharp turn (D-06).</summary>
     [Export] public float ReactionTimeScaleStart { get; set; }

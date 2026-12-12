@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using ThePaleStitch.Core;
 
 namespace ThePaleStitch.Actors;
 
@@ -14,6 +15,9 @@ namespace ThePaleStitch.Actors;
 [GlobalClass]
 public partial class AlertLevelProfile : Resource
 {
+    /// <summary>Kept loaded for the whole run, see <see cref="ResidentResources"/> (ADR-021).</summary>
+    public AlertLevelProfile() => ResidentResources.Keep(this);
+
     /// <summary>× the rest at each point of the round (<c>WaitAtPoint</c>).</summary>
     [Export] public float WaitScale { get; set; }
     /// <summary>× the step of the round (and, from CR-026, of the hunt).</summary>

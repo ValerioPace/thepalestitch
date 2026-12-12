@@ -69,6 +69,9 @@ public partial class PerceptionComponent : Node, IActorComponent
     /// <summary>Where the actor sees and hears from.</summary>
     public Vector3 Eyes => _eyes.GlobalPosition;
 
+    /// <summary>The physics space of his world, taken once when attached (valid for the life of the scene).</summary>
+    internal PhysicsDirectSpaceState3D Space => _space;
+
     /// <summary>What the senses look for (CR-010): anything perceivable, never a class of the game.</summary>
     public IPerceivable Target { get; private set; }
 
@@ -80,12 +83,15 @@ public partial class PerceptionComponent : Node, IActorComponent
     private Node3D _eyes;
     /// <summary>One reusable query: up to nine rays per step, no garbage.</summary>
     private PhysicsRayQueryParameters3D _ray;
+    /// <summary>The physics space of his world, taken once: it lives as long as the scene, and so does he.</summary>
+    private PhysicsDirectSpaceState3D _space;
 
     public void Attach(Actor actor)
     {
         _actor = actor;
         _allies = actor.Get<AlliesComponent>();
         _eyes = actor.GetNode<Node3D>("Eyes");
+        _space = actor.GetWorld3D().DirectSpaceState;
     }
 
     public override void _EnterTree() => NoiseBus.Emitted += OnNoise;
@@ -102,7 +108,7 @@ public partial class PerceptionComponent : Node, IActorComponent
         if (target == null) return p;
         p.Valid = true;
 
-        var space = _actor.GetWorld3D().DirectSpaceState;
+        PhysicsDirectSpaceState3D space = _space;
         Vector3 eyes = _eyes.GlobalPosition;
         Vector3 forward = Planar.Flat(-_actor.GlobalBasis.Z).Normalized();
 
@@ -181,7 +187,7 @@ public partial class PerceptionComponent : Node, IActorComponent
         SenseProfile sense = Profile;
         ViewZone zone = PerceptionRules.Zone(angle, to.Length(), ViewHalfAngleDegrees, sense.ViewRange,
             sense.PeripheralHalfAngleDegrees, sense.PeripheralRange);
-        return zone == ViewZone.Focal && !Blocked(_actor.GetWorld3D().DirectSpaceState, eyes, point);
+        return zone == ViewZone.Focal && !Blocked(_space, eyes, point);
     }
 
     private bool Blocked(PhysicsDirectSpaceState3D space, Vector3 from, Vector3 to)
@@ -194,7 +200,9 @@ public partial class PerceptionComponent : Node, IActorComponent
         }
         _ray.From = from;
         _ray.To = to;
-        return space.IntersectRay(_ray).Count > 0;
+        // The result is a fresh dictionary owned here: released now, not left to the finalizer.
+        using Godot.Collections.Dictionary hit = space.IntersectRay(_ray);
+        return hit.Count > 0;
     }
 
     private void OnNoise(NoiseEvent noise)
@@ -211,7 +219,7 @@ public partial class PerceptionComponent : Node, IActorComponent
             }
         }
         Vector3 ears = _eyes.GlobalPosition;
-        if (!NoiseBus.CanHear(_actor.GetWorld3D().DirectSpaceState, noise, ears)) return;
+        if (!NoiseBus.CanHear(_space, noise, ears)) return;
         Heard?.Invoke(noise, noise.Origin.DistanceTo(ears));
     }
 }

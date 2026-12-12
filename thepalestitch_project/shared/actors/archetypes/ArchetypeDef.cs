@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using ThePaleStitch.Core;
 
 namespace ThePaleStitch.Actors;
 
@@ -12,6 +13,9 @@ namespace ThePaleStitch.Actors;
 [GlobalClass]
 public partial class ArchetypeDef : Resource
 {
+    /// <summary>Kept loaded for the whole run, see <see cref="ResidentResources"/> (ADR-021).</summary>
+    public ArchetypeDef() => ResidentResources.Keep(this);
+
     [ExportGroup("Profiles")]
     [Export] public SenseProfile Senses { get; set; }
     [Export] public AwarenessProfile Awareness { get; set; }
