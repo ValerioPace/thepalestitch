@@ -76,6 +76,7 @@ public partial class PerceptionComponent : Node, IActorComponent
     public event Action<NoiseEvent, float> Heard;
 
     private Actor _actor;
+    private AlliesComponent _allies;
     private Node3D _eyes;
     /// <summary>One reusable query: up to nine rays per step, no garbage.</summary>
     private PhysicsRayQueryParameters3D _ray;
@@ -83,6 +84,7 @@ public partial class PerceptionComponent : Node, IActorComponent
     public void Attach(Actor actor)
     {
         _actor = actor;
+        _allies = actor.Get<AlliesComponent>();
         _eyes = actor.GetNode<Node3D>("Eyes");
     }
 
@@ -181,6 +183,12 @@ public partial class PerceptionComponent : Node, IActorComponent
     private void OnNoise(NoiseEvent noise)
     {
         if (_actor == null || noise.Source == _actor || _actor.Brain.Alarmed || !_actor.IsInsideTree()) return;
+        if (_allies != null && noise.Kind == NoiseKind.Voice && AlertNetwork.AreCompanions(_actor, noise.Source))
+        {
+            // CR-034: a companion's shout is a call, kept for the next step (G8).
+            _allies.Receive(noise);
+            return;
+        }
         Vector3 ears = _eyes.GlobalPosition;
         if (!NoiseBus.CanHear(_actor.GetWorld3D().DirectSpaceState, noise, ears)) return;
         Heard?.Invoke(noise, noise.Origin.DistanceTo(ears));

@@ -35,6 +35,8 @@ public abstract partial class Actor : CharacterBody3D
     public AwarenessComponent Awareness { get; private set; }
     public GazeComponent Gaze { get; private set; }
     public LocomotionComponent Locomotion { get; private set; }
+    /// <summary>His place in the alert network of his faction (CR-034); null for an actor without companions.</summary>
+    public AlliesComponent Allies { get; private set; }
 
     /// <summary>
     /// The effective difficulty factors of this attempt (D-22, Architecture §13.5):
@@ -71,6 +73,7 @@ public abstract partial class Actor : CharacterBody3D
         Awareness = Get<AwarenessComponent>();
         Gaze = Get<GazeComponent>();
         Locomotion = Get<LocomotionComponent>();
+        Allies = Get<AlliesComponent>();
 
         // The brain is attached last: it may rely on every other component.
         foreach (IActorComponent component in _components)
@@ -92,6 +95,9 @@ public abstract partial class Actor : CharacterBody3D
         Vector3 move = Brain.Tick(dt);
         Locomotion.Apply(move, dt);
         foreach (IActorPresenter presenter in _presenters) presenter.Present(dt);
+        // CR-034: a shout when the step has just led into the hunt or the alarm.
+        // The companions use it on their next step, whatever the order of the actors (G8).
+        Allies?.AfterStep();
 
         if (Awareness != null && Awareness.Suspicion != _reportedSuspicion)
         {

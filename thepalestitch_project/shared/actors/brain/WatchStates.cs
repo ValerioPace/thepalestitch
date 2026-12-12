@@ -205,6 +205,8 @@ public sealed class HuntState : WatchState
     private readonly bool[] _used;
     private int _count;
     private int _next;
+    private Vector3 _call;
+    private bool _called;
 
     /// <param name="places">How many hiding places he knows of: the buffers of the cycle are allocated once, here.</param>
     public HuntState(WatchBrain brain, int places) : base(brain)
@@ -222,18 +224,44 @@ public sealed class HuntState : WatchState
     public int Next => _next;
 
     /// <summary>The hiding place he is heading to or sweeping, if any.</summary>
-    public Vector3? Target => _count > 0 ? Brain.HidingPlaces[_cycle[_next]] : null;
+    public Vector3? Target => _called ? _call : _count > 0 ? Brain.HidingPlaces[_cycle[_next]] : null;
+
+    /// <summary>A companion's shout is pending: he checks its point before going on with the cycle (CR-034).</summary>
+    public bool Called => _called;
 
     /// <summary>A new cycle from where he stands.</summary>
     public override void Enter()
     {
         _count = Brain.PlanHunt(_cycle, _used);
         _next = 0;
+        _called = false;
+        Wait = Brain.SearchSweep;
+    }
+
+    /// <summary>
+    /// A companion shouted from <paramref name="place"/> (CR-034, S2): it becomes
+    /// the next place to check, then the cycle goes on where it was. A newer
+    /// shout replaces one still pending.
+    /// </summary>
+    internal void Call(Vector3 place)
+    {
+        _call = place;
+        _called = true;
         Wait = Brain.SearchSweep;
     }
 
     public override Vector3 Tick(float dt)
     {
+        if (_called)
+        {
+            if (SweepAt(_call, Brain.PatrolSpeed, ref Wait, dt, out Vector3 called))
+            {
+                _called = false;
+                Brain.Swept(_call);
+                Wait = Brain.SearchSweep;
+            }
+            return called;
+        }
         if (_count == 0) return Vector3.Zero;
         Vector3 target = Brain.HidingPlaces[_cycle[_next]];
         if (SweepAt(target, Brain.PatrolSpeed, ref Wait, dt, out Vector3 move))
