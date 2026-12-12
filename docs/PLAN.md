@@ -465,24 +465,24 @@ D-16, D-17, D-18, D-19 e D-21 sono state prese il 28 novembre 2026 con le raccom
 | **D-17** | Dove stanno i numeri degli archetipi | (a) risorse Godot `.tres` modificabili nell'editor; (b) codice C#; (c) file JSON | **(a)**: il designer li cambia nell'Inspector, Godot ne gestisce riferimenti e copie, i test li leggono | CR-031, CR-009 |
 | **D-18** | Come si fa rispettare la separazione dei moduli | (a) un solo progetto C# con cartelle e namespace, verificati da test d'architettura; (b) più progetti C# (librerie separate) | **(a)**: Godot compila un solo progetto per gioco; i test d'architettura danno lo stesso controllo senza complicare la build. `Rules` è già una libreria di fatto (compilata dai test) | CR-029, CR-032 |
 | **D-19** | Stile e pipeline grafica | Stile: (a) low-poly stilizzato, colori smorzati, look da incisione; (b) realistico. Strumenti: Blender → glTF, scheletro umanoide standard di Godot per riusare le animazioni tra corpi | **(a) con Blender, glTF e scheletro umanoide standard**: coerente con la vista isometrica, sostenibile per una produzione piccola, leggibile per il gameplay | CR-019, CR-033 |
-| **D-20** | Chi produce modelli, animazioni e suoni | (a) il committente; (b) artista esterno; (c) asset acquistati e adattati; (d) misto | **Misto senza acquisti** (8 dicembre 2026): subagenti per geometria, kit, shader e animazioni riadattate; CC0 per i riempitivi; committente o artista per protagonista, guardia, Negromante e ritratti ([Design n. 2](design/02-resa-grafica-animazione-regia.md) §8) | CR-019, CR-041…CR-045 |
+| **D-20** (presa il 12 dicembre 2026) | Chi produce modelli, animazioni e suoni | (a) il committente; (b) artista esterno; (c) asset acquistati e adattati; (d) misto | **Misto senza acquisti** (8 dicembre 2026): subagenti per geometria, kit, shader e animazioni riadattate; CC0 per i riempitivi; committente o artista per protagonista, guardia, Negromante e ritratti ([Design n. 2](design/02-resa-grafica-animazione-regia.md) §8) | CR-019, CR-041…CR-045 |
 | **D-21** | Quanto devono essere identiche le partite di riferimento | (a) identiche seme per seme nei rifacimenti, tolleranza statistica (±5 punti sul banco) nei cambi di gameplay voluti; (b) solo statistiche | **(a)**: è l'unico modo di dimostrare che un rifacimento non ha cambiato la guardia che hai approvato | CR-028 |
 
 ### Decisioni per le milestone successive
 
 | Id | Decisione | Opzioni | Raccomandazione | Quando |
 |---|---|---|---|---|
-| **D-01** | Edifici che coprono il personaggio | Sagoma attraverso i muri; muri trasparenti attorno al giocatore; tetti e facciate che si scoperchiano negli interni; combinazione | **Sagoma + tetti che si scoperchiano negli interni** | Inizio M2 |
+| **D-01** (presa il 12 dicembre 2026) | Edifici che coprono il personaggio | Sagoma attraverso i muri; muri trasparenti attorno al giocatore; tetti e facciate che si scoperchiano negli interni; combinazione | **Sagoma + tetti che si scoperchiano negli interni** | Inizio M2 |
 | **D-11** | Sceneggiatura degli interni del mercante (momenti D–G) | Approvazione di uno storyboard che Claude prepara prima di M2 | — | Inizio M2 |
 | **D-12** | Salvataggio | Libero; solo a punti di controllo | **Punti di controllo**: in un gioco di furtività il salvataggio libero annulla il rischio | M5 |
 | **D-13** | Il volto cambia le reazioni dei personaggi? | Solo estetico; reazioni diverse | Da discutere quando esisteranno personaggi non ostili | M5 |
 | **D-14** | Il giocatore esperto può saltare il prologo? | Sì, dal menu; sì, dopo averlo completato una volta; no | **Sì, dopo averlo completato una volta** | A prologo completo |
-| **D-23** | Linguaggio visivo dell'incisione | Tratteggio a schermo intero; tratteggio nei materiali guidato dalla luce più finitura leggera; solo low-poly e nebbia | **Tratteggio nei materiali guidato dalla luce** ([Design n. 2](design/02-resa-grafica-animazione-regia.md) §11) | Pre-produzione |
-| **D-24** | Griglia del kit modulare | 1 m; 2 m in pianta e 3 m per piano; libera | **2 m e 3 m con sotto-griglia di 0,5 m** | Inizio M2 |
+| **D-23** (presa il 12 dicembre 2026) | Linguaggio visivo dell'incisione | Tratteggio a schermo intero; tratteggio nei materiali guidato dalla luce più finitura leggera; solo low-poly e nebbia | **Tratteggio nei materiali guidato dalla luce** ([Design n. 2](design/02-resa-grafica-animazione-regia.md) §11) | Pre-produzione |
+| **D-24** (presa il 12 dicembre 2026) | Griglia del kit modulare | 1 m; 2 m in pianta e 3 m per piano; libera | **2 m e 3 m con sotto-griglia di 0,5 m** | Inizio M2 |
 | **D-25** | Fonte delle animazioni | A mano; librerie CC0; Mixamo; motion capture | **CC0 per le comuni, a mano per quelle d'autore** | Inizio M3 |
 | **D-26** | Luce indiretta | Solo dinamica; `LightmapGI` con tetto; GI dinamica | **`LightmapGI` con tetto** | Inizio M3 |
-| **D-27** | Regia e camera | Codice C# nostro; componente esterno | **Codice nostro** (G11) | Inizio M2 |
-| **D-28** | Hardware e qualità di riferimento | — | **PC del committente, 1080p, 60 fps minimi**, da confermare con i dati | Pre-produzione |
+| **D-27** (presa il 12 dicembre 2026) | Regia e camera | Codice C# nostro; componente esterno | **Codice nostro** (G11) | Inizio M2 |
+| **D-28** (presa il 12 dicembre 2026) | Hardware e qualità di riferimento | — | **PC del committente, 1080p, 60 fps minimi**, da confermare con i dati | Pre-produzione |
 
 ### Decisioni prese
 
@@ -520,6 +520,12 @@ D-16, D-17, D-18, D-19 e D-21 sono state prese il 28 novembre 2026 con le raccom
 | — | Ordini M1.7 e M1.8 | Approvati con tutte le scelte proposte: M1.8 S1 (scena visiva separata ora), S2 (contratto ronda/nascondigli invariato), S3 (eventi dei componenti, `GameEvents` invariato), S4 (FIX-007 nel kit, `NoiseBus` invariato, ultimo passo), S5 (prima persona istantanea); M1.7 S1 (sentinella solo-dati), S2 (grida in caccia e all'allarme), S3 (contagio a vista fino a *sospettoso*), S4 (budget in raycast nel `verify`, millisecondi solo sul PC), S5 (prologo con una guardia), S6 (`NoiseBus` e `GameEvents` invariati) | 8 dicembre 2026 |
 | — | A4 di M1.6 a *difficile* con avanzamento 1 | Accettato come risultato: fermarsi tre minuti a *difficile* porta alla caccia, come vuole D-22, anche se il giocatore automatico finisce per tempo scaduto e non per cattura. Un percorso dell'indugio che misuri la cattura va in CR-037 | 8 dicembre 2026 |
 | — | Sincronizzazione delle corsie | Ogni Team Leader pusha il proprio task; ordini di sincronizzazione e di chiusura si prelevano sempre dalla milestone (`docs/tasks/STATO.md`), in ogni worktree. Ognuno si occupa della sua corsia, conosce l'esistenza degli altri e lo stato della milestone (committente) | 8 dicembre 2026 |
+| D-01 | Edifici che coprono il personaggio | Sagoma del personaggio attraverso i muri in strada; tetto e piano superiore che si scoperchiano negli interni (CR-001) | 12 dicembre 2026 |
+| D-20 | Chi produce modelli, animazioni e suoni | **Prima il codice aperto e procedurale**: geometrie low-poly generate in Godot, shader e filtri di resa migliorativi, asset CC0; se la resa è accettabile per i primi passi si prosegue così. Blender o altri programmi si adottano più tardi, con la loro scheda, solo per obiettivi chiari che il codice aperto e procedurale non può raggiungere ([Design n. 3](design/03-bibbia-visiva.md)) | 12 dicembre 2026 |
+| D-23 | Linguaggio visivo dell'incisione | Tratteggio nei materiali, guidato dalla luce di gioco (più tratteggio, più nascosto), con una finitura leggera a schermo; personaggio sempre leggibile | 12 dicembre 2026 |
+| D-24 | Griglia del kit modulare | 2 m in pianta e 3 m per piano, con sotto-griglia di 0,5 m | 12 dicembre 2026 |
+| D-27 | Regia e camera | Codice C# nostro su `AnimationPlayer`; più avanti prove di confronto (PoC) con Phantom Camera su alcuni passaggi, da adottare solo con la sua scheda | 12 dicembre 2026 |
+| D-28 | Hardware di riferimento | PC del committente: RTX 3060, monitor a 144 Hz, risoluzione dichiarata «1900×1600» (da confermare: 1920×1080, 1920×1200 o 2560×1600). Obiettivo minimo 60 fps alla risoluzione nativa, 144 fps come meta nelle scene leggere | 12 dicembre 2026 |
 
 ---
 
