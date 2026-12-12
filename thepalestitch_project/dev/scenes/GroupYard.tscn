@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://shared/senses/NoiseRingSpawner.cs" id="rings"]
 [ext_resource type="PackedScene" path="res://shared/player/Player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://shared/actors/Watchman.tscn" id="watchman"]
+[ext_resource type="Resource" path="res://shared/actors/archetypes/sentry.tres" id="sentry_def"]
 [ext_resource type="PackedScene" path="res://shared/ui/Hud.tscn" id="hud"]
 
 [sub_resource type="Environment" id="night"]
@@ -374,8 +375,8 @@ SearchPath = NodePath("../SearchPoints")
 
 [node name="Sentry" parent="." instance=ExtResource("watchman")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.3, 0.05, 0)
+Archetype = ExtResource("sentry_def")
 SearchPath = NodePath("../SearchPoints")
-Sentry = true
 
 [node name="NoiseRings" type="Node3D" parent="."]
 script = ExtResource("rings")

@@ -57,6 +57,13 @@ public static partial class Scenarios
         new("suspicious_round_has_extra_stops", "CR-026, D-22", SuspiciousRoundHasExtraStops),
         // M1.7
         new("group_yard_loads", "CR-034, CR-021", GroupYardLoads),
+        new("shout_brings_the_ally", "CR-034, S2", ShoutBringsTheAlly),
+        new("shout_behind_walls_is_not_heard", "CR-034, S2", ShoutBehindWallsIsNotHeard),
+        new("ally_footsteps_are_ignored", "CR-015, CR-034", AllyFootstepsAreIgnored),
+        new("seeing_ally_search_raises_alert", "CR-034, S3", SeeingAllySearchRaisesAlert),
+        new("sentry_holds_post_and_glances", "CR-036, S1", SentryHoldsPostAndGlances),
+        new("sentry_is_data_only", "CR-036, S1", SentryIsDataOnly),
+        new("group_is_deterministic", "G8, CR-034", GroupIsDeterministic),
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).
