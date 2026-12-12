@@ -34,6 +34,8 @@ main ← develop ← feature/<nome> ← milestone/m<n>-<nome> ← task/m<n>.<k>-
 
 ## Sincronizzazione tra le corsie
 
+È aperta una sola milestone di codice alla volta: il PM crea il suo branch quando la precedente è chiusa o mergiabile, e le modifiche fondamentali si propagano solo in avanti ([ciclo di vita delle milestone](../MILESTONES.md)).
+
 Con più Team Leader in parallelo (D-30) la milestone è il punto unico di sincronizzazione (committente, 8 dicembre 2026). Il PM e il committente scrivono sulla milestone [`STATO.md`](STATO.md): task aperti con corsia e Team Leader, **ordini di sincronizzazione** (per esempio «unisci la milestone nel tuo task») e **ordini di chiusura**. Ogni Team Leader lo legge dalla milestone remota all'avvio e all'inizio di ogni passo, esegue gli ordini rivolti al suo task e conferma nel rapporto. Le revisioni di un ordine già in esecuzione arrivano in `M<n>.<k>/REVISIONI.md`. I turni del PC stanno in `turni/<task>.md`, uno per task, ciascuno scritto solo dal suo Team Leader sul suo task e letto dagli altri dai branch remoti.
 
 ## Ciclo

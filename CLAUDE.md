@@ -14,7 +14,7 @@ Il gioco è uno stealth fantasy-noir in Godot 4.7.2 .NET (C#). Il gameplay prima
 
 Il Project Manager non vede la tua sessione e tu non vedi il suo Project: **il canale è il repository**. L'ordine sta in `docs/tasks/M<n>.<k>/ORDINE.md` sul branch del task; i risultati tornano sui branch `sub/…` ([come funziona](docs/tasks/README.md)).
 
-**Lavoro in squadra (committente, 8 dicembre 2026).** Ci possono essere più Team Leader in parallelo, uno per corsia (D-30). Ognuno pusha il proprio task e si occupa della propria corsia, ma conosce l'esistenza degli altri e lo stato della milestone. Stato, ordini di sincronizzazione e ordini di chiusura si prelevano **sempre dalla milestone remota**, in ogni worktree: `git show origin/milestone/<milestone>:docs/tasks/STATO.md`. Le revisioni di un ordine in corso arrivano dalla milestone in `docs/tasks/M<n>.<k>/REVISIONI.md` e prevalgono sull'ordine.
+**Lavoro in squadra (committente, 8 dicembre 2026).** Ci possono essere più Team Leader in parallelo, uno per corsia (D-30). Ognuno pusha il proprio task e si occupa della propria corsia, ma conosce l'esistenza degli altri e lo stato della milestone. Stato, ordini di sincronizzazione e ordini di chiusura si prelevano **sempre dalla milestone remota**, in ogni worktree: `git show origin/milestone/<milestone>:docs/tasks/STATO.md`. Le revisioni di un ordine in corso arrivano dalla milestone in `docs/tasks/M<n>.<k>/REVISIONI.md` e prevalgono sull'ordine. È aperta **una sola milestone di codice alla volta** ([ciclo di vita](docs/MILESTONES.md)): si lavora solo sui task di quella, o sul task di riapertura di una milestone chiusa quando `STATO.md` lo indica; un ordine *in attesa dell'apertura* di una milestone successiva non si esegue.
 
 ## 2. Che cosa puoi e non puoi fare
 
@@ -33,12 +33,12 @@ Il Project Manager non vede la tua sessione e tu non vedi il suo Project: **il c
 
 1. **Prepara la base.** Chiudi Godot. `git fetch origin`, poi `git switch task/m<n>.<k>-<nome>` (il branch lo crea il PM con l'ordine; se non esiste, fermati). `git status` deve essere pulito. Leggi `docs/tasks/STATO.md` **dalla milestone remota** ed esegui, nell'ordine, gli ordini di sincronizzazione rivolti al tuo task (di solito `git merge --no-ff origin/milestone/<milestone>` in Bash, poi push del task); ripeti il controllo all'inizio di ogni passo e prima di unire passi nel task. Se un ordine di chiusura riguarda il tuo task, non ci scrivi più. I worktree dei subagenti partono dalla punta che hai in mano (`worktree.baseRef: "head"`).
 2. **Leggi l'ordine** per intero e i documenti che cita. Se manca, è ambiguo o contraddice il codice: fermati e scrivi il rapporto con la domanda.
-3. **Misura prima** ciò che l'ordine chiede di misurare: lo fa `qualita` nel suo worktree, sulla punta del task. Annota l'ora d'inizio.
+3. **Misura prima** ciò che l'ordine chiede di misurare: lo fa `qualita` nel suo worktree, sulla punta del task. Annota l'ora d'inizio. **Non rifare un banco già registrato:** se il registro del banco in `STATO.md` §5 riporta una misura sulla stessa punta di gameplay (nessun cambio di partite da allora), il «prima» del banco è quella: citala nel rapporto con il commit.
 4. **Fai eseguire i passi** ai subagenti indicati, secondo la modalità dell'ordine (§4). Ogni passo produce un branch `sub/m<n>.<k>/<agente>-<passo>` pushato, con il suo briefing.
-5. **Fai verificare** ogni branch `sub/…` da `qualita` (§5) prima di considerarlo consegnato.
+5. **Fai verificare** ogni branch `sub/…` da `qualita` con il **controllo rapido** (§5.1) prima di considerarlo consegnato; il `verify` completo si fa una volta sola, sul task integrato, prima del rapporto (§5.2).
 6. **Scrivi il rapporto** con il modello `docs/tasks/_modelli/RAPPORTO.md`: committalo e pushalo sul branch `sub/m<n>.<k>/team-leader`, nato dalla punta del task, poi uniscilo nel task. Elenca i branch `sub/…` uniti, nell'ordine, con la punta del task che ne risulta. Poi dì al committente che il task è *In verifica*.
 
-**Turni del PC.** Prima di un `verify` completo, di un banco a 50 semi o di uno scenario di carico, segui [STATO.md §4](docs/tasks/STATO.md#4-turni-del-pc): leggi i registri degli altri task aperti dai loro branch remoti, parti solo se le loro ultime righe sono chiuse, registra il tuo turno in `docs/tasks/turni/<task>.md` con un commit diretto sul tuo task e il push, e chiudilo alla fine.
+**Turni del PC.** Prima di un `verify` completo, di un banco (30 o 50 semi), di uno scenario di carico o di un controllo rapido che dura più di 5 minuti, segui [STATO.md §4](docs/tasks/STATO.md#4-turni-del-pc): leggi i registri degli altri task aperti dai loro branch remoti, parti solo se le loro ultime righe sono chiuse, registra il tuo turno in `docs/tasks/turni/<task>.md` con un commit diretto sul tuo task e il push, e chiudilo alla fine.
 
 **Quando fermarsi.** Verifica rossa che il subagente non sa correggere nel perimetro; partite di riferimento cambiate in un passo che deve lasciarle identiche; banco sotto D-09 (riferimento < 80 %, negligenti > 10 %); un file fuori perimetro da toccare; due subagenti che devono cambiare lo stesso file; una scelta non prevista; un errore di Godot o di .NET che non si capisce. Ti fermi, fai pushare il lavoro compilabile fatto fin lì sul suo `sub/…`, e scrivi il rapporto con lo stato **Bloccato** e la domanda precisa. Non aggirare un blocco abbassando una soglia, saltando un test o disattivando un controllo.
 
@@ -66,7 +66,23 @@ Nel rapporto riporta per ogni subagente durata e token che il risultato dell'Age
 
 ## 5. Verifica
 
-`qualita` verifica ogni branch `sub/…` nel proprio worktree, dopo averlo portato sulla punta da verificare (`git switch --detach origin/sub/…`), e nessuno verifica il proprio lavoro. Dalla radice del worktree, su Windows:
+**Verifica a due livelli e banco in due tempi** (decisione del committente D-37, 12 dicembre 2026): la qualità costava più della produzione; queste regole la dimezzano senza togliere la protezione principale, cioè le partite di riferimento confrontate seme per seme a ogni passo.
+
+### 5.1 Controllo rapido, a ogni passo
+
+`qualita` verifica ogni branch `sub/…` nel proprio worktree, dopo averlo portato sulla punta da verificare (`git switch --detach origin/sub/…`), e nessuno verifica il proprio lavoro. Il controllo rapido è:
+
+1. build con avvisi come errori (`dotnet build -warnaserror`);
+2. test unitari (`dotnet run --project tests/ThePaleStitch.Tests`);
+3. partite di riferimento (`--scenario=playability`, 10 semi per percorso, identiche seme per seme salvo nel passo di cambio di gameplay indicato dall'ordine);
+4. gli scenari che il passo tocca o che l'ordine indica per quel passo, uno per uno con `--scenario=<nome>`;
+5. nessuna riga `ERROR` o `WARNING` nei log di questi comandi (eccezione dichiarata per l'avviso di Jolt).
+
+Niente `verify` completo, niente scenari lunghi d'attesa, niente banchi a 50 semi nei passi intermedi, salvo che l'ordine li chieda espressamente. Il controllo rapido non richiede il turno del PC se dura meno di 5 minuti.
+
+### 5.2 Verify completo, una volta per task
+
+Sul task integrato, dopo l'ultimo merge e prima del rapporto (e quando l'ordine lo chiede per un passo preciso), con il turno del PC. Dalla radice del worktree, su Windows:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\verify.ps1
@@ -87,7 +103,22 @@ Godot console: `X:\Installations\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-sta
 dotnet run --project tests/ThePaleStitch.Tests -- <filtro>
 ```
 
-**Partite di riferimento (D-21).** In un rifacimento devono restare **identiche seme per seme**. In un cambio di gameplay voluto si rigenerano (solo `windows/`, nel passo indicato), il banco si rimisura a 50 semi e il briefing riporta prima e dopo; tolleranza tra piattaforme ±5 punti.
+**Partite di riferimento (D-21).** In un rifacimento devono restare **identiche seme per seme**. In un cambio di gameplay voluto si rigenerano (solo `windows/`, nel passo indicato), il banco si rimisura e il briefing riporta prima e dopo; tolleranza tra piattaforme ±5 punti.
+
+### 5.3 Banco in due tempi
+
+- **30 semi di base** (`--runs=30`) per ogni misura intermedia; prima e dopo sempre sugli **stessi semi**, così il confronto è appaiato.
+- **Estensione a 50** (`--runs=50`, che comprende i primi 30) quando l'esito cade nella **zona grigia**: riferimento tra 80 e 88 %; almeno un successo di un percorso negligente; scarto prima/dopo oltre 3 punti; oppure più di 2 semi che passano da riuscito a fallito.
+- **50 semi sempre** per l'accettazione finale di un cambio di gameplay, per la chiusura di una milestone e per il confronto tra Windows e Linux.
+- Ogni misura completa del banco va nel rapporto con commit, numero di semi e grado di difficoltà; il PM la riporta nel registro di `STATO.md` §5.
+
+### 5.4 Modello dei subagenti di qualità
+
+`qualita` lavora con il suo modello predefinito (Sonnet) per misure, scenari e controlli rapidi. Si usa Opus solo per la **verifica indipendente finale** del task contro i criteri di accettazione, o quando l'ordine lo chiede per un passo difficile.
+
+### 5.5 Tempi e costi
+
+Nel rapporto la tabella dei tempi divide **produzione** (subagenti che scrivono codice, scene, documentazione) e **qualità** (misure, controlli, verify). Obiettivo del progetto: qualità **sotto il 35 %** del tempo dei subagenti. Se un task lo supera, il rapporto dice perché.
 
 Dopo i merge il PM rilancia il `verify` sul task integrato (Linux) e lo unisce alla milestone solo se è verde.
 
