@@ -471,13 +471,12 @@ Watchman (CharacterBody3D, Watchman : Actor)  layer 3 "guards", mask 3 "world" +
 
 ```
 Prologue (Node3D, PrologueLevel)
-├── Environment (WorldEnvironment)           notte, nebbia, glow
 ├── Moon (DirectionalLight3D)                gruppo "stealth_light"
 ├── World (NavigationRegion3D)               tutto ciò che è solido; sorgente del navmesh
-│   └── Ground, case, muri, ripari, porta,   StaticBody3D su layer 1
+│   └── Ground, case, muri, ripari, porta,   StaticBody3D su layer 1, solo Shape (CollisionShape3D)
 │       chiusure del perimetro (CR-021)
 ├── Surfaces (Node3D)
-│   └── Straw, GravelStreet, GravelYard,     SurfaceZone su layer 5, mask 2
+│   └── Straw, GravelStreet, GravelYard,     SurfaceZone su layer 5, mask 2, solo Shape
 │       YardPlanks (priority 1), AlleyMud
 ├── Torches (Node3D)
 │   └── TorchAlley, TorchStreet, TorchGate   OmniLight3D + TorchFlicker, gruppo "stealth_light"
@@ -495,10 +494,23 @@ Prologue (Node3D, PrologueLevel)
 ├── Bell (Node, AmbientNoiseSource)          campana, process_priority −2
 ├── Tutorial (Node3D)
 │   └── HintMove … HintDoor                  TutorialTrigger su layer 4, mask 2
-└── ObjectiveTracker (ObjectiveTracker)
+├── ObjectiveTracker (ObjectiveTracker)
+└── Visual (istanza di prologue_visual.tscn) la resa, senza gioco (ADR-021)
+
+levels/prologue/prologue_visual.tscn
+PrologueVisual (Node3D)
+├── Environment (WorldEnvironment)           notte, nebbia, glow
+├── World (Node3D)
+│   └── Ground … Door (MeshInstance3D)       una mesh per corpo di World, stessa posizione globale
+├── Surfaces (Node3D)
+│   └── Straw … AlleyMud (CSGBox3D)          l'aspetto delle superfici, senza collisione
+└── Torches (Node3D)
+    └── TorchAlley … TorchGate (CSGBox3D)    le fiamme, senza ombra
 ```
 
-I nodi aggiunti in M1.8 (`Bell`, `Tutorial`, `ObjectiveTracker`) stanno in fondo: i corpi fisici di prima vengono creati nello stesso ordine. Le priorità di processo di `Bell` e `MerchantDoor` riproducono l'ordine del vecchio `_Process` del livello (campana, poi serratura, prima di ogni altro nodo): Guida §23.3.
+I nodi aggiunti in M1.8 (`Bell`, `Tutorial`, `ObjectiveTracker`, `Visual`) stanno in fondo: i corpi fisici di prima vengono creati nello stesso ordine. Le priorità di processo di `Bell` e `MerchantDoor` riproducono l'ordine del vecchio `_Process` del livello (campana, poi serratura, prima di ogni altro nodo): Guida §23.3.
+
+**Scena di gioco e scena visiva (ADR-021).** Tutto ciò che il gioco legge (collider, luci del gruppo `stealth_light`, aree, marcatori, componenti) sta nella scena del prologo; ciò che si vede soltanto sta in `prologue_visual.tscn`. Le mesh della scena visiva hanno le trasformazioni globali dei corpi di prima (i corpi sono figli diretti di `World`, che è nell'origine); le superfici e le fiamme hanno la posizione dell'area o della torcia più lo scostamento del vecchio figlio. I nomi dei nodi visivi ripetono quelli dei corpi a cui corrispondono. `SceneSeparationTests` impedisce mesh, CSG, `WorldEnvironment`, particelle e decal nella scena di gioco di ogni livello e corpi, collider, marcatori, luci di gioco e CSG con collisione nella scena visiva.
 
 ### 7.4 `Hud.tscn`
 
@@ -705,6 +717,7 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 | ADR-018 | Attori a componenti, cervello con metodo modello e stati polimorfici (§13.3–13.4); archetipi come risorse senza valori nel codice (§13.5, M1.4) | Varianti e nuovi nemici senza copiare l'intelligenza; numeri nell'editor | Fatto in M1.3: partite di riferimento identiche, banco 92 % come prima. I componenti non hanno callback propri: l'attore li scandisce in ordine fisso (determinismo). Decisioni D-16, D-17 |
 | ADR-019 | Separazione `shared/`, `frontend/`, `levels/`, `dev/` verificata da test | Riuso tra scene; il prologo non contamina il condiviso | Fatta in M1.2 (CR-029, CR-032); decisione D-18 |
 | ADR-020 | Percezione per contratto (`IPerceivable`) e bus di eventi tipizzati (`GameEvents`) per HUD e livello | Le guardie potranno vedere cadaveri, porte, alleati; l'HUD non cresce con il numero di attori; nessun ciclo tra namespace | Eventi statici: ascoltatori in `_EnterTree`/`_ExitTree`; gli eventi portano valori, mai decisioni di gioco (G2). Fatto in M1.5 (CR-010) |
+| ADR-021 | Scena di gioco e scena visiva separate per ogni livello: la scena di gioco (corpi, collider, luci di gioco, aree, marcatori, componenti) istanzia in fondo una `<livello>_visual.tscn` come nodo `Visual` (mesh, CSG di resa, `WorldEnvironment`, particelle, decal) | Navmesh, sensore di luce e rumori leggono solo i collider (ADR-004, ADR-008): la resa può cambiare senza cambiare il gioco; le corsie Livelli e Resa lavorano su file diversi (M1.8, scelta S1) | Fatto in M1.8 per il prologo, a partite di riferimento invariate (A2). `SceneSeparationTests` lo controlla per ogni `.tscn` di `levels/`; spostare un muro vuol dire spostarlo in due scene (Guida §26.11). I nodi delle scene istanziate (giocatore, guardia) restano fuori fino a M3 (CR-043) |
 
 ---
 

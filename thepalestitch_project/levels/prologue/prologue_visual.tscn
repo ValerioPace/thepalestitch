@@ -1,0 +1,267 @@
+[gd_scene format=3 uid="uid://c8ld86rclzqbb"]
+
+[sub_resource type="Environment" id="night"]
+background_mode = 1
+background_color = Color(0.008, 0.01, 0.014, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.3, 0.38, 0.56, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.5
+fog_enabled = true
+fog_light_color = Color(0.06, 0.075, 0.1, 1)
+fog_density = 0.006
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.106, 0.11, 0.118, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="wall"]
+albedo_color = Color(0.18, 0.173, 0.161, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="merchant"]
+albedo_color = Color(0.216, 0.188, 0.165, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="lowwall"]
+albedo_color = Color(0.149, 0.149, 0.149, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="timber"]
+albedo_color = Color(0.169, 0.129, 0.098, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="door"]
+albedo_color = Color(0.29, 0.184, 0.102, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="straw"]
+albedo_color = Color(0.478, 0.416, 0.208, 1)
+roughness = 1
+
+[sub_resource type="StandardMaterial3D" id="gravel"]
+albedo_color = Color(0.333, 0.337, 0.353, 1)
+roughness = 1
+
+[sub_resource type="StandardMaterial3D" id="planks"]
+albedo_color = Color(0.302, 0.227, 0.149, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="mud"]
+albedo_color = Color(0.141, 0.114, 0.0902, 1)
+roughness = 1
+
+[sub_resource type="StandardMaterial3D" id="flame"]
+albedo_color = Color(1, 0.784, 0.451, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(1, 0.62, 0.251, 1)
+emission_energy_multiplier = 3
+
+[sub_resource type="BoxMesh" id="ground_mesh"]
+size = Vector3(70, 1, 44)
+
+[sub_resource type="BoxMesh" id="housewest_mesh"]
+size = Vector3(9, 5, 8)
+
+[sub_resource type="BoxMesh" id="housemid_mesh"]
+size = Vector3(10, 6, 8)
+
+[sub_resource type="BoxMesh" id="houseeast_mesh"]
+size = Vector3(10, 5, 8)
+
+[sub_resource type="BoxMesh" id="merchanthouse_mesh"]
+size = Vector3(10, 7, 8)
+
+[sub_resource type="BoxMesh" id="westoutbuilding_mesh"]
+size = Vector3(2, 4, 8)
+
+[sub_resource type="BoxMesh" id="alleyend_mesh"]
+size = Vector3(3, 4.5, 0.5)
+
+[sub_resource type="BoxMesh" id="leanto_mesh"]
+size = Vector3(2, 4, 8)
+
+[sub_resource type="BoxMesh" id="yardwallwest_mesh"]
+size = Vector3(2, 3.5, 8)
+
+[sub_resource type="BoxMesh" id="yardwalleast_mesh"]
+size = Vector3(2, 3.5, 13)
+
+[sub_resource type="BoxMesh" id="yardwallsouthwest_mesh"]
+size = Vector3(3.5, 1.6, 0.5)
+
+[sub_resource type="BoxMesh" id="yardwallsoutheast_mesh"]
+size = Vector3(3.5, 1.6, 0.5)
+
+[sub_resource type="BoxMesh" id="parapet_mesh"]
+size = Vector3(50, 0.9, 0.5)
+
+[sub_resource type="BoxMesh" id="streetendwest_mesh"]
+size = Vector3(0.5, 3, 7.5)
+
+[sub_resource type="BoxMesh" id="streetendeast_mesh"]
+size = Vector3(0.5, 3, 7.5)
+
+[sub_resource type="BoxMesh" id="cart_mesh"]
+size = Vector3(2.6, 1.2, 1.4)
+
+[sub_resource type="BoxMesh" id="cratestack_mesh"]
+size = Vector3(1.5, 1.5, 1.4)
+
+[sub_resource type="BoxMesh" id="barrels_mesh"]
+size = Vector3(1.4, 1.2, 1.2)
+
+[sub_resource type="BoxMesh" id="door_mesh"]
+size = Vector3(1.4, 2.4, 0.16)
+
+[node name="PrologueVisual" type="Node3D"]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("night")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Ground" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -0.5, -2)
+mesh = SubResource("ground_mesh")
+surface_material_override/0 = SubResource("ground")
+
+[node name="HouseWest" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 2.5, -7)
+mesh = SubResource("housewest_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="HouseMid" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3, -7)
+mesh = SubResource("housemid_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="HouseEast" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.5, -7)
+mesh = SubResource("houseeast_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="MerchantHouse" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 3.5, -12)
+mesh = SubResource("merchanthouse_mesh")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WestOutbuilding" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 2, -7)
+mesh = SubResource("westoutbuilding_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="AlleyEnd" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 2.25, -10.75)
+mesh = SubResource("alleyend_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="LeanTo" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2, -7)
+mesh = SubResource("leanto_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="YardWallWest" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 1.75, -7)
+mesh = SubResource("yardwallwest_mesh")
+surface_material_override/0 = SubResource("lowwall")
+
+[node name="YardWallEast" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 1.75, -9.5)
+mesh = SubResource("yardwalleast_mesh")
+surface_material_override/0 = SubResource("lowwall")
+
+[node name="YardWallSouthWest" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.75, 0.8, -3.25)
+mesh = SubResource("yardwallsouthwest_mesh")
+surface_material_override/0 = SubResource("lowwall")
+
+[node name="YardWallSouthEast" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.25, 0.8, -3.25)
+mesh = SubResource("yardwallsoutheast_mesh")
+surface_material_override/0 = SubResource("lowwall")
+
+[node name="Parapet" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.45, 3.75)
+mesh = SubResource("parapet_mesh")
+surface_material_override/0 = SubResource("lowwall")
+
+[node name="StreetEndWest" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.25, 1.5, 0.25)
+mesh = SubResource("streetendwest_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="StreetEndEast" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.25, 1.5, 0.25)
+mesh = SubResource("streetendeast_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="Cart" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.6, 2.4)
+mesh = SubResource("cart_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="CrateStack" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.75, -2.2)
+mesh = SubResource("cratestack_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Barrels" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 0.6, 2.6)
+mesh = SubResource("barrels_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Door" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 1.2, -7.95)
+mesh = SubResource("door_mesh")
+surface_material_override/0 = SubResource("door")
+
+[node name="Surfaces" type="Node3D" parent="."]
+
+[node name="Straw" type="CSGBox3D" parent="Surfaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0.02, 1.6)
+size = Vector3(5, 0.04, 2.6)
+material = SubResource("straw")
+
+[node name="GravelStreet" type="CSGBox3D" parent="Surfaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.02, 0.6)
+size = Vector3(7, 0.04, 3.4)
+material = SubResource("gravel")
+
+[node name="GravelYard" type="CSGBox3D" parent="Surfaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.02, -5.5)
+size = Vector3(10, 0.04, 4.5)
+material = SubResource("gravel")
+
+[node name="YardPlanks" type="CSGBox3D" parent="Surfaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.03, -5.4)
+size = Vector3(1.6, 0.04, 5)
+material = SubResource("planks")
+
+[node name="AlleyMud" type="CSGBox3D" parent="Surfaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.02, -6)
+size = Vector3(2, 0.04, 6)
+material = SubResource("mud")
+
+[node name="Torches" type="Node3D" parent="."]
+
+[node name="TorchAlley" type="CSGBox3D" parent="Torches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 2.7, -2.6)
+cast_shadow = 0
+size = Vector3(0.12, 0.22, 0.12)
+material = SubResource("flame")
+
+[node name="TorchStreet" type="CSGBox3D" parent="Torches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.7, -2.6)
+cast_shadow = 0
+size = Vector3(0.12, 0.22, 0.12)
+material = SubResource("flame")
+
+[node name="TorchGate" type="CSGBox3D" parent="Torches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.3, 2.3, -2.7)
+cast_shadow = 0
+size = Vector3(0.12, 0.22, 0.12)
+material = SubResource("flame")
