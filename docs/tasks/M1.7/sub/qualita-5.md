@@ -52,7 +52,7 @@ La misura × 1,5 sta ben dentro la proposta, quindi vale il valore definitivo. *
 
 ## Determinismo
 
-Due esecuzioni con lo stesso seme contano **gli stessi raycast, passo per passo** (0 passi su 3600 diversi): le impronte coincidono anche tra avvii separati del programma (`acb9438c4ef3fac4` in tutte e cinque le corse a partire dal percorso definitivo). Con `--negative` (seme diverso nella seconda) le impronte differiscono (2182 passi su 3600), quindi il controllo può fallire.
+Due esecuzioni con lo stesso seme contano **gli stessi raycast, passo per passo** (0 passi su 3600 diversi): le impronte coincidono anche tra avvii separati del programma (`acb9438c4ef3fac4` in tutte le corse con il percorso definitivo che ho confrontato: due avvii separati). Con `--negative` (seme diverso nella seconda) le impronte differiscono (2182 passi su 3600), quindi il controllo può fallire.
 
 ## Test e scenari
 
