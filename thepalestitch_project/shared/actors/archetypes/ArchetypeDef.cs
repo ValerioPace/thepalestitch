@@ -52,6 +52,12 @@ public partial class ArchetypeDef : Resource
     [Export] public float TurnSmoothing { get; set; }
     /// <summary>The path is recomputed only when the goal moves more than this, metres (FIX-013).</summary>
     [Export] public float RetargetDistance { get; set; }
+    /// <summary>
+    /// He carries the lantern of his body scene (ORDINE M1.7, S1). False: the
+    /// lantern is hidden at setup and lights nothing (the light sensor skips
+    /// hidden lights); a sentry relies on the torches of his post.
+    /// </summary>
+    [Export] public bool CarriesLantern { get; set; }
     /// <summary>How far the lantern goes up while looking, metres (0 for an actor without one).</summary>
     [Export] public float LanternRaise { get; set; }
     [Export] public float LanternSmoothing { get; set; }
@@ -84,6 +90,7 @@ public partial class ArchetypeDef : Resource
         Archetypes.Positive(errors, owner, nameof(TurnSmoothing), TurnSmoothing);
         Archetypes.Between(errors, owner, nameof(RetargetDistance), RetargetDistance, 0f, 5f);
         Archetypes.Between(errors, owner, nameof(LanternRaise), LanternRaise, 0f, 1f);
+        if (!CarriesLantern && LanternRaise != 0f) errors.Add($"{owner}: {nameof(LanternRaise)} must be 0 without a lantern (is {LanternRaise})");
         Archetypes.Positive(errors, owner, nameof(LanternSmoothing), LanternSmoothing);
         return errors;
     }

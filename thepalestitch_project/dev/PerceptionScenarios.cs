@@ -229,6 +229,9 @@ public static partial class Scenarios
             c.Check($"{file} is valid", errors.Count == 0, string.Join("; ", errors));
         }
         c.Check("there is at least one archetype", found >= 1, $"{found} found");
+        // M1.7 (S1): the sentry is a watchman by data only, at a post.
+        c.Check("sentry.tres is an archetype at a post",
+            ResourceLoader.Load($"{Archetypes.Folder}/sentry.tres") is ArchetypeDef { Duty: GuardDuty.Post });
 
         // The difficulty profiles (D-22): the multipliers of the base numbers, also only in .tres files (A11).
         var grades = new List<string>();

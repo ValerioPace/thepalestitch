@@ -23,5 +23,6 @@ SearchForgetRate = 0.3
 ExtraStopRadius = 6.0
 TurnSmoothing = 6.0
 RetargetDistance = 0.5
+CarriesLantern = true
 LanternRaise = 0.35
 LanternSmoothing = 14.0
