@@ -1,0 +1,67 @@
+{
+  "Route": "group_careless_gate",
+  "Platform": "windows",
+  "Godot": "4.7.2-stable (official)",
+  "Games": [
+    {
+      "Seed": 1000,
+      "Succeeded": false,
+      "Seconds": 98.4,
+      "Story": " \u2717 preso in standing in the light a (10,5, -1,9); GuardWestEast (-7,0, -2,2) Patrol, GuardNorthSouth (2,5, -6,6) Investigate, Sentry (13,3, 0,0) Alert"
+    },
+    {
+      "Seed": 8919,
+      "Succeeded": false,
+      "Seconds": 74.4,
+      "Story": " \u2717 preso in standing in the light a (10,5, -1,9); GuardWestEast (10,0, 1,8) Alert, GuardNorthSouth (-2,3, 0,8) Investigate, Sentry (13,2, -0,0) Alert"
+    },
+    {
+      "Seed": 16838,
+      "Succeeded": false,
+      "Seconds": 127.4,
+      "Story": " \u2717 preso in standing in the light a (10,5, -1,9); GuardWestEast (-1,3, 2,3) Patrol, GuardNorthSouth (-2,5, 6,6) Patrol, Sentry (13,3, 0,0) Alert"
+    },
+    {
+      "Seed": 24757,
+      "Succeeded": false,
+      "Seconds": 88.3,
+      "Story": " \u2717 preso in standing in the light a (10,5, -1,9); GuardWestEast (-9,8, 0,6) Patrol, GuardNorthSouth (2,3, 2,0) Investigate, Sentry (12,6, -0,5) Alert"
+    },
+    {
+      "Seed": 32676,
+      "Succeeded": false,
+      "Seconds": 101.4,
+      "Story": " \u2717 preso in standing in the light a (10,5, -1,9); GuardWestEast (-10,0, -2,1) Patrol, GuardNorthSouth (2,4, -5,2) Patrol, Sentry (13,3, 0,0) Alert"
+    },
+    {
+      "Seed": 40595,
+      "Succeeded": false,
+      "Seconds": 92.7,
+      "Story": " \u2717 preso in standing in the light a (10,5, -1,9); GuardWestEast (-1,2, -2,2) Investigate, GuardNorthSouth (2,3, 0,8) Investigate, Sentry (12,6, -0,5) Alert"
+    },
+    {
+      "Seed": 48514,
+      "Succeeded": false,
+      "Seconds": 136.6,
+      "Story": " \u2717 preso in walking into the gate light a (10,8, -2,0); GuardWestEast (-9,9, -0,9) Patrol, GuardNorthSouth (2,1, 6,5) Alert, Sentry (13,3, 0,0) Investigate"
+    },
+    {
+      "Seed": 56433,
+      "Succeeded": false,
+      "Seconds": 53.9,
+      "Story": " \u2717 preso in standing in the light a (10,7, -1,9); GuardWestEast (-6,7, -2,2) Investigate, GuardNorthSouth (2,1, 6,2) Alert, Sentry (13,3, 0,0) Investigate"
+    },
+    {
+      "Seed": 64352,
+      "Succeeded": false,
+      "Seconds": 100.4,
+      "Story": " \u2717 preso in standing in the light a (10,5, -1,9); GuardWestEast (-5,3, -2,2) Patrol, GuardNorthSouth (2,3, 0,2) Investigate, Sentry (13,3, 0,0) Alert"
+    },
+    {
+      "Seed": 72271,
+      "Succeeded": false,
+      "Seconds": 121.3,
+      "Story": " \u2717 preso in the north way a (14,2, -8,1); GuardWestEast (5,3, 2,2) Investigate, GuardNorthSouth (-2,5, 5,6) Patrol, Sentry (13,8, -6,9) Alert"
+    }
+  ]
+}

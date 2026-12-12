@@ -1,0 +1,67 @@
+{
+  "Route": "group_careless_crossing",
+  "Platform": "windows",
+  "Godot": "4.7.2-stable (official)",
+  "Games": [
+    {
+      "Seed": 1000,
+      "Succeeded": false,
+      "Seconds": 3.4,
+      "Story": " \u2717 preso in crossing the centre a (-9,0, -1,6); GuardWestEast (-6,3, -2,5) Alert, GuardNorthSouth (-2,5, -1,5) Investigate, Sentry (13,3, 0,0) Investigate"
+    },
+    {
+      "Seed": 8919,
+      "Succeeded": false,
+      "Seconds": 3.3,
+      "Story": " \u2717 preso in crossing the centre a (-9,4, -1,7); GuardWestEast (-6,3, -2,5) Alert, GuardNorthSouth (-2,5, -1,7) Patrol, Sentry (13,3, 0,0) Investigate"
+    },
+    {
+      "Seed": 16838,
+      "Succeeded": false,
+      "Seconds": 3.4,
+      "Story": " \u2717 preso in crossing the centre a (-9,0, -1,6); GuardWestEast (-6,3, -2,5) Alert, GuardNorthSouth (-2,5, -3,3) Alert, Sentry (13,3, 0,0) Investigate"
+    },
+    {
+      "Seed": 24757,
+      "Succeeded": false,
+      "Seconds": 4.5,
+      "Story": " \u2717 preso in crossing the centre a (-5,6, -1,0); GuardWestEast (-4,2, -2,5) Investigate, GuardNorthSouth (-2,5, -1,2) Alert, Sentry (13,3, 0,0) Investigate"
+    },
+    {
+      "Seed": 32676,
+      "Succeeded": false,
+      "Seconds": 3.3,
+      "Story": " \u2717 preso in crossing the centre a (-9,4, -1,7); GuardWestEast (-6,3, -2,5) Alert, GuardNorthSouth (-2,5, -1,7) Patrol, Sentry (13,3, 0,0) Patrol"
+    },
+    {
+      "Seed": 40595,
+      "Succeeded": false,
+      "Seconds": 4.5,
+      "Story": " \u2717 preso in crossing the centre a (-5,6, -1,0); GuardWestEast (-4,2, -2,5) Investigate, GuardNorthSouth (-2,5, -1,2) Alert, Sentry (13,3, 0,0) Investigate"
+    },
+    {
+      "Seed": 48514,
+      "Succeeded": false,
+      "Seconds": 4.2,
+      "Story": " \u2717 preso in crossing the centre a (-6,4, -1,1); GuardWestEast (-4,2, -2,5) Investigate, GuardNorthSouth (-2,5, -2,8) Alert, Sentry (13,3, 0,0) Investigate"
+    },
+    {
+      "Seed": 56433,
+      "Succeeded": false,
+      "Seconds": 4.5,
+      "Story": " \u2717 preso in crossing the centre a (-5,6, -1,0); GuardWestEast (-4,2, -2,5) Investigate, GuardNorthSouth (-2,5, -1,2) Alert, Sentry (13,3, 0,0) Investigate"
+    },
+    {
+      "Seed": 64352,
+      "Succeeded": false,
+      "Seconds": 4.5,
+      "Story": " \u2717 preso in crossing the centre a (-5,6, -1,0); GuardWestEast (-4,2, -2,5) Investigate, GuardNorthSouth (-2,5, -1,2) Alert, Sentry (13,3, 0,0) Investigate"
+    },
+    {
+      "Seed": 72271,
+      "Succeeded": false,
+      "Seconds": 4.5,
+      "Story": " \u2717 preso in crossing the centre a (-5,6, -1,0); GuardWestEast (-4,2, -2,5) Investigate, GuardNorthSouth (-2,5, -1,2) Alert, Sentry (13,3, 0,0) Investigate"
+    }
+  ]
+}

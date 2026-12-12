@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://shared/senses/NoiseRingSpawner.cs" id="rings"]
 [ext_resource type="PackedScene" path="res://shared/player/Player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://shared/actors/Watchman.tscn" id="watchman"]
+[ext_resource type="Resource" path="res://shared/actors/archetypes/sentry.tres" id="sentry_def"]
 [ext_resource type="PackedScene" path="res://shared/ui/Hud.tscn" id="hud"]
 
 [sub_resource type="Environment" id="night"]
@@ -108,6 +109,12 @@ size = Vector3(3, 2, 6)
 [sub_resource type="BoxShape3D" id="gravel_centre_shape"]
 size = Vector3(4, 2, 4)
 
+[sub_resource type="BoxMesh" id="barrier_mesh"]
+size = Vector3(0.5, 2.5, 2.4)
+
+[sub_resource type="BoxShape3D" id="barrier_shape"]
+size = Vector3(0.5, 2.5, 2.4)
+
 [node name="GroupYard" type="Node3D"]
 script = ExtResource("yard")
 PlayerPath = NodePath("Player")
@@ -198,6 +205,16 @@ surface_material_override/0 = SubResource("gate")
 [node name="Shape" type="CollisionShape3D" parent="World/Gate"]
 shape = SubResource("gate_shape")
 
+[node name="Barrier" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.9, 1.25, -2.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/Barrier"]
+mesh = SubResource("barrier_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="Shape" type="CollisionShape3D" parent="World/Barrier"]
+shape = SubResource("barrier_shape")
+
 [node name="AlleyWall" type="StaticBody3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 1.75, -6.75)
 
@@ -287,11 +304,11 @@ size = Vector3(0.12, 0.22, 0.12)
 material = SubResource("flame")
 
 [node name="TorchNorth" type="OmniLight3D" parent="Torches" groups=["stealth_light"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -9.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 2.7, -9.7)
 light_color = Color(1, 0.722, 0.4, 1)
-light_energy = 2.2
+light_energy = 1.8
 shadow_enabled = true
-omni_range = 7
+omni_range = 5
 script = ExtResource("flicker")
 Depth = 0.25
 
@@ -374,8 +391,8 @@ SearchPath = NodePath("../SearchPoints")
 
 [node name="Sentry" parent="." instance=ExtResource("watchman")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.3, 0.05, 0)
+Archetype = ExtResource("sentry_def")
 SearchPath = NodePath("../SearchPoints")
-Sentry = true
 
 [node name="NoiseRings" type="Node3D" parent="."]
 script = ExtResource("rings")
