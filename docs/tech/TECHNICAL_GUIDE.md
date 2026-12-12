@@ -2127,6 +2127,15 @@ Per attore, nella stessa corsa, una guardia che vede il giocatore costa fino a 7
 
 ---
 
+### 29.6 Cambi di scena e dati globali (ADR-022)
+
+Dal 12 dicembre 2026 (M1.7) valgono due protezioni contro una corsa tra il GC di .NET e la cache delle risorse di Godot, che faceva trovare a una scena ricaricata una guardia senza archetipo e poi interrompeva il motore (`gchandle.is_released()`; Architettura §13.11):
+
+- **Un'unica porta per cambiare scena:** `SceneRouter.ChangeScene` (usato da `GoTo` e dagli scenari) svuota la coda dei finalizzatori prima di caricare. Nessun `ChangeSceneToFile`/`ChangeSceneToPacked` altrove: lo controlla il test `Scene_changes_go_through_the_router_only`.
+- **Dati globali residenti:** archetipi, profili e `DifficultyDef` chiamano `ResidentResources.Keep(this)` nel costruttore e restano vivi fino alla fine del programma. Ricetta: una nuova risorsa globale con script C# (per esempio un profilo nuovo) fa lo stesso; una risorsa che appartiene a una sola scena no.
+
+Lo scenario `scene_reload_survives_gc` apre di proposito la finestra del GC (thread dei finalizzatori fermo 1,5 s, scena scaricata, raccolta, ricarica) e controlla che la guardia abbia ancora il suo archetipo.
+
 ## Glossario
 
 | Termine | Significato |
