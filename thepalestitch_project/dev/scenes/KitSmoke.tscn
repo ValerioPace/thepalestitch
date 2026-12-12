@@ -93,14 +93,14 @@ PatrolPath = NodePath("../Round")
 SearchPath = NodePath("../HidingPlaces")
 
 [node name="Bell" type="Node" parent="."]
-process_priority = -2
+process_physics_priority = -2
 script = ExtResource("bell")
 Every = 4.0
 Seconds = 2.0
 FirstAt = 0.25
 
 [node name="Lock" type="Area3D" parent="."]
-process_priority = -1
+process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.2, -6)
 collision_layer = 8
 collision_mask = 0

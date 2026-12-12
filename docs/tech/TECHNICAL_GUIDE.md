@@ -1098,6 +1098,8 @@ AmbientMask = clamp(min(4t, 3(1 − t)), 0, 1)
 | da 1,75 a 4,67 s | 1 | 40 % |
 | 7 s | 0 | 100 % |
 
+La campana avanza nel passo fisico (60 volte al secondo, §21.7): la maschera cambia solo tra un passo e l'altro, e nello stesso passo tutti i rumori la vedono uguale.
+
 ### 21.5 Gli anelli a terra
 
 `NoiseRingSpawner` è iscritto al bus. Per ogni rumore di almeno 0,8 m crea un toro piatto (una "ciambella" di mesh) al livello del suolo, lo allarga da 0,2 al raggio del rumore in 0,7 s mentre lo rende trasparente, poi lo distrugge. Il raggio disegnato è quello **emesso**, prima dei muri: mostra fin dove arriverebbe all'aperto.
@@ -1107,6 +1109,20 @@ AmbientMask = clamp(min(4t, 3(1 − t)), 0, 1)
 - Il suono viaggia in linea retta: non gira gli angoli e non passa meglio da una porta aperta che da un muro (CR-002).
 - La quota conta poco: il raggio parte da 1 m sopra l'origine.
 - Tutti i corpi del layer 1 attenuano allo stesso modo, che sia un muro di pietra o una cassa di legno.
+
+### 21.7 Il tempo fisico dei rumori (FIX-007)
+
+Ogni rumore nasce **dentro il passo fisico** (`_PhysicsProcess`): i passi del giocatore e la serratura. `NoiseBus.Emitted` notifica gli ascoltatori in modo sincrono e ognuno fa i suoi raycast in quel momento (§21.1), quindi un rumore emesso nel passo fisico viene ascoltato con il mondo fisico coerente e con la frequenza fissa di 60 passi al secondo, qualunque sia la frequenza del monitor.
+
+Fino a M1.8 la serratura e la campana avanzavano in `_Process`, cioè a ogni frame disegnato: a 144 Hz la serratura faceva 144 passi di lavoro al secondo, a 60 Hz 60, e i suoi raschi venivano emessi fuori dal passo fisico (9 in tre partite del percorso di riferimento). Da M1.8 `LockInteraction` e `AmbientNoiseSource` usano `_PhysicsProcess`; il `NoiseBus` non è cambiato: è bastato togliere l'unico emettitore che stava fuori.
+
+| Regola | Perché | Controllo |
+|---|---|---|
+| Un componente che emette rumori o cambia `AmbientMask` avanza in `_PhysicsProcess` | Gli ascoltatori fanno raycast nell'emissione; la durata non deve dipendere dagli FPS | scenario `noises_are_emitted_in_physics` (0 rumori fuori dal passo fisico in tre partite) |
+| Chi cambia `AmbientMask` ha una `process_physics_priority` più bassa di chi emette | Nello stesso passo l'emettitore vede la maschera aggiornata (§23.3) | scenario `prologue_is_wired_with_the_kit` |
+| Le azioni «appena premute» lette nel passo fisico usano `Input.IsActionJustPressed` lì dentro | Chiamata nel passo fisico, Godot la confronta con il contatore dei passi fisici: una pressione arrivata tra due passi vale per il passo successivo, una volta sola | scenari `sneak_is_a_toggle`, `prologue_is_wired_with_the_kit` (S annulla lo scasso) |
+
+La serratura dura quindi lo stesso numero di passi fisici a ogni frequenza del monitor: con `LockpickSeconds` 1,5 s, 90 passi sia a `--fixed-fps 60` sia a `144` (scenario `lock_time_is_fps_independent`, da lanciare alle due frequenze).
 
 ---
 
@@ -1452,10 +1468,10 @@ Da M1.8 (CR-014) il prologo è una **composizione** di componenti del kit di liv
 |---|---|---|---|
 | `PatrolRound` | `PatrolRoute` | `Loop` = sì; figli `Point1..Point4` | La ronda: i `Marker3D` figli, in ordine d'albero. La guardia la legge da `PatrolPath` come un `Node3D` qualsiasi |
 | `SearchPoints` | `SearchPointSet` | 11 figli `Marker3D` | I nascondigli (D-08), letti da `SearchPath` |
-| `Bell` | `AmbientNoiseSource` | `Every` 32 s, `Seconds` 7 s, `FirstAt` 0,5, `Rise` 4, `Fall` 3; `process_priority` −2 | La campana dell'abbazia (§21.4): scrive `NoiseBus.AmbientMask`, evento `RingingChanged` |
+| `Bell` | `AmbientNoiseSource` | `Every` 32 s, `Seconds` 7 s, `FirstAt` 0,5, `Rise` 4, `Fall` 3; `process_physics_priority` −2 | La campana dell'abbazia (§21.4): scrive `NoiseBus.AmbientMask`, evento `RingingChanged` |
 | `Tutorial/Hint*` | `TutorialTrigger` (sei) | `Key`, `Seconds` 8, `NotBefore` 1 s | Un suggerimento, una volta, quando il giocatore è nell'area |
 | `ObjectiveTracker` | `ObjectiveTracker` | `InitialKey` = `PROLOGUE_OBJ_REACH` | L'obiettivo corrente, evento `Changed` |
-| `MerchantDoor` | `LockInteraction` (è un `Interactable`) | `PromptKey`, `LookTargetPath` = `Lock`, `NoiseRadius` 2,2 m, `NoiseEvery` 0,6 s; `process_priority` −1 | La serratura: eventi `Started`, `Progress`, `Cancelled`, `Opened` |
+| `MerchantDoor` | `LockInteraction` (è un `Interactable`) | `PromptKey`, `LookTargetPath` = `Lock`, `NoiseRadius` 2,2 m, `NoiseEvery` 0,6 s; `process_physics_priority` −1 | La serratura: eventi `Started`, `Progress`, `Cancelled`, `Opened` |
 
 Nell'editor `PatrolRoute` disegna la linea della ronda (gialla) e `SearchPointSet` una croce su ogni nascondiglio (azzurra); in gioco segnalano con un errore un insieme senza punti.
 
@@ -1480,13 +1496,22 @@ Il trigger controlla la presenza a ogni passo fisico (non solo all'ingresso) e i
 4. Si iscrive agli eventi dei componenti, al segnale `ViewChanged` del rig e (in `_EnterTree`) a `GameEvents.AlarmRaised`.
 5. Mostra l'obiettivo: l'`ObjectiveTracker` ha già impostato il suo nel proprio `_Ready`, che viene prima di quello del livello; il livello lo legge (`Current`) dopo essersi iscritto.
 
-### 23.3 L'ordine nel frame e la serratura
+### 23.3 L'ordine nel passo fisico e la serratura
 
-La serratura emette il rumore degli attrezzi mentre la campana può coprirlo: nello stesso frame la campana deve aggiornare `AmbientMask` **prima** che la serratura emetta. Prima di M1.8 lo garantiva il `_Process` del livello (suggerimenti → campana → serratura), e il livello, radice della scena, girava prima di tutti i suoi figli. Ora lo garantisce la **priorità di processo** nella scena: `Bell` −2, `MerchantDoor` −1, tutti gli altri nodi 0. Godot esegue i `_Process` in ordine di priorità crescente e, a parità, in ordine d'albero: campana e serratura girano per prime, come il vecchio livello, e nell'ordine giusto, ovunque stiano nell'albero. Lo scenario `prologue_is_wired_with_the_kit` controlla le priorità; le partite di riferimento identiche lo confermano. Quando i due componenti passano nel passo fisico (FIX-007) la stessa regola vale per la priorità del passo fisico.
+La serratura emette il rumore degli attrezzi mentre la campana può coprirlo: nello stesso passo la campana deve aggiornare `AmbientMask` **prima** che la serratura emetta. Campana e serratura avanzano nel passo fisico (§21.7, FIX-007) e l'ordine lo dà la **priorità del passo fisico** nella scena (`process_physics_priority`, nell'Inspector *Process › Physics Priority*): `Bell` −2, `MerchantDoor` −1, tutti gli altri nodi 0. Godot esegue i `_PhysicsProcess` in ordine di priorità crescente e, a parità, in ordine d'albero; nessun autoload ha un `_PhysicsProcess`. In ogni passo fisico, quindi:
+
+1. la campana aggiorna `AmbientMask`;
+2. la serratura avanza ed eventualmente rascia (gli ascoltatori sentono subito, con la maschera del passo);
+3. tutti gli altri nodi, a priorità 0, in ordine d'albero come prima: tra questi il giocatore, che si muove ed emette i passi con la stessa maschera, e dopo di lui la guardia (`Actor._PhysicsProcess` → `Brain.Tick`), che giudica i rumori ricevuti nel passo; poi i `TutorialTrigger`.
+
+È la sequenza di prima di M1.8, quando campana e serratura giravano nel `_Process` del livello, cioè nel frame disegnato che precede il passo fisico: la guardia reagiva al raschio nel passo successivo e i passi vedevano la maschera già aggiornata. Cambia solo il tempo: campana e serratura avanzano di 1/60 s per passo invece che di un frame disegnato, ma le partite di riferimento sono rimaste identiche seme per seme e il banco a 50 semi invariato (verifica di M1.8): la granularità del tempo di campana e serratura non cambia gli esiti. Lo scenario `prologue_is_wired_with_the_kit` controlla le priorità (campana < serratura < giocatore e guardia).
+
+L'interazione che avvia lo scasso arriva invece da `_UnhandledInput` (il giocatore preme E): `Started` non emette rumori, sposta solo camera e HUD.
 
 **Serratura** (solo mentre si scassina, in `LockInteraction`):
 
 ```
+a ogni passo fisico (dt = 1/60 s):
 se S appena premuto: Cancelled (il progresso resta)
 se E è tenuto premuto:
     progresso += dt / LockpickSeconds del personaggio           → Progress
@@ -1513,7 +1538,7 @@ Chi scassina è un `ILockpicker` (il giocatore): la serratura non conosce né il
 | Serratura aperta (`Opened`) | `DoorOpened`, campana ferma, maschera azzerata, banner "La serratura cede", dopo 7 s ritorno al menu |
 | Allarme (`OnAlarm`) | `LockInteraction.Stop()` (nessun altro tentativo, nessun evento), uscita dalla prima persona, giocatore bloccato, campana ferma, maschera azzerata, banner "Visto", dopo 4 s il livello ricomincia da capo |
 
-In entrambi i casi il flag `_over` impedisce che i due eventi si sovrappongano; la campana si ferma (`SetProcess(false)`) e i suggerimenti restano sospesi, come quando si fermava il vecchio `_Process` del livello.
+In entrambi i casi il flag `_over` impedisce che i due eventi si sovrappongano; la campana si ferma (`SetPhysicsProcess(false)`) e i suggerimenti restano sospesi, come quando si fermava il vecchio `_Process` del livello.
 
 I ritardi di 4 e 7 secondi usano un `Timer` **figlio del livello** (metodo `After`), non un timer dell'albero: se nel frattempo il giocatore esce al menu, il timer muore con il livello. Prima (FIX-014, trovato dal banco di scenari) il prologo si ricaricava da solo sopra il menu.
 
@@ -1747,7 +1772,7 @@ Il livello si **compone** con i nodi di `shared/level_kit/` (§23.1); lo script 
 2. **La guardia.** Un nodo `PatrolRoute` (*Add Child Node*, cerca il nome) con dei `Marker3D` figli (le tappe, in ordine) e un `SearchPointSet` con i nascondigli; istanzia `Watchman.tscn` e collega `Patrol Path` e `Search Path` (§26.3).
 3. **Il suono d'ambiente.** Un nodo `AmbientNoiseSource`: `Every`, `Seconds`, `FirstAt`, `Rise`, `Fall` nell'Inspector.
 4. **La serratura.** Un'`Area3D` sul layer 4 (maschera 0, `monitoring` spento) con script `LockInteraction`, una `CollisionShape3D` per la portata e un `Marker3D` figlio a cui puntare `Look Target Path`. Si avvia da sola quando il giocatore la usa.
-5. **L'ordine nel frame.** Se il livello ha un suono d'ambiente e una sorgente di rumore che lo deve sentire nello stesso frame (la serratura), dai al suono d'ambiente una `Process › Priority` più bassa di quella della serratura (nel prologo −2 e −1; §23.3).
+5. **L'ordine nel passo fisico.** Se il livello ha un suono d'ambiente e una sorgente di rumore che lo deve sentire nello stesso passo (la serratura), dai al suono d'ambiente una `Process › Physics Priority` più bassa di quella della serratura, ed entrambe negative, prima di giocatore e guardia (nel prologo −2 e −1; §23.3).
 6. **Tutorial e obiettivo** (facoltativi). Un nodo `Node3D` `Tutorial` con dei `TutorialTrigger` figli (`Area3D` con una forma a scatola, `Key` dal CSV) e un `ObjectiveTracker` con `Initial Key`. Questi componenti non parlano con l'HUD: lo script del livello collega `Triggered` a `Hud.Notify` e `Changed` a `Hud.SetObjective`, come `PrologueLevel`.
 7. **Lo script del livello** (se serve): ottiene i nodi dai `NodePath` esportati, si iscrive agli eventi C# in `_Ready`, si disiscrive in `_ExitTree`, chiama `NoiseBus.Reset()` in `_Ready` e `_ExitTree`, cuoce la mesh di navigazione (`BakeNavigationMesh`) e decide la fine (`GameEvents.AlarmRaised`, `Opened`). Nessuna logica di gioco nel suo `_Process`.
 8. **La prova.** Uno scenario che carica la scena e ne controlla i componenti (modello: `prologue_is_wired_with_the_kit`), poi `verify`.

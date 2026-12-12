@@ -9,9 +9,11 @@ namespace ThePaleStitch.LevelKit;
 /// tolls, by driving <see cref="NoiseBus.AmbientMask"/>. Reusable: the level
 /// only wires <see cref="RingingChanged"/> to whatever shows it.
 ///
-/// Time advances in _Process, as the bell did inside the prologue level
-/// (moving it to the physics step is a separate task step). The level still
-/// owns <see cref="NoiseBus.Reset"/>.
+/// Time advances in <c>_PhysicsProcess</c> (FIX-007): the mask changes only
+/// between physics steps, never while footsteps or scrapes are being heard.
+/// Give the source a lower <c>process_physics_priority</c> than the emitters it
+/// masks, so they see the mask of the current step (Guide §23). Stop it with
+/// <c>SetPhysicsProcess(false)</c>. The level still owns <see cref="NoiseBus.Reset"/>.
 /// </summary>
 [GlobalClass]
 public partial class AmbientNoiseSource : Node
@@ -58,7 +60,7 @@ public partial class AmbientNoiseSource : Node
         if (Ringing) NoiseBus.AmbientMask = 0f;
     }
 
-    public override void _Process(double delta)
+    public override void _PhysicsProcess(double delta)
     {
         float dt = (float)delta;
         if (_left > 0f)

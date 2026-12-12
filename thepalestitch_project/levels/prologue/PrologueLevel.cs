@@ -17,8 +17,9 @@ namespace ThePaleStitch.Levels.Prologue;
 /// hiding places, the bell, the tutorial lines, the objective and the lock are
 /// level-kit components configured in the scene. This class only wires their
 /// C# events to the HUD and the camera, and decides how the level ends.
-/// It has no _Process: the frame order of the bell and the lock is set by
-/// their process priority in the scene (Guide §23).
+/// It has no _Process: the bell and the lock advance in the physics step, and
+/// their order (bell, lock, then the rest of the scene) is set by their
+/// process_physics_priority in the scene (Guide §23, FIX-007).
 /// </summary>
 public partial class PrologueLevel : Node3D
 {
@@ -173,7 +174,7 @@ public partial class PrologueLevel : Node3D
     private void EndMatch()
     {
         _over = true;
-        _bell.SetProcess(false);
+        _bell.SetPhysicsProcess(false);
         TutorialTrigger.SetPaused(_tutorial, true);
     }
 

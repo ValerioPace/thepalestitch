@@ -15,8 +15,12 @@ namespace ThePaleStitch.LevelKit;
 /// drives the first-person view, the prompt and the progress bar. Progress
 /// is kept across attempts (letting go and coming back resumes the work).
 ///
-/// It advances in <c>_Process</c>, as the prologue did before the kit; the
-/// move to the physics step is FIX-007.
+/// It advances in <c>_PhysicsProcess</c> (FIX-007): progress, scrapes and
+/// the give-up check run once per physics step, so the time a lock takes and
+/// the noises it makes do not depend on the frame rate, and the listeners of
+/// <see cref="NoiseBus"/> cast their rays inside the physics step. A level
+/// that masks the scrapes with an <see cref="AmbientNoiseSource"/> gives that
+/// source a lower <c>process_physics_priority</c> than the lock (Guide §23).
 /// </summary>
 [GlobalClass]
 public partial class LockInteraction : Interactable
@@ -84,7 +88,12 @@ public partial class LockInteraction : Interactable
         _stopped = true;
     }
 
-    public override void _Process(double delta)
+    /// <summary>
+    /// One physics step of held work. <c>IsActionJustPressed</c> called inside
+    /// the physics step compares against the physics tick counter, so a press
+    /// made between two steps is seen by the next step, once.
+    /// </summary>
+    public override void _PhysicsProcess(double delta)
     {
         if (!Picking) return;
         float dt = (float)delta;
