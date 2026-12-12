@@ -31,6 +31,8 @@ Ogni ordine ha un numero, un destinatario e un modo di confermarlo. Il Team Lead
 | S-2 | 8 dic 2026, sera | Team Leader A (M1.7) | Avviare M1.7 da `task/m1.7-due-guardie-e-sentinella`, che nasce già dalla milestone con M1.6 | Rapporto del passo 1 |
 | S-4 | 12 dic 2026 | Team Leader C (M2.1) | **Annullato** lo stesso giorno: M2.1 non parte finché M1 non è chiusa. Non scrivere su `task/m2.1-lookdev-procedurale` | — |
 | S-3 | 12 dic 2026 | Team Leader B (M1.8) | Riprendere da dove si è fermato: verifica indipendente del passo 6 da parte di `qualita`, poi passi 7, 8 (sbloccato: M1.6 è nella milestone), 9. Turni del PC con `docs/tasks/turni/m1.8.md`, non più `PC.md` | Rapporto del task |
+| S-5 | 12 dic 2026, pomeriggio | Team Leader A (M1.7) | **Nuove regole di verifica (D-37).** Unire la milestone nel task (`git merge --no-ff origin/milestone/m1-fondamenta-modulari` in Bash, poi push del task): porta `CLAUDE.md` §3 e §5, `.claude/agents/qualita.md` e i modelli aggiornati. Dal passo successivo al merge valgono, e **prevalgono sull'ordine** dove l'ordine chiede di più: controllo rapido a ogni passo (§5.1), `verify` completo solo sul task integrato (§5.2), banco in due tempi (§5.3), Opus solo per la verifica indipendente finale (§5.4), tempi divisi tra produzione e qualità (§5.5). Restano come nell'ordine: lo **scenario di carico** con 12 attori (con gli altri registri chiusi) e il banco a 50 semi del prologo nella verifica finale. Il «prima» del banco del prologo si prende dal registro del §5, se `qualita-1B` non l'ha già misurato | Hash del merge nel rapporto o nel prossimo briefing |
+| S-6 | 12 dic 2026, pomeriggio | Team Leader B (M1.8) | **Nuove regole di verifica (D-37).** Come S-5: unire la milestone nel task e applicare `CLAUDE.md` §5 dal passo successivo. Per il passo 7 basta il controllo rapido (partite di riferimento identiche, `SceneSeparationTests`, `scenes_load`, `prologue_reachability`, `prologue_is_wired_with_the_kit`). Il passo 8 (FIX-007) è un cambio di partite entro ±5 punti: banco a 30 semi sugli stessi semi del registro, esteso a 50 nella zona grigia, e **50 semi nella verifica finale** del task, perché cambia le partite | Hash del merge nel rapporto o nel prossimo briefing |
 
 Il comando `git merge --no-ff origin/milestone/…` in Bash non è ancora nella lista dei permessi di `.claude/settings.json`: Claude Code chiede conferma al committente. In PowerShell `git merge` è negato: si usa Bash.
 
@@ -54,3 +56,15 @@ Banchi a 50 semi, `verify` completi e scenari di carico non girano mai insieme. 
 `docs/tasks/PC.md` è superato da questi registri: non si scrive più. Resta sulla milestone senza modifiche, così il merge di M1.8 non va in conflitto, e il PM lo toglie alla chiusura di M1.8.
 
 Lo scenario di carico di M1.7 richiede che gli altri registri restino chiusi per tutta la sua durata. Ogni registro tocca solo il proprio file: al merge nella milestone non ci sono conflitti.
+
+Dal 12 dicembre 2026 (D-37) il turno serve per il `verify` completo, i banchi a 30 o 50 semi, gli scenari di carico e i controlli rapidi oltre i 5 minuti ([CLAUDE.md §5](../../CLAUDE.md)).
+
+## 5. Registro del banco
+
+L'ultima misura completa del banco valida per la punta di gameplay della milestone. Un task il cui «prima» coincide con questa punta (nessun cambio di partite da allora) **non** rimisura: cita la riga. Lo aggiorna il PM a ogni merge che cambia le partite, dai rapporti.
+
+| Punta di gameplay | Misurato su | Semi | Grado | Riferimento | Negligenti | Fonte |
+|---|---|---|---|---|---|---|
+| M1.6 chiuso (`7c12100`) | PC del committente (TL A) | 50 | *normale*, prologo | 92 % | 0 % | Rapporto M1.6 |
+
+Cambi di partite attesi prima della chiusura di M1: il passo 8 di M1.8 (FIX-007). Dopo il suo merge la riga nuova sostituisce queste.

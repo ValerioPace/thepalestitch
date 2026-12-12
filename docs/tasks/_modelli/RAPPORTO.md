@@ -68,12 +68,16 @@ Decisioni che servono al committente o al PM, ciascuna con le opzioni viste e ci
 
 ## 10. Tempi e costi
 
-| Agente | Passi | Durata | Token |
-|---|---|---|---|
-| Team Leader | — | | dal comando `/cost` a fine sessione (lo legge il committente) |
-| `gameplay-ia` | | | dal risultato dell'Agent |
-| `kit-di-livello` | | | |
-| `qualita` | | | |
-| **Totale** | | | |
+| Agente | Passi | Tipo | Durata | Token |
+|---|---|---|---|---|
+| Team Leader | — | — | | dal comando `/cost` a fine sessione (lo legge il committente) |
+| `gameplay-ia` | | produzione | | dal risultato dell'Agent |
+| `kit-di-livello` | | produzione | | |
+| `qualita` | | qualità | | |
+| **Totale produzione** | | | | |
+| **Totale qualità** | | | | |
+| **Quota qualità** | | | % del tempo · % dei token | obiettivo < 35 % ([CLAUDE.md §5.5](../../../CLAUDE.md)) |
+
+Banchi completi eseguiti (commit, semi, grado, esito), per il registro di `STATO.md` §5.
 
 Note sul lavoro dei subagenti: attese, conflitti, rifacimenti, che cosa conviene cambiare negli agenti o nei modelli.
