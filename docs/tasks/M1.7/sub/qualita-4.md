@@ -85,6 +85,18 @@ Percorsi (successo di un attimo per tutti: mai preso; per il riferimento e il se
 
 Nessuna partita del cortile è stata registrata (`--update-golden` è della fase B); finché mancano i file `group_*.json` i tre scenari del banco falliscono con «reference games exist».
 
+## Fase B · controllo rapido (D-37 §5.1), punta `0ee7222`, 12 dicembre, 16:31–16:41
+
+| Voce | Esito |
+|---|---|
+| Build `-warnaserror` | 0 avvisi, 0 errori |
+| Test unitari | 372 passati, 0 falliti (16:31:32–16:31:37) |
+| Partite del prologo, `--runs=10` (`playability_reference`, `careless_standing`, `careless_walking`, `careless_torch`) | **identiche seme per seme** (D-21): «10 games identical» per tutte e quattro; riferimento 10/10, negligenti 0/10 |
+| Gli scenari dei passi 2–4, uno per uno | tutti verdi: `archetypes_are_valid` 10/10, `group_yard_loads` 20/20, i sette scenari del gruppo (8, 4, 2, 7, 3, 9, 2 controlli), `alert_rises_with_time` 17/17, `hunting_guard_walks_alley_to_the_end` 12/12 |
+| Righe `ERROR`/`WARNING` | 0 in ogni esecuzione |
+
+Nota di metodo: `--scenario=playability` è un prefisso e prende **anche** `playability_dawdling` e `playability_by_difficulty` (437 s in tutto, 16:31:44–16:39:02, con `--runs=10`: tutti i loro controlli verdi) e i tre scenari del cortile, che a 10 partite danno riferimento **5/10** e negligenti 0/10 e 0/10 (più i tre «reference games exist» mancanti: attesi). Le uniche voci rosse di quel giro sono queste quattro.
+
 ## Dubbi, scelte lasciate aperte, rischi
 
 1. **Il riferimento del cortile non è dimostrato all'80 %.** Con tre semi è 2/3 e il giocatore automatico è stato messo a punto su quei tre. Il cortile è aperto, con due ronde che si incrociano al centro e una sentinella dal cono lungo (24 m, 30°): senza ripari quasi ogni punto del cortile è nel cono di qualcuno entro i 20 m. La sentinella gira lo sguardo a caso (70 % verso il segnaposto «Gate» a sud-ovest di lei, il resto a caso) e **resta rivolta dove ha guardato**: il lato sud del cortile è spazzato dal suo sguardo verso il cancello, quindi il giocatore automatico va per il nord, dove però la torcia nord (0; −9,7) illumina il muro per ±7 m, proprio nel corridoio della ronda nord-sud (x ±2,5), che da sud lo vede a 16 m. Un giocatore umano attento vede il cono: il bot lo ricostruisce a stime. Con modelli di rischio più prudenti il bot non è mai preso ma non arriva (tempo scaduto in 240 s); con quelli meno prudenti arriva a 2/3. Se la misura a 50 semi non regge, **la leva è la disposizione del cortile** (ripari: una cassa o un muretto davanti al corridoio della ronda nord-sud, spostare la torcia nord), una sola volta (ORDINE §8), decisione del Team Leader.
