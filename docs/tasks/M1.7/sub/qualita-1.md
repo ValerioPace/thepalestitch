@@ -14,6 +14,7 @@ Il cortile `dev/scenes/GroupYard.tscn`, lo script minimo `dev/GroupYard.cs` e lo
 
 | File | Modifica |
 |---|---|
+| `thepalestitch_project/dev/StepMeter.cs` (+ `.uid`) | Nuovo (fase B): misuratore di raycast e millisecondi per passo fisico, riusabile al passo 5 |
 | `thepalestitch_project/dev/scenes/GroupYard.tscn` | Nuovo: cortile graybox chiuso da muri, due ronde, cancello e sentinella, due nascondigli, due torce, luna, paglia e ghiaia |
 | `thepalestitch_project/dev/GroupYard.cs` (+ `.uid`) | Nuovo: seme per tentativo (`RunSeed.Begin` in `_EnterTree`), `NoiseBus.Reset`, mesh di navigazione cotta al caricamento, allarme che chiude il tentativo (proprietà `Over`, input bloccato, banner `CAUGHT_*`, riavvio dopo 4 s con un timer figlio come nel prologo). Usa solo `shared/` |
 | `thepalestitch_project/dev/GroupScenarios.cs` (+ `.uid`) | Nuovo: `partial` di `Scenarios` con `GroupYardScene` e lo scenario `group_yard_loads` |
@@ -81,6 +82,44 @@ Misurate sulla punta del task `origin/task/m1.7-due-guardie-e-sentinella`, commi
 
 I quattro fallimenti del riferimento: semi 127704 e 333598 (riconosciuto verso la serratura), 262327 (sagoma, lasciandolo passare dalle casse), 270246 (torso illuminato da lontano, verso le casse).
 
+### Costo per passo fisico di una guardia nel prologo (base di CR-035)
+
+**Metodo.** Strumento nuovo e riusabile `dev/StepMeter.cs` (committato; servirà al passo 5). `shared/` non si tocca, quindi il misuratore lavora da fuori:
+
+- si mette sotto la radice, spegne il `_PhysicsProcess` di ogni `Actor` e del `LightSensor` del giocatore e li esegue lui, uno per passo, tra due cronometri (`Stopwatch`);
+- **raycast di percezione**: contati prima del passo dell'attore, ripetendo gli stessi test di `PerceptionComponent.Sense` (un raggio per punto del corpo dentro una zona di vista, più i raggi di presenza e di urto quando la distanza li fa scattare);
+- **raycast dell'udito**: per ogni rumore di `NoiseBus.Emitted`, i raggi che `NoiseBus.AudibleRadius` lancia verso ogni guardia in ascolto (muri attraversati + 1, al massimo 3), ricalcolati;
+- **raycast del sensore di luce**: quelli che il sensore registra in `LightSensor.Rays` nei passi in cui misura (uno ogni 3 passi);
+- **millisecondi di percezione**: una chiamata in più a `Sense()` per attore e per passo, cronometrata a parte e non usata dal gioco; **cervello + locomozione + presentatori** = passo dell'attore meno quella;
+- **navigazione**: il monitor del motore `Performance.Monitor.TimeNavigationProcess` (server di navigazione).
+
+Lo scenario che lo usa è temporaneo e non è committato: 5 partite del percorso di riferimento, con i semi del banco 1000 + i × 7919, i = 0…4, alle 13:51:07 → 13:51:17, ripetute alle 13:51:35 per vedere se si ripetono. Le 5 partite misurate finiscono come nel banco (tutte riuscite, in 51,8 / 56,1 / 58,1 / 51,8 / 51,7 s): il misuratore non ha cambiato le partite.
+
+**Numeri.** 16 353 passi fisici con una guardia (60 passi al secondo). I raycast sono identici nelle due esecuzioni (deterministici); per i millisecondi riporto la prima esecuzione, con la seconda tra parentesi.
+
+| Voce, per passo fisico | Media | 95° percentile | Massimo |
+|---|---|---|---|
+| Raycast di percezione (guardia) | 2,04 | 7 | 7 |
+| Raycast dell'udito (guardia; 311 in tutto) | 0,02 | 0 | 3 |
+| Raycast del sensore di luce (giocatore), su tutti i passi | 4,18 | 14 | 21 |
+| · solo nei passi in cui misura (5450) | 12,53 | 21 | 21 |
+| **Raycast in tutto** | **6,23** | **21** | **28** |
+| Passo della guardia, ms | 0,035 (0,031) | 0,055 (0,054) | 5,1 (10,0) |
+| · percezione, ms | 0,013 (0,012) | 0,031 (0,031) | 1,0 (2,0) |
+| · cervello + locomozione + presentatori, ms | 0,022 (0,019) | 0,028 (0,027) | 4,1 (8,0) |
+| Sensore di luce, ms | 0,033 (0,028) | 0,114 (0,101) | 5,6 (16,3) |
+| Server di navigazione (monitor del motore), ms | 0,037 (0,037) | 0,070 (0,088) | 0,070 (0,088) |
+
+In sintesi: una guardia costa circa **2 raycast e 0,035 ms per passo** in media, e al più 7 raycast; il sensore di luce del giocatore costa circa **4 raycast e 0,03 ms per passo** in media, 21 raycast nei passi in cui misura. Con 12 attori la proiezione lineare dà circa 25 raycast di percezione per passo in media e 84 al massimo, più quelli del sensore (che crescono con le lanterne vicine). Il passo 5 lo misurerà davvero.
+
+**Limiti.**
+- I raycast sono **contati ricalcolando**, non intercettati: se `Sense`, `AudibleRadius` o il sensore cambiano, il conteggio va riallineato. Al passo 5 l'alternativa più solida sarebbe un contatore dentro `shared/` (fuori dal mio perimetro, da decidere).
+- La **navigazione** dentro il cervello (`NavigationAgent3D.GetNextPathPosition`) non si separa dal cervello senza toccare `shared/`: è compresa in «cervello + locomozione». Il monitor del motore misura solo il server di navigazione, e il suo valore sembra campionato di rado (p95 uguale al massimo).
+- Il monitor `TimePhysicsProcess` del motore (6–11 ms in media, 25 ms al massimo) **non è affidabile** per un attore: comprende tutto il passo del motore in modalità headless con `--fixed-fps` ed è aggiornato di rado. Non lo uso.
+- I **massimi** in millisecondi (5–16 ms) sono picchi isolati, compilazione JIT o il PC; media e 95° percentile sono stabili tra le due esecuzioni.
+- Misurare disturba la partita: raggi in più, un altro ordine di elaborazione. Non va mai usato in una partita di riferimento (lo dice il commento della classe).
+- Il cervello non si separa dalla locomozione (`MoveAndSlide`), perché `Actor._PhysicsProcess` li esegue insieme.
+
 ## Numeri introdotti o cambiati
 
 Nessun numero di gameplay: gli archetipi non cambiano. I numeri nuovi sono la disposizione del cortile (tabella sopra, nella scena) e le costanti dello scenario in `GroupScenarios.cs` (area attesa 594 m² ± 15, misurata; 3 s di attesa, 1 m di cammino minimo, 0,5 m di scarto dal posto). Il ritardo di 4 s prima del riavvio dopo l'allarme è copiato dal prologo.
@@ -90,6 +129,7 @@ Nessun numero di gameplay: gli archetipi non cambiano. I numeri nuovi sono la di
 ### Aggiunto
 - Cortile di prova `dev/scenes/GroupYard.tscn` (30 × 20 m, chiuso da muri): due ronde che si incrociano al centro, cancello con il posto della sentinella, casse e vicolo cieco, due torce e la luna, paglia e ghiaia; lo script `dev/GroupYard.cs` gli dà seme, mesh di navigazione e fine del tentativo all'allarme (CR-034).
 - Scenario `group_yard_loads`: il cortile si carica, le guardie partono in ronda, la sentinella resta al posto e il perimetro è chiuso secondo la mappa di raggiungibilità (CR-034, CR-021).
+- Strumento di misura `dev/StepMeter.cs`: raycast e millisecondi per passo fisico di ogni attore e del sensore di luce, senza toccare `shared/`; misura del «prima» per il budget di prestazioni (CR-035).
 
 ### Modificato
 -
