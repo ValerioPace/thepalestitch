@@ -1,0 +1,383 @@
+[gd_scene format=3 uid="uid://c7gr0upy4rd2m"]
+
+[ext_resource type="Script" path="res://dev/GroupYard.cs" id="yard"]
+[ext_resource type="Script" path="res://shared/level_kit/TorchFlicker.cs" id="flicker"]
+[ext_resource type="Script" path="res://shared/level_kit/SurfaceZone.cs" id="surface"]
+[ext_resource type="Script" path="res://shared/player/CameraRig.cs" id="rig"]
+[ext_resource type="Script" path="res://shared/senses/NoiseRingSpawner.cs" id="rings"]
+[ext_resource type="PackedScene" path="res://shared/player/Player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://shared/actors/Watchman.tscn" id="watchman"]
+[ext_resource type="PackedScene" path="res://shared/ui/Hud.tscn" id="hud"]
+
+[sub_resource type="Environment" id="night"]
+background_mode = 1
+background_color = Color(0.008, 0.01, 0.014, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.3, 0.38, 0.56, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.5
+fog_enabled = true
+fog_light_color = Color(0.06, 0.075, 0.1, 1)
+fog_density = 0.006
+
+[sub_resource type="NavigationMesh" id="navmesh"]
+geometry_parsed_geometry_type = 1
+agent_radius = 0.5
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.106, 0.11, 0.118, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="wall"]
+albedo_color = Color(0.18, 0.173, 0.161, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="timber"]
+albedo_color = Color(0.169, 0.129, 0.098, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="gate"]
+albedo_color = Color(0.29, 0.184, 0.102, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="straw"]
+albedo_color = Color(0.478, 0.416, 0.208, 1)
+roughness = 1
+
+[sub_resource type="StandardMaterial3D" id="gravel"]
+albedo_color = Color(0.333, 0.337, 0.353, 1)
+roughness = 1
+
+[sub_resource type="StandardMaterial3D" id="flame"]
+albedo_color = Color(1, 0.784, 0.451, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(1, 0.62, 0.251, 1)
+emission_energy_multiplier = 3
+
+[sub_resource type="BoxMesh" id="ground_mesh"]
+size = Vector3(40, 1, 30)
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(40, 1, 30)
+
+[sub_resource type="BoxMesh" id="wall_long_mesh"]
+size = Vector3(31, 3.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="wall_long_shape"]
+size = Vector3(31, 3.5, 0.5)
+
+[sub_resource type="BoxMesh" id="wall_west_mesh"]
+size = Vector3(0.5, 3.5, 21)
+
+[sub_resource type="BoxShape3D" id="wall_west_shape"]
+size = Vector3(0.5, 3.5, 21)
+
+[sub_resource type="BoxMesh" id="wall_east_mesh"]
+size = Vector3(0.5, 3.5, 9)
+
+[sub_resource type="BoxShape3D" id="wall_east_shape"]
+size = Vector3(0.5, 3.5, 9)
+
+[sub_resource type="BoxMesh" id="gate_mesh"]
+size = Vector3(0.3, 3, 3)
+
+[sub_resource type="BoxShape3D" id="gate_shape"]
+size = Vector3(0.3, 3, 3)
+
+[sub_resource type="BoxMesh" id="alley_wall_mesh"]
+size = Vector3(0.5, 3.5, 7)
+
+[sub_resource type="BoxShape3D" id="alley_wall_shape"]
+size = Vector3(0.5, 3.5, 7)
+
+[sub_resource type="BoxMesh" id="crates_mesh"]
+size = Vector3(2.6, 1.4, 1.4)
+
+[sub_resource type="BoxShape3D" id="crates_shape"]
+size = Vector3(2.6, 1.4, 1.4)
+
+[sub_resource type="BoxShape3D" id="straw_shape"]
+size = Vector3(5, 2, 2.6)
+
+[sub_resource type="BoxShape3D" id="gravel_gate_shape"]
+size = Vector3(3, 2, 6)
+
+[sub_resource type="BoxShape3D" id="gravel_centre_shape"]
+size = Vector3(4, 2, 4)
+
+[node name="GroupYard" type="Node3D"]
+script = ExtResource("yard")
+PlayerPath = NodePath("Player")
+RigPath = NodePath("CameraRig")
+HudPath = NodePath("Hud")
+NavRegionPath = NodePath("World")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("night")
+
+[node name="Moon" type="DirectionalLight3D" parent="." groups=["stealth_light"]]
+transform = Transform3D(-0.866025, -0.371572, 0.334565, 0, 0.669131, 0.743145, -0.5, 0.643582, -0.579484, 0, 25, 0)
+light_color = Color(0.56, 0.67, 0.92, 1)
+light_energy = 0.6
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="World" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("navmesh")
+
+[node name="Ground" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/Ground"]
+mesh = SubResource("ground_mesh")
+surface_material_override/0 = SubResource("ground")
+
+[node name="Shape" type="CollisionShape3D" parent="World/Ground"]
+shape = SubResource("ground_shape")
+
+[node name="WallNorth" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -10.25)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/WallNorth"]
+mesh = SubResource("wall_long_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallNorth"]
+shape = SubResource("wall_long_shape")
+
+[node name="WallSouth" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 10.25)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/WallSouth"]
+mesh = SubResource("wall_long_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallSouth"]
+shape = SubResource("wall_long_shape")
+
+[node name="WallWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.25, 1.75, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/WallWest"]
+mesh = SubResource("wall_west_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallWest"]
+shape = SubResource("wall_west_shape")
+
+[node name="WallEastNorth" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.25, 1.75, -6)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/WallEastNorth"]
+mesh = SubResource("wall_east_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallEastNorth"]
+shape = SubResource("wall_east_shape")
+
+[node name="WallEastSouth" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.25, 1.75, 6)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/WallEastSouth"]
+mesh = SubResource("wall_east_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallEastSouth"]
+shape = SubResource("wall_east_shape")
+
+[node name="Gate" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 1.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/Gate"]
+mesh = SubResource("gate_mesh")
+surface_material_override/0 = SubResource("gate")
+
+[node name="Shape" type="CollisionShape3D" parent="World/Gate"]
+shape = SubResource("gate_shape")
+
+[node name="AlleyWall" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 1.75, -6.75)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/AlleyWall"]
+mesh = SubResource("alley_wall_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="Shape" type="CollisionShape3D" parent="World/AlleyWall"]
+shape = SubResource("alley_wall_shape")
+
+[node name="Crates" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.7, 6.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/Crates"]
+mesh = SubResource("crates_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Shape" type="CollisionShape3D" parent="World/Crates"]
+shape = SubResource("crates_shape")
+
+[node name="Surfaces" type="Node3D" parent="."]
+
+[node name="Straw" type="Area3D" parent="Surfaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 4.4)
+collision_layer = 16
+collision_mask = 2
+monitorable = false
+script = ExtResource("surface")
+Surface = 1
+
+[node name="Shape" type="CollisionShape3D" parent="Surfaces/Straw"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("straw_shape")
+
+[node name="Look" type="CSGBox3D" parent="Surfaces/Straw"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+size = Vector3(5, 0.04, 2.6)
+material = SubResource("straw")
+
+[node name="GravelGate" type="Area3D" parent="Surfaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 0)
+collision_layer = 16
+collision_mask = 2
+monitorable = false
+script = ExtResource("surface")
+Surface = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Surfaces/GravelGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("gravel_gate_shape")
+
+[node name="Look" type="CSGBox3D" parent="Surfaces/GravelGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+size = Vector3(3, 0.04, 6)
+material = SubResource("gravel")
+
+[node name="GravelCentre" type="Area3D" parent="Surfaces"]
+collision_layer = 16
+collision_mask = 2
+monitorable = false
+script = ExtResource("surface")
+Surface = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Surfaces/GravelCentre"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("gravel_centre_shape")
+
+[node name="Look" type="CSGBox3D" parent="Surfaces/GravelCentre"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+size = Vector3(4, 0.04, 4)
+material = SubResource("gravel")
+
+[node name="Torches" type="Node3D" parent="."]
+
+[node name="TorchGate" type="OmniLight3D" parent="Torches" groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.7, 2.4, -2.2)
+light_color = Color(1, 0.722, 0.4, 1)
+light_energy = 1.8
+shadow_enabled = true
+omni_range = 6
+script = ExtResource("flicker")
+Depth = 0.25
+
+[node name="Flame" type="CSGBox3D" parent="Torches/TorchGate"]
+cast_shadow = 0
+size = Vector3(0.12, 0.22, 0.12)
+material = SubResource("flame")
+
+[node name="TorchNorth" type="OmniLight3D" parent="Torches" groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -9.7)
+light_color = Color(1, 0.722, 0.4, 1)
+light_energy = 2.2
+shadow_enabled = true
+omni_range = 7
+script = ExtResource("flicker")
+Depth = 0.25
+
+[node name="Flame" type="CSGBox3D" parent="Torches/TorchNorth"]
+cast_shadow = 0
+size = Vector3(0.12, 0.22, 0.12)
+material = SubResource("flame")
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.75, 0.05, -8.5)
+
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("rig")
+TargetPath = NodePath("../Player")
+
+[node name="IsoCamera" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, 33)
+projection = 1
+current = true
+size = 17.0
+far = 200.0
+
+[node name="RoundWestEast" type="Node3D" parent="."]
+
+[node name="Point1" type="Marker3D" parent="RoundWestEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -2.5)
+
+[node name="Point2" type="Marker3D" parent="RoundWestEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -2.5)
+
+[node name="Point3" type="Marker3D" parent="RoundWestEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 2.5)
+
+[node name="Point4" type="Marker3D" parent="RoundWestEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 2.5)
+
+[node name="RoundNorthSouth" type="Node3D" parent="."]
+
+[node name="Point1" type="Marker3D" parent="RoundNorthSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -7)
+
+[node name="Point2" type="Marker3D" parent="RoundNorthSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 7)
+
+[node name="Point3" type="Marker3D" parent="RoundNorthSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 7)
+
+[node name="Point4" type="Marker3D" parent="RoundNorthSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -7)
+
+[node name="SearchPoints" type="Node3D" parent="."]
+
+[node name="CratesWest" type="Marker3D" parent="SearchPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 0, 6.5)
+
+[node name="CratesEast" type="Marker3D" parent="SearchPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0, 6.5)
+
+[node name="AlleyMouth" type="Marker3D" parent="SearchPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.75, 0, -3.6)
+
+[node name="AlleyDeep" type="Marker3D" parent="SearchPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.75, 0, -9)
+
+[node name="Gate" type="Marker3D" parent="SearchPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 1.5)
+
+[node name="SentryPost" type="Marker3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.3, 0, 0)
+
+[node name="GuardWestEast" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.05, -2.5)
+PatrolPath = NodePath("../RoundWestEast")
+SearchPath = NodePath("../SearchPoints")
+
+[node name="GuardNorthSouth" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.05, -7)
+PatrolPath = NodePath("../RoundNorthSouth")
+SearchPath = NodePath("../SearchPoints")
+
+[node name="Sentry" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.3, 0.05, 0)
+SearchPath = NodePath("../SearchPoints")
+Sentry = true
+
+[node name="NoiseRings" type="Node3D" parent="."]
+script = ExtResource("rings")
+
+[node name="Hud" parent="." instance=ExtResource("hud")]
