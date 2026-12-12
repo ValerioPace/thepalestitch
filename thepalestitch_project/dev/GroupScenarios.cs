@@ -23,7 +23,7 @@ public static partial class Scenarios
     // Yard geometry (see GroupYard.tscn): inside the walls x ∈ [-15, 15], z ∈ [-10, 10].
     private static readonly Vector3 YardStart = new(-13.75f, 0f, -8.5f);
     private static readonly Rect2 YardBounds = new(-20f, -15f, 40f, 30f);
-    private const float YardExpectedArea = 594f;
+    private const float YardExpectedArea = 593f;
     private const float YardAreaTolerance = 15f;
 
     /// <summary>All the watchmen of the current scene, in tree order.</summary>
@@ -76,6 +76,8 @@ public static partial class Scenarios
                      ("dead end of the alley", new Vector3(-13.75f, 0, -9.5f)),
                      ("behind the crates", new Vector3(-9f, 0, 8f)),
                      ("in front of the gate", new Vector3(14.2f, 0, 0)),
+                     ("north-east pocket behind the screen wall", new Vector3(14.6f, 0, -4f)),
+                     ("the end of the reference route, by the gate", GateReach),
                      ("centre of the yard", Vector3.Zero),
                  })
             c.Check($"{name} reachable", map.CanReach(YardStart, point));

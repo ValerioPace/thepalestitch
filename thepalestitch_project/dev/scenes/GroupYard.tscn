@@ -109,6 +109,12 @@ size = Vector3(3, 2, 6)
 [sub_resource type="BoxShape3D" id="gravel_centre_shape"]
 size = Vector3(4, 2, 4)
 
+[sub_resource type="BoxMesh" id="barrier_mesh"]
+size = Vector3(0.5, 2.5, 2.4)
+
+[sub_resource type="BoxShape3D" id="barrier_shape"]
+size = Vector3(0.5, 2.5, 2.4)
+
 [node name="GroupYard" type="Node3D"]
 script = ExtResource("yard")
 PlayerPath = NodePath("Player")
@@ -199,6 +205,16 @@ surface_material_override/0 = SubResource("gate")
 [node name="Shape" type="CollisionShape3D" parent="World/Gate"]
 shape = SubResource("gate_shape")
 
+[node name="Barrier" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.9, 1.25, -2.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/Barrier"]
+mesh = SubResource("barrier_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="Shape" type="CollisionShape3D" parent="World/Barrier"]
+shape = SubResource("barrier_shape")
+
 [node name="AlleyWall" type="StaticBody3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 1.75, -6.75)
 
@@ -288,11 +304,11 @@ size = Vector3(0.12, 0.22, 0.12)
 material = SubResource("flame")
 
 [node name="TorchNorth" type="OmniLight3D" parent="Torches" groups=["stealth_light"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -9.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 2.7, -9.7)
 light_color = Color(1, 0.722, 0.4, 1)
-light_energy = 2.2
+light_energy = 1.8
 shadow_enabled = true
-omni_range = 7
+omni_range = 5
 script = ExtResource("flicker")
 Depth = 0.25
 

@@ -125,6 +125,17 @@ Il punto debole è la sentinella: la sua vista copre l'angolo nord-est dove il p
 - Costa un ritocco della mappa di raggiungibilità (`group_yard_loads`: area attesa 594 m² − circa 1,2 m² del muro, e il punto di arrivo va riverificato) e la rimisura a 30–50 semi.
 - Non risolve da solo le 9 prese nel corridoio nord: se dopo il riparo il riferimento resta sotto l'80 %, la leva successiva sarebbe la torcia nord (0; 2,7; −9,7), ma l'ordine consente un solo ritocco.
 
+## Fase B · ritocco del cortile (unico, ORDINE §8; scelta del committente)
+
+| Elemento | Prima | Dopo | Motivo |
+|---|---|---|---|
+| Muro di sbarramento `World/Barrier` | assente | `StaticBody3D`, materiale `wall`, 0,5 × 2,5 × 2,4 m, centro (13,9; 1,25; −2,2) | toglie alla sentinella la vista dell'angolo nord-est, dove 10 prese su 19 del riferimento (14,6; −4,3) |
+| Torcia nord `Torches/TorchNorth` | posizione (0; 2,7; −9,7), energia 2,2, raggio 7 m | posizione **(10,5; 2,7; −9,7)**, energia **1,8**, raggio **5 m** | illuminava il muro nord per x ∈ [−7, 7], cioè tutto il corridoio della ronda nord-sud (x ±2,5), visibile da sud a 16–20 m: ora la luce cade su x ≈ [6,4; 14,6] e il corridoio è al buio |
+
+Nessun altro cambio: archetipi, ronde, nascondigli, torcia del cancello e posto della sentinella intatti. Nessun riparo in più (vedi la messa a punto).
+
+`group_yard_loads`: area attesa 593 m² (misurata 593,3, prima 594,3 con il muro assente, tolleranza invariata ±15); due controlli nuovi di raggiungibilità (la tasca nord-est dietro il muro (14,6; −4) e il punto d'arrivo (14,6; −1,3)). Positivo 22/22, `--negative` 15/22 (fallisce).
+
 ## Dubbi, scelte lasciate aperte, rischi
 
 0. **D-09 non rispettata nel cortile**: riferimento 11/30 (37 %). Vedi la sezione sopra; in attesa della decisione del Team Leader.
