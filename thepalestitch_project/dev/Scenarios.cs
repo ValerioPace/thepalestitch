@@ -67,6 +67,7 @@ public static partial class Scenarios
         new("group_playability_reference", "G3, D-09", GroupPlayabilityReference),
         new("group_playability_careless_gate", "G3, D-09", GroupPlayabilityStandingInTheGateLight),
         new("group_playability_careless_crossing", "G3, D-09", GroupPlayabilityCrossingTheCentre),
+        new("load_twelve_actors", "CR-035, S4", LoadTwelveActors),
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).

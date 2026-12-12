@@ -1985,6 +1985,42 @@ Il primo percorso di riferimento, scritto da Claude (seguire la ronda e nasconde
 
 Il codice di `dev/` (pannello F3 e banco di scenari) è compilato nel gioco ma si attiva solo nelle build di debug; andrà escluso dalle esportazioni quando ci saranno (CR-011, seconda parte).
 
+### 29.5 Budget di prestazioni
+
+Dall'iterazione M1.7 (CR-035) il costo dei sensi e degli attori ha un budget misurato, non solo sentito. Lo scenario `load_twelve_actors` carica `dev/scenes/LoadYard.tscn` (60 × 40 m, chiuso da muri): **dodici attori**, nove guardie in ronda (`watchman.tres`, una ronda di quattro punti per ciascuna, in una griglia 3 × 3) e tre sentinelle (`sentry.tres`, solo dati), e il giocatore che segue per 60 secondi un percorso scritto: striscia al buio lungo lo spazio tra le prime due file di ronde (z = −6) da ovest verso est fino a x = 10 e ritorno. La luna è spenta quasi del tutto (energia 0,05) e le torce stanno lontano dal percorso, così nessuno dà l'allarme: lo script del cortile (`dev/LoadYard.cs`) comunque **non chiude la misura** all'allarme (lo conta soltanto), e lo scenario controlla che non ce ne siano stati, perché una guardia allarmata smette di percepire e la misura varrebbe meno. Ogni attore ha il suo percorso e i nascondigli noti, come nel cortile di gruppo.
+
+**Il metodo.** `dev/StepMeter.cs` si mette sotto la radice, spegne il `_PhysicsProcess` di ogni `Actor` e del sensore di luce del giocatore ed esegue lui i loro passi, uno per passo fisico, tra due cronometri. `shared/` non si tocca, quindi i **raycast sono contati da fuori, ricalcolandoli**: per la percezione i raggi che `PerceptionComponent.Sense` lancerebbe (un raggio per punto del corpo dentro una zona di vista, più quelli di presenza e di urto), per l'udito quelli che `NoiseBus.AudibleRadius` lancia verso ogni guardia in ascolto (muri attraversati più uno, al massimo tre), per il sensore di luce quelli che `LightSensor.Rays` registra. Il **limite**: se `Sense`, `AudibleRadius` o il sensore cambiano, il conteggio va riallineato a mano; l'alternativa solida è un contatore dentro `shared/`, da decidere. Altri limiti: la navigazione dentro il cervello non si separa dal cervello (il monitor del motore misura solo il server); i millisecondi di percezione vengono da una chiamata in più a `Sense()`, cronometrata a parte; i picchi in millisecondi (1–16 ms) sono compilazione JIT, collezione di memoria o il PC, non il gioco. Misurare disturba la partita (raggi in più, un altro ordine): mai in una partita di riferimento.
+
+**I budget in raycast** sono deterministici, uguali su ogni piattaforma e **controllati dal `verify`**. Il valore definitivo è la misura × 1,5 (se sta sotto la proposta dell'ordine: 12 raycast per attore per passo in media, 200 di picco):
+
+| Voce, per passo fisico con 12 attori | Proposta | Misura | **Budget definitivo** |
+|---|---|---|---|
+| Raycast per attore, media (percezione + udito + sensore, diviso 12) | 12 | 0,850 | **1,3** |
+| Raycast in un passo, picco (tutti gli attori e il sensore) | 200 | 48 | **72** |
+
+La misura è molto sotto la proposta (14 volte sulla media), quindi il budget definitivo è quello misurato: un cambiamento che raddoppia il costo dei sensi lo supera e il `verify` diventa rosso. Lo scenario controlla anche che due esecuzioni con lo stesso seme contino **gli stessi raggi, passo per passo** (G8): le impronte coincidono anche tra due avvii del programma.
+
+**La misura con 12 attori** (60 s, seme `DefaultSeed`, 3600 passi, 12 dicembre 2026, Windows):
+
+| Per passo fisico | Media | 95° percentile | Massimo |
+|---|---|---|---|
+| Raycast in tutto | 10,2 | 22 | 48 |
+| · di percezione (9 guardie e 3 sentinelle) | 7,00 | 14 | 22 |
+| · di udito | 0,33 | 0 | 15 |
+| · del sensore di luce | 2,88 | 14 | 21 |
+| Raycast per attore | 0,850 | 1,83 | 4,00 |
+| Attori e sensi, ms | 0,195 | 0,287 | 1,27 |
+| · percezione (inclusa nel passo degli attori), ms | 0,069 | 0,079 | — |
+| · cervello + locomozione + presentatori, ms | 0,097 | 0,185 | 1,21 |
+| · sensore di luce, ms | 0,030 | 0,094 | 0,32 |
+| · server di navigazione (monitor), ms | 0,028 | 0,063 | 0,063 |
+
+Per attore, nella stessa corsa, una guardia che vede il giocatore costa fino a 7 raycast per passo (massimo di ciascuna) e in media tra 0 e 1,9, a seconda di quanto il giocatore le passa vicino; l'udito conta circa 90–120 raggi in tutto per attore in 60 s.
+
+**Il budget in tempo** (attori e sensi ≤ 2,0 ms per passo fisico con 12 attori) vale solo sul PC del committente ed è **solo riportato**: lo scenario lo scrive nelle note e non fallisce mai (S4). Su questo PC, headless, la media è 0,195 ms, **un decimo del budget**, e anche il massimo (1,3 ms) lo rispetta; il rapporto riporta il confronto a ogni task.
+
+**Dove va il tempo.** Il costo è dominato dagli attori, non dai sensi: cervello, locomozione (`MoveAndSlide`) e presentatori sono circa metà del tempo (0,097 ms), la percezione un terzo (0,069 ms), il sensore di luce del giocatore un sesto (0,030 ms); la navigazione, come la misura il motore, ha un costo trascurabile (0,03 ms). Nessun budget è superato, quindi non si ottimizza niente; se un giorno servisse, la prima voce è CR-017 (frequenze ridotte: non far percepire a ogni passo le guardie lontane dal giocatore).
+
 ---
 
 ## Glossario

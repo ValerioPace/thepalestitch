@@ -1,0 +1,478 @@
+[gd_scene format=3 uid="uid://dq3m7ld4yrd8k"]
+
+[ext_resource type="Script" path="res://dev/LoadYard.cs" id="yard"]
+[ext_resource type="Script" path="res://shared/level_kit/TorchFlicker.cs" id="flicker"]
+[ext_resource type="Script" path="res://shared/player/CameraRig.cs" id="rig"]
+[ext_resource type="Script" path="res://shared/senses/NoiseRingSpawner.cs" id="rings"]
+[ext_resource type="PackedScene" path="res://shared/player/Player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://shared/actors/Watchman.tscn" id="watchman"]
+[ext_resource type="Resource" path="res://shared/actors/archetypes/sentry.tres" id="sentry_def"]
+
+[sub_resource type="Environment" id="night"]
+background_mode = 1
+background_color = Color(0.008, 0.01, 0.014, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.3, 0.38, 0.56, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.06, 0.075, 0.1, 1)
+fog_density = 0.006
+
+[sub_resource type="NavigationMesh" id="navmesh"]
+geometry_parsed_geometry_type = 1
+agent_radius = 0.5
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.106, 0.11, 0.118, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="wall"]
+albedo_color = Color(0.18, 0.173, 0.161, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="timber"]
+albedo_color = Color(0.169, 0.129, 0.098, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="flame"]
+albedo_color = Color(1, 0.784, 0.451, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(1, 0.62, 0.251, 1)
+emission_energy_multiplier = 3
+
+[sub_resource type="BoxMesh" id="ground_mesh"]
+size = Vector3(70, 1, 50)
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(70, 1, 50)
+
+[sub_resource type="BoxMesh" id="wall_long_mesh"]
+size = Vector3(61, 3.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="wall_long_shape"]
+size = Vector3(61, 3.5, 0.5)
+
+[sub_resource type="BoxMesh" id="wall_side_mesh"]
+size = Vector3(0.5, 3.5, 41)
+
+[sub_resource type="BoxShape3D" id="wall_side_shape"]
+size = Vector3(0.5, 3.5, 41)
+
+[sub_resource type="BoxMesh" id="crates_mesh"]
+size = Vector3(2.6, 1.4, 1.4)
+
+[sub_resource type="BoxShape3D" id="crates_shape"]
+size = Vector3(2.6, 1.4, 1.4)
+
+[node name="LoadYard" type="Node3D"]
+script = ExtResource("yard")
+NavRegionPath = NodePath("World")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("night")
+
+[node name="Moon" type="DirectionalLight3D" parent="." groups=["stealth_light"]]
+transform = Transform3D(-0.866025, -0.371572, 0.334565, 0, 0.669131, 0.743145, -0.5, 0.643582, -0.579484, 0, 25, 0)
+light_color = Color(0.56, 0.67, 0.92, 1)
+light_energy = 0.05
+shadow_enabled = true
+directional_shadow_max_distance = 90.0
+
+[node name="World" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("navmesh")
+
+[node name="Ground" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/Ground"]
+mesh = SubResource("ground_mesh")
+surface_material_override/0 = SubResource("ground")
+
+[node name="Shape" type="CollisionShape3D" parent="World/Ground"]
+shape = SubResource("ground_shape")
+
+[node name="WallNorth" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -20.25)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/WallNorth"]
+mesh = SubResource("wall_long_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallNorth"]
+shape = SubResource("wall_long_shape")
+
+[node name="WallSouth" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 20.25)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/WallSouth"]
+mesh = SubResource("wall_long_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallSouth"]
+shape = SubResource("wall_long_shape")
+
+[node name="WallWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.25, 1.75, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/WallWest"]
+mesh = SubResource("wall_side_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallWest"]
+shape = SubResource("wall_side_shape")
+
+[node name="WallEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.25, 1.75, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/WallEast"]
+mesh = SubResource("wall_side_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallEast"]
+shape = SubResource("wall_side_shape")
+
+[node name="CratesA" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.7, -9.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/CratesA"]
+mesh = SubResource("crates_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Shape" type="CollisionShape3D" parent="World/CratesA"]
+shape = SubResource("crates_shape")
+
+[node name="CratesB" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.7, 6)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/CratesB"]
+mesh = SubResource("crates_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Shape" type="CollisionShape3D" parent="World/CratesB"]
+shape = SubResource("crates_shape")
+
+[node name="CratesC" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.7, 14)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/CratesC"]
+mesh = SubResource("crates_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Shape" type="CollisionShape3D" parent="World/CratesC"]
+shape = SubResource("crates_shape")
+
+[node name="CratesD" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.7, -14)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/CratesD"]
+mesh = SubResource("crates_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Shape" type="CollisionShape3D" parent="World/CratesD"]
+shape = SubResource("crates_shape")
+
+[node name="CratesE" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 6)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/CratesE"]
+mesh = SubResource("crates_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Shape" type="CollisionShape3D" parent="World/CratesE"]
+shape = SubResource("crates_shape")
+
+[node name="Torches" type="Node3D" parent="."]
+
+[node name="TorchA" type="OmniLight3D" parent="Torches" groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 2.4, -17.5)
+light_color = Color(1, 0.722, 0.4, 1)
+light_energy = 1.8
+shadow_enabled = true
+omni_range = 5
+script = ExtResource("flicker")
+Depth = 0.25
+
+[node name="Flame" type="CSGBox3D" parent="Torches/TorchA"]
+cast_shadow = 0
+size = Vector3(0.12, 0.22, 0.12)
+material = SubResource("flame")
+
+[node name="TorchB" type="OmniLight3D" parent="Torches" groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.4, -17.5)
+light_color = Color(1, 0.722, 0.4, 1)
+light_energy = 1.8
+shadow_enabled = true
+omni_range = 5
+script = ExtResource("flicker")
+Depth = 0.25
+
+[node name="Flame" type="CSGBox3D" parent="Torches/TorchB"]
+cast_shadow = 0
+size = Vector3(0.12, 0.22, 0.12)
+material = SubResource("flame")
+
+[node name="TorchC" type="OmniLight3D" parent="Torches" groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 2.4, -6)
+light_color = Color(1, 0.722, 0.4, 1)
+light_energy = 1.8
+shadow_enabled = true
+omni_range = 5
+script = ExtResource("flicker")
+Depth = 0.25
+
+[node name="Flame" type="CSGBox3D" parent="Torches/TorchC"]
+cast_shadow = 0
+size = Vector3(0.12, 0.22, 0.12)
+material = SubResource("flame")
+
+[node name="TorchD" type="OmniLight3D" parent="Torches" groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.4, 0)
+light_color = Color(1, 0.722, 0.4, 1)
+light_energy = 1.8
+shadow_enabled = true
+omni_range = 5
+script = ExtResource("flicker")
+Depth = 0.25
+
+[node name="Flame" type="CSGBox3D" parent="Torches/TorchD"]
+cast_shadow = 0
+size = Vector3(0.12, 0.22, 0.12)
+material = SubResource("flame")
+
+[node name="TorchE" type="OmniLight3D" parent="Torches" groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.4, 12)
+light_color = Color(1, 0.722, 0.4, 1)
+light_energy = 1.8
+shadow_enabled = true
+omni_range = 5
+script = ExtResource("flicker")
+Depth = 0.25
+
+[node name="Flame" type="CSGBox3D" parent="Torches/TorchE"]
+cast_shadow = 0
+size = Vector3(0.12, 0.22, 0.12)
+material = SubResource("flame")
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0.05, -19)
+
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("rig")
+TargetPath = NodePath("../Player")
+
+[node name="IsoCamera" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, 33)
+projection = 1
+current = true
+size = 30.0
+far = 200.0
+
+[node name="Rounds" type="Node3D" parent="."]
+
+[node name="Round00" type="Node3D" parent="Rounds"]
+
+[node name="Point1" type="Marker3D" parent="Rounds/Round00"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, -15)
+
+[node name="Point2" type="Marker3D" parent="Rounds/Round00"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -15)
+
+[node name="Point3" type="Marker3D" parent="Rounds/Round00"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -9)
+
+[node name="Point4" type="Marker3D" parent="Rounds/Round00"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, -9)
+
+[node name="Round10" type="Node3D" parent="Rounds"]
+
+[node name="Point1" type="Marker3D" parent="Rounds/Round10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, -3)
+
+[node name="Point2" type="Marker3D" parent="Rounds/Round10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -3)
+
+[node name="Point3" type="Marker3D" parent="Rounds/Round10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 3)
+
+[node name="Point4" type="Marker3D" parent="Rounds/Round10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, 3)
+
+[node name="Round20" type="Node3D" parent="Rounds"]
+
+[node name="Point1" type="Marker3D" parent="Rounds/Round20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, 9)
+
+[node name="Point2" type="Marker3D" parent="Rounds/Round20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 9)
+
+[node name="Point3" type="Marker3D" parent="Rounds/Round20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 15)
+
+[node name="Point4" type="Marker3D" parent="Rounds/Round20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, 15)
+
+[node name="Round01" type="Node3D" parent="Rounds"]
+
+[node name="Point1" type="Marker3D" parent="Rounds/Round01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -15)
+
+[node name="Point2" type="Marker3D" parent="Rounds/Round01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -15)
+
+[node name="Point3" type="Marker3D" parent="Rounds/Round01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -9)
+
+[node name="Point4" type="Marker3D" parent="Rounds/Round01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -9)
+
+[node name="Round11" type="Node3D" parent="Rounds"]
+
+[node name="Point1" type="Marker3D" parent="Rounds/Round11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -3)
+
+[node name="Point2" type="Marker3D" parent="Rounds/Round11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -3)
+
+[node name="Point3" type="Marker3D" parent="Rounds/Round11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 3)
+
+[node name="Point4" type="Marker3D" parent="Rounds/Round11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 3)
+
+[node name="Round21" type="Node3D" parent="Rounds"]
+
+[node name="Point1" type="Marker3D" parent="Rounds/Round21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 9)
+
+[node name="Point2" type="Marker3D" parent="Rounds/Round21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 9)
+
+[node name="Point3" type="Marker3D" parent="Rounds/Round21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 15)
+
+[node name="Point4" type="Marker3D" parent="Rounds/Round21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 15)
+
+[node name="Round02" type="Node3D" parent="Rounds"]
+
+[node name="Point1" type="Marker3D" parent="Rounds/Round02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -15)
+
+[node name="Point2" type="Marker3D" parent="Rounds/Round02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, -15)
+
+[node name="Point3" type="Marker3D" parent="Rounds/Round02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, -9)
+
+[node name="Point4" type="Marker3D" parent="Rounds/Round02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -9)
+
+[node name="Round12" type="Node3D" parent="Rounds"]
+
+[node name="Point1" type="Marker3D" parent="Rounds/Round12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -3)
+
+[node name="Point2" type="Marker3D" parent="Rounds/Round12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, -3)
+
+[node name="Point3" type="Marker3D" parent="Rounds/Round12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 3)
+
+[node name="Point4" type="Marker3D" parent="Rounds/Round12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 3)
+
+[node name="Round22" type="Node3D" parent="Rounds"]
+
+[node name="Point1" type="Marker3D" parent="Rounds/Round22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 9)
+
+[node name="Point2" type="Marker3D" parent="Rounds/Round22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 9)
+
+[node name="Point3" type="Marker3D" parent="Rounds/Round22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 15)
+
+[node name="Point4" type="Marker3D" parent="Rounds/Round22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 15)
+
+[node name="SearchPoints" type="Node3D" parent="."]
+
+[node name="SearchA" type="Marker3D" parent="SearchPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -5)
+
+[node name="SearchB" type="Marker3D" parent="SearchPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 5)
+
+[node name="SearchC" type="Marker3D" parent="SearchPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+
+[node name="SearchD" type="Marker3D" parent="SearchPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 16)
+
+[node name="SearchE" type="Marker3D" parent="SearchPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -16)
+
+[node name="Guard00" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0.05, -15)
+PatrolPath = NodePath("../Rounds/Round00")
+SearchPath = NodePath("../SearchPoints")
+
+[node name="Guard10" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0.05, -3)
+PatrolPath = NodePath("../Rounds/Round10")
+SearchPath = NodePath("../SearchPoints")
+
+[node name="Guard20" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0.05, 9)
+PatrolPath = NodePath("../Rounds/Round20")
+SearchPath = NodePath("../SearchPoints")
+
+[node name="Guard01" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.05, -15)
+PatrolPath = NodePath("../Rounds/Round01")
+SearchPath = NodePath("../SearchPoints")
+
+[node name="Guard11" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.05, -3)
+PatrolPath = NodePath("../Rounds/Round11")
+SearchPath = NodePath("../SearchPoints")
+
+[node name="Guard21" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.05, 9)
+PatrolPath = NodePath("../Rounds/Round21")
+SearchPath = NodePath("../SearchPoints")
+
+[node name="Guard02" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.05, -15)
+PatrolPath = NodePath("../Rounds/Round02")
+SearchPath = NodePath("../SearchPoints")
+
+[node name="Guard12" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.05, -3)
+PatrolPath = NodePath("../Rounds/Round12")
+SearchPath = NodePath("../SearchPoints")
+
+[node name="Guard22" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.05, 9)
+PatrolPath = NodePath("../Rounds/Round22")
+SearchPath = NodePath("../SearchPoints")
+
+[node name="SentryWest" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -28, 0.05, 8)
+Archetype = ExtResource("sentry_def")
+SearchPath = NodePath("../SearchPoints")
+
+[node name="SentrySouth" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.05, 18)
+Archetype = ExtResource("sentry_def")
+SearchPath = NodePath("../SearchPoints")
+
+[node name="SentryEast" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28, 0.05, 14)
+Archetype = ExtResource("sentry_def")
+SearchPath = NodePath("../SearchPoints")
+
+[node name="NoiseRings" type="Node3D" parent="."]
+script = ExtResource("rings")

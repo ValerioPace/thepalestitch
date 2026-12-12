@@ -43,6 +43,11 @@ public partial class StepMeter : Node
         public double SensorMs;
         public double NavigationMs;
         public double PhysicsMs;
+
+        /// <summary>Per actor, in the order of <see cref="StepMeter.Roster"/>: perception rays, hearing rays and the ms of the actor's whole step.</summary>
+        public int[] ActorPerceptionRays = Array.Empty<int>();
+        public int[] ActorHearingRays = Array.Empty<int>();
+        public double[] ActorStepMs = Array.Empty<double>();
     }
 
     public readonly List<Sample> Samples = new();
@@ -51,6 +56,10 @@ public partial class StepMeter : Node
     private LightSensor _sensor;
     private readonly Stopwatch _watch = new();
     private int _hearingRays;
+    private int[] _hearingByActor = Array.Empty<int>();
+
+    /// <summary>The actors the meter runs, in the order of the per-actor arrays of <see cref="Sample"/>.</summary>
+    public IReadOnlyList<Actor> Roster => _actors;
 
     /// <summary>Adds a meter under the root; it follows scene changes until freed.</summary>
     public static StepMeter Attach(SceneTree tree)
@@ -71,15 +80,21 @@ public partial class StepMeter : Node
                              PhysicsMs = Performance.GetMonitor(Performance.Monitor.TimePhysicsProcess) * 1000.0,
                              HearingRays = _hearingRays };
         _hearingRays = 0;
+        s.ActorPerceptionRays = new int[_actors.Count];
+        s.ActorStepMs = new double[_actors.Count];
+        s.ActorHearingRays = _hearingByActor.Length == _actors.Count ? _hearingByActor : new int[_actors.Count];
+        _hearingByActor = new int[_actors.Count];
 
-        foreach (Actor actor in _actors)
+        for (int i = 0; i < _actors.Count; i++)
         {
+            Actor actor = _actors[i];
             if (!IsInstanceValid(actor) || !actor.IsInsideTree()) continue;
             s.Actors++;
             if (actor.Perception != null && !actor.Brain.Alarmed)
             {
                 actor.Perception.Acquire();
-                s.PerceptionRays += PerceptionRays(actor);
+                s.ActorPerceptionRays[i] = PerceptionRays(actor);
+                s.PerceptionRays += s.ActorPerceptionRays[i];
                 _watch.Restart();
                 actor.Perception.Sense();
                 _watch.Stop();
@@ -89,6 +104,7 @@ public partial class StepMeter : Node
             actor._PhysicsProcess(delta);
             _watch.Stop();
             s.ActorMs += _watch.Elapsed.TotalMilliseconds;
+            s.ActorStepMs[i] = _watch.Elapsed.TotalMilliseconds;
         }
 
         if (_sensor != null && IsInstanceValid(_sensor) && _sensor.IsInsideTree())
@@ -149,13 +165,17 @@ public partial class StepMeter : Node
     /// <summary>Rays cast towards each listening guard for this noise (NoiseBus.AudibleRadius: walls + 1, at most 3).</summary>
     private void OnNoise(NoiseEvent noise)
     {
-        foreach (Actor actor in _actors)
+        if (_hearingByActor.Length != _actors.Count) _hearingByActor = new int[_actors.Count];
+        for (int i = 0; i < _actors.Count; i++)
         {
+            Actor actor = _actors[i];
             if (!IsInstanceValid(actor) || !actor.IsInsideTree() || actor.Perception == null) continue;
             if (noise.Source == actor || actor.Brain.Alarmed) continue;
             float audible = NoiseBus.AudibleRadius(actor.GetWorld3D().DirectSpaceState, noise, actor.Perception.Eyes);
             int walls = audible >= noise.Radius ? 0 : (int)Math.Round(Math.Log(audible / noise.Radius) / Math.Log(StealthRules.WallDamping));
-            _hearingRays += Math.Min(walls + 1, 3);
+            int rays = Math.Min(walls + 1, 3);
+            _hearingRays += rays;
+            _hearingByActor[i] += rays;
         }
     }
 }
