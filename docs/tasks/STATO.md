@@ -15,12 +15,11 @@ git show origin/milestone/m1-fondamenta-modulari:docs/tasks/STATO.md
 |---|---|---|---|---|---|
 | M1.1–M1.5 | — | — | uniti | Chiusi | 28 novembre 2026 |
 | M1.6 | Gameplay | A | `task/m1.6-allerta-e-ronda-estesa` | **Chiuso**, unito nella milestone l'8 dicembre 2026 | Il branch resta come storia; non ci si scrive più |
-| M1.7 | Gameplay | A | `task/m1.7-due-guardie-e-sentinella` | **Da avviare** | Ordine in `docs/tasks/M1.7/ORDINE.md`, revisione 2 compresa |
-| M1.8 | Livelli e contenuti | B | `task/m1.8-kit-di-livello` | **In corso** (passi 1, 1b, 2–6 uniti nel task; S-1 eseguito; il passo 6 attende la verifica indipendente di `qualita`) | Ordine in `docs/tasks/M1.8/ORDINE.md`; revisioni in `docs/tasks/M1.8/REVISIONI.md` |
+| M1.7 | Gameplay | A | `task/m1.7-due-guardie-e-sentinella` | **In corso** (passo 1, fase A consegnata su `sub/m1.7/qualita-1`; fase B in turno dal 12 dicembre) | Ordine in `docs/tasks/M1.7/ORDINE.md`, revisione 2 compresa |
+| M1.8 | Livelli e contenuti | B | `task/m1.8-kit-di-livello` | **In corso** (passi 1, 1b, 2–6 uniti e verificati da `qualita-6v`; passo 7 consegnato su `sub/m1.8/kit-di-livello-7`, in attesa della verifica di `qualita`; poi 8 e 9) | Ordine in `docs/tasks/M1.8/ORDINE.md`; revisioni in `docs/tasks/M1.8/REVISIONI.md` |
+| M2.1 | Resa | C | nessuno (i branch creati per errore il 12 dicembre sono stati cancellati; si ricreano all'apertura di M2) | **Sospeso** fino alla chiusura di M1 ([ciclo di vita](../MILESTONES.md)) | Ordine approvato in `docs/tasks/M2.1/ORDINE.md`; parte quando M2 si apre |
 
-| M2.1 | Resa | C | nessuno (branch creati per errore il 12 dicembre, da cancellare; si ricreano all'apertura di M2) | **Sospeso** fino alla chiusura di M1 ([ciclo di vita](../MILESTONES.md)) | Ordine approvato in `docs/tasks/M2.1/ORDINE.md`; parte quando M2 si apre |
-
-Task aperti in parallelo, da guardare per i turni del PC: **M1.7, M1.8**. Una sola milestone di codice è aperta alla volta ([ciclo di vita](../MILESTONES.md)): M2 si apre quando M1 è chiusa.
+Task aperti in parallelo, da guardare per i turni del PC: **M1.7, M1.8**. Una sola milestone di codice è aperta alla volta ([ciclo di vita](../MILESTONES.md)): M2 si apre quando M1 è chiusa o mergiabile, dopo la verifica congiunta di PM e committente. Pre-produzione di M2 (nessun branch, nessun lavoro dei Team Leader): [piano dei task](M2/PIANO.md), ordini M2.2 e M2.3 in bozza, revisione 2 di M2.1 proposta.
 
 ## 2. Ordini di sincronizzazione
 

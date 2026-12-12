@@ -72,3 +72,11 @@ Perimetro: `shared/render/`, scene `*_visual.tscn` e `dev/scenes/Lookdev*`. Rego
 | S1 | Terzo Team Leader (Resa) | **Sì**, all'apertura di M2 | — |
 | S2 | Milestone M2 aperta ora | Approvata e poi **revocata** lo stesso giorno dal ciclo di vita delle milestone: M2 si apre a M1 chiusa o mergiabile | — |
 | S3 | Dove sta il generatore | `tools/kitgen/` eseguito con Godot senza finestra | `dev/kitgen/` dentro il progetto |
+
+---
+
+## Revisioni
+
+| Data | Che cosa cambia | Approvata |
+|---|---|---|
+| 12 dic 2026 | **Revisione 2 (proposta del PM, da approvare con il [piano di M2](../M2/PIANO.md)).** (1) Base del task: la punta di `milestone/m2-prologo-completo` aperta da **M1 chiusa o mergiabile**, quindi con il kit di M1.8, la scena visiva separata (`prologue_visual.tscn`, `SceneSeparationTests`, ADR-021) e il cortile `GroupYard` di M1.7; il task non parte più in parallelo con M1.7 e M1.8, ma con M2.4 (B) e M2.6 (A). (2) `shared/level_kit/modules/` è della corsia Resa fino alla chiusura di M2.3 (piano S3): M2.4 usa i moduli, non li modifica; i file del kit di M1.8 (`shared/level_kit/*.cs`) restano fuori perimetro. (3) Passo 4: la sagoma e il tetto che si scoperchia restano nella scena di prova; nel prologo arrivano con M2.3. (4) A3: i moduli rispettano anche la convenzione della scena visiva di M1.8 (un nodo visivo per corpo, con lo stesso nome, Guida §23.5). (5) Il rapporto dichiara lo stile proposto per la **bibbia v1** (palette e soglie del tratteggio viste nella scena): l'approvazione dello stile è il cancello di M2.3 | — |
