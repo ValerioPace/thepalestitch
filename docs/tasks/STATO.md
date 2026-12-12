@@ -16,10 +16,10 @@ git show origin/milestone/m1-fondamenta-modulari:docs/tasks/STATO.md
 | M1.1–M1.5 | — | — | uniti | Chiusi | 28 novembre 2026 |
 | M1.6 | Gameplay | A | `task/m1.6-allerta-e-ronda-estesa` | **Chiuso**, unito nella milestone l'8 dicembre 2026 | Il branch resta come storia; non ci si scrive più |
 | M1.7 | Gameplay | A | `task/m1.7-due-guardie-e-sentinella` | **In corso** (passo 1, fase A consegnata su `sub/m1.7/qualita-1`; fase B in turno dal 12 dicembre) | Ordine in `docs/tasks/M1.7/ORDINE.md`, revisione 2 compresa |
-| M1.8 | Livelli e contenuti | B | `task/m1.8-kit-di-livello` | **In corso** (passi 1, 1b, 2–6 uniti e verificati da `qualita-6v`; passo 7 consegnato su `sub/m1.8/kit-di-livello-7`, in attesa della verifica di `qualita`; poi 8 e 9) | Ordine in `docs/tasks/M1.8/ORDINE.md`; revisioni in `docs/tasks/M1.8/REVISIONI.md` |
+| M1.8 | Livelli e contenuti | B | `task/m1.8-kit-di-livello` | **Chiuso**, unito nella milestone il 12 dicembre 2026 (`b800039`); playtest del committente alla chiusura di M1 | Il branch resta come storia; non ci si scrive più. Il Team Leader B è libero fino all'apertura di M2 |
 | M2.1 | Resa | C | nessuno (i branch creati per errore il 12 dicembre sono stati cancellati; si ricreano all'apertura di M2) | **Sospeso** fino alla chiusura di M1 ([ciclo di vita](../MILESTONES.md)) | Ordine approvato in `docs/tasks/M2.1/ORDINE.md`; parte quando M2 si apre |
 
-Task aperti in parallelo, da guardare per i turni del PC: **M1.7, M1.8**. Una sola milestone di codice è aperta alla volta ([ciclo di vita](../MILESTONES.md)): M2 si apre quando M1 è chiusa o mergiabile, dopo la verifica congiunta di PM e committente. Pre-produzione di M2 (nessun branch, nessun lavoro dei Team Leader): [piano dei task](M2/PIANO.md) **approvato** il 12 dicembre 2026 (prima casa e trappola con A e B: M2.4, M2.6, M2.5; poi la resa con C: M2.1 → M2.2 → M2.3, insieme a M2.7 e M2.8); ordini M2.2 e M2.3 in bozza; revisione 2 di M2.1 proposta.
+Task aperti, da guardare per i turni del PC: **M1.7**. Una sola milestone di codice è aperta alla volta ([ciclo di vita](../MILESTONES.md)): M2 si apre quando M1 è chiusa o mergiabile, dopo la verifica congiunta di PM e committente. Pre-produzione di M2 (nessun branch, nessun lavoro dei Team Leader): [piano dei task](M2/PIANO.md) **approvato** il 12 dicembre 2026 (prima casa e trappola con A e B: M2.4, M2.6, M2.5; poi la resa con C: M2.1 → M2.2 → M2.3, insieme a M2.7 e M2.8); ordini M2.2 e M2.3 in bozza; revisione 2 di M2.1 proposta.
 
 **Verifica complessiva del PM (12 dicembre 2026, sera) · solo informazione.** Le valutazioni del PM su design, rendering, codice, piano e ordini sono in [`docs/VERIFICA-2026-12-12.md`](../VERIFICA-2026-12-12.md) sulla milestone; si leggono senza unire nulla: `git show origin/milestone/m1-fondamenta-modulari:docs/VERIFICA-2026-12-12.md`. **Nessun ordine è cambiato e questo non è un ordine di sincronizzazione**: M1.7 e M1.8 proseguono come sono, e nessun rilievo si corregge di propria iniziativa. Le modifiche proposte (§5 del rapporto) valgono solo quando il committente le approva e arrivano come revisione dell'ordine o come ordine nuovo. Per i task in corso il rapporto propone una sola cosa, non ancora approvata: nel passo 5 di M1.7 riportare anche le allocazioni di memoria. Chi nel proprio lavoro trova un fatto che conferma o smentisce un rilievo lo scrive nel briefing.
 
@@ -36,6 +36,8 @@ Ogni ordine ha un numero, un destinatario e un modo di confermarlo. Il Team Lead
 | S-5 | 12 dic 2026, pomeriggio | Team Leader A (M1.7) | **Nuove regole di verifica (D-37).** Unire la milestone nel task (`git merge --no-ff origin/milestone/m1-fondamenta-modulari` in Bash, poi push del task): porta `CLAUDE.md` §3 e §5, `.claude/agents/qualita.md` e i modelli aggiornati. Dal passo successivo al merge valgono, e **prevalgono sull'ordine** dove l'ordine chiede di più: controllo rapido a ogni passo (§5.1), `verify` completo solo sul task integrato (§5.2), banco in due tempi (§5.3), Opus solo per la verifica indipendente finale (§5.4), tempi divisi tra produzione e qualità (§5.5). Restano come nell'ordine: lo **scenario di carico** con 12 attori (con gli altri registri chiusi) e il banco a 50 semi del prologo nella verifica finale. Il «prima» del banco del prologo si prende dal registro del §5, se `qualita-1B` non l'ha già misurato | Hash del merge nel rapporto o nel prossimo briefing |
 | S-6 | 12 dic 2026, pomeriggio | Team Leader B (M1.8) | **Nuove regole di verifica (D-37).** Come S-5: unire la milestone nel task e applicare `CLAUDE.md` §5 dal passo successivo. Per il passo 7 basta il controllo rapido (partite di riferimento identiche, `SceneSeparationTests`, `scenes_load`, `prologue_reachability`, `prologue_is_wired_with_the_kit`). Il passo 8 (FIX-007) è un cambio di partite entro ±5 punti: banco a 30 semi sugli stessi semi del registro, esteso a 50 nella zona grigia, e **50 semi nella verifica finale** del task, perché cambia le partite | Hash del merge nel rapporto o nel prossimo briefing |
 
+| S-7 | 12 dic 2026, sera | Team Leader A (M1.7) | **M1.8 è nella milestone** (`b800039`). Unire la milestone nel task (`git merge --no-ff origin/milestone/m1-fondamenta-modulari` in Bash, poi push), **dopo** la fine dello scenario di carico del passo 5 e prima del passo successivo o del `verify` finale. Porta il kit di livello, la scena visiva separata del prologo e FIX-007; le partite del prologo **non cambiano** (identiche su Windows e Linux). Conflitto atteso al più in `dev/Scenarios.cs` (blocchi `// M1.x`): tenere entrambi i blocchi. Il `verify` finale di M1.7 si fa sulla punta che contiene questo merge | Hash del merge nel rapporto |
+
 Il comando `git merge --no-ff origin/milestone/…` in Bash non è ancora nella lista dei permessi di `.claude/settings.json`: Claude Code chiede conferma al committente. In PowerShell `git merge` è negato: si usa Bash.
 
 ## 3. Ordini di chiusura
@@ -45,6 +47,7 @@ Un task si chiude quando il PM lo unisce nella milestone; da quel momento il suo
 | Task | Chiuso il | Merge nella milestone |
 |---|---|---|
 | M1.6 | 8 dicembre 2026 | `7c12100` |
+| M1.8 | 12 dicembre 2026 | `b800039` (verify Linux verde sul merge: 325 test, 182 controlli, partite Linux identiche) |
 
 ## 4. Turni del PC
 
@@ -55,7 +58,7 @@ Banchi a 50 semi, `verify` completi e scenari di carico non girano mai insieme. 
 3. se l'ultima riga dell'altro ha la fine vuota, aspetta e riprova; altrimenti aggiunge la propria riga (chi, cosa, inizio), la committa **direttamente sul proprio task** e ne fa il push;
 4. a lavoro finito compila la fine, committa e fa il push.
 
-`docs/tasks/PC.md` è superato da questi registri: non si scrive più. Resta sulla milestone senza modifiche, così il merge di M1.8 non va in conflitto, e il PM lo toglie alla chiusura di M1.8.
+`docs/tasks/PC.md` è stato tolto alla chiusura di M1.8 (12 dicembre 2026): valgono solo i registri in `turni/`.
 
 Lo scenario di carico di M1.7 richiede che gli altri registri restino chiusi per tutta la sua durata. Ogni registro tocca solo il proprio file: al merge nella milestone non ci sono conflitti.
 
@@ -67,6 +70,6 @@ L'ultima misura completa del banco valida per la punta di gameplay della milesto
 
 | Punta di gameplay | Misurato su | Semi | Grado | Riferimento | Negligenti | Fonte |
 |---|---|---|---|---|---|---|
-| M1.6 chiuso (`7c12100`) | PC del committente (TL A) | 50 | *normale*, prologo | 92 % | 0 % | Rapporto M1.6 |
+| M1.8 unito (`b800039`; misura su `bd24c50`, stesso codice) | PC del committente (TL B) | 50 | *normale*, prologo | 92 % (46/50, media 55,8 s) | 0/50 · 0/50 · 0/50 | Rapporto M1.8 §10 |
 
-Cambi di partite attesi prima della chiusura di M1: il passo 8 di M1.8 (FIX-007). Dopo il suo merge la riga nuova sostituisce questa.
+FIX-007 non ha cambiato le partite: la punta di gameplay del prologo è la stessa di M1.6 chiuso (`7c12100`, 92 %, 0 %). Prossimo cambio atteso: nessuno in M1 (M1.7 lascia il prologo identico).

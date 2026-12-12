@@ -174,3 +174,5 @@ Checklist di playtest proposta: partita completa a 60 Hz e a 144 Hz (serratura c
 | Data | Che cosa cambia | Approvata |
 |---|---|---|
 | 8 dicembre 2026 | Prima stesura | Committente, 8 dicembre 2026 |
+| 8 dicembre 2026, sera | **Revisione 2** (da `REVISIONI.md`): area raggiungibile di riferimento 385 m² invece di 382; passo 1b ratificato (riga `Compile Include` per `shared/level_kit/rules/` nei test); sincronizzazione dalla milestone con `STATO.md` e `turni/m1.8.md` al posto di `PC.md`; passo 8 sbloccato dalla chiusura di M1.6 | Committente, 8 dicembre 2026 |
+| 12 dicembre 2026 | Ordini di sincronizzazione S-3 (ripresa) e S-6 (regole di verifica D-37: controllo rapido per il passo 7, banco a 50 semi nella verifica finale) | Committente, 12 dicembre 2026 |
