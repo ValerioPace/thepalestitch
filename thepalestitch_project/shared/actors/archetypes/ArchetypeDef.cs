@@ -18,6 +18,13 @@ public partial class ArchetypeDef : Resource
     [Export] public GazeProfile Gaze { get; set; }
 
     [ExportGroup("Conduct")]
+    /// <summary>
+    /// How he keeps watch (ORDINE M1.7, S1): walking the round, or standing at
+    /// his post. A sentry is a watchman with <see cref="GuardDuty.Post"/>, no
+    /// class of its own. The instance flag <c>Watchman.Sentry</c> still forces a
+    /// post (scenarios) and wins when true.
+    /// </summary>
+    [Export] public GuardDuty Duty { get; set; }
     [Export] public float PatrolSpeed { get; set; }
     [Export] public float InvestigateSpeed { get; set; }
     /// <summary>Seconds of rest at each point of the round.</summary>
@@ -45,6 +52,12 @@ public partial class ArchetypeDef : Resource
     [Export] public float TurnSmoothing { get; set; }
     /// <summary>The path is recomputed only when the goal moves more than this, metres (FIX-013).</summary>
     [Export] public float RetargetDistance { get; set; }
+    /// <summary>
+    /// He carries the lantern of his body scene (ORDINE M1.7, S1). False: the
+    /// lantern is hidden at setup and lights nothing (the light sensor skips
+    /// hidden lights); a sentry relies on the torches of his post.
+    /// </summary>
+    [Export] public bool CarriesLantern { get; set; }
     /// <summary>How far the lantern goes up while looking, metres (0 for an actor without one).</summary>
     [Export] public float LanternRaise { get; set; }
     [Export] public float LanternSmoothing { get; set; }
@@ -58,6 +71,7 @@ public partial class ArchetypeDef : Resource
         if (Awareness == null) errors.Add($"{owner}: Awareness missing"); else Awareness.Check(owner, errors);
         if (Gaze == null) errors.Add($"{owner}: Gaze missing"); else Gaze.Check(owner, errors);
 
+        if (Duty is not (GuardDuty.Patrol or GuardDuty.Post)) errors.Add($"{owner}: {nameof(Duty)} must be Patrol or Post (is {Duty})");
         Archetypes.Positive(errors, owner, nameof(PatrolSpeed), PatrolSpeed);
         Archetypes.Positive(errors, owner, nameof(InvestigateSpeed), InvestigateSpeed);
         Archetypes.Between(errors, owner, nameof(WaitAtPoint), WaitAtPoint, 0f, 60f);
@@ -76,9 +90,24 @@ public partial class ArchetypeDef : Resource
         Archetypes.Positive(errors, owner, nameof(TurnSmoothing), TurnSmoothing);
         Archetypes.Between(errors, owner, nameof(RetargetDistance), RetargetDistance, 0f, 5f);
         Archetypes.Between(errors, owner, nameof(LanternRaise), LanternRaise, 0f, 1f);
+        if (!CarriesLantern && LanternRaise != 0f) errors.Add($"{owner}: {nameof(LanternRaise)} must be 0 without a lantern (is {LanternRaise})");
         Archetypes.Positive(errors, owner, nameof(LanternSmoothing), LanternSmoothing);
         return errors;
     }
+}
+
+/// <summary>
+/// How an archetype keeps watch (ORDINE M1.7, S1). <see cref="Unset"/> is not a
+/// duty: it is what a file without the value would read, and the validation
+/// rejects it, so the duty always comes from the .tres (G4).
+/// </summary>
+public enum GuardDuty
+{
+    Unset = 0,
+    /// <summary>Walks the round of the instance.</summary>
+    Patrol = 1,
+    /// <summary>Keeps the post where the instance stands; glances, investigates and searches near it, never hunts.</summary>
+    Post = 2,
 }
 
 /// <summary>Small checks shared by the archetype resources.</summary>
