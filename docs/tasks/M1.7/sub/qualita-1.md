@@ -6,7 +6,7 @@
 | Base | `origin/task/m1.7-due-guardie-e-sentinella`, commit `05fb239` |
 | Passo dell'ordine | 1 · Misure del «prima»; cortile di prova (ORDINE §3, §4.1) |
 | Build e test | 0 avvisi · 292 test verdi (nel worktree) |
-| Verifica di `qualita` | fase A: `group_yard_loads` 20/20 controlli, nessuna riga `ERROR`/`WARNING`; `verify` completo e misure del «prima» nella fase B |
+| Verifica di `qualita` | fase A: `group_yard_loads` 20/20 controlli, nessuna riga `ERROR`/`WARNING`. Fase B (punta del task `59f1798`): VERIFY GREEN, 292 test, 162 controlli; banco a 50 semi identico alla chiusura di M1.6 |
 
 ## Fase A · Cortile di prova
 
@@ -47,6 +47,39 @@ Seme `ScenarioContext.DefaultSeed`. Controlla: la scena si carica ed è un `Grou
 Esito: **20 controlli su 20**, nessuna riga `ERROR` o `WARNING` nel log. Con `--negative` (guardie congelate, cancello rimosso prima della mappa) fallisce come deve: **7 controlli rossi** (le due partenze in ronda, l'area, 1145,8 m², e le quattro «nessuna via»).
 
 Test unitari e d'architettura: 292 verdi; `ArchitectureTests` verde (lo script sta in `dev/`, namespace `ThePaleStitch.Dev`, nessun riferimento a `levels/`). Build con `-warnaserror`: 0 avvisi. `verify` completo non lanciato in questa fase (PC occupato dall'altro Team Leader).
+
+## Fase B · Misure del «prima» (ORDINE §3)
+
+Misurate sulla punta del task `origin/task/m1.7-due-guardie-e-sentinella`, commit `59f1798` (05fb239 più il turno del PC), nel worktree di `qualita`, con il PC libero (turno registrato alle 13:09; l'altro Team Leader aveva chiuso alle 12:54). Una sola sessione di Godot alla volta.
+
+### `verify` completo
+
+| Passo | Esito |
+|---|---|
+| 1 · Build con avvisi come errori | OK, 0 avvisi |
+| 2 · Test unitari e d'architettura | 292 verdi, 0 rossi |
+| 3 · Importazione | OK |
+| 4 · Scenari | 162 controlli verdi, 0 rossi; partite di riferimento identiche (4 × 10 partite) |
+| Righe `ERROR`/`WARNING` | 0; avviso noto di Jolt (Godot #110724): **0** occorrenze |
+| Esito | **VERIFY GREEN** |
+| Durata | 7 min 29 s (13:09:32 → 13:17:01) |
+
+### Banco del prologo a 50 semi
+
+`--scenario=playability --runs=50`, 13:17:16 → 13:50:08 (32 min 52 s). 17 controlli verdi, 0 rossi; una sola riga di log, l'avviso noto di Jolt (1 occorrenza, tollerato come nel `verify`). Partite di riferimento identiche seme per seme su 50 semi (riferimento e tre negligenti).
+
+| Percorso | Esito | Chiusura di M1.6 |
+|---|---|---|
+| Riferimento (normale, 0) | **46/50 (92 %)**, tempo medio di riuscita **55,8 s** | 46/50, 55,8 s · coincide |
+| Negligente in piedi | 0/50 | 0/50 · coincide |
+| Negligente che cammina | 0/50 | 0/50 · coincide |
+| Negligente sotto la torcia | 0/50 | 0/50 · coincide |
+| Indugio 0 / 90 / 180 / 270 s | 92 % / 96 % / 82 % / 54 % | |
+| Indugio 180 s: principiante, 0 / difficile, 0 / difficile, 1 | 98 % / 0 % / 0 % (difficile, 1: 50 tempi scaduti) | |
+| Riferimento: principiante 0 / difficile 0 / difficile 1 | 94 % (56,6 s) / 92 % (55,4 s) / 92 % (53,0 s) | |
+| Negligenti a principiante, 0 | 0/50, 0/50, 0/50 | |
+
+I quattro fallimenti del riferimento: semi 127704 e 333598 (riconosciuto verso la serratura), 262327 (sagoma, lasciandolo passare dalle casse), 270246 (torso illuminato da lontano, verso le casse).
 
 ## Numeri introdotti o cambiati
 
