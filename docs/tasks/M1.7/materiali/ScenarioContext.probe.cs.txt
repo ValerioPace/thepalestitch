@@ -1,0 +1,139 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Godot;
+using ThePaleStitch.Actors;
+using ThePaleStitch.Player;
+using ThePaleStitch.UI;
+
+namespace ThePaleStitch.Dev;
+
+/// <summary>One check made by a scenario.</summary>
+public sealed record ScenarioCheck(string Name, bool Passed, string Detail);
+
+/// <summary>
+/// What a scenario can do: load a scene, let simulated time pass, press
+/// actions, find the actors, record checks and measurements.
+/// </summary>
+public sealed class ScenarioContext
+{
+    private readonly Node _host;
+
+    public ScenarioContext(Node host, string reportDir)
+    {
+        _host = host;
+        ReportDir = reportDir;
+    }
+
+    public string ReportDir { get; }
+    public List<ScenarioCheck> Checks { get; } = new();
+    public List<string> Notes { get; } = new();
+
+    public SceneTree Tree => _host.GetTree();
+    public Node Scene => Tree.CurrentScene;
+    public PlayerController Player => Tree.GetFirstNodeInGroup(PlayerController.Group) as PlayerController;
+    public Watchman Guard => Tree.GetFirstNodeInGroup(Watchman.Group) as Watchman;
+    public Hud Hud => Scene?.GetNodeOrNull<Hud>("Hud");
+
+    /// <summary>Seed every attempt uses unless a scenario sets another (D-10: reproducible runs).</summary>
+    public const int DefaultSeed = 20261128;
+
+    /// <summary>
+    /// <c>--negative</c> on the command line: the scenarios that support it set up the
+    /// situation without the behaviour they check (Guide §29.2), so their checks must
+    /// fail. It proves that a scenario can fail; never used by the verify run.
+    /// </summary>
+    public static bool Negative => System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--negative") >= 0;
+
+    /// <summary>Seconds of one physics step.</summary>
+    public static double Step => 1.0 / Engine.PhysicsTicksPerSecond;
+
+    public async Task Load(string path, int seed = DefaultSeed)
+    {
+        Core.RunSeed.Forced = seed;
+        Input.ActionRelease("sneak");
+        foreach (StringName action in InputMap.GetActions()) Input.ActionRelease(action);
+        Tree.Paused = false;
+        // At --fixed-fps 144 and 60 physics steps per second, drawn frames and
+        // physics steps line up every 12 frames. Loading always at the same
+        // point of that cycle makes a game depend only on its seed, not on
+        // what ran before it (CR-028).
+        while (Engine.GetProcessFrames() % 12 != 0)
+            await _host.ToSignal(Tree, SceneTree.SignalName.ProcessFrame);
+        GcProbe.BeforeLoad();
+        Core.SceneRouter.ChangeScene(Tree, path);
+        await Frames(4);
+        if (GcProbe.Reload)
+        {
+            GcProbe.BlockFinalizer();
+            Tree.UnloadCurrentScene();
+            await Frames(3);
+            System.GC.Collect();
+            GD.Print("[gcprobe] reload with the finalizer thread blocked: " + path);
+            while (Engine.GetProcessFrames() % 12 != 0)
+                await _host.ToSignal(Tree, SceneTree.SignalName.ProcessFrame);
+            Core.SceneRouter.ChangeScene(Tree, path);
+            await Frames(4);
+        }
+    }
+
+    /// <summary>Let <paramref name="seconds"/> of game time pass.</summary>
+    public async Task Wait(double seconds) =>
+        await _host.ToSignal(Tree.CreateTimer(seconds, processAlways: true), SceneTreeTimer.SignalName.Timeout);
+
+    public async Task Frames(int count)
+    {
+        for (int i = 0; i < count; i++)
+            await _host.ToSignal(Tree, SceneTree.SignalName.PhysicsFrame);
+    }
+
+    /// <summary>Press and release an action as a single key stroke, through the input pipeline.</summary>
+    public async Task Tap(StringName action)
+    {
+        Input.ParseInputEvent(new InputEventAction { Action = action, Pressed = true });
+        await Frames(2);
+        Input.ParseInputEvent(new InputEventAction { Action = action, Pressed = false });
+        await Frames(2);
+    }
+
+    public void Check(string name, bool passed, string detail = "") => Checks.Add(new ScenarioCheck(name, passed, detail));
+
+    public void Note(string text) => Notes.Add(text);
+
+    public static float Flat(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();
+}
+
+/// <summary>TEMPORARY diagnosis probe, never committed.</summary>
+public static class GcProbe
+{
+    private static readonly string Mode = System.Environment.GetEnvironmentVariable("GCPROBE") ?? "";
+    private sealed class Blocker
+    {
+        public static readonly System.Threading.ManualResetEventSlim Started = new();
+        ~Blocker() { Started.Set(); System.Threading.Thread.Sleep(1500); }
+    }
+    private static void MakeBlocker() { _ = new Blocker(); }
+    public static bool Reload => Mode == "reload";
+    public static void BlockFinalizer()
+    {
+        Blocker.Started.Reset();
+        MakeBlocker();
+        System.GC.Collect();
+        Blocker.Started.Wait(2000);
+    }
+    public static void BeforeLoad()
+    {
+        if (Mode == "flush")
+        {
+            System.GC.Collect(); System.GC.WaitForPendingFinalizers(); System.GC.Collect();
+        }
+        else if (Mode == "block")
+        {
+            Blocker.Started.Reset();
+            MakeBlocker();
+            System.GC.Collect();
+            Blocker.Started.Wait(2000);
+            System.GC.Collect();   // whatever dies now waits behind the sleeping finalizer
+            GD.Print("[gcprobe] finalizer thread blocked, loading");
+        }
+    }
+}

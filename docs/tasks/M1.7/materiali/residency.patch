@@ -1,0 +1,197 @@
+diff --git a/thepalestitch_project/shared/actors/archetypes/AlertLevelProfile.cs b/thepalestitch_project/shared/actors/archetypes/AlertLevelProfile.cs
+index fa0125a..22dadb2 100644
+--- a/thepalestitch_project/shared/actors/archetypes/AlertLevelProfile.cs
++++ b/thepalestitch_project/shared/actors/archetypes/AlertLevelProfile.cs
+@@ -14,6 +14,9 @@ namespace ThePaleStitch.Actors;
+ [GlobalClass]
+ public partial class AlertLevelProfile : Resource
+ {
++    /// <summary>Kept loaded for the whole run, see <see cref="Archetypes.KeepResident"/>.</summary>
++    public AlertLevelProfile() => Archetypes.KeepResident(this);
++
+     /// <summary>× the rest at each point of the round (<c>WaitAtPoint</c>).</summary>
+     [Export] public float WaitScale { get; set; }
+     /// <summary>× the step of the round (and, from CR-026, of the hunt).</summary>
+diff --git a/thepalestitch_project/shared/actors/archetypes/ArchetypeDef.cs b/thepalestitch_project/shared/actors/archetypes/ArchetypeDef.cs
+index f6c4c9d..43d1298 100644
+--- a/thepalestitch_project/shared/actors/archetypes/ArchetypeDef.cs
++++ b/thepalestitch_project/shared/actors/archetypes/ArchetypeDef.cs
+@@ -12,6 +12,9 @@ namespace ThePaleStitch.Actors;
+ [GlobalClass]
+ public partial class ArchetypeDef : Resource
+ {
++    /// <summary>Kept loaded for the whole run, see <see cref="Archetypes.KeepResident"/>.</summary>
++    public ArchetypeDef() => Archetypes.KeepResident(this);
++
+     [ExportGroup("Profiles")]
+     [Export] public SenseProfile Senses { get; set; }
+     [Export] public AwarenessProfile Awareness { get; set; }
+@@ -144,6 +147,35 @@ public static class Archetypes
+     /// <summary>Folder of the archetype files (validated by the scenario <c>archetypes_are_valid</c>).</summary>
+     public const string Folder = "res://shared/actors/archetypes";
+ 
++    private static readonly List<Resource> Resident = new();
++    private static readonly object ResidentGate = new();
++
++    /// <summary>
++    /// Keeps <paramref name="resource"/>, an archetype or one of its profiles,
++    /// loaded until the program ends, like a preloaded resource: every scene and
++    /// every <c>ResourceLoader.Load</c> of its file gets the same live object.
++    /// Called by the constructor of each archetype resource class, once per
++    /// loaded file (FIX in M1.7, step 3b).
++    ///
++    /// Why: a resource with a C# script is freed through its managed wrapper.
++    /// When the last scene that used it is freed, only that wrapper still holds
++    /// it, and the engine leaves it to the garbage collector. If the collector
++    /// has taken the wrapper but its finalizer has not run yet, the native
++    /// resource is still in the resource cache: a scene loaded in that window
++    /// takes it from the cache without its script instance (the actor finds a
++    /// null <c>Archetype</c>), and the late finalizer then crashes the engine
++    /// (<c>gchandle.is_released()</c> in <c>mono_object_disposed_baseref</c>). A
++    /// resource kept here is never left to the collector, so that window cannot
++    /// open; no collection is forced and no finalizer is touched. Small
++    /// immutable data shared through the cache: never disposed, never duplicated
++    /// at run time. The lock is there because the loader may build resources on
++    /// a worker thread.
++    /// </summary>
++    internal static void KeepResident(Resource resource)
++    {
++        lock (ResidentGate) Resident.Add(resource);
++    }
++
+     public static void Positive(List<string> errors, string owner, string name, float value)
+     {
+         if (!(value > 0f)) errors.Add($"{owner}: {name} must be > 0 (is {value})");
+diff --git a/thepalestitch_project/shared/actors/archetypes/AwarenessProfile.cs b/thepalestitch_project/shared/actors/archetypes/AwarenessProfile.cs
+index 403c0f3..e2b356b 100644
+--- a/thepalestitch_project/shared/actors/archetypes/AwarenessProfile.cs
++++ b/thepalestitch_project/shared/actors/archetypes/AwarenessProfile.cs
+@@ -13,6 +13,9 @@ namespace ThePaleStitch.Actors;
+ [GlobalClass]
+ public partial class AwarenessProfile : Resource
+ {
++    /// <summary>Kept loaded for the whole run, see <see cref="Archetypes.KeepResident"/>.</summary>
++    public AwarenessProfile() => Archetypes.KeepResident(this);
++
+     [ExportGroup("Suspicion")]
+     /// <summary>Suspicion per second when a fully lit body stands right in front.</summary>
+     [Export] public float VisionGain { get; set; }
+diff --git a/thepalestitch_project/shared/actors/archetypes/GazeProfile.cs b/thepalestitch_project/shared/actors/archetypes/GazeProfile.cs
+index 6e157c6..09ec913 100644
+--- a/thepalestitch_project/shared/actors/archetypes/GazeProfile.cs
++++ b/thepalestitch_project/shared/actors/archetypes/GazeProfile.cs
+@@ -7,6 +7,9 @@ namespace ThePaleStitch.Actors;
+ [GlobalClass]
+ public partial class GazeProfile : Resource
+ {
++    /// <summary>Kept loaded for the whole run, see <see cref="Archetypes.KeepResident"/>.</summary>
++    public GazeProfile() => Archetypes.KeepResident(this);
++
+     /// <summary>Warning before every sharp turn: he stops and raises the lantern (D-06).</summary>
+     [Export] public float ReactionTime { get; set; }
+     /// <summary>Speed of the snap, radians per second.</summary>
+diff --git a/thepalestitch_project/shared/actors/archetypes/SenseProfile.cs b/thepalestitch_project/shared/actors/archetypes/SenseProfile.cs
+index 0eb8a27..bd5676c 100644
+--- a/thepalestitch_project/shared/actors/archetypes/SenseProfile.cs
++++ b/thepalestitch_project/shared/actors/archetypes/SenseProfile.cs
+@@ -12,6 +12,9 @@ namespace ThePaleStitch.Actors;
+ [GlobalClass]
+ public partial class SenseProfile : Resource
+ {
++    /// <summary>Kept loaded for the whole run, see <see cref="Archetypes.KeepResident"/>.</summary>
++    public SenseProfile() => Archetypes.KeepResident(this);
++
+     [ExportGroup("Focal cone")]
+     [Export] public float ViewRange { get; set; }
+     [Export] public float ViewHalfAngleDegrees { get; set; }
+diff --git a/thepalestitch_project/shared/actors/components/AlliesComponent.cs b/thepalestitch_project/shared/actors/components/AlliesComponent.cs
+index 7be2411..55f7209 100644
+--- a/thepalestitch_project/shared/actors/components/AlliesComponent.cs
++++ b/thepalestitch_project/shared/actors/components/AlliesComponent.cs
+@@ -162,7 +162,6 @@ public partial class AlliesComponent : Node, IActorComponent
+         if (_inbox.Count == 0) return false;
+         ulong now = Step;
+         Vector3 ears = _actor.Perception.Eyes;
+-        PhysicsDirectSpaceState3D space = null;
+         float best = float.MaxValue;
+         int kept = 0;
+         for (int i = 0; i < _inbox.Count; i++)
+@@ -173,9 +172,8 @@ public partial class AlliesComponent : Node, IActorComponent
+                 _inbox[kept++] = _inbox[i];
+                 continue;
+             }
+-            space ??= _actor.GetWorld3D().DirectSpaceState;
+             float distance = noise.Origin.DistanceTo(ears);
+-            if (distance < best && NoiseBus.CanHear(space, noise, ears))
++            if (distance < best && NoiseBus.CanHear(_actor.Perception.Space, noise, ears))
+             {
+                 best = distance;
+                 heard = noise;
+diff --git a/thepalestitch_project/shared/actors/components/PerceptionComponent.cs b/thepalestitch_project/shared/actors/components/PerceptionComponent.cs
+index d982bc8..fe2d3e3 100644
+--- a/thepalestitch_project/shared/actors/components/PerceptionComponent.cs
++++ b/thepalestitch_project/shared/actors/components/PerceptionComponent.cs
+@@ -69,6 +69,9 @@ public partial class PerceptionComponent : Node, IActorComponent
+     /// <summary>Where the actor sees and hears from.</summary>
+     public Vector3 Eyes => _eyes.GlobalPosition;
+ 
++    /// <summary>The physics space of his world, taken once when attached (valid for the life of the scene).</summary>
++    internal PhysicsDirectSpaceState3D Space => _space;
++
+     /// <summary>What the senses look for (CR-010): anything perceivable, never a class of the game.</summary>
+     public IPerceivable Target { get; private set; }
+ 
+@@ -80,12 +83,15 @@ public partial class PerceptionComponent : Node, IActorComponent
+     private Node3D _eyes;
+     /// <summary>One reusable query: up to nine rays per step, no garbage.</summary>
+     private PhysicsRayQueryParameters3D _ray;
++    /// <summary>The physics space of his world, taken once: it lives as long as the scene, and so does he.</summary>
++    private PhysicsDirectSpaceState3D _space;
+ 
+     public void Attach(Actor actor)
+     {
+         _actor = actor;
+         _allies = actor.Get<AlliesComponent>();
+         _eyes = actor.GetNode<Node3D>("Eyes");
++        _space = actor.GetWorld3D().DirectSpaceState;
+     }
+ 
+     public override void _EnterTree() => NoiseBus.Emitted += OnNoise;
+@@ -102,7 +108,7 @@ public partial class PerceptionComponent : Node, IActorComponent
+         if (target == null) return p;
+         p.Valid = true;
+ 
+-        var space = _actor.GetWorld3D().DirectSpaceState;
++        PhysicsDirectSpaceState3D space = _space;
+         Vector3 eyes = _eyes.GlobalPosition;
+         Vector3 forward = Planar.Flat(-_actor.GlobalBasis.Z).Normalized();
+ 
+@@ -181,7 +187,7 @@ public partial class PerceptionComponent : Node, IActorComponent
+         SenseProfile sense = Profile;
+         ViewZone zone = PerceptionRules.Zone(angle, to.Length(), ViewHalfAngleDegrees, sense.ViewRange,
+             sense.PeripheralHalfAngleDegrees, sense.PeripheralRange);
+-        return zone == ViewZone.Focal && !Blocked(_actor.GetWorld3D().DirectSpaceState, eyes, point);
++        return zone == ViewZone.Focal && !Blocked(_space, eyes, point);
+     }
+ 
+     private bool Blocked(PhysicsDirectSpaceState3D space, Vector3 from, Vector3 to)
+@@ -194,7 +200,9 @@ public partial class PerceptionComponent : Node, IActorComponent
+         }
+         _ray.From = from;
+         _ray.To = to;
+-        return space.IntersectRay(_ray).Count > 0;
++        // The result is a fresh dictionary owned here: released now, not left to the finalizer.
++        using Godot.Collections.Dictionary hit = space.IntersectRay(_ray);
++        return hit.Count > 0;
+     }
+ 
+     private void OnNoise(NoiseEvent noise)
+@@ -211,7 +219,7 @@ public partial class PerceptionComponent : Node, IActorComponent
+             }
+         }
+         Vector3 ears = _eyes.GlobalPosition;
+-        if (!NoiseBus.CanHear(_actor.GetWorld3D().DirectSpaceState, noise, ears)) return;
++        if (!NoiseBus.CanHear(_space, noise, ears)) return;
+         Heard?.Invoke(noise, noise.Origin.DistanceTo(ears));
+     }
+ }
