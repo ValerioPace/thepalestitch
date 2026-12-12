@@ -27,7 +27,7 @@ Che cosa **non** deve cambiare.
 
 ## 3. Prima di cominciare
 
-Misure da prendere sulla punta di partenza (diventano il «prima» del rapporto): banco a 50 semi, scenari, valori dal vivo.
+Misure da prendere sulla punta di partenza (diventano il «prima» del rapporto): scenari, valori dal vivo, banco. Il banco del «prima» si **riusa** dal registro di `STATO.md` §5 se la punta di gameplay non è cambiata; altrimenti 30 semi, con l'estensione a 50 nella zona grigia ([CLAUDE.md §5.3](../../../CLAUDE.md)). Indicare per quali passi serve qualcosa in più del controllo rapido (§5.1).
 
 ## 4. Passi
 
@@ -59,7 +59,7 @@ Ogni criterio ha la sua prova. Il Team Leader li riporta uno per uno nel rapport
 |---|---|---|
 | A1 | `verify` verde: 0 avvisi, tutti i test, nessuna riga `ERROR`/`WARNING` | `tools\verify.ps1` |
 | A2 | Partite di riferimento: identiche seme per seme · rigenerate in `dev/golden/windows/` | `verify` · `--update-golden` |
-| A3 | D-09: riferimento ≥ 80 %, negligenti ≤ 10 % su 50 semi | banco |
+| A3 | D-09: riferimento ≥ 80 %, negligenti ≤ 10 % su 50 semi (solo per i cambi di gameplay; nei rifacimenti bastano le partite identiche) | banco |
 | A… | … | scenario `…`, test `…` |
 
 ## 7. Documentazione
