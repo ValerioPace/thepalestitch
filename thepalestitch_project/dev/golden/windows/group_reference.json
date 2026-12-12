@@ -1,0 +1,67 @@
+{
+  "Route": "group_reference",
+  "Platform": "windows",
+  "Godot": "4.7.2-stable (official)",
+  "Games": [
+    {
+      "Seed": 1000,
+      "Succeeded": true,
+      "Seconds": 97,
+      "Story": "97s al cancello"
+    },
+    {
+      "Seed": 8919,
+      "Succeeded": true,
+      "Seconds": 73,
+      "Story": "73s al cancello"
+    },
+    {
+      "Seed": 16838,
+      "Succeeded": true,
+      "Seconds": 127.2,
+      "Story": "127s al cancello"
+    },
+    {
+      "Seed": 24757,
+      "Succeeded": true,
+      "Seconds": 86.1,
+      "Story": "86s al cancello"
+    },
+    {
+      "Seed": 32676,
+      "Succeeded": true,
+      "Seconds": 100.5,
+      "Story": "101s al cancello"
+    },
+    {
+      "Seed": 40595,
+      "Succeeded": true,
+      "Seconds": 112.4,
+      "Story": "112s al cancello"
+    },
+    {
+      "Seed": 48514,
+      "Succeeded": true,
+      "Seconds": 136.7,
+      "Story": "137s al cancello"
+    },
+    {
+      "Seed": 56433,
+      "Succeeded": true,
+      "Seconds": 53.9,
+      "Story": "54s al cancello"
+    },
+    {
+      "Seed": 64352,
+      "Succeeded": true,
+      "Seconds": 99.1,
+      "Story": "99s al cancello"
+    },
+    {
+      "Seed": 72271,
+      "Succeeded": false,
+      "Seconds": 121.3,
+      "Story": " \u2717 preso in the north way a (14,2, -8,1); GuardWestEast (5,3, 2,2) Investigate, GuardNorthSouth (-2,5, 5,6) Patrol, Sentry (13,8, -6,9) Alert"
+    }
+  ]
+}

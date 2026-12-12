@@ -136,9 +136,30 @@ Nessun altro cambio: archetipi, ronde, nascondigli, torcia del cancello e posto 
 
 `group_yard_loads`: area attesa 593 m² (misurata 593,3, prima 594,3 con il muro assente, tolleranza invariata ±15); due controlli nuovi di raggiungibilità (la tasca nord-est dietro il muro (14,6; −4) e il punto d'arrivo (14,6; −1,3)). Positivo 22/22, `--negative` 15/22 (fallisce).
 
+### Messa a punto del giocatore automatico (solo `dev/`, `GroupBench.cs`)
+
+- Nuova opzione `--seed-base=N`: gioca i semi N + i × 7919 invece di 1000 + i × 7919. Senza l'opzione i semi del banco non cambiano. Sonda: 17:45:46–17:48:17.
+- Prima, sui semi 50000 (10 partite): **6/10**. Le 4 prese erano tutte allo stop (14,6; −4,3): la ronda ovest-est, che arriva alla sua estremità est (10; −2,5), vedeva il bot fermo a 5 m.
+- Cambio: la ronda nord e l'attesa prima del cancello partono ora dalla parete est lontana, (14,5; −8,0), 7 m dall'estremità della ronda, e il tratto fino al cancello è un solo tratto controllato; lo stop ovest del corridoio nord-sud sta a (4,5; −9) e non più a (6; −9), fuori dalla luce della torcia spostata. Nessun altro cambio al modello di rischio.
+- Dopo: semi 50000, 10/10; semi 90000, 19/20. Mi sono fermato lì, **senza guardare i semi della misura** durante la messa a punto.
+
+### Misura appaiata: banco del cortile a 30 semi (semi del banco 1000 + i × 7919, normale, avanzamento 0)
+
+| Percorso | Prima del ritocco (`56f5e8f`) | Dopo (cortile ritoccato e bot a punto) | Soglia |
+|---|---|---|---|
+| riferimento | 11/30 (37 %), media 89 s | **29/30 (97 %)**, media 92 s, 1 presa «lungo il nord» | ≥ 80 % rispettata |
+| negligente: luce del cancello | 0/30 | **0/30** (23 presi fermi nella luce, 6 mentre entrano, 1 lungo il nord) | ≤ 10 % rispettata |
+| negligente: attraversare il centro | 0/30 | **0/30** (30 presi nel centro) | ≤ 10 % rispettata |
+
+Orari: riferimento 17:48:49–17:50:18, luce del cancello 17:50:18–17:51:45, centro 17:51:45–17:51:51. Nessuna zona grigia (97 %; nessun successo dei negligenti): niente 50 semi. Il confronto è appaiato sui semi, ma non è «solo il cortile»: cambiano insieme il cortile e il bot (così ha voluto l'ordine); il numero dice che la coppia regge, non quale delle due cose pesa di più.
+
+### Partite del cortile (D-21)
+
+`--scenario=group_playability --update-golden` (10 partite per percorso, 17:52:02–17:52:55): creati `dev/golden/windows/group_reference.json` (9/10 riuscite), `group_careless_gate.json` (0/10), `group_careless_crossing.json` (0/10). Uscite in CRLF, riportate a LF (nessun `\r`). Rilancio con `--runs=10` (17:53:03–17:53:57): «same games as the reference, seed by seed (D-21): 10 games identical» per tutti e tre. Gli scenari del gruppo, rilanciati uno per uno dopo il ritocco: `group_yard_loads` 22/22, `shout_brings_the_ally` 8/8, `shout_behind_walls_is_not_heard` 4/4, `ally_footsteps_are_ignored` 2/2, `seeing_ally_search_raises_alert` 7/7, `sentry_holds_post_and_glances` 3/3, `sentry_is_data_only` 9/9, `group_is_deterministic` 2/2; nessuna riga `ERROR`/`WARNING`. Godot chiuso alle 17:53:57.
+
 ## Dubbi, scelte lasciate aperte, rischi
 
-0. **D-09 non rispettata nel cortile**: riferimento 11/30 (37 %). Vedi la sezione sopra; in attesa della decisione del Team Leader.
+0. **D-09 rispettata dopo il ritocco** (29/30, 0/30, 0/30). La prima misura (11/30) resta nella sezione «banco del cortile a 30 semi» come «prima».
 1. **Il riferimento del cortile non è dimostrato all'80 %.** Con tre semi è 2/3 e il giocatore automatico è stato messo a punto su quei tre. Il cortile è aperto, con due ronde che si incrociano al centro e una sentinella dal cono lungo (24 m, 30°): senza ripari quasi ogni punto del cortile è nel cono di qualcuno entro i 20 m. La sentinella gira lo sguardo a caso (70 % verso il segnaposto «Gate» a sud-ovest di lei, il resto a caso) e **resta rivolta dove ha guardato**: il lato sud del cortile è spazzato dal suo sguardo verso il cancello, quindi il giocatore automatico va per il nord, dove però la torcia nord (0; −9,7) illumina il muro per ±7 m, proprio nel corridoio della ronda nord-sud (x ±2,5), che da sud lo vede a 16 m. Un giocatore umano attento vede il cono: il bot lo ricostruisce a stime. Con modelli di rischio più prudenti il bot non è mai preso ma non arriva (tempo scaduto in 240 s); con quelli meno prudenti arriva a 2/3. Se la misura a 50 semi non regge, **la leva è la disposizione del cortile** (ripari: una cassa o un muretto davanti al corridoio della ronda nord-sud, spostare la torcia nord), una sola volta (ORDINE §8), decisione del Team Leader.
 2. **La sentinella lascia il posto per indagare** (già nei dubbi di `gameplay-ia-2`): nei fallimenti la si vede a metà cortile, in allarme. Non è un difetto: è il comportamento dichiarato.
 3. **`--yard-debug`** serve a capire perché il giocatore automatico aspetta o è preso; non cambia le partite.
