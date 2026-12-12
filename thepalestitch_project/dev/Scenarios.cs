@@ -68,6 +68,7 @@ public static partial class Scenarios
         new("group_playability_careless_gate", "G3, D-09", GroupPlayabilityStandingInTheGateLight),
         new("group_playability_careless_crossing", "G3, D-09", GroupPlayabilityCrossingTheCentre),
         new("load_twelve_actors", "CR-035, S4", LoadTwelveActors),
+        new("scene_reload_survives_gc", "ADR-022", SceneReloadSurvivesGc),
         // M1.8
         new("noises_are_emitted_in_physics", "FIX-007", NoisesAreEmittedInPhysics),
         new("lock_time_is_fps_independent", "FIX-007", LockTimeIsFpsIndependent),

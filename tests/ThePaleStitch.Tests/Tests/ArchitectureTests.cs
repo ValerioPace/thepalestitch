@@ -92,6 +92,29 @@ public class ArchitectureTests
         Assert.True(impure.Count == 0, "Godot used in rules: " + string.Join(", ", impure));
     }
 
+    /// <summary>
+    /// ADR-022 (M1.7): every scene change goes through <c>SceneRouter.ChangeScene</c>, which
+    /// drains the finalizer queue first. Calling the engine's loaders anywhere else reopens the
+    /// race between the garbage collector and the resource cache.
+    /// </summary>
+    [Fact]
+    public void Scene_changes_go_through_the_router_only()
+    {
+        var violations = new List<string>();
+        foreach (string file in Files("*.cs").Where(f => Rel(f) != "shared/core/SceneRouter.cs"))
+        {
+            string[] lines = File.ReadAllLines(file);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string code = lines[i];
+                int comment = code.IndexOf("//", StringComparison.Ordinal);
+                if (comment >= 0) code = code[..comment];
+                if (Regex.IsMatch(code, @"\bChangeSceneTo(File|Packed)\b")) violations.Add($"{Rel(file)}:{i + 1}");
+            }
+        }
+        Assert.True(violations.Count == 0, "use SceneRouter.ChangeScene instead of ChangeSceneToFile/ChangeSceneToPacked: " + string.Join(", ", violations));
+    }
+
     [Fact]
     public void Shared_code_knows_no_screen_no_level_and_no_dev_tool()
     {

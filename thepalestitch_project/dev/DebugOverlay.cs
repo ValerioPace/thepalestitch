@@ -59,6 +59,8 @@ public partial class DebugOverlay : Node
             return;
         }
         ProcessMode = ProcessModeEnum.Always;
+        // A global must not keep scene objects across a scene change (Architecture 13.11, rule 3).
+        GetTree().Connect(SceneTree.SignalName.TreeChanged, Callable.From(DropGoneShouts));
 
         _mesh = new ImmediateMesh();
         _material = new StandardMaterial3D
@@ -125,6 +127,16 @@ public partial class DebugOverlay : Node
         float[] steps = DevDifficulty.Steps;
         int at = System.Array.FindIndex(steps, s => Mathf.IsEqualApprox(s, DevDifficulty.Progression));
         GameState.Instance.SetProgression(steps[(at + 1) % steps.Length]);
+    }
+
+    /// <summary>Forgets the guards whose scene is gone, so the overlay holds no freed node.</summary>
+    private void DropGoneShouts()
+    {
+        if (_shouts.Count == 0) return;
+        List<Watchman> gone = null;
+        foreach (Watchman guard in _shouts.Keys)
+            if (!GodotObject.IsInstanceValid(guard) || !guard.IsInsideTree()) (gone ??= new List<Watchman>()).Add(guard);
+        if (gone != null) foreach (Watchman guard in gone) _shouts.Remove(guard);
     }
 
     public void SetOn(bool on)
