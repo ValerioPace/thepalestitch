@@ -136,8 +136,8 @@ public static partial class Scenarios
         // Milliseconds: the actors' whole step (perception included) and the light sensor; the navigation server is read apart. Never a check.
         (double Mean, double P95, double Max) ms = Stats(steps.Select(s => s.ActorMs + s.SensorMs));
         c.Note(Row("actors + senses, ms per step", ms, "0.000"));
-        c.Note(Row("· perception (one extra Sense per actor, timed apart), ms", Stats(steps.Select(s => s.PerceptionMs)), "0.000"));
-        c.Note(Row("· brain + locomotion + presenters, ms", Stats(steps.Select(s => s.ActorMs)), "0.000"));
+        c.Note(Row("· perception (one extra Sense per actor, timed apart; it is inside the actors' step), ms", Stats(steps.Select(s => s.PerceptionMs)), "0.000"));
+        c.Note(Row("· brain + locomotion + presenters (the step less the perception), ms", Stats(steps.Select(s => s.ActorMs - s.PerceptionMs)), "0.000"));
         c.Note(Row("· light sensor, ms", Stats(steps.Select(s => s.SensorMs)), "0.000"));
         c.Note(Row("· navigation server (engine monitor), ms", Stats(steps.Select(s => s.NavigationMs)), "0.000"));
         c.Note($"time budget {BudgetMs:0.0} ms: {(ms.Mean <= BudgetMs ? "within" : "EXCEEDED")} by the mean ({ms.Mean:0.000} ms), p95 {(ms.P95 <= BudgetMs ? "within" : "exceeded")} ({ms.P95:0.000}); reported, not checked");
