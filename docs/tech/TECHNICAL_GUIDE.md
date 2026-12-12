@@ -1442,7 +1442,7 @@ Nella colonna *Applicato*, «M1.6» vuol dire che il fattore agisce: tutti, dai 
 
 ## 23. Il livello del prologo
 
-**Codice:** `levels/prologue/PrologueLevel.cs`, componenti in `shared/level_kit/`. **Scena:** `levels/prologue/thepalestitch_prologue.tscn`.
+**Codice:** `levels/prologue/PrologueLevel.cs`, componenti in `shared/level_kit/`. **Scene:** `levels/prologue/thepalestitch_prologue.tscn` (il gioco) e `levels/prologue/prologue_visual.tscn` (la resa, istanziata come `Visual`: §23.5).
 
 Da M1.8 (CR-014) il prologo è una **composizione** di componenti del kit di livello (Architettura §13.8): ronda, nascondigli, campana, suggerimenti, obiettivo e serratura sono nodi della scena con le loro proprietà nell'Inspector. `PrologueLevel` è solo il **collegamento**: gira gli eventi C# dei componenti all'HUD e alla camera, e decide quando il livello finisce. Non ha `_Process`.
 
@@ -1520,6 +1520,21 @@ I ritardi di 4 e 7 secondi usano un `Timer` **figlio del livello** (metodo `Afte
 **Contratto con `dev/`.** Banco e scenari usano `DoorOpened`, `BellRinging`, `SecondsToBell` (delegati alla campana), il metodo privato `OnAlarm(Node)` (per riflessione) e i nodi `World`, `World/AlleyEnd/Shape`, `Surfaces/AlleyMud/Shape`, `SearchPoints/AlleyDeep`, `MerchantDoor` (come `Interactable`), `Hud`: non si rinominano.
 
 **La prova del riuso.** `dev/scenes/KitSmoke.tscn` è fatta solo di componenti del kit, senza script di livello: pavimento, due muri, una `PatrolRoute` con una guardia, una campana, una serratura, il giocatore. Lo scenario `kit_works_without_a_level_script` controlla che la campana suoni, la serratura si apra e la guardia giri. Senza mesh di navigazione cotta la guardia va dritta verso la meta (ripiego di `LocomotionComponent`).
+
+### 23.5 Scena di gioco e scena visiva
+
+Da M1.8 (scelta S1, Architettura ADR-021) il prologo è fatto di **due scene**:
+
+| Scena | Che cosa contiene |
+|---|---|
+| `thepalestitch_prologue.tscn` (gioco) | I corpi di `World` con la sola `Shape`, la luna e le torce (`OmniLight3D` + `TorchFlicker`, gruppo `stealth_light`), le aree delle superfici con la sola `Shape`, marcatori, componenti, giocatore, guardia, HUD; in fondo, l'istanza `Visual` |
+| `prologue_visual.tscn` (resa) | `Environment` (`WorldEnvironment`: notte, nebbia, glow); `World/<corpo>`: una `MeshInstance3D` per ogni corpo, con il suo materiale; `Surfaces/<zona>`: il riquadro colorato (`CSGBox3D`, senza collisione) di ogni superficie; `Torches/<torcia>`: la fiamma (`CSGBox3D` emissivo, senza ombra) |
+
+I nodi della scena visiva hanno lo **stesso nome** del corpo, della zona o della torcia a cui corrispondono e la loro **posizione globale** (la scena visiva è nell'origine). Non c'è alcun legame automatico tra le due: chi sposta un corpo sposta anche la sua mesh (§26.11).
+
+**Perché il gioco non cambia.** La mesh di navigazione legge solo i collider statici (`geometry_parsed_geometry_type = 1`), il `LightSensor` e il `NoiseBus` fanno raycast sui collider, la luce di gioco è calcolata e non letta dal rendering (ADR-004). `Visual` sta in fondo alla scena: i corpi fisici vengono creati nello stesso ordine di prima. Le partite di riferimento restano identiche seme per seme (criterio A2 di M1.8).
+
+**Il controllo.** `SceneSeparationTests` (test unitario, a ogni `verify`) legge ogni `.tscn` di `levels/`: nella scena di gioco nessun nodo `MeshInstance3D`, `CSG*`, `WorldEnvironment`, `GPUParticles3D`, `Decal`; in una `*_visual.tscn` nessun corpo o area (`CollisionObject3D` e sottotipi), `CollisionShape3D`, `CollisionPolygon3D`, `Marker3D`, nessuna luce del gruppo `stealth_light`, nessun CSG con `use_collision`. I nodi delle scene istanziate (giocatore, guardia, HUD) non contano: le loro scene visive arrivano con M3 (CR-043). Le scene di `dev/` (p. es. `KitSmoke`) non sono controllate.
 
 ---
 
@@ -1630,14 +1645,16 @@ Il codice di `shared/` non scrive mai il percorso di una schermata o di un livel
 1. Apri `levels/prologue/thepalestitch_prologue.tscn`, seleziona `Torches/TorchStreet`, premi **Ctrl+D** per duplicarla.
 2. Spostala nella vista 3D (o scrivi la posizione in Inspector → Transform). Tienila a circa 0,4 m da un muro, non dentro: il raycast dal personaggio verso la luce colpirebbe il muro prima di arrivarci, e la torcia non illuminerebbe mai nessuno.
 3. Regola `Light Energy`, `Omni Range`, `Depth` del tremolio.
+4. La fiamma che si vede sta nella scena visiva (§23.5): apri `levels/prologue/prologue_visual.tscn`, duplica `Torches/TorchStreet`, dalle il nome della torcia nuova e la **stessa posizione** della luce.
 
 Non serve altro codice: la copia è già nel gruppo `stealth_light` e il `LightSensor` la conta. Per una luce **solo decorativa** che non deve tradire il giocatore, toglila dal gruppo (pannello Nodo → Gruppi).
 
 ### 26.2 Aggiungere una zona di superficie
 
 1. Seleziona una zona esistente in `Surfaces` e duplicala.
-2. Spostala; per cambiarne la dimensione modifica **la forma** `Shape` e il riquadro visivo `Look`, non la scala del nodo.
-3. In Inspector scegli `Surface`. Se si sovrappone a un'altra zona, imposta `Priority` più alta per quella che deve vincere.
+2. Spostala; per cambiarne la dimensione modifica **la forma** `Shape`, non la scala del nodo.
+3. Il riquadro colorato sta nella scena visiva (§23.5): in `prologue_visual.tscn` duplica il `CSGBox3D` corrispondente sotto `Surfaces`, dagli il nome della zona, la sua posizione (Y 0,02, o 0,03 se deve stare sopra un'altra) e la stessa larghezza e profondità della forma. `Use Collision` resta spento.
+4. In Inspector scegli `Surface`. Se si sovrappone a un'altra zona, imposta `Priority` più alta per quella che deve vincere.
 
 Per un **nuovo tipo** di superficie (ad esempio "foglie"):
 
@@ -1703,7 +1720,7 @@ Per nominare un tasto in un testo si scrive il nome dell'azione tra graffe, ad e
 | Soglie della percezione (luce, riconoscimento, presenza) | `Rules/PerceptionRules` (codice, con test) | `LitAt` 0,30, `RecognizeRange` 10 m, `PresenceStanding` 2,5 m… |
 | Lanterna della guardia | `Watchman.tscn`, nodo `Lantern` | Energia e raggio |
 | Peso di luci, luna, luce minima | Nodo `Player/LightSensor` (Inspector) | `Local Light Weight`, `Sky Light Weight`, `Ambient Floor` |
-| Campana, rumore della serratura | Nodo `Prologue` (Inspector) | Gruppi "Abbey bell", "Lock" |
+| Campana, rumore della serratura | Nodi `Bell` e `MerchantDoor` del prologo (Inspector) | `Every`, `Seconds`, `FirstAt`, `Rise`, `Fall`; `NoiseRadius`, `NoiseEvery` (§23.1) |
 | Rumorosità delle superfici | `SurfaceZone.Loudness` (codice) | |
 | Attenuazione dei muri, mascheramento massimo, tetto dell'udito | `Rules/StealthRules` (codice, con test) | |
 | Effetto di abilità e costumi | `Rules/CharacterRules` (codice, con test) | Le tre formule del §17.2 |
@@ -1725,7 +1742,8 @@ Vedi §16.3.
 
 Il livello si **compone** con i nodi di `shared/level_kit/` (§23.1); lo script del livello, se serve, collega soltanto. L'esempio minimo, senza script, è `dev/scenes/KitSmoke.tscn`.
 
-1. **Il solido.** Un nodo `World` (`NavigationRegion3D` con una `NavigationMesh` con `geometry_parsed_geometry_type` = collider statici) con pavimento, muri e ripari come `StaticBody3D` sul layer 1. Il perimetro va chiuso da muri e verificato con la mappa di raggiungibilità (scenario `prologue_reachability` come modello).
+1. **Il solido.** Un nodo `World` (`NavigationRegion3D` con una `NavigationMesh` con `geometry_parsed_geometry_type` = collider statici) con pavimento, muri e ripari come `StaticBody3D` sul layer 1, ciascuno con la sola `CollisionShape3D`. Il perimetro va chiuso da muri e verificato con la mappa di raggiungibilità (scenario `prologue_reachability` come modello).
+   **Ciò che si vede** va in una scena a parte, `levels/<livello>/<livello>_visual.tscn` (mesh, CSG senza collisione, `WorldEnvironment`), istanziata in fondo alla scena del livello come nodo `Visual` (§23.5). `SceneSeparationTests` rifiuta una mesh nella scena di gioco o un collider nella scena visiva.
 2. **La guardia.** Un nodo `PatrolRoute` (*Add Child Node*, cerca il nome) con dei `Marker3D` figli (le tappe, in ordine) e un `SearchPointSet` con i nascondigli; istanzia `Watchman.tscn` e collega `Patrol Path` e `Search Path` (§26.3).
 3. **Il suono d'ambiente.** Un nodo `AmbientNoiseSource`: `Every`, `Seconds`, `FirstAt`, `Rise`, `Fall` nell'Inspector.
 4. **La serratura.** Un'`Area3D` sul layer 4 (maschera 0, `monitoring` spento) con script `LockInteraction`, una `CollisionShape3D` per la portata e un `Marker3D` figlio a cui puntare `Look Target Path`. Si avvia da sola quando il giocatore la usa.
@@ -1733,6 +1751,24 @@ Il livello si **compone** con i nodi di `shared/level_kit/` (§23.1); lo script 
 6. **Tutorial e obiettivo** (facoltativi). Un nodo `Node3D` `Tutorial` con dei `TutorialTrigger` figli (`Area3D` con una forma a scatola, `Key` dal CSV) e un `ObjectiveTracker` con `Initial Key`. Questi componenti non parlano con l'HUD: lo script del livello collega `Triggered` a `Hud.Notify` e `Changed` a `Hud.SetObjective`, come `PrologueLevel`.
 7. **Lo script del livello** (se serve): ottiene i nodi dai `NodePath` esportati, si iscrive agli eventi C# in `_Ready`, si disiscrive in `_ExitTree`, chiama `NoiseBus.Reset()` in `_Ready` e `_ExitTree`, cuoce la mesh di navigazione (`BakeNavigationMesh`) e decide la fine (`GameEvents.AlarmRaised`, `Opened`). Nessuna logica di gioco nel suo `_Process`.
 8. **La prova.** Uno scenario che carica la scena e ne controlla i componenti (modello: `prologue_is_wired_with_the_kit`), poi `verify`.
+
+### 26.11 Spostare o aggiungere un muro
+
+Un muro (o una casa, una cassa, un riparo) vive in **due scene** (§23.5): il collider nella scena di gioco, la mesh nella scena visiva. Il gioco legge solo il collider; la mesh è ciò che vede il giocatore. Vanno tenuti insieme a mano.
+
+**Spostare un muro.**
+
+1. Nella scena del livello (`thepalestitch_prologue.tscn`) seleziona il corpo sotto `World` (p. es. `World/Cart`) e cambia la sua posizione in Inspector → Transform. Sposta il **corpo**, non la sua `Shape`: la forma resta centrata nel corpo.
+2. In `prologue_visual.tscn` seleziona il nodo con lo stesso nome sotto `World` (`World/Cart`) e scrivi **la stessa posizione**. Se cambi la dimensione, cambia insieme la `BoxShape3D` della `Shape` e la `BoxMesh` della mesh.
+3. Con *Debug → Forme di collisione visibili* (§27) premi F6 sulla scena del livello: la forma azzurra deve coincidere con la mesh.
+
+**Aggiungere un muro.**
+
+1. Nella scena del livello duplica un corpo di `World` (Ctrl+D), rinominalo, spostalo; nella sua `Shape` fai **Make Unique** sulla forma prima di cambiarne la dimensione, altrimenti cambi anche l'originale.
+2. In `prologue_visual.tscn` duplica la mesh corrispondente sotto `World`, dalle lo stesso nome e la stessa posizione, **Make Unique** sulla mesh e la stessa dimensione della forma; scegli il materiale.
+Un collider senza mesh è un muro invisibile; una mesh senza collider è un muro che si attraversa: in entrambi i casi il giocatore viene ingannato.
+
+**Dopo ogni muro spostato o aggiunto.** Cambia il gioco: la mesh di navigazione si ricalcola da sola all'avvio (ADR-008), ma l'area raggiungibile, i nascondigli e la ronda vanno riverificati (`prologue_reachability`, `search_points_are_reachable`), le partite di riferimento cambiano e il banco si rimisura (§29). Spostare **solo** una mesh della scena visiva non cambia il gioco, ma può far vedere un muro dove il gioco non lo ha.
 
 ---
 
