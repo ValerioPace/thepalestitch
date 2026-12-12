@@ -43,8 +43,11 @@ public static partial class Scenarios
     /// asleep, and the same scene is loaded again inside that window. Through
     /// <c>SceneRouter.ChangeScene</c> the guard must still have its archetype and
     /// the engine must not crash. <c>--negative</c> reloads with the engine call
-    /// directly: the guard loses the archetype and the engine aborts
-    /// (<c>gchandle.is_released()</c>), which proves the scenario can fail.
+    /// directly. Before the global data were made resident (M1.7, step 3d) this
+    /// made the guard lose the archetype and the engine abort
+    /// (<c>gchandle.is_released()</c>); with <c>ResidentResources</c> the archetypes
+    /// can no longer be collected, so the negative run passes too: the scenario
+    /// now guards both protections together, and fails again only if both go.
     /// </summary>
     private static async Task SceneReloadSurvivesGc(ScenarioContext c)
     {
