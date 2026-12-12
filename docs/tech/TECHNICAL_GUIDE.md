@@ -1129,6 +1129,7 @@ Dal 28 novembre 2026 (CR-030, D-16) la guardia non è più una classe sola. È u
 | `LightCarrier` | `LightCarrierComponent` | Alza la lanterna durante preavviso e sguardo | §22.6 |
 | `Mark` | `MarkComponent` | Il segno `?` / `!` sopra la testa | §22.1 |
 | `Brain` | `WatchBrain` | Il **modo di pensare**: stati della ronda e decisioni | §22.1 |
+| `Allies` | `AlliesComponent` | La **rete d'allarme** (M1.7): grida, ascolta le grida dei compagni, vede i compagni perlustrare | §22.9 |
 
 **I numeri stanno nell'archetipo** (M1.4, CR-031, D-17). Nessun componente ha numeri propri nell'Inspector: tutti leggono dalla risorsa `Archetype` del nodo `Watchman`, che punta a `shared/actors/archetypes/watchman.tres`. L'archetipo raccoglie tre profili, file separati che altri archetipi possono riusare, più i numeri della condotta:
 
@@ -1138,8 +1139,8 @@ Dal 28 novembre 2026 (CR-030, D-16) la guardia non è più una classe sola. È u
 | `watch_awareness.tres` | `AwarenessProfile` | Guadagni della vista (1,6) e della presenza (0,8), sospetto dalla periferia (0,3), oblio (0,22/s), inquietudine (0,25), soglia d'indagine (0,4); allerta (§22.7): grazia (60 s), ritmo del tempo (1/60 al s), peso di indagini (0,35) e scatti di testa (0,10), soglia della caccia (0,8), ritorno alla calma (1/120 al s), i tre gradini sopra il calmo |
 | `watch_alert_restless.tres`, `watch_alert_suspicious.tres`, `watch_alert_hunting.tres` | `AlertLevelProfile` | Effetti dei gradini *inquieto*, *sospettoso*, *in caccia*: soste, passo, cono, vista (§22.7) |
 | `watch_gaze.tres` | `GazeProfile` | Preavviso (0,6 s), scatto (9 rad/s), fissa (1,5 s; metà per i rumori), sguardi (media 10 s, fissa 1,2 s, quota verso i nascondigli 0,5) |
-| `watchman.tres` | `ArchetypeDef` | I tre profili; modo di presidiare `Patrol` (M1.7); velocità (1,5 e 2,4 m/s), soste (1,5 s), sguardo attorno (3,5 s), perlustrazione (soglia 0,5, 12 m, 3 nascondigli, 2 s, oblio ×0,3), raggio delle tappe della ronda estesa (6 m), rotazione (k = 6), ricalcolo del percorso (FIX-013), lanterna portata (`CarriesLantern`), +0,35 m, k = 14 |
-| `sentry_senses.tres`, `sentry_gaze.tres`, `sentry.tres` | `SenseProfile`, `GazeProfile`, `ArchetypeDef` | **La sentinella, solo dati** (M1.7, S1): modo `Post`; cono focale 24 m e 60° (semiapertura 30°), periferia 5 m e ±70°; sguardi in media ogni 7 s da calma, il 70 % verso i nascondigli; perlustrazione entro 8 m (`SearchRadius`); nessuna lanterna (`CarriesLantern = false`, `LanternRaise` 0). Riusa `watch_awareness.tres`; gli altri numeri sono quelli della guardia |
+| `watchman.tres` | `ArchetypeDef` | I tre profili; modo di presidiare `Patrol` (M1.7); velocità (1,5 e 2,4 m/s), soste (1,5 s), sguardo attorno (3,5 s), perlustrazione (soglia 0,5, 12 m, 3 nascondigli, 2 s, oblio ×0,3), raggio delle tappe della ronda estesa (6 m), rotazione (k = 6), ricalcolo del percorso (FIX-013), lanterna portata (`CarriesLantern`), +0,35 m, k = 14; fazione `Watch` e grido a 14 m (M1.7, §22.9) |
+| `sentry_senses.tres`, `sentry_gaze.tres`, `sentry.tres` | `SenseProfile`, `GazeProfile`, `ArchetypeDef` | **La sentinella, solo dati** (M1.7, S1): modo `Post`; cono focale 24 m e 60° (semiapertura 30°), periferia 5 m e ±70°; sguardi in media ogni 7 s da calma, il 70 % verso i nascondigli; perlustrazione entro 8 m (`SearchRadius`); nessuna lanterna (`CarriesLantern = false`, `LanternRaise` 0). Riusa `watch_awareness.tres`; gli altri numeri sono quelli della guardia, compresi fazione `Watch` e grido a 14 m |
 
 Le classi delle risorse non hanno valori predefiniti nel codice: i numeri esistono solo nei `.tres` (G4). Una risorsa nuova parte vuota; all'avvio l'attore la valida (`ArchetypeDef.Validate`) e scrive nel pannello Output un errore per ogni valore mancante o fuori intervallo. Lo stesso controllo lo fa lo scenario `archetypes_are_valid`. I test unitari `ArchetypeTests` sono la tabella ufficiale dei valori della guardia: cambiare un numero è un cambio di gameplay, da accompagnare con nuove partite di riferimento (§29.4). I componenti leggono i valori dal vivo: con il gioco avviato dall'editor puoi cambiarli nell'albero remoto (§10.3) e vederne subito l'effetto.
 
@@ -1206,7 +1207,7 @@ A ogni passo fisico la guardia:
 3. si muove con `MoveAndSlide` (`LocomotionComponent.Apply`);
 4. aggiorna lanterna e segno sopra la testa: niente, `?` sopra 0,25 di sospetto o durante il preavviso, `!` rosso in allarme.
 
-L'udito non è nel ciclo: il `PerceptionComponent` riceve l'evento dal `NoiseBus` e lo passa al cervello (`Hear`).
+L'udito non è nel ciclo: il `PerceptionComponent` riceve l'evento dal `NoiseBus` e lo passa al cervello (`Hear`). Fanno eccezione le grida dei compagni, che aspettano il passo successivo, e i loro passi, che si ignorano (§22.9).
 
 ### 22.2 Il campo visivo: cono focale e periferia
 
@@ -1440,6 +1441,37 @@ Nella colonna *Applicato*, «M1.6» vuol dire che il fattore agisce: tutti, dai 
 5. I test: la tabella di `DifficultyTests`, l'elenco dei fattori nello stesso file, i casi di `DifficultyRulesTests`. È un cambio di gameplay: partite di riferimento nuove (§29.4).
 
 ---
+
+### 22.9 La rete d'allarme: grida, contagio, passi dei compagni (M1.7, CR-034)
+
+**Codice:** `shared/actors/AlertNetwork.cs` (registro per fazione), `shared/actors/components/AlliesComponent.cs` (nodo `Allies` di `Watchman.tscn`), `shared/rules/GroupRules.cs` (regole pure); `PerceptionComponent.OnNoise` e `SeesInFocus`, `WatchBrain.Perceive` e `AnswerShout`, `HuntState.Call`. **Test:** `GroupRulesTests`, `GroupArchitectureTests` (A11), `ArchetypeTests`. Architettura: [§13.7](ARCHITECTURE.md#137-dinamiche-di-gruppo).
+
+Due guardie si passano l'allarme **solo attraverso i sensi**: nessuna sa dov'è il giocatore se non l'ha percepito lei.
+
+| Numero | Valore | Dove | Perché |
+|---|---|---|---|
+| `Faction` | `Watch` (1) | `watchman.tres`, `sentry.tres` | Guardie e sentinelle sono compagni; 0 (`Unset`) è rifiutato dalla validazione |
+| `ShoutRadius` | 14 m | `watchman.tres`, `sentry.tres` | Raggio del grido in aria libera, approvato (ORDINE M1.7 §4.3); smorzato dai muri come ogni rumore (§21.1: × 0,45 a muro, al più 3 muri) |
+| Livello dopo un grido | almeno *sospettoso*, in cima al gradino | `GroupRules` | S2; «in cima» come dopo uno spavento serio (§22.7): il gradino tiene per `1/EventFade` (120 s con i valori base) |
+| Livello dopo la vista di un compagno | un gradino, al più *sospettoso*, in cima al gradino | `GroupRules` | S3: vedere un compagno non manda mai in caccia |
+
+**Il grido.** Una guardia grida quando **entra *in caccia*** (dal basso) o quando **dà l'allarme**: un rumore `Voice` di 14 m dalla sua posizione, visibile come ogni rumore con l'anello sul terreno. La sua voce non la sente lei. Un compagno che lo sente, **al passo fisico successivo**:
+
+1. si volta verso il punto del grido, con il preavviso di sempre (0,6 s base, D-06; fissa dimezzata come per i rumori);
+2. va a indagare sul **punto del grido**, non dove sta il giocatore; se è già in caccia, quel punto diventa il prossimo «nascondiglio» da controllare, poi riprende il ciclo (un grido nuovo sostituisce quello ancora in sospeso);
+3. sale **almeno a *sospettoso***. Il sospetto (la barra 0–1 verso l'allarme) non cambia: un grido non fa scattare l'allarme e non rivela il giocatore.
+
+Fra più grida arrivate nello stesso passo conta la più vicina udibile.
+
+**Il contagio a vista.** Una guardia che vede nel proprio cono focale, con linea di vista libera, un compagno in **indagine, perlustrazione o caccia** (lanterna alzata, segno sopra la testa) sale di **un gradino**, al massimo fino a *sospettoso*; una volta per compagno e per episodio (l'episodio finisce quando il compagno torna alla ronda). Da *sospettoso* in su la vista dei compagni non conta più.
+
+**I passi dei compagni.** I rumori `Footstep` di un compagno si ignorano; le grida no. Oggi le guardie non emettono passi: il filtro è pronto per quando li avranno.
+
+**Esempio (cortile di prova).** La guardia della ronda ovest-est entra in caccia a (−9,9; −2,5) e grida. La guardia nord-sud, a 8,6 m senza muri in mezzo, la sente: al passo dopo si volta, sale da *calma* a *sospettosa* e va a (−9,9; −2,5) a 2,4 m/s; il giocatore nascosto altrove non viene rivelato. La sentinella al cancello, a 23 m, non sente il grido (oltre i 14 m), ma vede la guardia nord-sud che parte a indagare, a 17 m dentro il suo cono focale: sale di un gradino, a *inquieta*, e non oltre. Dietro un muro il grido arriva a 6,3 m, dietro due a 2,8 m.
+
+**Determinismo.** Ciò che viene da un compagno si usa nel `Perceive` del passo **successivo**, per tutti: così l'ordine in cui le guardie fanno il loro passo non cambia la partita (G8). Nessuna estrazione casuale nuova. Con **una guardia sola** (il prologo) la rete non cambia nulla: la guardia grida, ma nessuno la ascolta.
+
+**Che cosa leggono scenari e overlay** (`Actor.Allies`): `ShoutsGiven`, `LastShout`; `ShoutsHeard`, `LastShoutHeard`, `LastShoutFrom` (la linea dal grido a chi l'ha sentito); `CompanionsSeen`, `LastCompanionSeen`; `Searching`. `AlertNetwork.Count(faction)` dice quanti compagni ci sono nella scena.
 
 ## 23. Il livello del prologo
 
