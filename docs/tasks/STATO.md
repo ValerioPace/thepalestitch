@@ -21,6 +21,8 @@ git show origin/milestone/m1-fondamenta-modulari:docs/tasks/STATO.md
 
 Task aperti in parallelo, da guardare per i turni del PC: **M1.7, M1.8**. Una sola milestone di codice è aperta alla volta ([ciclo di vita](../MILESTONES.md)): M2 si apre quando M1 è chiusa o mergiabile, dopo la verifica congiunta di PM e committente. Pre-produzione di M2 (nessun branch, nessun lavoro dei Team Leader): [piano dei task](M2/PIANO.md) **approvato** il 12 dicembre 2026 (prima casa e trappola con A e B: M2.4, M2.6, M2.5; poi la resa con C: M2.1 → M2.2 → M2.3, insieme a M2.7 e M2.8); ordini M2.2 e M2.3 in bozza; revisione 2 di M2.1 proposta.
 
+**Verifica complessiva del PM (12 dicembre 2026, sera) · solo informazione.** Le valutazioni del PM su design, rendering, codice, piano e ordini sono in [`docs/VERIFICA-2026-12-12.md`](../VERIFICA-2026-12-12.md) sulla milestone; si leggono senza unire nulla: `git show origin/milestone/m1-fondamenta-modulari:docs/VERIFICA-2026-12-12.md`. **Nessun ordine è cambiato e questo non è un ordine di sincronizzazione**: M1.7 e M1.8 proseguono come sono, e nessun rilievo si corregge di propria iniziativa. Le modifiche proposte (§5 del rapporto) valgono solo quando il committente le approva e arrivano come revisione dell'ordine o come ordine nuovo. Per i task in corso il rapporto propone una sola cosa, non ancora approvata: nel passo 5 di M1.7 riportare anche le allocazioni di memoria. Chi nel proprio lavoro trova un fatto che conferma o smentisce un rilievo lo scrive nel briefing.
+
 ## 2. Ordini di sincronizzazione
 
 Ogni ordine ha un numero, un destinatario e un modo di confermarlo. Il Team Leader li esegue **all'inizio di ogni passo** (e comunque prima di unire passi nel task), nell'ordine, e conferma nel rapporto, con l'hash del merge.
