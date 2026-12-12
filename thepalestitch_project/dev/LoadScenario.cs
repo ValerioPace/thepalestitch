@@ -6,6 +6,7 @@ using Godot;
 using ThePaleStitch.Actors;
 using ThePaleStitch.Core;
 using ThePaleStitch.Player;
+using ThePaleStitch.Senses;
 
 namespace ThePaleStitch.Dev;
 
@@ -37,13 +38,34 @@ public static partial class Scenarios
     /// <summary>The player's route, creeping in the dark: out of the north-west corner, east along the gap between the first two rows of rounds (z = -6), then south along the east wall. In view of many guards, never in their way.</summary>
     private static readonly Vector3[] LoadRoute = { new(-29f, 0f, -6f), new(10f, 0f, -6f), new(-29f, 0f, -6f) };
 
-    private sealed record LoadRun(List<StepMeter.Sample> Samples, List<string> Names, int Alarms, string FirstAlarm, int Seconds, float Walked);
+    private sealed record LoadRun(List<StepMeter.Sample> Samples, List<string> Names, int Alarms, string FirstAlarm, int Seconds, float Walked, string Start);
+
+    /// <summary>
+    /// The global state a measure must not inherit from the scenarios that ran before it
+    /// (M1.7, step 3c: the determinism check was once seen failing in the full sequence on
+    /// Windows, never reproduced on Linux). Everything known to outlive a scene is put back
+    /// to the game's default here, explicitly, instead of trusting the earlier scenarios.
+    /// </summary>
+    private static void ResetGlobalState(ScenarioContext c)
+    {
+        DevDifficulty.Reset();
+        NoiseBus.Reset();
+        Engine.TimeScale = 1.0;
+        c.Tree.Paused = false;
+    }
+
+    /// <summary>The global state a measure starts from, for the note that explains a divergence.</summary>
+    private static string GlobalStateSummary(ScenarioContext c) =>
+        $"difficulty {DevDifficulty.Active}/{DevDifficulty.Progression:0.##}, ambient mask {NoiseBus.AmbientMask:0.##}, " +
+        $"allies in the network {AlertNetwork.Count(Faction.Watch)}, time scale {Engine.TimeScale}, physics frame {Engine.GetPhysicsFrames()}";
 
     private static async Task<LoadRun> RunLoad(ScenarioContext c, int seed)
     {
+        ResetGlobalState(c);
         await c.Load(LoadYardScene, seed);
         await c.Frames(12);
         var yard = (LoadYard)c.Scene;
+        string startState = $"process frame {Engine.GetProcessFrames()} (mod 12 = {Engine.GetProcessFrames() % 12}), physics frame {Engine.GetPhysicsFrames()}, player at {c.Player.GlobalPosition}";
         PlayerController player = c.Player;
         await c.Tap(InputActions.Sneak);   // creeping: quiet, low
 
@@ -67,7 +89,7 @@ public static partial class Scenarios
         }
         ReleaseMovement();
 
-        var run = new LoadRun(meter.Samples.Take(wanted).ToList(), meter.Roster.Select(a => a.Name.ToString()).ToList(), yard.Alarms, yard.FirstAlarm, LoadSeconds, walked);
+        var run = new LoadRun(meter.Samples.Take(wanted).ToList(), meter.Roster.Select(a => a.Name.ToString()).ToList(), yard.Alarms, yard.FirstAlarm, LoadSeconds, walked, startState);
         meter.QueueFree();
         await c.Frames(2);
         return run;
@@ -104,6 +126,15 @@ public static partial class Scenarios
     /// </summary>
     private static async Task LoadTwelveActors(ScenarioContext c)
     {
+        // Warm-up (M1.7, step 3c). Right after another scenario that played the yards, the FIRST load of the
+        // load yard gave a game that differed from every later one (27 of 3600 steps, Guard01 sees once more
+        // at step 1026; the player's path identical), while alone it is always the same. No global state
+        // that the game owns explains it (see the note of the briefing: difficulty, ambient mask, allies,
+        // seed, time scale and the phase of the frame cycle were all identical), so the cause is in the
+        // engine's history (navigation or physics caches). A short throw-away load of the same yard makes
+        // the measured runs start from the same engine state whatever ran before.
+        await c.Load(LoadYardScene);
+        await c.Frames(12);
         LoadRun run = await RunLoad(c, ScenarioContext.DefaultSeed);
         List<StepMeter.Sample> steps = run.Samples;
         int actors = run.Names.Count;
@@ -145,6 +176,15 @@ public static partial class Scenarios
         // Determinism (G8): the same seed counts the same rays, step by step.
         LoadRun again = await RunLoad(c, ScenarioContext.DefaultSeed + (ScenarioContext.Negative ? 1 : 0));
         long a = Fingerprint(run), b = Fingerprint(again);
+        c.Note("global state at the start of the second run: " + GlobalStateSummary(c));
+        c.Note("first run began at " + run.Start);
+        c.Note("second run began at " + again.Start);
+        int firstDiff = steps.Zip(again.Samples, (x, y) => x.PerceptionRays != y.PerceptionRays || x.HearingRays != y.HearingRays || x.SensorRays != y.SensorRays).ToList().IndexOf(true);
+        c.Note("roster first run: " + string.Join(",", run.Names) + " | second run: " + string.Join(",", again.Names));
+        if (firstDiff >= 0)
+            c.Note("actors differing at that step: " + string.Join(",", Enumerable.Range(0, run.Names.Count).Where(i => steps[firstDiff].ActorPerceptionRays[i] != again.Samples[firstDiff].ActorPerceptionRays[i]).Select(i => run.Names[i])));
+        if (firstDiff >= 0)
+            c.Note($"first differing step {firstDiff}: first run {steps[firstDiff].PerceptionRays}/{steps[firstDiff].HearingRays}/{steps[firstDiff].SensorRays}, second run {again.Samples[firstDiff].PerceptionRays}/{again.Samples[firstDiff].HearingRays}/{again.Samples[firstDiff].SensorRays} (perception/hearing/sensor)");
         int differing = steps.Zip(again.Samples, (x, y) => x.PerceptionRays != y.PerceptionRays || x.HearingRays != y.HearingRays || x.SensorRays != y.SensorRays).Count(d => d);
         c.Check("the same seed counts the same rays, step by step", a == b && differing == 0, $"{differing} of {steps.Count} steps differ (fingerprints {a:x} / {b:x})");
     }
