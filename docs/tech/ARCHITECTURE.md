@@ -691,6 +691,7 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 | ADR-018 | Attori a componenti, cervello con metodo modello e stati polimorfici (§13.3–13.4); archetipi come risorse senza valori nel codice (§13.5, M1.4) | Varianti e nuovi nemici senza copiare l'intelligenza; numeri nell'editor | Fatto in M1.3: partite di riferimento identiche, banco 92 % come prima. I componenti non hanno callback propri: l'attore li scandisce in ordine fisso (determinismo). Decisioni D-16, D-17 |
 | ADR-019 | Separazione `shared/`, `frontend/`, `levels/`, `dev/` verificata da test | Riuso tra scene; il prologo non contamina il condiviso | Fatta in M1.2 (CR-029, CR-032); decisione D-18 |
 | ADR-020 | Percezione per contratto (`IPerceivable`) e bus di eventi tipizzati (`GameEvents`) per HUD e livello | Le guardie potranno vedere cadaveri, porte, alleati; l'HUD non cresce con il numero di attori; nessun ciclo tra namespace | Eventi statici: ascoltatori in `_EnterTree`/`_ExitTree`; gli eventi portano valori, mai decisioni di gioco (G2). Fatto in M1.5 (CR-010) |
+| ADR-021 | Due cicli di vita: **dati globali dell'applicazione** (archetipi, profili, modelli, difficoltà: caricati una volta, vivi per tutto il gioco, mai liberati né ricaricati) e **oggetti di scena** (attori, componenti, geometria: nascono e muoiono con la scena); **un'unica porta** per i cambi di scena, `SceneRouter`, che prima di caricare svuota la coda dei finalizzatori (§13.11) | Incidente del 12 dicembre 2026 in M1.7: crash fatale di Godot .NET (`gchandle.is_released()`, guardia senza archetipo) per una corsa tra il GC e la cache delle risorse su una risorsa C# ricaricata. Principio del committente, stesso giorno | Nessun `Dispose`/`using`/`Free` su ciò che non si possiede; nessun riferimento da un globale a un oggetto di scena; cambio di scena solo da `SceneRouter` (test d'architettura); scenario di regressione che apre la finestra del GC. Correzione nel router in M1.7 (passo 3b); registro delle risorse globali proposto al PM come correzione alla radice |
 
 ---
 
@@ -1014,3 +1015,30 @@ thepalestitch_project/
 | Comportamento | Scenari esistenti, invariati, più scenari per stato (`SearchState` da solo) |
 | Gameplay | Banco di giocabilità (D-09) e **partite di riferimento** seme per seme (CR-028) |
 | Prestazioni | Scenario di carico con N attori e budget (CR-035) |
+
+### 13.11 Ciclo di vita degli oggetti e della memoria
+
+Principio del committente (12 dicembre 2026, ADR-021), dopo il crash della verifica finale di M1.7. In Godot .NET ogni oggetto del motore esiste due volte: la parte nativa, che possiede la memoria, e un piccolo wrapper C#. Chi libera la parte nativa dipende dalla famiglia dell'oggetto, e il codice deve rispettarlo.
+
+| Famiglia | Chi la libera | Esempi |
+|---|---|---|
+| `Node` | L'albero della scena (`QueueFree`/`Free` solo dei propri nodi) | `Actor`, componenti, `Brain`, muri, luci |
+| `RefCounted` e `Resource` | Il contatore dei riferimenti; il wrapper C# conta come un riferimento | `.tres` degli archetipi, `DifficultyDef`, `World3D`, query fisiche, `Godot.Collections.Array` |
+| C# puro | Solo il GC, senza costo per il motore | stati della guardia, `shared/rules/`, `NoiseEvent` |
+
+**Due cicli di vita.**
+
+- **Dati globali dell'applicazione**: archetipi, profili, modelli, difficoltà. Sono uguali per tutte le scene: si caricano una volta e restano vivi finché gira il gioco. Nessuno li libera, nessuno li ricarica, si leggono e basta.
+- **Oggetti di scena**: attori, componenti, geometria, luci. Nascono con la scena e muoiono con lei. Cambiare lo stato di un attore non ricarica niente: cambia un oggetto C# puro.
+
+**Regole.**
+
+1. **Nessun rilascio di ciò che non si possiede.** Mai `Dispose()`, `using` o `Free()` su risorse da `[Export]` o da `GD.Load`/`ResourceLoader`, su autoload o su oggetti ricevuti da altri componenti (per esempio `using var a = actor.Archetype;` è vietato). Le risorse sono in cache, un'istanza per file: staccarne il wrapper lascia l'istanza senza script per tutti.
+2. **`Dispose` solo dei temporanei creati e posseduti**: una query fisica creata al volo, l'`Array` restituito da `GetChildren()`.
+3. **Un globale non tiene oggetti di scena.** Autoload (`GameState`, `SceneRouter`, `DebugOverlay`) e classi statiche (`GameEvents`, `NoiseBus`, `AlertNetwork`): ci si iscrive e si entra in `_EnterTree`, si esce in `_ExitTree`; liste di nodi tenute da un autoload si svuotano al cambio di scena.
+4. **Un'unica porta per i cambi di scena: `SceneRouter`.** Prima di caricare svuota la coda dei finalizzatori (`GC.Collect`, `GC.WaitForPendingFinalizers`), durante la dissolvenza al nero. Nessun `ChangeSceneToFile`/`ChangeSceneToPacked` fuori dal router: lo controlla un test d'architettura.
+5. **Niente wrapper nuovi a ogni passo.** `GetWorld3D()`, query, array creati per tick riempiono la coda dei finalizzatori: si riusano, come le query di raycast (G8).
+6. **Niente object pooling**: gli attori sono pochi e fissi e il riciclo metterebbe a rischio il determinismo.
+7. **`GC.Collect` altrove solo come sonda di diagnosi**, mai come rimedio.
+
+**L'incidente (M1.7, 12 dicembre 2026).** Una scena liberata lasciava `watchman.tres` al solo wrapper C#, con riferimento debole; il GC lo raccoglieva ma, prima che girasse il finalizzatore, il prologo ricaricato lo riprendeva dalla cache senza più l'istanza C#: guardia senza archetipo, poi crash del finalizzatore. Il difetto era latente almeno dalla base di M1.7; il passo 3 aveva solo spostato i tempi del GC, e il controllo rapido per singolo scenario non poteva vederlo. Protezioni: correzione nel router (passo 3b), scenario di regressione `scene_reload_survives_gc` e test d'architettura sul cambio di scena (passo 3c). Correzione alla radice proposta: un registro dei dati globali in un autoload, che li tiene vivi per tutto il gioco e li rilascia alla chiusura.
