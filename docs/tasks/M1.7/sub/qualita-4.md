@@ -97,8 +97,37 @@ Nessuna partita del cortile è stata registrata (`--update-golden` è della fase
 
 Nota di metodo: `--scenario=playability` è un prefisso e prende **anche** `playability_dawdling` e `playability_by_difficulty` (437 s in tutto, 16:31:44–16:39:02, con `--runs=10`: tutti i loro controlli verdi) e i tre scenari del cortile, che a 10 partite danno riferimento **5/10** e negligenti 0/10 e 0/10 (più i tre «reference games exist» mancanti: attesi). Le uniche voci rosse di quel giro sono queste quattro.
 
+## Fase B · banco del cortile a 30 semi (D-37 §5.3)
+
+Semi del banco (1000 + i × 7919), `--runs=30`, normale, avanzamento 0; una sessione di Godot alla volta. Orari (12 dicembre): riferimento 16:40:58–16:43:16 (insieme al lancio di prova dei negligenti, letto a metà), negligenti rilanciati 16:43:22–16:44:33. **Godot chiuso alle 16:44:33.**
+
+| Percorso | Riusciti su 30 | Soglia D-09 | Esito |
+|---|---|---|---|
+| `group_playability_reference` | **11/30 (37 %)** | ≥ 80 % | **NON rispettata**; non è zona grigia |
+| `group_playability_careless_gate` | 0/30 | ≤ 10 % | rispettata |
+| `group_playability_careless_crossing` | 0/30 | ≤ 10 % | rispettata |
+
+Il controllo «reference games exist» dei tre scenari è fallito come previsto (le partite non esistono). **Decisione §5.3 applicata: non ho esteso a 50 semi (37 % non è zona grigia), non ho generato le partite del cortile, non ho toccato il cortile.**
+
+### Dove e da chi viene preso il riferimento (19 prese su 30)
+
+- **10 «dietro la sentinella»**, sempre al punto (14,6; −4,3), l'ultimo stop prima del cancello, 4,3 m dalla sentinella: lei è in allarme a (14,2; −3,1) o a (13,3; 0). In 8 casi su 10 è la sentinella (cono 24 m, 30°; periferia 5 m, ±70°) che ha girato lo sguardo verso l'angolo nord-est mentre il bot aspettava; in 2 è una ronda (ovest-est a (12,4; −3,9)).
+- **9 «lungo il nord»**: 5 volte a (5,6; −9,0) (ronda ovest-est o sentinella, che a quel punto è a (5,7; −7,7), cioè già venuta a vedere), le altre fra x = −1 e 3,5 nel corridoio della ronda nord-sud (la ronda nord-sud in allarme, o la sentinella che arriva da (9,3; −3,1)). In totale la **sentinella è all'origine di circa 15 prese su 19**.
+- Negligenti: il centro finisce sempre in 3,3–4,6 s alle porte del vicolo, presi dalla ronda ovest-est e da quella nord-sud; la luce del cancello: 9 presi lungo il nord, 16 mentre entrano nella luce, 5 fermi nella luce. Nessun successo.
+- Il bot arriva in 11 casi su 30 a 53–126 s (media 89 s).
+
+### Proposta di ritocco, una sola (la decisione è del Team Leader; non verificata)
+
+Il punto debole è la sentinella: la sua vista copre l'angolo nord-est dove il percorso deve fermarsi prima del cancello. Un riparo che le toglie quell'angolo, senza toccare i suoi numeri:
+
+- **Un muro di sbarramento** (un `StaticBody3D` come gli altri muri di `World`, materiale `wall`), **0,5 m × 2,5 m (alto) × 2,4 m**, lungo l'asse z, con centro in **(13,9; 1,25; −2,2)**: occupa x ∈ [13,65; 14,15], z ∈ [−3,4; −1,0].
+- Taglia la linea sentinella (13,3; 0) → (14,6; −4,0) a x = 13,9 (z ≈ −1,9, dentro il muro) e quindi nasconde alla sentinella il tratto nord-est del muro est fino al cancello; il punto di arrivo (14,6; −1,3) resta a 1,9 m da lei, dietro l'angolo del muro.
+- Costa un ritocco della mappa di raggiungibilità (`group_yard_loads`: area attesa 594 m² − circa 1,2 m² del muro, e il punto di arrivo va riverificato) e la rimisura a 30–50 semi.
+- Non risolve da solo le 9 prese nel corridoio nord: se dopo il riparo il riferimento resta sotto l'80 %, la leva successiva sarebbe la torcia nord (0; 2,7; −9,7), ma l'ordine consente un solo ritocco.
+
 ## Dubbi, scelte lasciate aperte, rischi
 
+0. **D-09 non rispettata nel cortile**: riferimento 11/30 (37 %). Vedi la sezione sopra; in attesa della decisione del Team Leader.
 1. **Il riferimento del cortile non è dimostrato all'80 %.** Con tre semi è 2/3 e il giocatore automatico è stato messo a punto su quei tre. Il cortile è aperto, con due ronde che si incrociano al centro e una sentinella dal cono lungo (24 m, 30°): senza ripari quasi ogni punto del cortile è nel cono di qualcuno entro i 20 m. La sentinella gira lo sguardo a caso (70 % verso il segnaposto «Gate» a sud-ovest di lei, il resto a caso) e **resta rivolta dove ha guardato**: il lato sud del cortile è spazzato dal suo sguardo verso il cancello, quindi il giocatore automatico va per il nord, dove però la torcia nord (0; −9,7) illumina il muro per ±7 m, proprio nel corridoio della ronda nord-sud (x ±2,5), che da sud lo vede a 16 m. Un giocatore umano attento vede il cono: il bot lo ricostruisce a stime. Con modelli di rischio più prudenti il bot non è mai preso ma non arriva (tempo scaduto in 240 s); con quelli meno prudenti arriva a 2/3. Se la misura a 50 semi non regge, **la leva è la disposizione del cortile** (ripari: una cassa o un muretto davanti al corridoio della ronda nord-sud, spostare la torcia nord), una sola volta (ORDINE §8), decisione del Team Leader.
 2. **La sentinella lascia il posto per indagare** (già nei dubbi di `gameplay-ia-2`): nei fallimenti la si vede a metà cortile, in allarme. Non è un difetto: è il comportamento dichiarato.
 3. **`--yard-debug`** serve a capire perché il giocatore automatico aspetta o è preso; non cambia le partite.
