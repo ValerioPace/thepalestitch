@@ -78,8 +78,9 @@ Un task è chiuso quando:
 | **M1** | **Fondamenta modulari** | CR-028…CR-032, CR-010, CR-025, CR-026 (resto), CR-034 (prima parte), CR-035, CR-014 (parte), FIX-007, FIX-013 | 3–4 settimane | nessuna (D-16…D-19, D-21 prese il 28 novembre 2026) | **In corso** — quadro in §2.1 |
 | **M2** | Prologo completo | CR-001, CR-014 (resto), CR-003, CR-004, CR-002, CR-007 (prima parte) | 4–6 settimane | D-01 (D-11 presa l'8 dicembre 2026: [Design n. 4](design/04-prologo-interni.md), fette P1–P4; aggiungere CR-050 e i punti di salvataggio di CR-006) | Da dettagliare a fine M1 |
 | **M3** | Corpi veri, in parallelo a M2 | CR-019, CR-033 | dipende dagli asset | D-19, D-20 | Da dettagliare a fine M1 |
-| **M4** | Il bestiario | CR-036, CR-005, CR-018, CR-015 (resto), CR-034 (resto) | da dettagliare | da definire a fine M2 | — |
-| **M5** | Prodotto | CR-006, CR-009, CR-011 (parte 2), CR-013, CR-016, CR-017, NTH-001, NTH-002, NTH-010 | da stimare | D-12, D-13, D-14 | — |
+| **M4** | Capitolo 1 «Il debito» ([Design n. 5](design/05-capitolo-1.md)) | CR-051…CR-055, CR-005, CR-018, CR-050 (resto), CR-002 (fogne) | da dettagliare | D-31…D-34 prese il 12 dicembre 2026; nomi dei personaggi | Pre-produzione in corso (trattamento v0) |
+| **M5** | Il bestiario | CR-036, CR-015 (resto), CR-034 (resto) | da dettagliare | da definire a fine M4 | — |
+| **M6** | Prodotto | CR-006, CR-009, CR-011 (parte 2), CR-013, CR-016, CR-017, NTH-001, NTH-002, NTH-010 | da stimare | D-12, D-13, D-14 | — |
 
 Le milestone seguono le tracce parallele della Roadmap, con i guardrail G1–G11. Le stime sono giornate di lavoro di sviluppo, esclusi asset artistici e audio. I task di una milestone si dettagliano alla fine della precedente.
 
@@ -525,7 +526,12 @@ D-16, D-17, D-18, D-19 e D-21 sono state prese il 28 novembre 2026 con le raccom
 | D-23 | Linguaggio visivo dell'incisione | Tratteggio nei materiali, guidato dalla luce di gioco (più tratteggio, più nascosto), con una finitura leggera a schermo; personaggio sempre leggibile | 12 dicembre 2026 |
 | D-24 | Griglia del kit modulare | 2 m in pianta e 3 m per piano, con sotto-griglia di 0,5 m | 12 dicembre 2026 |
 | D-27 | Regia e camera | Codice C# nostro su `AnimationPlayer`; più avanti prove di confronto (PoC) con Phantom Camera su alcuni passaggi, da adottare solo con la sua scheda | 12 dicembre 2026 |
-| D-28 | Hardware di riferimento | PC del committente: RTX 3060, monitor a 144 Hz, risoluzione dichiarata «1900×1600» (da confermare: 1920×1080, 1920×1200 o 2560×1600). Obiettivo minimo 60 fps alla risoluzione nativa, 144 fps come meta nelle scene leggere | 12 dicembre 2026 |
+| D-28 | Hardware di riferimento | PC del committente: RTX 3060, monitor a 144 Hz, risoluzione 1920×1080 (confermata dal committente il 12 dicembre 2026). Obiettivo minimo 60 fps alla risoluzione nativa, 144 fps come meta nelle scene leggere | 12 dicembre 2026 |
+| D-31 | Ordine degli atti del capitolo 1 | Abbazia → villa (assalto fallito) → fogne; alla fine si scopre che lo strozzino era legato all'intendente ([Design n. 5](design/05-capitolo-1.md) §6, A con C) | 12 dicembre 2026 |
+| D-32 | Tempo del debito | Gli interessi crescono per notti di gioco, con un tetto per non punire chi esplora | 12 dicembre 2026 |
+| D-33 | Fallimento della villa | Scritto, sempre; due modi di fuggire secondo come il giocatore era entrato | 12 dicembre 2026 |
+| D-34 | Capitolo 1 nella roadmap | Nuova M4 · Capitolo 1; il bestiario passa in M5, il prodotto in M6 | 12 dicembre 2026 |
+| — | Ordine M2.1 | Approvato con S1 (terzo Team Leader nella corsia Resa), S2 (`milestone/m2-prologo-completo` aperta ora dalla punta di M1), S3 (generatore in `tools/kitgen/`) | 12 dicembre 2026 |
 
 ---
 

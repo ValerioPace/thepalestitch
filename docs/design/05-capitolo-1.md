@@ -1,6 +1,6 @@
 # The Pale Stitch — Capitolo 1: «Il debito» (trattamento v0)
 
-Documento di design n. 5 del 12 dicembre 2026, **bozza v0** del PM sull'impronta data dal committente il 12 dicembre 2026. Le parti del committente sono riportate come decisioni; le parti marcate **[proposta]** completano l'idea e vanno approvate; il §6 raccoglie le **alternative** e il §8 le decisioni da prendere.
+Documento di design n. 5 del 12 dicembre 2026, trattamento v0 del PM sull'impronta data dal committente il 12 dicembre 2026, **approvato lo stesso giorno** con le decisioni D-31…D-34 del §8; i nomi dei personaggi restano provvisori. Le parti del committente sono riportate come decisioni; le parti marcate **[proposta]** completano l'idea e vanno approvate; il §6 raccoglie le **alternative** e il §8 le decisioni da prendere.
 
 > Impronta del committente: struttura a città notturna con incarichi; il protagonista subisce subito le conseguenze del tradimento: per uscire in fretta di galera paga uno strozzino, che diventa il suo creditore e gli assegna incarichi «per coprire parte del debito». Deve trovare altre strade per pagarlo prima di essere braccato. Trama complessa, profondamente inquietante, pericolo percepibile anche nelle aree comuni secondo la sua condizione economica; conversazioni e acquisti oculati. Finale: indagini all'abbazia sulle transazioni e sulle malversazioni del mandante, assalto fallito alla villa dell'intendente, fuga dalle guardie per le fogne fino alla foce del fiume, braccato da cani e guardie, primi passi da assassino. Gameplay diverso a seconda delle fasi, non solo furtività.
 
@@ -92,9 +92,9 @@ Il capitolo richiede sistemi che oggi non esistono. Voci nuove da aprire nel Bac
 
 **Collocazione [proposta].** Il capitolo 1 non entra in M2 (prologo completo). Si propone una milestone **M4 · Capitolo 1** dopo M2 e M3, con il bestiario spostato in M5 (cani compresi in M4); la pre-produzione (questo trattamento, la mappa del quartiere, i dialoghi principali) si fa ora, senza codice.
 
-## 8. Decisioni da prendere
+## 8. Decisioni (prese il 12 dicembre 2026 con le proposte del PM)
 
-| Id | Domanda | Proposta del PM |
+| Id | Domanda | Esito |
 |---|---|---|
 | D-31 | Ordine degli atti: A (abbazia → villa → fogne) o B (villa → fogne → abbazia)? | A, con la rivelazione di C |
 | D-32 | Il debito scorre per notti di gioco o per missioni? | Per notti, con un tetto per non punire chi esplora |

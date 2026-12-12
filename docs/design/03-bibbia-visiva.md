@@ -59,7 +59,7 @@ Collider sempre semplici e propri del modulo (R6), mai dalla mesh visiva; la mes
 
 ## 6. Hardware e budget (D-28)
 
-Riferimento: **PC del committente, RTX 3060, monitor a 144 Hz**, risoluzione da confermare (dichiarata «1900×1600»). Obiettivo minimo 60 fps alla risoluzione nativa nelle scene di gioco, 144 fps come meta nelle scene leggere. Budget di partenza [proposta], da misurare con lo scenario di carico (CR-035, CR-048): resa ≤ 8 ms GPU nel prologo vestito, ≤ 300.000 triangoli visibili, ≤ 8 luci con ombre per inquadratura.
+Riferimento: **PC del committente, RTX 3060, 1920×1080, monitor a 144 Hz**. Obiettivo minimo 60 fps alla risoluzione nativa nelle scene di gioco, 144 fps come meta nelle scene leggere. Budget di partenza [proposta], da misurare con lo scenario di carico (CR-035, CR-048): resa ≤ 8 ms GPU nel prologo vestito, ≤ 300.000 triangoli visibili, ≤ 8 luci con ombre per inquadratura.
 
 ## 7. Scena di lookdev: come si approva lo stile
 
@@ -69,4 +69,3 @@ Una scena in `dev/` (CR-039): un vicolo con torcia, lanterna della guardia, luna
 
 - Tavola di riferimento visiva (immagini di incisioni, xilografie e illustrazioni notturne di pubblico dominio).
 - Esito della scena di lookdev e conferma della palette.
-- Risoluzione esatta del monitor del committente.

@@ -91,6 +91,11 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-048 | Budget di rendering e livelli di qualità | CR | P2 | S | Decisione richiesta (D-28) |
 | CR-049 | Regressione visiva con immagini di riferimento | CR | P3 | S | Aperta |
 | CR-050 | Arrampicata e salti contestuali | CR | P2 | M | Aperta |
+| CR-051 | Economia e debito del capitolo 1 | CR | P2 | L | Aperta |
+| CR-052 | Dialoghi con scelte e conseguenze | CR | P2 | L | Aperta |
+| CR-053 | Notorietà e civili che riconoscono il protagonista | CR | P2 | M | Aperta |
+| CR-054 | Cani e olfatto: inseguimento nelle fogne | CR | P2 | L | Aperta |
+| CR-055 | Documenti da esaminare e tabellone delle prove | CR | P3 | M | Aperta |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | In corso (dati e profili fatti in M1.6; resta il menu) |
@@ -963,6 +968,18 @@ Voci aggiunte l'8 dicembre 2026 dal piano del [Design n. 2](design/02-resa-grafi
 **Proposta.** Punti di presa e di salto segnati nel kit di livello (`ClimbPoint`, con destinazione e durata); azione «interagisci» uguale per tutti i mestieri, perché il prologo deve funzionare per tutti; il Topo di Tetto la esegue più in fretta e con meno rumore (prima dote del catalogo che agisce sul gioco, CR-018). Si salta solo dai punti segnati: nessuna caduta mortale. Durante l'azione la visibilità è neutra (D-03) e il rumore è un evento `Impact` sul `NoiseBus`.
 
 **Criteri di accettazione.** Nel prologo la fuga dall'abbaino ai tetti a nord si fa solo dai punti segnati; la mappa di raggiungibilità dei tetti coincide con quella progettata; il percorso di riferimento della sezione dei tetti rispetta D-09.
+
+## CR — Capitolo 1 «Il debito»
+
+Voci aperte il 12 dicembre 2026 con l'approvazione del [Design n. 5](design/05-capitolo-1.md) (D-31…D-34), per la milestone M4. Criteri di accettazione da dettagliare con gli ordini.
+
+| Voce | Proposta | Dipende da |
+|---|---|---|
+| **CR-051 · Economia e debito** | Monete, prezzi, interessi per notte con un tetto (D-32), quattro livelli del quartiere (in regola, in ritardo, insolvente, braccato), cinque modi di pagare; tutto nei dati e nei salvataggi | CR-006 |
+| **CR-052 · Dialoghi** | Conversazioni con 2–4 scelte, alcune pagate o rischiose, con conseguenze registrate; testi localizzati IT/EN | NTH-004 |
+| **CR-053 · Notorietà e civili** | Civili e informatori che riconoscono il protagonista secondo debito e notorietà; pericolo nelle aree comuni; nessuna telepatia (tutto dai sensi) | CR-034 |
+| **CR-054 · Cani e olfatto** | Traccia d'odore lungo il percorso del giocatore, acqua corrente che la cancella; cani che la seguono; inseguimento a ondate nelle fogne | CR-036, CR-002 |
+| **CR-055 · Documenti e prove** | Documenti da esaminare in prima persona all'abbazia; tabellone delle prove che si riempie | CR-046 |
 
 ## NTH — Nice to have
 

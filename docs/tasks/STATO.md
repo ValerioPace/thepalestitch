@@ -18,7 +18,9 @@ git show origin/milestone/m1-fondamenta-modulari:docs/tasks/STATO.md
 | M1.7 | Gameplay | A | `task/m1.7-due-guardie-e-sentinella` | **Da avviare** | Ordine in `docs/tasks/M1.7/ORDINE.md`, revisione 2 compresa |
 | M1.8 | Livelli e contenuti | B | `task/m1.8-kit-di-livello` | **In corso** (passi 1, 1b, 2–6 uniti nel task; S-1 eseguito; il passo 6 attende la verifica indipendente di `qualita`) | Ordine in `docs/tasks/M1.8/ORDINE.md`; revisioni in `docs/tasks/M1.8/REVISIONI.md` |
 
-Task aperti in parallelo, da guardare per i turni del PC: **M1.7, M1.8**.
+| M2.1 | Resa | C | `task/m2.1-lookdev-procedurale` (milestone `milestone/m2-prologo-completo`) | **Da avviare** | Ordine in `docs/tasks/M2.1/ORDINE.md`; solo file nuovi |
+
+Task aperti in parallelo, da guardare per i turni del PC: **M1.7, M1.8, M2.1**. Finché M1 è aperta, questo file sulla milestone M1 è il punto di sincronizzazione anche per i task di M2 (D-30: al massimo tre Team Leader, una sola cabina di regia).
 
 ## 2. Ordini di sincronizzazione
 
@@ -28,6 +30,7 @@ Ogni ordine ha un numero, un destinatario e un modo di confermarlo. Il Team Lead
 |---|---|---|---|---|
 | S-1 | 8 dic 2026, sera | Team Leader B (M1.8) | Unire la milestone nel task: `git merge --no-ff origin/milestone/m1-fondamenta-modulari`, poi push del task. Porta M1.6 chiuso (sblocca il passo 8), il nuovo `CLAUDE.md` §3, questo file, i turni e `docs/tasks/M1.8/REVISIONI.md`. Conflitto atteso al più in `dev/Scenarios.cs` (blocchi `// M1.x`): tenere entrambi i blocchi | **Eseguito** l'8 dicembre (`402b91d`) |
 | S-2 | 8 dic 2026, sera | Team Leader A (M1.7) | Avviare M1.7 da `task/m1.7-due-guardie-e-sentinella`, che nasce già dalla milestone con M1.6 | Rapporto del passo 1 |
+| S-4 | 12 dic 2026 | Team Leader C (M2.1) | Avviare M2.1 da `task/m2.1-lookdev-procedurale`; leggere questo file sempre da `origin/milestone/m1-fondamenta-modulari`; turni in `docs/tasks/turni/m2.1.md` | Rapporto del passo 1 |
 | S-3 | 12 dic 2026 | Team Leader B (M1.8) | Riprendere da dove si è fermato: verifica indipendente del passo 6 da parte di `qualita`, poi passi 7, 8 (sbloccato: M1.6 è nella milestone), 9. Turni del PC con `docs/tasks/turni/m1.8.md`, non più `PC.md` | Rapporto del task |
 
 Il comando `git merge --no-ff origin/milestone/…` in Bash non è ancora nella lista dei permessi di `.claude/settings.json`: Claude Code chiede conferma al committente. In PowerShell `git merge` è negato: si usa Bash.
@@ -42,7 +45,7 @@ Un task si chiude quando il PM lo unisce nella milestone; da quel momento il suo
 
 ## 4. Turni del PC
 
-Banchi a 50 semi, `verify` completi e scenari di carico non girano mai insieme. Ogni corsia tiene il suo registro **sul proprio task**, in `docs/tasks/turni/<task>.md` (`m1.7.md`, `m1.8.md`), e ne fa il push. Prima di avviare un lavoro pesante il Team Leader:
+Banchi a 50 semi, `verify` completi e scenari di carico non girano mai insieme. Ogni corsia tiene il suo registro **sul proprio task**, in `docs/tasks/turni/<task>.md` (`m1.7.md`, `m1.8.md`, `m2.1.md`), e ne fa il push. Prima di avviare un lavoro pesante il Team Leader:
 
 1. `git fetch origin` e legge questo file dalla milestone per sapere quali task sono aperti;
 2. legge l'ultima riga di ogni altro registro dal **task remoto** dell'altro: `git show origin/task/m1.7-due-guardie-e-sentinella:docs/tasks/turni/m1.7.md`;
