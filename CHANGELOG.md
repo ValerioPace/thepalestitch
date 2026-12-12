@@ -11,6 +11,10 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 ## [Unreleased]
 
 ### Aggiunto
+- **Due guardie e allarme condiviso** (CR-034 parte 1, M1.7): grida sul `NoiseBus` all'ingresso in caccia e all'allarme, l'alleato che le sente va al punto del grido; contagio a vista di un gradino fino a *sospettoso*; passi dei compagni ignorati. `AlertNetwork` e `GroupRules` non conoscono il giocatore.
+- **Sentinella solo dati** (CR-036, M1.7): `sentry.tres` accanto a `watchman.tres`, senza classi nuove; tiene il posto, si volta e perlustra vicino.
+- Cortile di prova `dev/scenes/GroupYard.tscn` con banco del gruppo (riferimento 49/50, negligenti 0/50) e scenario di carico `load_twelve_actors` con budget di raggi nel `verify` (CR-035, M1.7).
+- Scenario `scene_reload_survives_gc` e test `Scene_changes_go_through_the_router_only` (FIX-018, ADR-022).
 - **Kit di livello** (CR-014 parte 1, M1.8): `PatrolRoute`, `SearchPointSet`, `AmbientNoiseSource`, `TutorialTrigger`, `ObjectiveTracker`, `LockInteraction` (con `ILockpicker`), configurabili nell'Inspector, con regole pure in `shared/level_kit/rules/`; scena `dev/scenes/KitSmoke.tscn` fatta solo di componenti e senza script di livello; scenari `kit_works_without_a_level_script` e `prologue_is_wired_with_the_kit`.
 - **Scena visiva separata** (CR-014, D-30, ADR-021, M1.8): `levels/prologue/prologue_visual.tscn`, istanziata come `Visual`, con mesh, aspetto delle superfici, fiamme e ambiente; la scena di gioco tiene collider, luci di gioco, aree, marcatori e componenti. `SceneSeparationTests` lo fa rispettare a ogni livello; Guida §23.5 e §26.11.
 - Scenari `noises_are_emitted_in_physics` e `lock_time_is_fps_independent` (FIX-007, M1.8).
@@ -46,6 +50,8 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Questo changelog.
 
 ### Modificato
+- Un'unica porta per i cambi di scena, `SceneRouter.ChangeScene`; i dati globali (archetipi, profili, `DifficultyDef`) restano caricati per tutto il gioco in `Core.ResidentResources` (ADR-022, Architettura §13.11, Guida §29.6).
+- La percezione prende lo spazio fisico una volta sola e rilascia subito il risultato dei raggi (§13.11, regola 5).
 - Il prologo è composto con il kit di livello e diviso in scena di gioco e scena visiva; `PrologueLevel` collega soltanto e non ha più `_Process`. Il gioco non cambia: partite di riferimento identiche su Windows e Linux, banco a 50 semi 46/50 (CR-014, M1.8).
 - **Regole di verifica** (D-37, 12 dicembre 2026): controllo rapido a ogni passo, `verify` completo una volta per task, banco in due tempi (30 semi appaiati, 50 nella zona grigia e nelle accettazioni), registro del banco in `docs/tasks/STATO.md` §5, tempi divisi tra produzione e qualità ([CLAUDE.md §5](CLAUDE.md)).
 - I tempi di reazione e la ricognizione della guardia seguono la difficoltà (D-22, M1.6): a *normale* nel prologo il preavviso passa da 0,6 a 0,78 s, il sospetto da vista e presenza cresce a ×0,85, l'oblio è ×1,25; quota degli sguardi verso i nascondigli 0,4 (`GazeProfile.HidingGlanceShare`, prima fissa nel codice), spazzata 1,8 s, 3 nascondigli per perlustrazione. L'allarme istantaneo del busto in luce (D-05) e il contatto (~0,63 s, guadagno base) non cambiano con il grado.
@@ -75,6 +81,8 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Backlog: CR-021 chiusa, aggiunta NTH-010 (saltare il prologo), CR-003 non più in attesa della premessa.
 - README: prerequisiti (.NET SDK 10) e indice dei documenti.
 ### Corretto
+- Crash fatale di Godot .NET ricaricando una scena (`gchandle.is_released()`, guardia senza archetipo), dovuto a una corsa tra il GC e la cache delle risorse (FIX-018, M1.7).
+- `DebugOverlay` non trattiene più le guardie uscite dalla scena (M1.7).
 - Serratura e campana avanzano nel passo fisico invece che a ogni frame disegnato: durata dello scasso, raschi e mascheramento della campana non dipendono più dalla frequenza del monitor, e nessun rumore viene emesso fuori dal passo fisico (prima 9 in tre partite, ora 0). Partite di riferimento e banco invariati (FIX-007, M1.8).
 - La campana, uscendo dalla scena mentre suona, azzera il mascheramento dei passi (CR-014, M1.8).
 - La guardia ricalcola il percorso solo se la meta si sposta di oltre 0,5 m (FIX-013, seconda parte).

@@ -15,11 +15,13 @@ git show origin/milestone/m1-fondamenta-modulari:docs/tasks/STATO.md
 |---|---|---|---|---|---|
 | M1.1–M1.5 | — | — | uniti | Chiusi | 28 novembre 2026 |
 | M1.6 | Gameplay | A | `task/m1.6-allerta-e-ronda-estesa` | **Chiuso**, unito nella milestone l'8 dicembre 2026 | Il branch resta come storia; non ci si scrive più |
-| M1.7 | Gameplay | A | `task/m1.7-due-guardie-e-sentinella` | **In corso** (passo 1, fase A consegnata su `sub/m1.7/qualita-1`; fase B in turno dal 12 dicembre) | Ordine in `docs/tasks/M1.7/ORDINE.md`, revisione 2 compresa |
+| M1.7 | Gameplay | A (ripresa in sessione cloud autonoma) | `task/m1.7-due-guardie-e-sentinella` | **Chiuso**, unito nella milestone il 12 dicembre 2026 (`c96c238`); playtest del committente alla chiusura di M1 | Il branch resta come storia; non ci si scrive più. Rapporto in `docs/tasks/M1.7/RAPPORTO.md` |
 | M1.8 | Livelli e contenuti | B | `task/m1.8-kit-di-livello` | **Chiuso**, unito nella milestone il 12 dicembre 2026 (`b800039`); playtest del committente alla chiusura di M1 | Il branch resta come storia; non ci si scrive più. Il Team Leader B è libero fino all'apertura di M2 |
 | M2.1 | Resa | C | nessuno (i branch creati per errore il 12 dicembre sono stati cancellati; si ricreano all'apertura di M2) | **Sospeso** fino alla chiusura di M1 ([ciclo di vita](../MILESTONES.md)) | Ordine approvato in `docs/tasks/M2.1/ORDINE.md`; parte quando M2 si apre |
 
-Task aperti, da guardare per i turni del PC: **M1.7**. Una sola milestone di codice è aperta alla volta ([ciclo di vita](../MILESTONES.md)): M2 si apre quando M1 è chiusa o mergiabile, dopo la verifica congiunta di PM e committente. Pre-produzione di M2 (nessun branch, nessun lavoro dei Team Leader): [piano dei task](M2/PIANO.md) **approvato** il 12 dicembre 2026 (prima casa e trappola con A e B: M2.4, M2.6, M2.5; poi la resa con C: M2.1 → M2.2 → M2.3, insieme a M2.7 e M2.8); ordini M2.2 e M2.3 in bozza; revisione 2 di M2.1 proposta.
+Task aperti: **nessuno**. Tutti gli otto task di M1 sono nella milestone: **M1 è mergiabile** e attende la verifica congiunta di PM e committente (playtest di M1.6–M1.8, criteri d'uscita della Roadmap §4, rilascio `0.3.0`). Una sola milestone di codice è aperta alla volta ([ciclo di vita](../MILESTONES.md)): M2 si apre quando M1 è chiusa o mergiabile, dopo la verifica congiunta di PM e committente. Pre-produzione di M2 (nessun branch, nessun lavoro dei Team Leader): [piano dei task](M2/PIANO.md) **approvato** il 12 dicembre 2026 (prima casa e trappola con A e B: M2.4, M2.6, M2.5; poi la resa con C: M2.1 → M2.2 → M2.3, insieme a M2.7 e M2.8); ordini M2.2 e M2.3 in bozza; revisione 2 di M2.1 proposta.
+
+**Incidente del GC e ADR-022 (12 dicembre 2026, sera).** La verifica finale di M1.7 ha trovato un crash fatale di Godot .NET (`gchandle.is_released()`, guardia senza archetipo): corsa tra il GC di .NET e la cache delle risorse su risorse C# ricaricate, latente almeno dalla base di M1.7. Il committente ha approvato due protezioni, ora nella milestone: `SceneRouter.ChangeScene`, unica porta per i cambi di scena, svuota la coda dei finalizzatori prima di caricare; archetipi, profili e `DifficultyDef` restano residenti per tutto il gioco (`Core.ResidentResources`). Regole per tutti i task: **ADR-022** e Architettura §13.11 (nessun `Dispose` su ciò che non si possiede, nessun globale che tiene oggetti di scena, nessun `ChangeSceneToFile`/`ChangeSceneToPacked` fuori dal router, una risorsa globale nuova chiama `ResidentResources.Keep(this)`); test `Scene_changes_go_through_the_router_only` e scenario `scene_reload_survives_gc` nel `verify`. ADR-021 resta la scena visiva separata di M1.8.
 
 **Verifica complessiva del PM (12 dicembre 2026, sera) · solo informazione.** Le valutazioni del PM su design, rendering, codice, piano e ordini sono in [`docs/VERIFICA-2026-12-12.md`](../VERIFICA-2026-12-12.md) sulla milestone; si leggono senza unire nulla: `git show origin/milestone/m1-fondamenta-modulari:docs/VERIFICA-2026-12-12.md`. **Nessun ordine è cambiato e questo non è un ordine di sincronizzazione**: M1.7 e M1.8 proseguono come sono, e nessun rilievo si corregge di propria iniziativa. Le modifiche proposte (§5 del rapporto) valgono solo quando il committente le approva e arrivano come revisione dell'ordine o come ordine nuovo. Per i task in corso il rapporto propone una sola cosa, non ancora approvata: nel passo 5 di M1.7 riportare anche le allocazioni di memoria. Chi nel proprio lavoro trova un fatto che conferma o smentisce un rilievo lo scrive nel briefing.
 
@@ -48,6 +50,7 @@ Un task si chiude quando il PM lo unisce nella milestone; da quel momento il suo
 |---|---|---|
 | M1.6 | 8 dicembre 2026 | `7c12100` |
 | M1.8 | 12 dicembre 2026 | `b800039` (verify Linux verde sul merge: 325 test, 182 controlli, partite Linux identiche) |
+| M1.7 | 12 dicembre 2026 | `c96c238` (verifica finale `qualita-6` ACCETTABILE su `f9e9466`: due verify verdi, 406 test, 257 controlli) |
 
 ## 4. Turni del PC
 
@@ -72,4 +75,7 @@ L'ultima misura completa del banco valida per la punta di gameplay della milesto
 |---|---|---|---|---|---|---|
 | M1.8 unito (`b800039`; misura su `bd24c50`, stesso codice) | PC del committente (TL B) | 50 | *normale*, prologo | 92 % (46/50, media 55,8 s) | 0/50 · 0/50 · 0/50 | Rapporto M1.8 §10 |
 
-FIX-007 non ha cambiato le partite: la punta di gameplay del prologo è la stessa di M1.6 chiuso (`7c12100`, 92 %, 0 %). Prossimo cambio atteso: nessuno in M1 (M1.7 lascia il prologo identico).
+| M1.7 unito (`c96c238`; misura su `f9e9466`) | Linux cloud (verifica finale) | 50 | *normale*, prologo | 92 % (46/50, media 55,8 s) | 0/50 · 0/50 · 0/50 | Rapporto M1.7 §3 |
+| M1.7 unito (`c96c238`; misura su `f9e9466`) | Linux cloud (verifica finale) | 50 | *normale*, cortile `GroupYard` | 98 % (49/50, media 92,1 s) | 0/50 · 0/50 | Rapporto M1.7 §3 |
+
+Né FIX-007 né M1.7 hanno cambiato le partite del prologo: la punta di gameplay del prologo è la stessa di M1.6 chiuso (`7c12100`, 92 %, 0 %), ora confermata su Windows e su Linux. Il cortile ha il suo primo riferimento a 50 semi. Prossimo cambio atteso: M2.5 (la trappola).

@@ -41,6 +41,8 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | FIX-015 | La guardia resta incastrata negli angoli del percorso | FIX | P2 | XS | In verifica |
 | FIX-016 | Partite non ripetibili con lo stesso seme | FIX | P1 | S | Chiusa |
 | FIX-017 | Avviso del motore tollerato nel `verify` (Jolt, Godot #110724) | FIX | P4 | XS | Aperta |
+| FIX-018 | Crash del GC sui cambi di scena (`gchandle.is_released()`) | FIX | P1 | M | In verifica (M1.7) |
+| FIX-019 | Divergenza non spiegata di `load_twelve_actors` dopo il banco del cortile | FIX | P3 | S | Aperta |
 | CR-001 | Edifici che coprono il personaggio | CR | P1 | M | Decisione richiesta |
 | CR-002 | Suono che gira gli angoli e passa dalle porte | CR | P2 | L | Aperta |
 | CR-003 | Interno della casa del mercante (prologo D–G) | CR | P1 | L | Aperta |
@@ -74,8 +76,8 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-031 | Archetipi e profili dei sensi come risorse | CR | P1 | M | Chiusa |
 | CR-032 | Separare il condiviso dalle scene | CR | P1 | M | Chiusa |
 | CR-033 | Punti percepibili agganciati allo scheletro | CR | P2 | M | Decisione richiesta |
-| CR-034 | Dinamiche di gruppo: allarme e inquietudine condivisi | CR | P2 | M | Aperta |
-| CR-035 | Budget di prestazioni e scenario di carico | CR | P2 | S | Aperta |
+| CR-034 | Dinamiche di gruppo: allarme e inquietudine condivisi | CR | P2 | M | In corso (parte 1 in verifica, M1.7) |
+| CR-035 | Budget di prestazioni e scenario di carico | CR | P2 | S | In verifica (M1.7) |
 | CR-036 | Il bestiario: nuovi archetipi sugli stessi componenti | CR | P2 | XL | Aperta |
 | CR-037 | Partite automatiche su larga scala con controlli di integrità | CR | P2 | M | Aperta |
 | CR-038 | Ronde multiple e ricognizione verso le zone di sospetto | CR | P3 | L | Aperta |
@@ -99,6 +101,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-056 | Mesh di navigazione cotta dal kit (`NavigationBaker`) | CR | P3 | S | Aperta |
 | CR-057 | Controllo della forma dell'area raggiungibile | CR | P3 | S | Aperta |
 | CR-058 | Portata di `SceneSeparationTests` (mesh a runtime, `GridMap`, scene di `dev/`) | CR | P3 | S | Aperta |
+| CR-059 | Meno pressione sul GC nei sensi (`NoiseBus`, `LightSensor`) | CR | P3 | S | Aperta |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | In corso (dati e profili fatti in M1.6; resta il menu) |
@@ -733,6 +736,8 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 
 **Proposta.** Architettura §13.7: `AlertNetwork` per fazione; grida sul `NoiseBus`; una guardia che vede un'altra indagare alza la propria allerta; nascondigli non controllati due volte. Tutto passa dai sensi: nessuna telepatia. Prima parte nell'iterazione 3 (due guardie in una scena di prova); resto con il bestiario. Assorbe la parte "comunicazione tra guardie" di CR-015.
 
+**Esito della parte 1** (M1, task M1.7, 12 dicembre 2026; *In verifica* fino al playtest di M1). `AlertNetwork` e `GroupRules`: grida sul `NoiseBus` all'ingresso in caccia e all'allarme, l'alleato va al punto del grido; contagio a vista di un gradino fino a *sospettoso*; passi dei compagni ignorati; nessuna conoscenza del giocatore (`GroupArchitectureTests`). Sentinella solo dati (`sentry.tres`, CR-036). Cortile di prova `GroupYard`: riferimento 49/50, negligenti 0/50 a 50 semi.
+
 ### CR-035 · Budget di prestazioni e scenario di carico
 
 | Tipo | Priorità | Stima |
@@ -740,6 +745,32 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 | CR | P2 | S |
 
 **Proposta.** Scenario con 12 attori attivi e il giocatore in movimento; misura del tempo per passo fisico di percezione, sensore di luce e navigazione; budget scritti nella Guida e controllati dal `verify` con margine. Base per CR-017 e per le scene di gruppo.
+
+**Esito** (M1, task M1.7, 12 dicembre 2026; *In verifica*). Scenario `load_twelve_actors` (nove guardie in ronda e tre sentinelle, 30 s): budget nel `verify` di 1,3 raggi medi per attore per passo e picco 72; misurati 0,850 e 48 su Linux. Millisecondi riportati e non controllati (0,41 ms medi per attori e sensi sulla macchina cloud); sul PC di riferimento nel rapporto del passo 5.
+
+### FIX-018 · Crash del GC sui cambi di scena
+
+| Tipo | Priorità | Stima |
+|---|---|---|
+| FIX | P1 | M |
+
+**Problema** (verifica finale di M1.7, 12 dicembre 2026). Una scena ricaricata trovava una guardia senza archetipo, poi il motore si interrompeva (`FATAL gchandle.is_released()`): corsa tra il finalizzatore del GC e la cache delle risorse su risorse con script C#, latente almeno dalla base di M1.7. **Esito** (*In verifica*, si chiude con il playtest di M1: menu → prologo → cattura → menu più volte, su Windows). `SceneRouter.ChangeScene` svuota la coda dei finalizzatori prima di ogni cambio di scena; archetipi, profili e `DifficultyDef` residenti (`Core.ResidentResources`); scenario `scene_reload_survives_gc`, test `Scene_changes_go_through_the_router_only`; ADR-022, Architettura §13.11, Guida §29.6.
+
+### FIX-019 · Divergenza non spiegata di `load_twelve_actors`
+
+| Tipo | Priorità | Stima |
+|---|---|---|
+| FIX | P3 | S |
+
+**Problema** (passo `qualita-3c` di M1.7). Eseguito subito dopo `group_playability_reference`, lo scenario di carico divergeva nella prima delle due corse interne: una sola guardia al passo 1026, 27 passi su 3600, con stato globale, seme e fase dei fotogrammi identici. Un caricamento di rodaggio dello stesso cortile prima della misura la elimina; il meccanismo nel motore (navigazione, cache, primo caricamento) non è spiegato. **Proposta.** Indagare quando si tocca la navigazione (M2.4 o CR-016), con la riproduzione del briefing `qualita-3c`; togliere il rodaggio solo con la causa trovata.
+
+### CR-059 · Meno pressione sul GC nei sensi
+
+| Tipo | Priorità | Stima |
+|---|---|---|
+| CR | P3 | S |
+
+**Contesto** (rapporto M1.7 §8, regola 5 di §13.11). `NoiseBus` crea query e array a ogni raggio; `LightSensor` chiama `GetNodesInGroup` a ogni misura. **Proposta** (corsia Gameplay): query e array riusati, gruppi letti una volta per scena o registro delle luci (CR-017). Partite identiche.
 
 ### CR-036 · Il bestiario: nuovi archetipi sugli stessi componenti
 
