@@ -67,4 +67,4 @@ L'ultima misura completa del banco valida per la punta di gameplay della milesto
 |---|---|---|---|---|---|---|
 | M1.6 chiuso (`7c12100`) | PC del committente (TL A) | 50 | *normale*, prologo | 92 % | 0 % | Rapporto M1.6 |
 
-Cambi di partite attesi prima della chiusura di M1: il passo 8 di M1.8 (FIX-007). Dopo il suo merge la riga nuova sostituisce queste.
+Cambi di partite attesi prima della chiusura di M1: il passo 8 di M1.8 (FIX-007). Dopo il suo merge la riga nuova sostituisce questa.
