@@ -55,6 +55,8 @@ public static partial class Scenarios
         new("calm_guard_never_enters_alley", "CR-026", CalmGuardNeverEntersAlley),
         new("hunting_guard_walks_alley_to_the_end", "CR-026", HuntingGuardWalksAlleyToTheEnd),
         new("suspicious_round_has_extra_stops", "CR-026, D-22", SuspiciousRoundHasExtraStops),
+        // M1.7
+        new("group_yard_loads", "CR-034, CR-021", GroupYardLoads),
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).
