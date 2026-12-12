@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Stato | **Approvato** il 12 dicembre 2026 dal committente, con le scelte S1–S3 del §8 |
+| Stato | **Approvato** il 12 dicembre 2026 dal committente, con le scelte S1–S3 del §8. **In attesa dell'apertura di M2** ([ciclo di vita](../../MILESTONES.md)): non si esegue finché M1 non è chiusa o mergiabile |
 | Milestone | M2 · Prologo completo, corsia **Resa** ([Roadmap §6.1](../../ROADMAP.md#61-corsie-e-team-leader-in-parallelo-d-30)) |
 | Voci del backlog | CR-039 (bibbia e lookdev, anticipata da M3), CR-042 (prima parte: generatore dei moduli), CR-001 (prima parte: sagoma e tetti, solo nella scena di prova) |
 | Decisioni applicate | D-01, D-19, D-20, D-23, D-24, D-27, D-28, D-30; [Design n. 3](../../design/03-bibbia-visiva.md) |
@@ -69,6 +69,6 @@ Perimetro: `shared/render/`, scene `*_visual.tscn` e `dev/scenes/Lookdev*`. Rego
 
 | # | Scelta | Proposta del PM | Alternativa |
 |---|---|---|---|
-| S1 | Avviare ora un terzo Team Leader (Resa) | **Sì**: lavora solo su file nuovi, nessun conflitto con M1.7 e M1.8 | Aspettare la chiusura di M1 |
-| S2 | Milestone M2 aperta ora | **Sì**, `milestone/m2-prologo-completo` dalla punta di M1; si riallinea a M1 alla sua chiusura | Il task resta sulla milestone M1 |
+| S1 | Terzo Team Leader (Resa) | **Sì**, all'apertura di M2 | — |
+| S2 | Milestone M2 aperta ora | Approvata e poi **revocata** lo stesso giorno dal ciclo di vita delle milestone: M2 si apre a M1 chiusa o mergiabile | — |
 | S3 | Dove sta il generatore | `tools/kitgen/` eseguito con Godot senza finestra | `dev/kitgen/` dentro il progetto |

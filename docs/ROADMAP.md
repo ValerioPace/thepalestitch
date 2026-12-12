@@ -73,14 +73,16 @@ Il lavoro procede su sei tracce che avanzano in parallelo. Ogni milestone prende
 
 Le milestone sono **obiettivi verificabili**, non date. Le stime sono di sviluppo con il supporto di Claude, esclusa la produzione di asset artistici e audio.
 
+**In sequenza, una alla volta (12 dicembre 2026).** Una milestone di codice si apre solo quando la precedente è chiusa o mergiabile; il lavoro in parallelo sta nei task, dentro la milestone aperta (D-30). Stati, cancelli, riaperture e propagazione delle modifiche fondamentali: [ciclo di vita delle milestone](MILESTONES.md).
+
 ```mermaid
 flowchart LR
     M0["M0 · Furtività credibile<br/>(ex iterazioni 1–2)"] --> M1["M1 · Fondamenta modulari"]
     M1 --> M2["M2 · Il prologo completo"]
-    M1 --> M3["M3 · Corpi veri"]
-    M2 --> M4["M4 · Il bestiario"]
-    M3 --> M4
-    M4 --> M5["M5 · Prodotto"]
+    M2 --> M3["M3 · Corpi veri"]
+    M3 --> M4["M4 · Capitolo 1"]
+    M4 --> M5["M5 · Il bestiario"]
+    M5 --> M6["M6 · Prodotto"]
 ```
 
 ### M0 · Furtività credibile — *in corso, quasi chiusa*
@@ -109,25 +111,34 @@ flowchart LR
 | Criterio di uscita | Banco di giocabilità con un percorso di riferimento per ogni sezione; sorprese della sceneggiatura funzionanti |
 | Stima | 4–6 settimane |
 
-### M3 · Corpi veri — *in parallelo a M2*
+### M3 · Corpi veri — *dopo M2*
 
 | | |
 |---|---|
 | Obiettivo | Protagonista e guardia con modello, scheletro e animazioni; la percezione si aggancia alle ossa; stile visivo definito |
 | Tracce | **D** (principale), **B** (punti percepibili dalle ossa), **F** (budget di prestazioni con modelli veri) |
 | Criterio di uscita | Il banco, rimisurato con i corpi veri, resta entro D-09; l'occhio dell'HUD e le guardie "vedono" la stessa spalla che vede il giocatore; nessun pezzo da scacchiera nelle scene di gioco |
-| Stima | dipende dalla produzione degli asset (decisioni D-19, D-20) |
+| Stima | dipende dalla produzione degli asset: prima il procedurale aperto (D-20, [Design n. 3](design/03-bibbia-visiva.md)) |
 
-### M4 · Il bestiario — *dopo M2 e M3*
+### M4 · Capitolo 1 «Il debito» — *dopo M3*
+
+| | |
+|---|---|
+| Obiettivo | Il capitolo 1 del [Design n. 5](design/05-capitolo-1.md): quartiere notturno, debito con lo strozzino, abbazia, villa fallita, fuga nelle fogne con i cani, prime uccisioni |
+| Voci | CR-051…CR-055, CR-005, CR-018, CR-050 (resto), CR-002 (fogne) |
+| Criterio di uscita | Ogni fase con un percorso di riferimento e almeno uno negligente nel banco; il debito governa il quartiere come da D-32 |
+| Stima | da dettagliare a fine M3 |
+
+### M5 · Il bestiario — *dopo M4*
 
 | | |
 |---|---|
 | Obiettivo | Più tipi di nemico costruiti sugli stessi componenti: mercenario, berserk, zombie, e un primo prototipo del Negromante. Dinamiche di gruppo |
 | Tracce | **B** (principale), **A** (nuovi componenti: combattimento, evocazione), **D** (modelli e animazioni), **E** (una scena di prova per archetipo) |
 | Criterio di uscita | Ogni archetipo ha scenari negligenti e di riferimento (G3); almeno uno nasce da un archetipo esistente con il solo cambio di dati e di qualche stato |
-| Stima | da dettagliare a fine M2 |
+| Stima | da dettagliare a fine M4 |
 
-### M5 · Prodotto — *in coda*
+### M6 · Prodotto — *in coda*
 
 Salvataggio, opzioni, gamepad, rimappatura, CI su GitHub, esportazione. Voci CR-006, CR-011 (parte 2), CR-013, CR-016, NTH-001, NTH-002.
 

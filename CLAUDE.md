@@ -14,7 +14,7 @@ Il gioco è uno stealth fantasy-noir in Godot 4.7.2 .NET (C#). Il gameplay prima
 
 Il Project Manager non vede la tua sessione e tu non vedi il suo Project: **il canale è il repository**. L'ordine sta in `docs/tasks/M<n>.<k>/ORDINE.md` sul branch del task; i risultati tornano sui branch `sub/…` ([come funziona](docs/tasks/README.md)).
 
-**Lavoro in squadra (committente, 8 dicembre 2026).** Ci possono essere più Team Leader in parallelo, uno per corsia (D-30). Ognuno pusha il proprio task e si occupa della propria corsia, ma conosce l'esistenza degli altri e lo stato della milestone. Stato, ordini di sincronizzazione e ordini di chiusura si prelevano **sempre dalla milestone remota**, in ogni worktree: `git show origin/milestone/<milestone>:docs/tasks/STATO.md`. Le revisioni di un ordine in corso arrivano dalla milestone in `docs/tasks/M<n>.<k>/REVISIONI.md` e prevalgono sull'ordine.
+**Lavoro in squadra (committente, 8 dicembre 2026).** Ci possono essere più Team Leader in parallelo, uno per corsia (D-30). Ognuno pusha il proprio task e si occupa della propria corsia, ma conosce l'esistenza degli altri e lo stato della milestone. Stato, ordini di sincronizzazione e ordini di chiusura si prelevano **sempre dalla milestone remota**, in ogni worktree: `git show origin/milestone/<milestone>:docs/tasks/STATO.md`. Le revisioni di un ordine in corso arrivano dalla milestone in `docs/tasks/M<n>.<k>/REVISIONI.md` e prevalgono sull'ordine. È aperta **una sola milestone di codice alla volta** ([ciclo di vita](docs/MILESTONES.md)): si lavora solo sui task di quella, o sul task di riapertura di una milestone chiusa quando `STATO.md` lo indica; un ordine *in attesa dell'apertura* di una milestone successiva non si esegue.
 
 ## 2. Che cosa puoi e non puoi fare
 

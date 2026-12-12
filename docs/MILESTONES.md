@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Stato | **Proposto** dal PM il 12 dicembre 2026 sui principi del committente, da approvare (§9) |
+| Stato | **Approvato** dal committente il 12 dicembre 2026, con le scelte del §9 |
 | Documenti collegati | [Roadmap](ROADMAP.md) · [Piano](PLAN.md) · [STATO](tasks/STATO.md) · [Guida §28](tech/TECHNICAL_GUIDE.md) · [`CLAUDE.md`](../CLAUDE.md) |
 
 Una milestone è una **fase del gioco** con un criterio di uscita: si apre, si lavora, si chiude, e solo allora comincia la successiva. Questo documento dice quando e da chi si aprono e si chiudono i branch delle milestone, che cosa si può preparare prima, e come si propagano le modifiche fondamentali quando una milestone chiusa va riaperta.
@@ -35,7 +35,7 @@ stateDiagram-v2
 | **Chiusa** | invariato, più un tag | Il PM la marca con il tag `m<n>-chiusa`; il committente la unisce in feature, `develop` e il rilascio | PM (tag), committente (merge e rilascio) |
 | **Riaperta** | invariato | Un solo task di riapertura `task/m<n>.<k>-…` per la modifica, poi propagazione (§6) e nuova chiusura | PM, un Team Leader |
 
-**Una sola milestone di codice aperta alla volta.** Il parallelismo sta dentro la milestone (corsie e Team Leader, D-30), non tra milestone. L'unica eccezione è una milestone chiusa riaperta per una modifica che va propagata in avanti.
+**Una sola milestone di codice aperta alla volta.** Il parallelismo sta dentro la milestone, **sui task, quando possibile** (corsie e Team Leader, D-30), non tra milestone. L'unica eccezione è una milestone chiusa riaperta per una modifica che va propagata in avanti.
 
 ## 3. Cancello di apertura
 
@@ -99,14 +99,14 @@ Ogni modifica fondamentale ha un ADR e una riga nel registro delle propagazioni 
 
 - **M1 · Fondamenta modulari: Aperta.** M1.1–M1.6 chiusi; M1.7 e M1.8 in esecuzione. Poi *In chiusura*: verify Linux, playtest, criteri di uscita, rilascio `0.3.0`.
 - **M2 · Prologo completo: Pianificata.** Pre-produzione in corso (Design n. 3, Design n. 4); ordine M2.1 approvato e in attesa.
-- **Correzione.** Il 12 dicembre il PM ha creato `milestone/m2-prologo-completo` e `task/m2.1-lookdev-procedurale` mentre M1 era ancora aperta, contro il principio 1. Nessun lavoro è partito su quei branch (identici alla punta di M1 del 12 dicembre). M2.1 è sospeso in `STATO.md`; i due branch vanno cancellati e ricreati all'apertura di M2 (§9, S3).
-- **M3 · Corpi veri, M4 · Capitolo 1, M5 · Bestiario, M6 · Prodotto: Pianificate.** M3 e M2 restano in sequenza, non in parallelo come diceva la Roadmap: si rivaluta all'apertura di M2.
+- **Correzione.** Il 12 dicembre il PM ha creato `milestone/m2-prologo-completo` e `task/m2.1-lookdev-procedurale` mentre M1 era ancora aperta, contro il principio 1. Nessun lavoro è partito su quei branch (identici alla punta di M1 del 12 dicembre). M2.1 è sospeso in `STATO.md`. Il committente ha approvato la cancellazione dei due branch (S3): dal cloud la cancellazione di branch remoti è rifiutata, quindi li cancella il committente; si ricreano all'apertura di M2.
+- **M3 · Corpi veri, M4 · Capitolo 1, M5 · Bestiario, M6 · Prodotto: Pianificate**, in sequenza (S2).
 
-## 9. Scelte da approvare
+## 9. Scelte approvate (12 dicembre 2026)
 
 | # | Scelta | Proposta del PM | Alternativa |
 |---|---|---|---|
 | S1 | Mergiabile basta per aprire la successiva | **Sì**, con il solo playtest da fare sull'ultimo task | Solo a milestone chiusa |
 | S2 | M2 e M3 in sequenza | **Sì**: una milestone di codice alla volta; le corsie di M2 coprono anche la resa | Due milestone aperte insieme, come nella Roadmap |
 | S3 | Branch M2 e M2.1 creati oggi | **Cancellarli ora** (sono vuoti) e ricrearli all'apertura | Lasciarli fermi, da riallineare a M1 chiusa |
-| S4 | Tag di chiusura | **`m<n>-chiusa`** posto dal PM sulla milestone; i tag di versione (`v0.3.0`) restano al committente | Nessun tag |
+| S4 | Tag di chiusura | **`m<n>-chiusa`** posto dal PM sulla milestone; i tag di versione (`v0.3.0`) li pone il committente quando servono | Nessun tag |
