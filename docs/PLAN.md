@@ -76,7 +76,7 @@ Un task è chiuso quando:
 |---|---|---|---|---|---|
 | **M0** | Furtività credibile (ex iterazioni 0, 1, 2) | CR-021 · FIX-001…012 · CR-022, CR-012, CR-008, CR-011, CR-020 · CR-023, 024, 027, CR-026 (perlustrazione) · FIX-015 | — | — | Accettata nel playtest del 28 novembre 2026; le voci dell'iterazione 2 si chiudono con M1 |
 | **M1** | **Fondamenta modulari** | CR-028…CR-032, CR-010, CR-025, CR-026 (resto), CR-034 (prima parte), CR-035, CR-014 (parte), FIX-007, FIX-013 | 3–4 settimane | nessuna (D-16…D-19, D-21 prese il 28 novembre 2026) | **In corso** — quadro in §2.1 |
-| **M2** | Prologo completo | CR-001, CR-014 (resto), CR-003, CR-004, CR-002, CR-007 (prima parte) | 4–6 settimane | D-01 (D-11 presa l'8 dicembre 2026: [Design n. 4](design/04-prologo-interni.md), fette P1–P4; aggiungere CR-050 e i punti di salvataggio di CR-006) | Da dettagliare a fine M1 |
+| **M2** | Prologo completo | CR-001, CR-014 (resto), CR-003, CR-004, CR-002, CR-007 (prima parte) | 4–6 settimane | D-01 (D-11 presa l'8 dicembre 2026: [Design n. 4](design/04-prologo-interni.md), fette P1–P4; aggiungere CR-050 e i punti di salvataggio di CR-006); D-35, D-36 | **Piano dei task approvato** il 12 dicembre 2026 ([piano](tasks/M2/PIANO.md)): prima casa e trappola, poi la resa; si apre a M1 mergiabile |
 | **M3** | Corpi veri, in parallelo a M2 | CR-019, CR-033 | dipende dagli asset | D-19, D-20 | Da dettagliare a fine M1 |
 | **M4** | Capitolo 1 «Il debito» ([Design n. 5](design/05-capitolo-1.md)) | CR-051…CR-055, CR-005, CR-018, CR-050 (resto), CR-002 (fogne) | da dettagliare | D-31…D-34 prese il 12 dicembre 2026; nomi dei personaggi | Pre-produzione in corso (trattamento v0) |
 | **M5** | Il bestiario | CR-036, CR-015 (resto), CR-034 (resto) | da dettagliare | da definire a fine M4 | — |
@@ -532,6 +532,9 @@ D-16, D-17, D-18, D-19 e D-21 sono state prese il 28 novembre 2026 con le raccom
 | D-33 | Fallimento della villa | Scritto, sempre; due modi di fuggire secondo come il giocatore era entrato | 12 dicembre 2026 |
 | D-34 | Capitolo 1 nella roadmap | Nuova M4 · Capitolo 1; il bestiario passa in M5, il prodotto in M6 | 12 dicembre 2026 |
 | — | Ordine M2.1 | Approvato con S1 (terzo Team Leader nella corsia Resa), S2 (`milestone/m2-prologo-completo` aperta ora dalla punta di M1), S3 (generatore in `tools/kitgen/`) | 12 dicembre 2026 |
+| — | Piano dei task di M2 ([piano](tasks/M2/PIANO.md)) | S1 con l'**alternativa**: prima tutta la casa e la trappola (M2.4, M2.6, M2.5), poi la resa (M2.1 → M2.2 → M2.3), perché i risultati devono essere percepibili subito nel gameplay, che non si blocca in attesa della grafica; S2 scena visiva del prologo a B con blocchi grigi fino al merge di M2.4, poi a Resa; S3 **in parte**: la resa degli oggetti riutilizzati in più scene (mesh visive e materiali dei moduli) sta in `shared/render/modules/` (Resa), i collider e le definizioni dei moduli in `shared/level_kit/modules/` (Livelli); S4 niente quarto Team Leader, i punti di controllo li fa A | 12 dicembre 2026 |
+| D-35 | Passaggio alla prima persona | **Solo visivo**, 0,35 s in tre tempi; la logica resta istantanea come oggi, nessun tempo tolto al giocatore, partite identiche ([ordine M2.2](tasks/M2.2/ORDINE.md) §4.4) | 12 dicembre 2026 |
+| D-36 | Voce del cartello dell'incarico | **Sottotitoli in M2** con il posto per la traccia audio; la voce più avanti | 12 dicembre 2026 |
 
 ---
 

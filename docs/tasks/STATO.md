@@ -19,7 +19,7 @@ git show origin/milestone/m1-fondamenta-modulari:docs/tasks/STATO.md
 | M1.8 | Livelli e contenuti | B | `task/m1.8-kit-di-livello` | **In corso** (passi 1, 1b, 2–6 uniti e verificati da `qualita-6v`; passo 7 consegnato su `sub/m1.8/kit-di-livello-7`, in attesa della verifica di `qualita`; poi 8 e 9) | Ordine in `docs/tasks/M1.8/ORDINE.md`; revisioni in `docs/tasks/M1.8/REVISIONI.md` |
 | M2.1 | Resa | C | nessuno (i branch creati per errore il 12 dicembre sono stati cancellati; si ricreano all'apertura di M2) | **Sospeso** fino alla chiusura di M1 ([ciclo di vita](../MILESTONES.md)) | Ordine approvato in `docs/tasks/M2.1/ORDINE.md`; parte quando M2 si apre |
 
-Task aperti in parallelo, da guardare per i turni del PC: **M1.7, M1.8**. Una sola milestone di codice è aperta alla volta ([ciclo di vita](../MILESTONES.md)): M2 si apre quando M1 è chiusa o mergiabile, dopo la verifica congiunta di PM e committente. Pre-produzione di M2 (nessun branch, nessun lavoro dei Team Leader): [piano dei task](M2/PIANO.md), ordini M2.2 e M2.3 in bozza, revisione 2 di M2.1 proposta.
+Task aperti in parallelo, da guardare per i turni del PC: **M1.7, M1.8**. Una sola milestone di codice è aperta alla volta ([ciclo di vita](../MILESTONES.md)): M2 si apre quando M1 è chiusa o mergiabile, dopo la verifica congiunta di PM e committente. Pre-produzione di M2 (nessun branch, nessun lavoro dei Team Leader): [piano dei task](M2/PIANO.md) **approvato** il 12 dicembre 2026 (prima casa e trappola con A e B: M2.4, M2.6, M2.5; poi la resa con C: M2.1 → M2.2 → M2.3, insieme a M2.7 e M2.8); ordini M2.2 e M2.3 in bozza; revisione 2 di M2.1 proposta.
 
 ## 2. Ordini di sincronizzazione
 

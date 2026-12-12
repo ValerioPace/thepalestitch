@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Stato | **Bozza** del PM, 12 dicembre 2026, da approvare con le scelte del §10. Poi *Approvato, in attesa dell'apertura di M2* ([ciclo di vita](../../MILESTONES.md)) |
+| Stato | **Bozza** del PM, 12 dicembre 2026: S1 e S2 approvate (D-35, D-36); restano da approvare S3 e S4 del §10. Poi *Approvato, in attesa dell'apertura di M2* ([ciclo di vita](../../MILESTONES.md)) |
 | Milestone | M2 · Prologo completo — [piano dei task](../M2/PIANO.md) |
 | Voci del backlog | CR-046 prima parte (fetta P4 del [Design n. 4](../../design/04-prologo-interni.md), parte dei sistemi) |
-| Decisioni applicate | D-27 (regia in C# nostro), D-11 (cartello con voce, scena vera più avanti), R7 del [Design n. 2](../../design/02-resa-grafica-animazione-regia.md); da prendere con questo ordine: **D-35** (§10, S1), **D-36** (§10, S2) |
-| Branch del task | `task/m2.2-regia-di-base`, creato dal PM da `milestone/m2-prologo-completo` dopo il merge di M2.1 |
+| Decisioni applicate | D-27 (regia in C# nostro), D-11 (cartello con voce, scena vera più avanti), R7 del [Design n. 2](../../design/02-resa-grafica-animazione-regia.md); **D-35** e **D-36** (prese il 12 dicembre 2026) |
+| Branch del task | `task/m2.2-regia-di-base`, creato dal PM da `milestone/m2-prologo-completo` dopo il merge di M2.1 (fase 2 del piano: casa e trappola sono già nella milestone) |
 | Corsia | **Resa** · Team Leader C ([Roadmap §6.1](../../ROADMAP.md#61-corsie-e-team-leader-in-parallelo-d-30)) |
 | Branch dei passi | `sub/m2.2/<agente>-<passo>`, più `sub/m2.2/team-leader` per il rapporto |
 | Tipo | **Partite identiche**: la regia non muove il tempo di gioco (R7, D-35) |
@@ -67,17 +67,17 @@ I passi 2 e 3 toccano file disgiunti e partono insieme; 4 e 5 partono dai loro p
 - **R5:** la sequenza può muovere solo nodi visivi e la camera di regia; un'animazione che punti a un nodo con collider o a un nodo di gioco fa fallire il test `Sequences_touch_only_visual_nodes` (scansione delle tracce delle sequenze in `shared/` e `dev/`).
 - Regole pure (ordine degli eventi a parità di tempo, durata totale, fusione dei sottotitoli) in `shared/cinematics/sequences/SequenceRules.cs` senza Godot, con test.
 
-### 4.4 Passo 4 · Prima persona in tre tempi (D-35 come proposta)
+### 4.4 Passo 4 · Prima persona in tre tempi (D-35)
 
 - La logica resta **istantanea come oggi**: `CameraRig.EnterFirstPerson` / `ExitFirstPerson` cambiano stato, input e visibilità neutra nello stesso frame di oggi.
 - Ciò che cambia è solo ciò che si vede, sopra il segnale `ViewChanged` già esistente: (1) la camera ortografica stringe l'inquadratura sul punto d'interesse in 0,15 s, (2) una vignettatura con grana si chiude in 0,10 s, (3) la camera in prima persona appare dentro la vignettatura che si riapre in 0,10 s. Uscita simmetrica. Durata totale dichiarata **0,35 s**, nel `.tres` di regia (`shared/cinematics/firstperson/default_firstperson.tres`), non nel codice.
 - **Aggancio in `CameraRig.cs`**: al più un campo esportato `FirstPersonTransition` (riferimento al nodo di regia) e la chiamata al suo `Play(entering)` dove oggi si chiama `MakeCurrent()`. Il PM arbitra: nessun altro task tocca `CameraRig.cs` mentre M2.2 è aperto. Se servisse cambiare il momento in cui la logica passa alla prima persona, ci si ferma (è il cambio di gameplay dell'alternativa a S1).
 - Le partite di riferimento lo dimostrano: il giocatore automatico vede lo stesso stato negli stessi frame.
 
-### 4.5 Passo 5 · Cartello dell'incarico (D-36 come proposta)
+### 4.5 Passo 5 · Cartello dell'incarico (D-36)
 
 - All'avvio del prologo, prima del controllo del giocatore, una sequenza mostra su fondo notte due righe di testo (chiavi `CARD_COMMISSION_1`, `CARD_COMMISSION_2` aggiunte **in coda** a `localization/strings.csv`, inglese e italiano: un CSV nuovo richiederebbe di registrarlo in `project.godot`, che questo task non tocca; testi in §8 da confermare dal committente), con grana e vignettatura; il giocatore la salta con *interagisci*.
-- **Posto per la voce:** traccia audio vuota nella sequenza (`AudioStreamPlayer` senza stream), pronta per la registrazione quando D-36 lo deciderà.
+- **Posto per la voce:** traccia audio vuota nella sequenza (`AudioStreamPlayer` senza stream), pronta per la registrazione futura (D-36).
 - **Tempo di gioco fermo durante il cartello** (`FreezesGameTime`), quindi la partita comincia, per la simulazione, nello stesso stato di oggi. Negli scenari senza finestra il cartello è saltato dal giocatore automatico al primo frame, come un giocatore che preme *interagisci*, e la differenza deve essere nulla: lo prova A2.
 - Aggancio nel prologo: un'istanza di `ScriptedBeat` nella scena visiva del prologo (`prologue_visual.tscn`, della corsia Resa da questo task in poi per le sole istanze di regia) con la proprietà `AutoplayOnReady` del `ScriptedBeat` (il prologo non ha oggi un segnale di avvio, e non se ne aggiunge uno); **nessuna modifica a `PrologueLevel.cs`** né alla scena di gioco. Se non si riesce senza toccarle, ci si ferma.
 - `IntroShot` in `frontend/intro/` diventa una sequenza con gli stessi quattro marcatori e lo stesso andamento (SmoothStep): il video iniziale non cambia per chi lo guarda.
@@ -140,8 +140,8 @@ Perimetro: `shared/cinematics/`, `frontend/intro/`, le istanze di regia nelle sc
 
 | # | Scelta | Proposta del PM | Alternativa |
 |---|---|---|---|
-| S1 | **D-35** · Prima persona in tre tempi | **Solo visiva**: la logica resta istantanea, 0,35 s di passaggio che non tolgono tempo al giocatore; partite identiche | (b) tempo di gioco fermo durante il passaggio; (c) passaggio che consuma tempo di gioco, cambio di gameplay della corsia A |
-| S2 | **D-36** · Voce del cartello | **Sottotitoli in M2** con il posto per l'audio; la voce più avanti (registrazione del committente o di un attore) | Registrazione del committente già in M2; sintesi vocale libera (richiede una scheda nel Registro, G11) |
+| S1 | **D-35** · Prima persona in tre tempi | Solo visiva, 0,35 s; partite identiche | **Approvata** il 12 dicembre 2026 |
+| S2 | **D-36** · Voce del cartello | Sottotitoli in M2 con il posto per l'audio | **Approvata** il 12 dicembre 2026 |
 | S3 | `ScriptedBeat` in `shared/cinematics/` e non nel kit | **Sì**: lo possiede Resa, Livelli lo istanzia | Nel kit di livello (toccherebbe la corsia Livelli) |
 | S4 | Testi del cartello | Quelli del §8 | Testi del committente |
 

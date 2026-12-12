@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Stato | **Bozza** del PM, 12 dicembre 2026, da approvare con le scelte del §10. Poi *Approvato, in attesa dell'apertura di M2* ([ciclo di vita](../../MILESTONES.md)); il PM lo rivede dopo l'approvazione dello stile in M2.1 |
+| Stato | **Bozza** del PM, 12 dicembre 2026, da approvare con le scelte S2–S4 del §10. Poi *Approvato, in attesa dell'apertura di M2* ([ciclo di vita](../../MILESTONES.md)); il PM lo rivede dopo l'approvazione dello stile in M2.1 |
 | Milestone | M2 · Prologo completo — [piano dei task](../M2/PIANO.md) |
 | Voci del backlog | CR-001 (sagoma e tetti, D-01), CR-042 prima parte (kit in blockout con le misure definitive, nella scena visiva), CR-040 prima parte (controllo statico delle luci), CR-049 (immagini di riferimento) |
 | Decisioni applicate | D-01, D-20, D-23, D-24, D-28, D-30 (regola 3); [Design n. 3](../../design/03-bibbia-visiva.md) nella versione approvata alla fine di M2.1 |
-| Branch del task | `task/m2.3-prologo-vestito`, creato dal PM da `milestone/m2-prologo-completo` dopo il merge di M2.2; i passi 4–5 aspettano il merge di M2.4 (§4) |
+| Branch del task | `task/m2.3-prologo-vestito`, creato dal PM da `milestone/m2-prologo-completo` dopo il merge di M2.2; casa (M2.4) e trappola (M2.5) sono già nella milestone (fase 2 del piano) |
 | Corsia | **Resa** · Team Leader C |
 | Branch dei passi | `sub/m2.3/<agente>-<passo>`, più `sub/m2.3/team-leader` per il rapporto |
 | Tipo | **Partite identiche**: cambia solo la scena visiva |
@@ -42,17 +42,17 @@ Passo 1, `qualita`, sulla punta del task:
 | # | Passo | Agente | Gruppo | Parte da | Branch | File |
 |---|---|---|---|---|---|---|
 | 1 | Misure del «prima» | `qualita` | — | task | `sub/m2.3/qualita-1` | `dev/RenderScenarios.cs` (nuovo), blocco `// M2.3` di `dev/Scenarios.cs` |
-| 2 | Strada e cortile vestiti; ambiente del prologo | `resa-grafica` | A | task | `sub/m2.3/resa-grafica-2` | `levels/prologue/prologue_visual.tscn` (nodi `World/*` della strada e del cortile, `Surfaces/*`, `Torches/*`, `Environment`), `shared/render/environments/` (nuova) |
+| 2 | Strada e cortile vestiti; ambiente del prologo | `resa-grafica` | A | task | `sub/m2.3/resa-grafica-2` | `levels/prologue/prologue_visual.tscn` (nodi `World/*` della strada e del cortile, `Surfaces/*`, `Torches/*`, `Environment`), `shared/render/environments/` (nuova), `shared/render/modules/` |
 | 3 | Controllo statico delle luci (CR-040 prima parte) | `qualita` | A | task | `sub/m2.3/qualita-3` | `tests/…/LightCoherenceTests.cs` (nuovo), `dev/RenderScenarios.cs` |
-| 4 | Casa vestita a piani tagliabili; tetti e piani che si scoperchiano | `resa-grafica` | B | `sub/m2.3/resa-grafica-2`, dopo il merge di M2.4 | `sub/m2.3/resa-grafica-4` | `prologue_visual.tscn` (nodi della casa), `shared/render/interiors/` (nuova) |
+| 4 | Casa vestita a piani tagliabili; tetti e piani che si scoperchiano | `resa-grafica` | B | `sub/m2.3/resa-grafica-2` | `sub/m2.3/resa-grafica-4` | `prologue_visual.tscn` (nodi della casa), `shared/render/interiors/` (nuova) |
 | 5 | Sagoma del personaggio nel prologo | `resa-grafica` | B | `sub/m2.3/resa-grafica-4` | `sub/m2.3/resa-grafica-5` | `shared/render/silhouette/` (da M2.1), `prologue_visual.tscn` (un nodo) |
 | 6 | Immagini di riferimento (CR-049), misure finali, verifica | `qualita` | — | task con 2–5 uniti | `sub/m2.3/qualita-6` | `tools/visual-regression.ps1` (nuovo), `dev/visual_golden/` (nuova), `dev/RenderScenarios.cs` |
 
-Il Team Leader unisce nel task nell'ordine dei numeri (D-29). **I passi 4 e 5 partono solo quando M2.4 è nella milestone** e il PM ha dato l'ordine di sincronizzazione in `STATO.md` (merge della milestone nel task). Se M2.4 tarda, il Team Leader consegna i passi 1–3 e si ferma con lo stato *In attesa*, senza aggirare l'attesa.
+Il Team Leader unisce nel task nell'ordine dei numeri (D-29). Se nel frattempo M2.7 (tetti) entra nella milestone, il PM dà l'ordine di sincronizzazione in `STATO.md` e il passo 4 assorbe anche i blocchi grigi dei tetti (`levels/prologue/roofs_graybox_visual.tscn`).
 
 ### 4.1 Passo 2 · Strada e cortile vestiti
 
-- Ogni corpo di `World` della scena di gioco ha nella scena visiva il suo nodo con lo stesso nome (convenzione di M1.8, Guida §23.5): lì la `MeshInstance3D` a blocchi diventa uno o più moduli generati da M2.1 (`shared/level_kit/modules/`), allineati alla griglia di D-24, che coprono **esattamente** la sagoma del collider: niente parti visive che sporgono oltre il collider più di 0,25 m, niente buchi visivi dove c'è un collider (R6). Le differenze di sagoma oltre la tolleranza vanno nel briefing, non si correggono spostando i collider.
+- Ogni corpo di `World` della scena di gioco ha nella scena visiva il suo nodo con lo stesso nome (convenzione di M1.8, Guida §23.5): lì la `MeshInstance3D` a blocchi diventa uno o più moduli generati da M2.1 (resa in `shared/render/modules/`, definizioni in `shared/level_kit/modules/`), allineati alla griglia di D-24, che coprono **esattamente** la sagoma del collider: niente parti visive che sporgono oltre il collider più di 0,25 m, niente buchi visivi dove c'è un collider (R6). Le differenze di sagoma oltre la tolleranza vanno nel briefing, non si correggono spostando i collider.
 - Materiali: lo shader di tratteggio di M2.1 (`shared/render/`), con l'atlante di palette; superfici (`Surfaces/*`) con il tratteggio più una tinta per materiale (paglia, ghiaia, lana, assi).
 - Fiamme delle torce come in M2.1; nessuna luce nuova nella scena visiva che illumini un'area giocabile sopra la soglia del §4.2.
 - `shared/render/environments/prologue_night.tres`: ambiente notturno della bibbia (tonemapping, glow contenuto, nebbia di zona solo se già approvata nel lookdev), istanziato nel nodo `Environment` della scena visiva.
@@ -91,7 +91,7 @@ Sonda dal vivo (non statica, solo sul PC del committente): in 20 punti della str
 
 | Si possono modificare | Non si toccano |
 |---|---|
-| `levels/prologue/prologue_visual.tscn` (da questo task è della corsia Resa, piano S2), `shared/render/**`, `shared/level_kit/modules/**` (solo nuove varianti generate con il generatore di M2.1, piano S3), `tools/visual-regression.ps1`, `dev/visual_golden/**`, `dev/RenderScenarios.cs`, blocco `// M2.3` di `dev/Scenarios.cs`, test nuovi, Guida (sezione «Resa» e §23.5) | La scena di gioco del prologo, `PrologueLevel.cs`, `shared/level_kit/*.cs` (compresa `InteriorZone`: si usa), `shared/actors/`, `shared/rules/`, `shared/senses/`, `shared/player/`, `shared/ui/`, `shared/cinematics/` (si usa), `project.godot`, `dev/golden/`, `dev/PlayabilityBench.cs` |
+| `levels/prologue/prologue_visual.tscn` (da questo task è della corsia Resa, piano S2), `shared/render/**` (comprese le nuove varianti visive dei moduli in `shared/render/modules/`, generate con il generatore di M2.1, piano S3), `levels/prologue/roofs_graybox_visual.tscn` (se M2.7 è nella milestone), `tools/visual-regression.ps1`, `dev/visual_golden/**`, `dev/RenderScenarios.cs`, blocco `// M2.3` di `dev/Scenarios.cs`, test nuovi, Guida (sezione «Resa» e §23.5) | La scena di gioco del prologo, `PrologueLevel.cs`, `shared/level_kit/**` (compresi `InteriorZone` e le definizioni dei moduli: si usano), `shared/actors/`, `shared/rules/`, `shared/senses/`, `shared/player/`, `shared/ui/`, `shared/cinematics/` (si usa), `project.godot`, `dev/golden/`, `dev/PlayabilityBench.cs` |
 
 **Proprietà.** Resa possiede la scena visiva del prologo e i moduli generati. Usa senza modificarli `InteriorZone` (M2.4), le transizioni (M2.2), `CameraRig.Current`.
 
@@ -137,7 +137,7 @@ Checklist di playtest proposta: partita completa a 144 Hz; vicoli con la sagoma;
 
 | # | Scelta | Proposta del PM | Alternativa |
 |---|---|---|---|
-| S1 | Ordine dei passi rispetto alla casa | **Strada e controlli prima (1–3), casa dopo il merge di M2.4 (4–5)** | Tutto dopo M2.4 (C resterebbe fermo) |
+| S1 | Ordine dei passi rispetto alla casa | Superata dal piano (S1 del committente): M2.3 parte con la casa già nella milestone; i passi sono in sequenza senza attese | — |
 | S2 | Soglia delle luci decorative nelle aree giocabili | **`energia × raggio` ≤ 1,0**, ambiente ≤ 0,15, emissioni ≤ 1,0 | Nessuna luce decorativa nelle aree giocabili |
 | S3 | Tolleranza della regressione visiva | **2 % medio, 10 % per blocco 16×16** | Confronto esatto (fragile tra driver) |
 | S4 | Sagome delle guardie ai piani coperti | **No in M2**: sarebbe informazione di gameplay | Sì, con una decisione di gameplay della corsia A |
