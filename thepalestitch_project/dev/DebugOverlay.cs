@@ -18,7 +18,7 @@ namespace ThePaleStitch.Dev;
 /// and in the focal cone); every light ray the player's light sensor tested
 /// (yellow lights him, dark red blocked). On screen: the numbers behind it all.
 ///
-/// Above each guard his alert level and unrest (CR-025). In the top right
+/// Above each guard the step of his alert level and his unrest (CR-025); a line from the point of a shout to whoever heard it (CR-034). In the top right
 /// corner the difficulty and progression (D-22): while the panel is on, F4
 /// cycles the grade (novice, normal, hard) and F5 the progression (0, 0.5, 1),
 /// effective from the next attempt. The texts live here only, in dev/: no
@@ -43,6 +43,12 @@ public partial class DebugOverlay : Node
     private readonly List<Label3D> _marks = new();
     private bool _on;
 
+    /// <summary>For each guard, how many shouts he had heard when last looked at and the physics step it changed: the line of a shout fades after <see cref="ShoutLineSeconds"/> (CR-034).</summary>
+    private readonly Dictionary<Watchman, (int Heard, ulong Frame)> _shouts = new();
+
+    /// <summary>Seconds the line from a shout to the one who heard it stays drawn.</summary>
+    private const double ShoutLineSeconds = 4.0;
+
     public bool On => _on;
 
     public override void _Ready()
@@ -53,6 +59,8 @@ public partial class DebugOverlay : Node
             return;
         }
         ProcessMode = ProcessModeEnum.Always;
+        // A global must not keep scene objects across a scene change (Architecture 13.11, rule 3).
+        GetTree().Connect(SceneTree.SignalName.TreeChanged, Callable.From(DropGoneShouts));
 
         _mesh = new ImmediateMesh();
         _material = new StandardMaterial3D
@@ -121,6 +129,16 @@ public partial class DebugOverlay : Node
         GameState.Instance.SetProgression(steps[(at + 1) % steps.Length]);
     }
 
+    /// <summary>Forgets the guards whose scene is gone, so the overlay holds no freed node.</summary>
+    private void DropGoneShouts()
+    {
+        if (_shouts.Count == 0) return;
+        List<Watchman> gone = null;
+        foreach (Watchman guard in _shouts.Keys)
+            if (!GodotObject.IsInstanceValid(guard) || !guard.IsInsideTree()) (gone ??= new List<Watchman>()).Add(guard);
+        if (gone != null) foreach (Watchman guard in gone) _shouts.Remove(guard);
+    }
+
     public void SetOn(bool on)
     {
         _on = on;
@@ -128,6 +146,7 @@ public partial class DebugOverlay : Node
         _layer.Visible = on;
         if (GetTree().GetFirstNodeInGroup(PlayerController.Group) is PlayerController player && player.Sensor != null)
             player.Sensor.RecordRays = on;
+        if (!on) _shouts.Clear();
         if (!on) _mesh.ClearSurfaces();
         if (!on) foreach (Label3D mark in _marks) mark.Visible = false;
     }
@@ -256,7 +275,28 @@ public partial class DebugOverlay : Node
             text.AppendLine($"  allerta {mind.Level}{(mind.ForcedLevel != null ? " (forzata)" : "")}  inquietudine {mind.Unrest:0.00} = tempo {mind.TimeUnrest:0.00} + eventi {mind.EventUnrest:0.00}" +
                             $"  ({mind.Elapsed:0} s)  cono ±{guard.Perception.ViewHalfAngleDegrees:0.#}°  preavviso {guard.Gaze.ReactionTime:0.00} s");
 
-            // Above his head: level and unrest (CR-025), never in the HUD (D-07b).
+            // The alert network (CR-034): a line from the point of the shout to whoever heard it.
+            if (guard.Allies is { } allies)
+            {
+                ulong now = Engine.GetPhysicsFrames();
+                if (!_shouts.TryGetValue(guard, out var seen) || seen.Heard != allies.ShoutsHeard)
+                    _shouts[guard] = seen = (allies.ShoutsHeard, now);
+                bool fresh = allies.ShoutsHeard > 0 && (now - seen.Frame) < ShoutLineSeconds * Engine.PhysicsTicksPerSecond;
+                if (fresh)
+                {
+                    Color call = new(1f, 0.3f, 0.85f, 0.95f);
+                    Vector3 from = allies.LastShoutHeard + Vector3.Up;
+                    Line(from, eyes, call);
+                    Line(from + new Vector3(-0.4f, 0, 0), from + new Vector3(0.4f, 0, 0), call);
+                    Line(from + new Vector3(0, 0, -0.4f), from + new Vector3(0, 0, 0.4f), call);
+                    Line(from + new Vector3(0, -0.4f, 0), from + new Vector3(0, 0.4f, 0), call);
+                }
+                if (allies.ShoutsGiven > 0 || allies.ShoutsHeard > 0 || allies.CompanionsSeen > 0)
+                    text.AppendLine($"  rete: grida date {allies.ShoutsGiven}, udite {allies.ShoutsHeard}{(fresh ? " (linea)" : "")}, compagni visti in perlustrazione {allies.CompanionsSeen}" +
+                                    (allies.Searching ? "  [in perlustrazione]" : ""));
+            }
+
+            // Above his head: the step of the alert level and unrest (CR-025), never in the HUD (D-07b).
             if (marks == _marks.Count)
             {
                 var label = new Label3D
@@ -278,7 +318,7 @@ public partial class DebugOverlay : Node
             mark.Visible = true;
             mark.Modulate = state;
             mark.GlobalPosition = guard.GetGlobalTransformInterpolated().Origin + Vector3.Up * 2.3f;
-            mark.Text = $"{mind.Level} · {mind.Unrest:0.00}";
+            mark.Text = $"gradino {(int)mind.Level}/{(int)AlertLevel.Hunting} {mind.Level} · {mind.Unrest:0.00}";
         }
         for (int i = marks; i < _marks.Count; i++) _marks[i].Visible = false;
 

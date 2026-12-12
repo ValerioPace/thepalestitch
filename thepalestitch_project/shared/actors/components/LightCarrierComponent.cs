@@ -6,7 +6,8 @@ namespace ThePaleStitch.Actors;
 /// The lantern (a light in the <c>stealth_light</c> group, so it lights the
 /// player for real). It goes up during the warning and the look: the tell the
 /// player can read (D-06). Optional: an actor without a <c>Lantern</c> child
-/// simply carries no light.
+/// simply carries no light, and neither does one whose archetype says
+/// <c>CarriesLantern = false</c>: the lantern is hidden once, at setup.
 /// </summary>
 public partial class LightCarrierComponent : Node, IActorComponent, IActorPresenter
 {
@@ -18,6 +19,11 @@ public partial class LightCarrierComponent : Node, IActorComponent, IActorPresen
     {
         _actor = actor;
         _lantern = actor.GetNodeOrNull<Node3D>("Lantern");
+        if (_lantern != null && !actor.Archetype.CarriesLantern)
+        {
+            _lantern.Visible = false;
+            _lantern = null;
+        }
         _restY = _lantern?.Position.Y ?? 0f;
     }
 

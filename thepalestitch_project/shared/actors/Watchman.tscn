@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://shared/actors/components/MarkComponent.cs" id="9_mark"]
 [ext_resource type="Script" path="res://shared/actors/brain/WatchBrain.cs" id="10_brain"]
 [ext_resource type="Resource" path="res://shared/actors/archetypes/watchman.tres" id="11_archetype"]
+[ext_resource type="Script" path="res://shared/actors/components/AlliesComponent.cs" id="12_allies"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -118,3 +119,6 @@ script = ExtResource("8_lantern")
 
 [node name="Brain" type="Node" parent="."]
 script = ExtResource("10_brain")
+
+[node name="Allies" type="Node" parent="."]
+script = ExtResource("12_allies")

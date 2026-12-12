@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using ThePaleStitch.Core;
 using ThePaleStitch.Rules;
 
 namespace ThePaleStitch.Actors;
@@ -13,6 +14,9 @@ namespace ThePaleStitch.Actors;
 [GlobalClass]
 public partial class AwarenessProfile : Resource
 {
+    /// <summary>Kept loaded for the whole run, see <see cref="ResidentResources"/> (ADR-022).</summary>
+    public AwarenessProfile() => ResidentResources.Keep(this);
+
     [ExportGroup("Suspicion")]
     /// <summary>Suspicion per second when a fully lit body stands right in front.</summary>
     [Export] public float VisionGain { get; set; }

@@ -718,6 +718,7 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 | ADR-019 | Separazione `shared/`, `frontend/`, `levels/`, `dev/` verificata da test | Riuso tra scene; il prologo non contamina il condiviso | Fatta in M1.2 (CR-029, CR-032); decisione D-18 |
 | ADR-020 | Percezione per contratto (`IPerceivable`) e bus di eventi tipizzati (`GameEvents`) per HUD e livello | Le guardie potranno vedere cadaveri, porte, alleati; l'HUD non cresce con il numero di attori; nessun ciclo tra namespace | Eventi statici: ascoltatori in `_EnterTree`/`_ExitTree`; gli eventi portano valori, mai decisioni di gioco (G2). Fatto in M1.5 (CR-010) |
 | ADR-021 | Scena di gioco e scena visiva separate per ogni livello: la scena di gioco (corpi, collider, luci di gioco, aree, marcatori, componenti) istanzia in fondo una `<livello>_visual.tscn` come nodo `Visual` (mesh, CSG di resa, `WorldEnvironment`, particelle, decal) | Navmesh, sensore di luce e rumori leggono solo i collider (ADR-004, ADR-008): la resa può cambiare senza cambiare il gioco; le corsie Livelli e Resa lavorano su file diversi (M1.8, scelta S1) | Fatto in M1.8 per il prologo, a partite di riferimento invariate (A2). `SceneSeparationTests` lo controlla per ogni `.tscn` di `levels/`; spostare un muro vuol dire spostarlo in due scene (Guida §26.11). I nodi delle scene istanziate (giocatore, guardia) restano fuori fino a M3 (CR-043) |
+| ADR-022 | Due cicli di vita: **dati globali dell'applicazione** (archetipi, profili, modelli, difficoltà: caricati una volta, vivi per tutto il gioco, mai liberati né ricaricati) e **oggetti di scena** (attori, componenti, geometria: nascono e muoiono con la scena); **un'unica porta** per i cambi di scena, `SceneRouter`, che prima di caricare svuota la coda dei finalizzatori (§13.11) | Incidente del 12 dicembre 2026 in M1.7: crash fatale di Godot .NET (`gchandle.is_released()`, guardia senza archetipo) per una corsa tra il GC e la cache delle risorse su una risorsa C# ricaricata. Principio del committente, stesso giorno | Nessun `Dispose`/`using`/`Free` su ciò che non si possiede; nessun riferimento da un globale a un oggetto di scena; cambio di scena solo da `SceneRouter` (test d'architettura); scenario di regressione che apre la finestra del GC. Correzione nel router in M1.7 (passo 3b); residenza dei dati globali in `Core.ResidentResources` in M1.7 (passo 3d), approvata dal committente |
 
 ---
 
@@ -852,6 +853,7 @@ classDiagram
 | `LightCarrierComponent` | Lanterna: alzarla durante il preavviso, abbassarla, spegnerla | `Watchman.UpdateLantern` |
 | `Brain` | Il "modo di pensare": sceglie lo stato in base ai percetti e all'allerta | `Watchman._PhysicsProcess` e lo `switch` |
 | `MarkComponent` (presentazione) | `?` e `!` sopra la testa, ascoltando gli eventi | `Watchman.UpdateMark` |
+| `AlliesComponent` (M1.7) | Il posto dell'attore nella rete d'allarme della sua fazione: grida, grida dei compagni in attesa del passo successivo, compagni visti perlustrare (§13.7) | nuovo |
 
 **L'allerta a livelli (5 dicembre 2026, M1.6, CR-025, D-07).** L'allerta vive in `AwarenessComponent`, con le regole pure in `Rules/AwarenessRules` (`AlertLevel`, parte del tempo, parte degli eventi, livello, esponente degli sguardi, intensità degli effetti). Il componente non ha un `_PhysicsProcess`: il cervello lo fa avanzare dentro il suo passo.
 
@@ -864,6 +866,8 @@ Brain.Tick(dt)
     Act
 Actor._PhysicsProcess: dopo il passo, GameEvents.AlertLevel(attore, livello) se il gradino è cambiato
 ```
+
+Dal M1.7 (§13.7) la rete d'allarme aggiunge due chiamate fuori da `Brain.Tick`, il cui ordine non cambia: `WatchBrain.Perceive` legge prima le notizie dei compagni (`AlliesComponent.TakeShout`, `SpotSearchingCompanions`) e poi i sensi; `Actor._PhysicsProcess`, dopo i presentatori, chiama `Allies.AfterStep()` (stato visibile del passo e grido).
 
 | Evento | Chiamata | Da dove |
 |---|---|---|
@@ -899,7 +903,7 @@ public abstract partial class Brain : Node
 - **Gli stati sono classi** (`PatrolState`, `InvestigateState`, `SearchState`, `HuntState`, `AlarmState`…) riusabili tra archetipi e testabili da soli. Quelli che spazzano un nascondiglio con la lanterna (perlustrazione, tappe della ronda estesa, caccia) condividono `WatchState.SweepAt`.
 - **Il livello d'allerta sceglie il giro (M1.6, CR-026).** «Il giro» non è uno stato solo: da *calmo* a *sospettoso* è `PatrolState` (da *sospettoso* con le tappe extra ai nascondigli vicini a ogni punto), *in caccia* è `HuntState`. La scelta sta in `WatchBrain`, non negli stati: `Idle` (nel passo di ronda o di caccia) chiama `FollowLevel`, che passa all'altro stato **al primo passo** in cui il livello lo chiede; il ritorno dal giro dopo indagine o perlustrazione (`BackToPatrol`) sceglie allo stesso modo. Scendendo dalla caccia la ronda riprende dal punto più vicino. Così l'ordine di `Brain.Tick` non cambia e il livello forzato (`AwarenessComponent.ForceLevel`, solo sviluppo) pilota anche ronda estesa e caccia.
 - **Geometria della ricognizione** in `shared/rules/ReconRules.cs`, pura e con test: nascondigli entro un raggio in ordine di distanza, rotazione delle tappe, ciclo della caccia (il più vicino non ancora visitato), arrotondamento dei conteggi scalati. `WatchBrain` calcola al `Setup` i candidati di ogni punto di ronda (il raggio effettivo è fisso per il tentativo) e prealloca i buffer del ciclo: nessuna allocazione per passo.
-- **`WatchBrain`** è il cervello della ronda umana di oggi; **`SentryBrain`** ne eredita tutto e cambia solo `Decide` (non si allontana dal posto).
+- **`WatchBrain`** è il cervello della ronda umana di oggi. **La sentinella non ha un cervello suo** (M1.7, scelta S1): è un `WatchBrain` il cui archetipo dichiara `Duty = Post`. `WatchBrain.KeepsPost` (vero se l'archetipo dice `Post` o se l'istanza forza `Watchman.Sentry`, che vince quando è vero) fa restare `PatrolState` al posto e spegne la caccia (`Hunts`); `Decide` è lo stesso della ronda. Un `SentryBrain` servirà solo se una sentinella dovrà decidere in modo diverso, non solo restare al posto.
 - Un archetipo nuovo aggiunge stati suoi (`ChargeState` per il berserk, `SummonState` per il Negromante, `SwarmState` per lo zombie) e riusa gli altri.
 
 ### 13.5 Archetipi come dati
@@ -907,6 +911,10 @@ public abstract partial class Brain : Node
 I numeri di un tipo di attore stanno in **risorse dell'editor** (`[GlobalClass]`, file `.tres`), non nell'Inspector di ogni istanza (G4).
 
 **Stato (28 novembre 2026, M1.4).** Fatto per la guardia: `shared/actors/archetypes/` contiene le classi (`SenseProfile`, `AwarenessProfile`, `GazeProfile`, `ArchetypeDef`) e i file `watch_senses.tres`, `watch_awareness.tres`, `watch_gaze.tres`, `watchman.tres`. `Actor.Archetype` è esportato; i componenti leggono dal vivo dal profilo (`Perception.Profile`, `Gaze.Profile`…). Le classi non hanno valori predefiniti: i numeri esistono solo nei `.tres`. `ArchetypeDef.Validate` controlla presenza e intervalli all'avvio e nello scenario `archetypes_are_valid`; un test d'architettura vieta `[Export]` numerici nei componenti e nei cervelli. Per ora la scena del corpo e la classe del cervello restano nella scena `Watchman.tscn`, non nell'archetipo: si aggiungeranno quando ci sarà un secondo corpo (M3, M4).
+
+**Il modo di presidiare e la lanterna (12 dicembre 2026, M1.7, S1).** `ArchetypeDef.Duty` (`GuardDuty`: `Patrol` = 1, `Post` = 2) dice se l'attore fa la ronda dell'istanza o resta al posto in cui è stato messo; `Unset` (0) è il valore di un file senza il campo e la validazione lo rifiuta, così il modo viene sempre dal `.tres`. `ArchetypeDef.CarriesLantern` dice se l'attore porta la lanterna della scena del corpo: se è falso, `LightCarrierComponent` la nasconde all'avvio (il sensore di luce ignora le luci nascoste) e `LanternRaise` deve essere 0. Con questi due campi la sentinella è **solo dati**: `sentry.tres` (con `sentry_senses.tres`, `sentry_gaze.tres` e `watch_awareness.tres`) accanto a `watchman.tres`, stessa scena `Watchman.tscn`, stesso `WatchBrain`. La fazione (`Faction`) arriva con la rete d'allarme (§13.7).
+
+**Fazione e grido (12 dicembre 2026, M1.7, S2).** `ArchetypeDef.Faction` (`Faction`: `Watch` = 1) dice chi sono i compagni dell'attore: si sentono le grida, si vedono perlustrare, si ignorano i passi. Come per `Duty`, `Unset` (0) è il valore di un file senza il campo e la validazione lo rifiuta. `ArchetypeDef.ShoutRadius` è il raggio in aria libera del grido, in metri (validato fra 1 e 60). Oggi `watchman.tres` e `sentry.tres` sono entrambi `Watch`, con grido a 14 m.
 
 | Risorsa | Contenuto | Esempio |
 |---|---|---|
@@ -957,6 +965,35 @@ Un servizio di scena, `AlertNetwork`, collega gli attori di una fazione:
 - coordinamento minimo per la perlustrazione: due guardie non controllano lo stesso nascondiglio.
 
 Nessuna guardia "sa" per telepatia: tutto passa da sensi e rumori, quindi resta leggibile e sfruttabile dal giocatore.
+
+**Stato (12 dicembre 2026, M1.7, CR-034; scelte S2, S3, S6).** Fatti i primi due punti, con le regole approvate: chi sente il grido sale **almeno a *sospettoso*** (non a *in caccia*), il contagio a vista vale **un gradino fino a *sospettoso***. Il coordinamento della perlustrazione resta da fare.
+
+```
+AlertNetwork (statico, shared/actors)        registro per fazione: Of(faction), AreCompanions(actor, source)
+    ▲ Join in _EnterTree / Leave in _ExitTree
+AlliesComponent (nodo "Allies" di Watchman.tscn)
+    AfterStep()               chiamato da Actor._PhysicsProcess dopo cervello, movimento e presentatori:
+                              pubblica lo stato visibile del passo; grida se GroupRules.Shouts(...)
+    Receive(noise)            dal PerceptionComponent: grido di un compagno, tenuto per il passo successivo
+    TakeShout(out noise)      da WatchBrain.Perceive: il grido più vicino arrivato prima di questo passo e udibile da qui
+    SpotSearchingCompanions() da WatchBrain.Perceive: compagni visti perlustrare, uno per episodio
+GroupRules (shared/rules, puro)               Shouts, LevelAfterShout/Sight, EventsAfterShout/Sight, Ignores
+```
+
+| Meccanismo | Come funziona | Dove |
+|---|---|---|
+| **Grido** (S2) | All'ingresso *in caccia* (dal basso) o all'allarme, una volta per passo: `NoiseBus.Emit(posizione, ShoutRadius, Voice, attore)`. È un rumore come gli altri: maschera ambientale, muri che lo smorzano, anello sul terreno | `AlliesComponent.AfterStep`, `GroupRules.Shouts` |
+| **Ascolto del grido** | Il `PerceptionComponent` non passa al cervello la `Voice` di un compagno (`AlertNetwork.AreCompanions`: un altro `Actor` della stessa `Faction`): la consegna ad `AlliesComponent`, che la tiene col numero del passo fisico. La propria voce si ignora come ogni proprio rumore (`noise.Source == attore`). Al passo successivo `WatchBrain.Perceive` chiede il grido più vicino udibile **dalla posizione di allora** (`NoiseBus.CanHear`), poi: indagine sul **punto del grido** (o, in caccia, il punto diventa il prossimo nascondiglio da controllare, `HuntState.Call`), scatto della testa con il preavviso (D-06), livello almeno *sospettoso* (`GroupRules.EventsAfterShout`, per ultimo). Il sospetto non cambia: la guardia non ha percepito l'intruso | `PerceptionComponent.OnNoise`, `AlliesComponent.TakeShout`, `WatchBrain.AnswerShout` |
+| **Contagio a vista** (S3) | Ogni attore pubblica alla fine del passo dove ha gli occhi e se è in indagine, perlustrazione o caccia (con un numero d'episodio); tiene anche lo stato del passo prima. Chi guarda legge **sempre lo stato del passo precedente** del compagno. Se il compagno perlustra, è nel cono focale (angolo e portata del livello attuale) e un raggio dagli occhi agli occhi non trova muri, il livello sale di un gradino fino a *sospettoso* (`GroupRules.EventsAfterSight`); una volta per compagno e per episodio. Da *sospettoso* in su non si cerca nemmeno (nessun raggio) | `AlliesComponent.SpotSearchingCompanions`, `PerceptionComponent.SeesInFocus` |
+| **Passi dei compagni** (CR-015) | Un `Footstep` la cui sorgente è un compagno si ignora (`GroupRules.Ignores`); le grida no | `PerceptionComponent.OnNoise` |
+
+**Determinismo (G8).** Ciò che viene da un compagno si usa nel `Perceive` del passo **successivo**, per tutti: il grido arrivato nel passo *n* si consuma solo in un passo > *n* (numero di `Engine.GetPhysicsFrames()`), l'udibilità si calcola al consumo dalla posizione d'inizio passo, e chi guarda un compagno legge il suo stato del passo prima, qualunque sia l'ordine dei `Tick`. Nessuna estrazione casuale, nessun `_PhysicsProcess` nel componente; l'ordine di `Brain.Tick` è invariato.
+
+**Con una guardia sola non cambia nulla** (prologo, partite identiche). Il grido viene emesso lo stesso (il registro è vuoto di compagni): lo scarta il suo stesso `PerceptionComponent`, nessun altro lo ascolta tranne l'anello dei rumori (`NoiseRingSpawner`, solo grafica) e gli strumenti di `dev/`. Il contagio non lancia raggi senza compagni.
+
+**Prestazioni (G9).** Nessuna allocazione per passo: la lista delle grida in arrivo e il dizionario degli episodi contati crescono solo alla prima occorrenza. Raggi nuovi: uno per compagno in perlustrazione, nel cono e non ancora contato (con la query riusabile dei sensi), più quelli di `NoiseBus.CanHear` (al più 3) per ogni grido udito, cioè di rado.
+
+**Contratti (S6, A11).** `NoiseBus` e `GameEvents` non sono cambiati: il grido usa `Emit`/`Emitted`, la sorgente è `NoiseEvent.Source`. `AlertNetwork`, `AlliesComponent` e `GroupRules` non conoscono il giocatore né il bersaglio dei sensi e non estraggono numeri casuali: lo controlla `GroupArchitectureTests`. Dettagli e numeri: [Guida §22.9](TECHNICAL_GUIDE.md#229-la-rete-dallarme-grida-contagio-passi-dei-compagni-m17-cr-034).
 
 ### 13.8 Il livello come composizione
 
@@ -1010,3 +1047,30 @@ thepalestitch_project/
 | Comportamento | Scenari esistenti, invariati, più scenari per stato (`SearchState` da solo) |
 | Gameplay | Banco di giocabilità (D-09) e **partite di riferimento** seme per seme (CR-028) |
 | Prestazioni | Scenario di carico con N attori e budget (CR-035) |
+
+### 13.11 Ciclo di vita degli oggetti e della memoria
+
+Principio del committente (12 dicembre 2026, ADR-022), dopo il crash della verifica finale di M1.7. In Godot .NET ogni oggetto del motore esiste due volte: la parte nativa, che possiede la memoria, e un piccolo wrapper C#. Chi libera la parte nativa dipende dalla famiglia dell'oggetto, e il codice deve rispettarlo.
+
+| Famiglia | Chi la libera | Esempi |
+|---|---|---|
+| `Node` | L'albero della scena (`QueueFree`/`Free` solo dei propri nodi) | `Actor`, componenti, `Brain`, muri, luci |
+| `RefCounted` e `Resource` | Il contatore dei riferimenti; il wrapper C# conta come un riferimento | `.tres` degli archetipi, `DifficultyDef`, `World3D`, query fisiche, `Godot.Collections.Array` |
+| C# puro | Solo il GC, senza costo per il motore | stati della guardia, `shared/rules/`, `NoiseEvent` |
+
+**Due cicli di vita.**
+
+- **Dati globali dell'applicazione**: archetipi, profili, modelli, difficoltà. Sono uguali per tutte le scene: si caricano una volta e restano vivi finché gira il gioco. Nessuno li libera, nessuno li ricarica, si leggono e basta.
+- **Oggetti di scena**: attori, componenti, geometria, luci. Nascono con la scena e muoiono con lei. Cambiare lo stato di un attore non ricarica niente: cambia un oggetto C# puro.
+
+**Regole.**
+
+1. **Nessun rilascio di ciò che non si possiede.** Mai `Dispose()`, `using` o `Free()` su risorse da `[Export]` o da `GD.Load`/`ResourceLoader`, su autoload o su oggetti ricevuti da altri componenti (per esempio `using var a = actor.Archetype;` è vietato). Le risorse sono in cache, un'istanza per file: staccarne il wrapper lascia l'istanza senza script per tutti.
+2. **`Dispose` solo dei temporanei creati e posseduti**: una query fisica creata al volo, l'`Array` restituito da `GetChildren()`.
+3. **Un globale non tiene oggetti di scena.** Autoload (`GameState`, `SceneRouter`, `DebugOverlay`) e classi statiche (`GameEvents`, `NoiseBus`, `AlertNetwork`): ci si iscrive e si entra in `_EnterTree`, si esce in `_ExitTree`; liste di nodi tenute da un autoload si svuotano al cambio di scena.
+4. **Un'unica porta per i cambi di scena: `SceneRouter`.** Prima di caricare svuota la coda dei finalizzatori (`GC.Collect`, `GC.WaitForPendingFinalizers`), durante la dissolvenza al nero. Nessun `ChangeSceneToFile`/`ChangeSceneToPacked` fuori dal router: lo controlla un test d'architettura.
+5. **Niente wrapper nuovi a ogni passo.** `GetWorld3D()`, query, array creati per tick riempiono la coda dei finalizzatori: si riusano, come le query di raycast (G8).
+6. **Niente object pooling**: gli attori sono pochi e fissi e il riciclo metterebbe a rischio il determinismo.
+7. **`GC.Collect` altrove solo come sonda di diagnosi**, mai come rimedio.
+
+**L'incidente (M1.7, 12 dicembre 2026).** Una scena liberata lasciava `watchman.tres` al solo wrapper C#, con riferimento debole; il GC lo raccoglieva ma, prima che girasse il finalizzatore, il prologo ricaricato lo riprendeva dalla cache senza più l'istanza C#: guardia senza archetipo, poi crash del finalizzatore. Il difetto era latente almeno dalla base di M1.7; il passo 3 aveva solo spostato i tempi del GC, e il controllo rapido per singolo scenario non poteva vederlo. Protezioni, tutte attive da M1.7: correzione nel router (passo 3b); **residenza dei dati globali** (passo 3d, approvata dal committente): `Core.ResidentResources.Keep` è chiamato dal costruttore di `ArchetypeDef`, `SenseProfile`, `AwarenessProfile`, `GazeProfile`, `AlertLevelProfile` e `DifficultyDef`, e li tiene vivi in un registro statico fino alla fine del programma, così il GC non li raccoglie mai e la cache non può restituirli senza istanza di script (una classe statica e non un autoload: non li rilascia alla chiusura, e all'uscita non compare nessun «leaked at exit»); scenario di regressione `scene_reload_survives_gc` e test d'architettura `Scene_changes_go_through_the_router_only` (passo 3c). Router e residenza restano entrambi: la residenza da sola copre i dati globali, il router anche gli altri oggetti di scena (briefing del passo 3d). Una risorsa globale nuova con script C# chiama `ResidentResources.Keep(this)` nel costruttore.

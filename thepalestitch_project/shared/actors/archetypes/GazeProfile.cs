@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using ThePaleStitch.Core;
 
 namespace ThePaleStitch.Actors;
 
@@ -7,6 +8,9 @@ namespace ThePaleStitch.Actors;
 [GlobalClass]
 public partial class GazeProfile : Resource
 {
+    /// <summary>Kept loaded for the whole run, see <see cref="ResidentResources"/> (ADR-022).</summary>
+    public GazeProfile() => ResidentResources.Keep(this);
+
     /// <summary>Warning before every sharp turn: he stops and raises the lantern (D-06).</summary>
     [Export] public float ReactionTime { get; set; }
     /// <summary>Speed of the snap, radians per second.</summary>

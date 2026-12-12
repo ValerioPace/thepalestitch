@@ -113,6 +113,15 @@ public class ArchetypeTests
     public void Watchman_conduct_is_the_documented_one(string key, double expected) =>
         Assert.Equal(expected, Number(Resource("watchman.tres"), key));
 
+    /// <summary>The duty of an archetype (ORDINE M1.7, S1): 1 = Patrol, 2 = Post; 0 is not a duty and fails the validation.</summary>
+    [Fact]
+    public void The_watchman_walks_his_round() =>
+        Assert.Equal(1.0, Number(Resource("watchman.tres"), "Duty"));
+
+    [Fact]
+    public void The_watchman_carries_his_lantern() =>
+        Assert.Equal("true", Resource("watchman.tres")["CarriesLantern"]);
+
     [Fact]
     public void The_watchman_gathers_the_watch_profiles()
     {
@@ -127,6 +136,93 @@ public class ArchetypeTests
         string scene = File.ReadAllText(Path.Combine(Repo.Project, "shared", "actors", "Watchman.tscn"));
         Assert.True(scene.Contains("res://shared/actors/archetypes/watchman.tres"), "Watchman.tscn has no archetype");
         Assert.True(GodotFiles.Node(scene, "Watchman").ContainsKey("Archetype"), "the root has no Archetype");
+    }
+
+    // ------------------------------------------------ the sentry (ORDINE M1.7 §4.2, S1)
+
+    /// <summary>Focal cone 24 m and 60° (longer and narrower than the watchman's), periphery ±70° and 5 m.</summary>
+    [Theory]
+    [InlineData("ViewRange", 24.0)]
+    [InlineData("ViewHalfAngleDegrees", 30.0)]
+    [InlineData("RecognizeRange", 10.0)]
+    [InlineData("PeripheralRange", 5.0)]
+    [InlineData("PeripheralHalfAngleDegrees", 70.0)]
+    [InlineData("MovementCatchesEye", 0.6)]
+    [InlineData("BumpDistance", 1.3)]
+    public void Sentry_senses_are_the_documented_ones(string key, double expected) =>
+        Assert.Equal(expected, Number(Resource("sentry_senses.tres"), key));
+
+    /// <summary>A glance every 7 s on average when calm, 70 % of them at a hiding place.</summary>
+    [Theory]
+    [InlineData("ReactionTime", 0.6)]
+    [InlineData("SnapTurnSpeed", 9.0)]
+    [InlineData("LookHold", 1.5)]
+    [InlineData("HearingHoldScale", 0.5)]
+    [InlineData("GlanceMean", 7.0)]
+    [InlineData("GlanceHold", 1.2)]
+    [InlineData("HidingGlanceShare", 0.7)]
+    public void Sentry_gaze_is_the_documented_one(string key, double expected) =>
+        Assert.Equal(expected, Number(Resource("sentry_gaze.tres"), key));
+
+    /// <summary>The watchman's conduct, but at a post (Duty 2), searching within 8 m and without a lantern.</summary>
+    [Theory]
+    [InlineData("Duty", 2.0)]
+    [InlineData("PatrolSpeed", 1.5)]
+    [InlineData("InvestigateSpeed", 2.4)]
+    [InlineData("WaitAtPoint", 1.5)]
+    [InlineData("LookAroundTime", 3.5)]
+    [InlineData("SearchAt", 0.5)]
+    [InlineData("SearchRadius", 8.0)]
+    [InlineData("SearchPointsMax", 3.0)]
+    [InlineData("SearchSweep", 2.0)]
+    [InlineData("SearchForgetRate", 0.3)]
+    [InlineData("ExtraStopRadius", 6.0)]
+    [InlineData("TurnSmoothing", 6.0)]
+    [InlineData("RetargetDistance", 0.5)]
+    [InlineData("LanternSmoothing", 14.0)]
+    public void Sentry_conduct_is_the_documented_one(string key, double expected) =>
+        Assert.Equal(expected, Number(Resource("sentry.tres"), key));
+
+    /// <summary>No lantern, so no raise. A false or a 0 may be missing: the editor drops them when it saves.</summary>
+    [Fact]
+    public void The_sentry_carries_no_lantern()
+    {
+        var values = Resource("sentry.tres");
+        Assert.Equal("false", values.TryGetValue("CarriesLantern", out string carries) ? carries : "false");
+        Assert.Equal(0.0, values.ContainsKey("LanternRaise") ? Number(values, "LanternRaise") : 0.0);
+    }
+
+    [Fact]
+    public void The_sentry_gathers_its_profiles_and_the_watch_awareness()
+    {
+        string text = File.ReadAllText(Path.Combine(Folder, "sentry.tres"));
+        foreach (string profile in new[] { "sentry_senses.tres", "watch_awareness.tres", "sentry_gaze.tres" })
+            Assert.True(text.Contains($"res://shared/actors/archetypes/{profile}"), $"sentry.tres does not use {profile}");
+    }
+
+    /// <summary>"Only with data" (ORDINE M1.7, A7): no brain or actor of its own, so no sentry class anywhere in the actors.</summary>
+    [Fact]
+    public void The_sentry_has_no_class_of_its_own()
+    {
+        string actors = Path.Combine(Repo.Project, "shared", "actors");
+        var classes = new List<string>();
+        foreach (string file in Directory.EnumerateFiles(actors, "*.cs", SearchOption.AllDirectories))
+            foreach (Match m in Regex.Matches(File.ReadAllText(file), @"\bclass\s+(\w*Sentry\w*)"))
+                classes.Add($"{Path.GetFileName(file)}: {m.Groups[1].Value}");
+        Assert.True(classes.Count == 0, string.Join("; ", classes));
+    }
+
+    // ------------------------------------------------ the alert network (ORDINE M1.7 §4.3, S2)
+
+    /// <summary>Both are of the watch (Faction 1; 0 is not a faction and fails the validation) and shout to 14 m.</summary>
+    [Theory]
+    [InlineData("watchman.tres")]
+    [InlineData("sentry.tres")]
+    public void The_watch_shouts_to_its_companions(string file)
+    {
+        var values = Resource(file);
+        Assert.Equal(1.0, Number(values, "Faction"));
+        Assert.Equal(14.0, Number(values, "ShoutRadius"));
     }
 
     [Fact]

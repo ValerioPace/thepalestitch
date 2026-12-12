@@ -1145,6 +1145,7 @@ Dal 28 novembre 2026 (CR-030, D-16) la guardia non è più una classe sola. È u
 | `LightCarrier` | `LightCarrierComponent` | Alza la lanterna durante preavviso e sguardo | §22.6 |
 | `Mark` | `MarkComponent` | Il segno `?` / `!` sopra la testa | §22.1 |
 | `Brain` | `WatchBrain` | Il **modo di pensare**: stati della ronda e decisioni | §22.1 |
+| `Allies` | `AlliesComponent` | La **rete d'allarme** (M1.7): grida, ascolta le grida dei compagni, vede i compagni perlustrare | §22.9 |
 
 **I numeri stanno nell'archetipo** (M1.4, CR-031, D-17). Nessun componente ha numeri propri nell'Inspector: tutti leggono dalla risorsa `Archetype` del nodo `Watchman`, che punta a `shared/actors/archetypes/watchman.tres`. L'archetipo raccoglie tre profili, file separati che altri archetipi possono riusare, più i numeri della condotta:
 
@@ -1154,7 +1155,8 @@ Dal 28 novembre 2026 (CR-030, D-16) la guardia non è più una classe sola. È u
 | `watch_awareness.tres` | `AwarenessProfile` | Guadagni della vista (1,6) e della presenza (0,8), sospetto dalla periferia (0,3), oblio (0,22/s), inquietudine (0,25), soglia d'indagine (0,4); allerta (§22.7): grazia (60 s), ritmo del tempo (1/60 al s), peso di indagini (0,35) e scatti di testa (0,10), soglia della caccia (0,8), ritorno alla calma (1/120 al s), i tre gradini sopra il calmo |
 | `watch_alert_restless.tres`, `watch_alert_suspicious.tres`, `watch_alert_hunting.tres` | `AlertLevelProfile` | Effetti dei gradini *inquieto*, *sospettoso*, *in caccia*: soste, passo, cono, vista (§22.7) |
 | `watch_gaze.tres` | `GazeProfile` | Preavviso (0,6 s), scatto (9 rad/s), fissa (1,5 s; metà per i rumori), sguardi (media 10 s, fissa 1,2 s, quota verso i nascondigli 0,5) |
-| `watchman.tres` | `ArchetypeDef` | I tre profili; velocità (1,5 e 2,4 m/s), soste (1,5 s), sguardo attorno (3,5 s), perlustrazione (soglia 0,5, 12 m, 3 nascondigli, 2 s, oblio ×0,3), raggio delle tappe della ronda estesa (6 m), rotazione (k = 6), ricalcolo del percorso (FIX-013), lanterna (+0,35 m, k = 14) |
+| `watchman.tres` | `ArchetypeDef` | I tre profili; modo di presidiare `Patrol` (M1.7); velocità (1,5 e 2,4 m/s), soste (1,5 s), sguardo attorno (3,5 s), perlustrazione (soglia 0,5, 12 m, 3 nascondigli, 2 s, oblio ×0,3), raggio delle tappe della ronda estesa (6 m), rotazione (k = 6), ricalcolo del percorso (FIX-013), lanterna portata (`CarriesLantern`), +0,35 m, k = 14; fazione `Watch` e grido a 14 m (M1.7, §22.9) |
+| `sentry_senses.tres`, `sentry_gaze.tres`, `sentry.tres` | `SenseProfile`, `GazeProfile`, `ArchetypeDef` | **La sentinella, solo dati** (M1.7, S1): modo `Post`; cono focale 24 m e 60° (semiapertura 30°), periferia 5 m e ±70°; sguardi in media ogni 7 s da calma, il 70 % verso i nascondigli; perlustrazione entro 8 m (`SearchRadius`); nessuna lanterna (`CarriesLantern = false`, `LanternRaise` 0). Riusa `watch_awareness.tres`; gli altri numeri sono quelli della guardia, compresi fazione `Watch` e grido a 14 m |
 
 Le classi delle risorse non hanno valori predefiniti nel codice: i numeri esistono solo nei `.tres` (G4). Una risorsa nuova parte vuota; all'avvio l'attore la valida (`ArchetypeDef.Validate`) e scrive nel pannello Output un errore per ogni valore mancante o fuori intervallo. Lo stesso controllo lo fa lo scenario `archetypes_are_valid`. I test unitari `ArchetypeTests` sono la tabella ufficiale dei valori della guardia: cambiare un numero è un cambio di gameplay, da accompagnare con nuove partite di riferimento (§29.4). I componenti leggono i valori dal vivo: con il gioco avviato dall'editor puoi cambiarli nell'albero remoto (§10.3) e vederne subito l'effetto.
 
@@ -1175,7 +1177,7 @@ Tick(dt):
     Act()                            lo sguardo in corso, oppure lo stato corrente
 ```
 
-Gli **stati** sono classi (`PatrolState`, `InvestigateState`, `SearchState`, `AlarmState`, in `brain/WatchStates.cs`), ciascuno con i propri dati (il timer della sosta, la coda dei nascondigli). `WatchBrain` li crea e decide le transizioni. Una variante, come la sentinella prevista in M1.7, eredita da `WatchBrain` e cambia solo ciò che serve.
+Gli **stati** sono classi (`PatrolState`, `InvestigateState`, `SearchState`, `AlarmState`, in `brain/WatchStates.cs`), ciascuno con i propri dati (il timer della sosta, la coda dei nascondigli). `WatchBrain` li crea e decide le transizioni. La **sentinella** (M1.7) non è una sottoclasse: è un archetipo, `sentry.tres`, con `Duty = Post`; lo stesso `WatchBrain` la tiene al posto, senza caccia, e lei si volta, indaga e perlustra vicino. Una sottoclasse di `WatchBrain` serve solo a un modo di decidere davvero diverso.
 
 Due regole tengono le partite identiche (G2, G8). I componenti non hanno un `_PhysicsProcess` proprio: è l'attore che, a ogni passo fisico, chiama nell'ordine il cervello, il movimento e infine la lanterna e il segno. E ogni casualità passa da `Actor.Random`, il generatore del seme. La classe `Watchman` resta come **facciata**: tiene i dati dell'istanza (ronda, nascondigli, posto di guardia) ed espone in sola lettura lo stato (`Suspicion`, `Current`, `Look`…) che usano HUD, livello e banco.
 
@@ -1204,7 +1206,7 @@ stateDiagram-v2
     Allarme --> [*]: il livello ricomincia
 ```
 
-**La caccia (`Hunt`, M1.6, CR-026)** prende il posto della ronda quando il livello d'allerta è *in caccia* (§22.7): la guardia lascia il giro e controlla **tutti** i nascondigli, a ciclo (§22.6). Dalla caccia si passa all'indagine come dalla ronda, con lo stesso evento d'inquietudine; la caccia tranquilla calma la guardia come la ronda tranquilla. «Torna al giro», dopo un'indagine o una perlustrazione, vuol dire caccia se il livello è *in caccia*, ronda altrimenti. Una sentinella (`Sentry`) non va a caccia: resta al suo posto. Da *sospettoso* lo stato resta `Patrol`, con le tappe extra della ronda estesa (§22.6).
+**La caccia (`Hunt`, M1.6, CR-026)** prende il posto della ronda quando il livello d'allerta è *in caccia* (§22.7): la guardia lascia il giro e controlla **tutti** i nascondigli, a ciclo (§22.6). Dalla caccia si passa all'indagine come dalla ronda, con lo stesso evento d'inquietudine; la caccia tranquilla calma la guardia come la ronda tranquilla. «Torna al giro», dopo un'indagine o una perlustrazione, vuol dire caccia se il livello è *in caccia*, ronda altrimenti. Una sentinella (archetipo con `Duty = Post`, o istanza con `Sentry` forzato) non va a caccia: resta al suo posto. Da *sospettoso* lo stato resta `Patrol`, con le tappe extra della ronda estesa (§22.6).
 
 Sopra gli stati c'è lo **sguardo** (`LookPhase`), che può interrompere qualsiasi stato tranne l'allarme:
 
@@ -1221,7 +1223,7 @@ A ogni passo fisico la guardia:
 3. si muove con `MoveAndSlide` (`LocomotionComponent.Apply`);
 4. aggiorna lanterna e segno sopra la testa: niente, `?` sopra 0,25 di sospetto o durante il preavviso, `!` rosso in allarme.
 
-L'udito non è nel ciclo: il `PerceptionComponent` riceve l'evento dal `NoiseBus` e lo passa al cervello (`Hear`).
+L'udito non è nel ciclo: il `PerceptionComponent` riceve l'evento dal `NoiseBus` e lo passa al cervello (`Hear`). Fanno eccezione le grida dei compagni, che aspettano il passo successivo, e i loro passi, che si ignorano (§22.9).
 
 ### 22.2 Il campo visivo: cono focale e periferia
 
@@ -1455,6 +1457,37 @@ Nella colonna *Applicato*, «M1.6» vuol dire che il fattore agisce: tutti, dai 
 5. I test: la tabella di `DifficultyTests`, l'elenco dei fattori nello stesso file, i casi di `DifficultyRulesTests`. È un cambio di gameplay: partite di riferimento nuove (§29.4).
 
 ---
+
+### 22.9 La rete d'allarme: grida, contagio, passi dei compagni (M1.7, CR-034)
+
+**Codice:** `shared/actors/AlertNetwork.cs` (registro per fazione), `shared/actors/components/AlliesComponent.cs` (nodo `Allies` di `Watchman.tscn`), `shared/rules/GroupRules.cs` (regole pure); `PerceptionComponent.OnNoise` e `SeesInFocus`, `WatchBrain.Perceive` e `AnswerShout`, `HuntState.Call`. **Test:** `GroupRulesTests`, `GroupArchitectureTests` (A11), `ArchetypeTests`. Architettura: [§13.7](ARCHITECTURE.md#137-dinamiche-di-gruppo).
+
+Due guardie si passano l'allarme **solo attraverso i sensi**: nessuna sa dov'è il giocatore se non l'ha percepito lei.
+
+| Numero | Valore | Dove | Perché |
+|---|---|---|---|
+| `Faction` | `Watch` (1) | `watchman.tres`, `sentry.tres` | Guardie e sentinelle sono compagni; 0 (`Unset`) è rifiutato dalla validazione |
+| `ShoutRadius` | 14 m | `watchman.tres`, `sentry.tres` | Raggio del grido in aria libera, approvato (ORDINE M1.7 §4.3); smorzato dai muri come ogni rumore (§21.1: × 0,45 a muro, al più 3 muri) |
+| Livello dopo un grido | almeno *sospettoso*, in cima al gradino | `GroupRules` | S2; «in cima» come dopo uno spavento serio (§22.7): il gradino tiene per `1/EventFade` (120 s con i valori base) |
+| Livello dopo la vista di un compagno | un gradino, al più *sospettoso*, in cima al gradino | `GroupRules` | S3: vedere un compagno non manda mai in caccia |
+
+**Il grido.** Una guardia grida quando **entra *in caccia*** (dal basso) o quando **dà l'allarme**: un rumore `Voice` di 14 m dalla sua posizione, visibile come ogni rumore con l'anello sul terreno. La sua voce non la sente lei. Un compagno che lo sente, **al passo fisico successivo**:
+
+1. si volta verso il punto del grido, con il preavviso di sempre (0,6 s base, D-06; fissa dimezzata come per i rumori);
+2. va a indagare sul **punto del grido**, non dove sta il giocatore; se è già in caccia, quel punto diventa il prossimo «nascondiglio» da controllare, poi riprende il ciclo (un grido nuovo sostituisce quello ancora in sospeso);
+3. sale **almeno a *sospettoso***. Il sospetto (la barra 0–1 verso l'allarme) non cambia: un grido non fa scattare l'allarme e non rivela il giocatore.
+
+Fra più grida arrivate nello stesso passo conta la più vicina udibile.
+
+**Il contagio a vista.** Una guardia che vede nel proprio cono focale, con linea di vista libera, un compagno in **indagine, perlustrazione o caccia** (lanterna alzata, segno sopra la testa) sale di **un gradino**, al massimo fino a *sospettoso*; una volta per compagno e per episodio (l'episodio finisce quando il compagno torna alla ronda). Da *sospettoso* in su la vista dei compagni non conta più.
+
+**I passi dei compagni.** I rumori `Footstep` di un compagno si ignorano; le grida no. Oggi le guardie non emettono passi: il filtro è pronto per quando li avranno.
+
+**Esempio (cortile di prova).** La guardia della ronda ovest-est entra in caccia a (−9,9; −2,5) e grida. La guardia nord-sud, a 8,6 m senza muri in mezzo, la sente: al passo dopo si volta, sale da *calma* a *sospettosa* e va a (−9,9; −2,5) a 2,4 m/s; il giocatore nascosto altrove non viene rivelato. La sentinella al cancello, a 23 m, non sente il grido (oltre i 14 m), ma vede la guardia nord-sud che parte a indagare, a 17 m dentro il suo cono focale: sale di un gradino, a *inquieta*, e non oltre. Dietro un muro il grido arriva a 6,3 m, dietro due a 2,8 m.
+
+**Determinismo.** Ciò che viene da un compagno si usa nel `Perceive` del passo **successivo**, per tutti: così l'ordine in cui le guardie fanno il loro passo non cambia la partita (G8). Nessuna estrazione casuale nuova. Con **una guardia sola** (il prologo) la rete non cambia nulla: la guardia grida, ma nessuno la ascolta.
+
+**Che cosa leggono scenari e overlay** (`Actor.Allies`): `ShoutsGiven`, `LastShout`; `ShoutsHeard`, `LastShoutHeard`, `LastShoutFrom` (la linea dal grido a chi l'ha sentito); `CompanionsSeen`, `LastCompanionSeen`; `Searching`. `AlertNetwork.Count(faction)` dice quanti compagni ci sono nella scena.
 
 ## 23. Il livello del prologo
 
@@ -2056,7 +2089,52 @@ Il primo percorso di riferimento, scritto da Claude (seguire la ronda e nasconde
 
 Il codice di `dev/` (pannello F3 e banco di scenari) è compilato nel gioco ma si attiva solo nelle build di debug; andrà escluso dalle esportazioni quando ci saranno (CR-011, seconda parte).
 
+### 29.5 Budget di prestazioni
+
+Dall'iterazione M1.7 (CR-035) il costo dei sensi e degli attori ha un budget misurato, non solo sentito. Lo scenario `load_twelve_actors` carica `dev/scenes/LoadYard.tscn` (60 × 40 m, chiuso da muri): **dodici attori**, nove guardie in ronda (`watchman.tres`, una ronda di quattro punti per ciascuna, in una griglia 3 × 3) e tre sentinelle (`sentry.tres`, solo dati), e il giocatore che segue per 60 secondi un percorso scritto: striscia al buio lungo lo spazio tra le prime due file di ronde (z = −6) da ovest verso est fino a x = 10 e ritorno. La luna è spenta quasi del tutto (energia 0,05) e le torce stanno lontano dal percorso, così nessuno dà l'allarme: lo script del cortile (`dev/LoadYard.cs`) comunque **non chiude la misura** all'allarme (lo conta soltanto), e lo scenario controlla che non ce ne siano stati, perché una guardia allarmata smette di percepire e la misura varrebbe meno. Ogni attore ha il suo percorso e i nascondigli noti, come nel cortile di gruppo.
+
+**Il metodo.** `dev/StepMeter.cs` si mette sotto la radice, spegne il `_PhysicsProcess` di ogni `Actor` e del sensore di luce del giocatore ed esegue lui i loro passi, uno per passo fisico, tra due cronometri. `shared/` non si tocca, quindi i **raycast sono contati da fuori, ricalcolandoli**: per la percezione i raggi che `PerceptionComponent.Sense` lancerebbe (un raggio per punto del corpo dentro una zona di vista, più quelli di presenza e di urto), per l'udito quelli che `NoiseBus.AudibleRadius` lancia verso ogni guardia in ascolto (muri attraversati più uno, al massimo tre), per il sensore di luce quelli che `LightSensor.Rays` registra. Il **limite**: se `Sense`, `AudibleRadius` o il sensore cambiano, il conteggio va riallineato a mano; l'alternativa solida è un contatore dentro `shared/`, da decidere. Altri limiti: la navigazione dentro il cervello non si separa dal cervello (il monitor del motore misura solo il server); i millisecondi di percezione vengono da una chiamata in più a `Sense()`, cronometrata a parte; i picchi in millisecondi (1–16 ms) sono compilazione JIT, collezione di memoria o il PC, non il gioco. Misurare disturba la partita (raggi in più, un altro ordine): mai in una partita di riferimento.
+
+**I budget in raycast** sono deterministici, uguali su ogni piattaforma e **controllati dal `verify`**. Il valore definitivo è la misura × 1,5 (se sta sotto la proposta dell'ordine: 12 raycast per attore per passo in media, 200 di picco):
+
+| Voce, per passo fisico con 12 attori | Proposta | Misura | **Budget definitivo** |
+|---|---|---|---|
+| Raycast per attore, media (percezione + udito + sensore, diviso 12) | 12 | 0,850 | **1,3** |
+| Raycast in un passo, picco (tutti gli attori e il sensore) | 200 | 48 | **72** |
+
+La misura è molto sotto la proposta (14 volte sulla media), quindi il budget definitivo è quello misurato: un cambiamento che raddoppia il costo dei sensi lo supera e il `verify` diventa rosso. Lo scenario controlla anche che due esecuzioni con lo stesso seme contino **gli stessi raggi, passo per passo** (G8): le impronte coincidono anche tra due avvii del programma.
+
+**La misura con 12 attori** (60 s, seme `DefaultSeed`, 3600 passi, 12 dicembre 2026, Windows):
+
+| Per passo fisico | Media | 95° percentile | Massimo |
+|---|---|---|---|
+| Raycast in tutto | 10,2 | 22 | 48 |
+| · di percezione (9 guardie e 3 sentinelle) | 7,00 | 14 | 22 |
+| · di udito | 0,33 | 0 | 15 |
+| · del sensore di luce | 2,88 | 14 | 21 |
+| Raycast per attore | 0,850 | 1,83 | 4,00 |
+| Attori e sensi, ms | 0,195 | 0,287 | 1,27 |
+| · percezione (inclusa nel passo degli attori), ms | 0,069 | 0,079 | — |
+| · cervello + locomozione + presentatori, ms | 0,097 | 0,185 | 1,21 |
+| · sensore di luce, ms | 0,030 | 0,094 | 0,32 |
+| · server di navigazione (monitor), ms | 0,028 | 0,063 | 0,063 |
+
+Per attore, nella stessa corsa, una guardia che vede il giocatore costa fino a 7 raycast per passo (massimo di ciascuna) e in media tra 0 e 1,9, a seconda di quanto il giocatore le passa vicino; l'udito conta circa 90–120 raggi in tutto per attore in 60 s.
+
+**Il budget in tempo** (attori e sensi ≤ 2,0 ms per passo fisico con 12 attori) vale solo sul PC del committente ed è **solo riportato**: lo scenario lo scrive nelle note e non fallisce mai (S4). Su questo PC, headless, la media è 0,195 ms, **un decimo del budget**, e anche il massimo (1,3 ms) lo rispetta; il rapporto riporta il confronto a ogni task.
+
+**Dove va il tempo.** Il costo è dominato dagli attori, non dai sensi: cervello, locomozione (`MoveAndSlide`) e presentatori sono circa metà del tempo (0,097 ms), la percezione un terzo (0,069 ms), il sensore di luce del giocatore un sesto (0,030 ms); la navigazione, come la misura il motore, ha un costo trascurabile (0,03 ms). Nessun budget è superato, quindi non si ottimizza niente; se un giorno servisse, la prima voce è CR-017 (frequenze ridotte: non far percepire a ogni passo le guardie lontane dal giocatore).
+
 ---
+
+### 29.6 Cambi di scena e dati globali (ADR-022)
+
+Dal 12 dicembre 2026 (M1.7) valgono due protezioni contro una corsa tra il GC di .NET e la cache delle risorse di Godot, che faceva trovare a una scena ricaricata una guardia senza archetipo e poi interrompeva il motore (`gchandle.is_released()`; Architettura §13.11):
+
+- **Un'unica porta per cambiare scena:** `SceneRouter.ChangeScene` (usato da `GoTo` e dagli scenari) svuota la coda dei finalizzatori prima di caricare. Nessun `ChangeSceneToFile`/`ChangeSceneToPacked` altrove: lo controlla il test `Scene_changes_go_through_the_router_only`.
+- **Dati globali residenti:** archetipi, profili e `DifficultyDef` chiamano `ResidentResources.Keep(this)` nel costruttore e restano vivi fino alla fine del programma. Ricetta: una nuova risorsa globale con script C# (per esempio un profilo nuovo) fa lo stesso; una risorsa che appartiene a una sola scena no.
+
+Lo scenario `scene_reload_survives_gc` apre di proposito la finestra del GC (thread dei finalizzatori fermo 1,5 s, scena scaricata, raccolta, ricarica) e controlla che la guardia abbia ancora il suo archetipo.
 
 ## Glossario
 

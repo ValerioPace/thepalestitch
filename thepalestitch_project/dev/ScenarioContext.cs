@@ -59,7 +59,7 @@ public sealed class ScenarioContext
         // what ran before it (CR-028).
         while (Engine.GetProcessFrames() % 12 != 0)
             await _host.ToSignal(Tree, SceneTree.SignalName.ProcessFrame);
-        Tree.ChangeSceneToFile(path);
+        Core.SceneRouter.ChangeScene(Tree, path);
         await Frames(4);
     }
 
