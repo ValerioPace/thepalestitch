@@ -238,9 +238,22 @@ public static partial class Scenarios
     private const double CreepSpeed = 1.6;
     private static readonly bool Debug = OS.GetCmdlineUserArgs().Contains("--yard-debug");
 
+    /// <summary>
+    /// <c>--seed-base=N</c> plays the seeds N + i × 7919 instead of 1000 + i × 7919, to tune the bot away from
+    /// the seeds of the measure. Without it nothing changes (the bench seeds, the reference games).
+    /// </summary>
+    private static readonly int YardSeedShift = SeedBase() - 1000;
+
+    private static int SeedBase()
+    {
+        foreach (string arg in OS.GetCmdlineUserArgs())
+            if (arg.StartsWith("--seed-base=") && int.TryParse(arg["--seed-base=".Length..], out int n)) return n;
+        return 1000;
+    }
+
     private static async Task<YardBot> BeginYard(ScenarioContext c, int seed)
     {
-        await c.Load(GroupYardScene, seed);
+        await c.Load(GroupYardScene, seed + YardSeedShift);
         await c.Frames(12);
         return new YardBot(c);
     }
@@ -256,12 +269,12 @@ public static partial class Scenarios
     {
         new(-13.5f, 0f, -2.4f), new(-11.4f, 0f, -2.6f), new(-11.2f, 0f, -8.9f),          // 2: the north-west corner
         new(-4.8f, 0f, -9f),                                                               // 3: west of the corridor of the north-south round
-        new(1f, 0f, -9f), new(6f, 0f, -9f),                                                // 5: east of it
-        new(12f, 0f, -9f), new(14.5f, 0f, -8.0f), new(14.6f, 0f, -4.0f),                   // 8: the east wall
+        new(1f, 0f, -9f), new(4.5f, 0f, -9f),                                              // 5: east of it
+        new(12f, 0f, -9f), new(14.5f, 0f, -8.0f), new(14.6f, 0f, -4.0f),                   // 7: the east wall, far from the east end of the round
     };
 
     /// <summary>The points of <see cref="YardNorthWay"/> at which the bot rests (it also rests at the start).</summary>
-    private static readonly HashSet<int> YardNorthStops = new() { 2, 3, 5, 8 };
+    private static readonly HashSet<int> YardNorthStops = new() { 2, 3, 5, 7 };
 
     /// <summary>
     /// Out of the dead end of the alley, creeping, round by the north: waiting
@@ -275,11 +288,7 @@ public static partial class Scenarios
         await b.SetCreeping(true);
 
         b.Phase = "the north way";
-        if (!await b.Walk(YardNorthWay, YardNorthStops, limit)) return b.Result(seed, false);
-        b.Log("al nord-est");
-
-        b.Phase = "behind the sentry";
-        if (!await b.Walk(new[] { GateReach }, new HashSet<int> { 0 }, limit)) return b.Result(seed, false);
+        if (!await b.Walk(YardNorthWay.Append(GateReach).ToList(), YardNorthStops, limit)) return b.Result(seed, false);
         b.Log("al cancello");
         ReleaseMovement();
         return b.Result(seed, b.Reached && !b.Caught);
