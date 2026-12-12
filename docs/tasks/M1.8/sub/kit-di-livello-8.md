@@ -67,7 +67,7 @@ Nessun numero di gioco (secondi, raggi, intervalli) cambiato.
 - L'ordine campana → serratura nel prologo e in `KitSmoke` è dato dalla priorità del passo fisico (`process_physics_priority` −2 e −1) (FIX-007, M1.8).
 
 ### Corretto
-- Serratura e campana avanzano nel passo fisico invece che a ogni frame disegnato: la durata dello scasso, i raschi e il mascheramento della campana non dipendono più dalla frequenza del monitor e nessun rumore viene emesso fuori dal passo fisico (prima 9 in tre partite di riferimento, ora 0). Le partite di riferimento vanno rigenerate (FIX-007, M1.8).
+- Serratura e campana avanzano nel passo fisico invece che a ogni frame disegnato: la durata dello scasso, i raschi e il mascheramento della campana non dipendono più dalla frequenza del monitor e nessun rumore viene emesso fuori dal passo fisico (prima 9 in tre partite di riferimento, ora 0). Partite di riferimento e banco a 50 semi invariati (riferimento 46/50, negligenti 0/50) (FIX-007, M1.8).
 
 ## Dubbi, scelte lasciate aperte, rischi
 
