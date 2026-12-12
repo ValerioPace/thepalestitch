@@ -10,29 +10,35 @@ using ThePaleStitch.Senses;
 namespace ThePaleStitch.Dev;
 
 /// <summary>
-/// Scenarios of the level kit (M1.8: CR-014 part one, FIX-007). In step 1 this
-/// file holds only a measurement, the "before" of FIX-007; the checks that
-/// need zero come with step 8 of the order.
+/// Scenarios of the level kit (M1.8: CR-014 part one, FIX-007). Step 1 measured
+/// the "before" of FIX-007 (9 noises outside the physics step in three games);
+/// step 8 turned that measure into a check that wants zero, and added the
+/// frame-rate independence of the lock.
 /// </summary>
 public static partial class Scenarios
 {
-    /// <summary>Seeds of the bench (1000 + i × 7919) the measure plays: the first three.</summary>
+    /// <summary>Seeds of the bench (1000 + i × 7919) the check plays: the first three.</summary>
     private const int NoiseMeasureGames = 3;
 
     /// <summary>
-    /// FIX-007, measure only. Plays the reference route at the bench seeds and
-    /// counts the noises that reach <see cref="NoiseBus.Emitted"/> outside the
-    /// physics step (<see cref="Engine.IsInPhysicsFrame"/> false): today the lock
-    /// emits from the drawn frame. Notes the numbers; the check passes whatever
-    /// they are, as long as the games ran.
+    /// FIX-007, A7. Plays the reference route at the bench seeds and counts the
+    /// noises that reach <see cref="NoiseBus.Emitted"/> outside the physics step
+    /// (<see cref="Engine.IsInPhysicsFrame"/> false). Before step 8 the lock
+    /// scraped from the drawn frame (9 in three games); now there must be none,
+    /// and the lock must still have scraped inside the step (or zero proves nothing).
     /// </summary>
-    private static async Task NoisesOutsidePhysicsBefore(ScenarioContext c)
+    private static async Task NoisesAreEmittedInPhysics(ScenarioContext c)
     {
-        int outside = 0, inside = 0;
+        int outside = 0, inside = 0, toolsInside = 0;
         var outsideByKind = new Dictionary<NoiseKind, int>();
         void Count(NoiseEvent noise)
         {
-            if (Engine.IsInPhysicsFrame()) { inside++; return; }
+            if (Engine.IsInPhysicsFrame())
+            {
+                inside++;
+                if (noise.Kind == NoiseKind.Tool) toolsInside++;
+                return;
+            }
             outside++;
             outsideByKind[noise.Kind] = outsideByKind.GetValueOrDefault(noise.Kind) + 1;
         }
@@ -57,8 +63,66 @@ public static partial class Scenarios
         }
 
         foreach (var kind in outsideByKind) c.Note($"  fuori dal passo fisico: {kind.Value} × {kind.Key}");
-        c.Note($"rumori fuori dal passo fisico: {outside} (nel passo fisico: {inside}) in {played} partite del percorso di riferimento");
-        c.Check("measure ran (FIX-007, before)", played == NoiseMeasureGames, $"{outside} outside the physics step, {inside} inside, {played} games");
+        c.Note($"rumori fuori dal passo fisico: {outside} (nel passo fisico: {inside}, di cui Tool {toolsInside}) in {played} partite del percorso di riferimento");
+        c.Check("the reference games ran", played == NoiseMeasureGames, $"{played} games");
+        c.Check("the lock scraped inside the physics step", toolsInside > 0, $"{toolsInside} Tool noises inside");
+        c.Check("no noise outside the physics step (FIX-007)", outside == 0, $"{outside} outside, {inside} inside");
+    }
+
+    // ------------------------------------------------ lock_time_is_fps_independent
+
+    /// <summary>
+    /// FIX-007, A8. In KitSmoke, the lock is picked with interact held from the
+    /// first step to the last; the scenario counts the physics steps from the
+    /// start to the opening, and the progress ticks. Both must equal the steps
+    /// <see cref="LockRules"/> needs at the physics rate alone, and every tick
+    /// must fall inside a physics step: then the count is the same at
+    /// <c>--fixed-fps 60</c> and <c>144</c> (run it once at each and compare the
+    /// note, which also gives the drawn frames: the lock in <c>_Process</c> ticked
+    /// once per drawn frame).
+    /// </summary>
+    private static async Task LockTimeIsFpsIndependent(ScenarioContext c)
+    {
+        await c.Load(KitSmokeScene);
+        var lockNode = c.Scene.GetNode<LockInteraction>("Lock");
+        ILockpicker picker = c.Player;
+
+        int ticks = 0, ticksOutside = 0;
+        bool opened = false;
+        lockNode.Progress += _ =>
+        {
+            ticks++;
+            if (!Engine.IsInPhysicsFrame()) ticksOutside++;
+        };
+        lockNode.Opened += () => opened = true;
+
+        // Expected steps: the rule run at the physics step alone.
+        float dt = (float)ScenarioContext.Step;
+        int expected = 0;
+        for (float f = 0f; !LockRules.IsOpen(f); f = LockRules.Advance(f, dt, picker.LockpickSeconds)) expected++;
+
+        int steps = 0;
+        ulong drawnAtStart = Engine.GetProcessFrames();
+        Input.ActionPress(InputActions.Interact);
+        lockNode.Interact(c.Player);
+        try
+        {
+            while (!opened && steps < expected * 3)
+            {
+                await c.Frames(1);
+                steps++;
+            }
+        }
+        finally
+        {
+            Input.ActionRelease(InputActions.Interact);
+        }
+
+        ulong drawn = Engine.GetProcessFrames() - drawnAtStart;
+        c.Note($"physics {Engine.PhysicsTicksPerSecond} Hz, {drawn} drawn frames during the lock: open after {steps} physics steps, {ticks} progress ticks (expected {expected}, {picker.LockpickSeconds:0.##} s)");
+        c.Check("the lock opens", opened && lockNode.IsOpen, $"fraction {lockNode.Fraction:0.000}");
+        c.Check("every progress tick is a physics step", ticksOutside == 0 && ticks == expected, $"{ticks} ticks, {ticksOutside} outside, expected {expected}");
+        c.Check("the lock lasts the physics steps of its rule", steps == expected, $"{steps} steps, expected {expected}");
     }
 
     // ------------------------------------------- kit_works_without_a_level_script
@@ -140,7 +204,7 @@ public static partial class Scenarios
 
     /// <summary>
     /// CR-014, step 6. The prologue is built from the kit: round of 4 points and
-    /// 11 hiding places; the bell ahead of the lock in the frame; six tutorial
+    /// 11 hiding places; the bell ahead of the lock in the physics step; six tutorial
     /// triggers with the old thresholds as west edges, firing in order and not
     /// before their delay; the objective goes reach, pick, reach; no tutorial line
     /// while the picks are working.
@@ -157,9 +221,12 @@ public static partial class Scenarios
 
         var bell = level.GetNodeOrNull<AmbientNoiseSource>("Bell");
         var door = level.GetNodeOrNull<LockInteraction>("MerchantDoor");
-        c.Check("bell, then lock, ahead of the rest of the frame",
-            bell != null && door != null && bell.ProcessPriority < door.ProcessPriority && door.ProcessPriority < 0,
-            $"bell {bell?.ProcessPriority}, lock {door?.ProcessPriority}");
+        var player = c.Player;
+        var guard = c.Guard;
+        c.Check("bell, then lock, ahead of the rest of the physics step (FIX-007)",
+            bell != null && door != null && bell.ProcessPhysicsPriority < door.ProcessPhysicsPriority
+            && door.ProcessPhysicsPriority < player.ProcessPhysicsPriority && door.ProcessPhysicsPriority < guard.ProcessPhysicsPriority,
+            $"bell {bell?.ProcessPhysicsPriority}, lock {door?.ProcessPhysicsPriority}, player {player.ProcessPhysicsPriority}, guard {guard.ProcessPhysicsPriority}");
 
         Node tutorial = level.GetNode("Tutorial");
         var triggers = new List<TutorialTrigger>();
