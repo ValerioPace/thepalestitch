@@ -1934,6 +1934,31 @@ powershell -ExecutionPolicy Bypass -File tools\verify.ps1
 - **Perché si tollera.** Non è un difetto del gioco e non si corregge dal progetto senza toccare il motore o le impostazioni della fisica; i controlli degli scenari, che sono la prova, restano tutti attivi.
 - **Quando si toglie.** Quando una versione di Godot corregge #110724: si aggiorna Godot, si toglie l'eccezione dai due script e si controlla con qualche `verify` che l'avviso non compaia più. Finché c'è, le sessioni lunghe si lanciano una alla volta, mai due Godot insieme, perché la concorrenza lo rende più frequente.
 
+**Controllo rapido (`-Quick`, D-37).** Lo stesso script esegue il controllo rapido di `CLAUDE.md` §5.1, quello di ogni passo intermedio; il `verify` completo resta uno per task, sul task integrato.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\verify.ps1 -Quick                                   # solo le partite di riferimento
+powershell -ExecutionPolicy Bypass -File tools\verify.ps1 -Quick -Scenarios scene_reload_survives_gc,group_yard_loads
+```
+
+```bash
+GODOT=godot bash tools/verify.sh --quick --scenarios=scene_reload_survives_gc,group_yard_loads
+```
+
+| Passo | Che cosa fa nel controllo rapido |
+|---|---|
+| 1–3 | Identici al `verify` completo: build con avvisi come errori, test unitari, importazione (serve a un worktree nuovo) |
+| 4 | Solo le **partite di riferimento** (`playability_reference`, `playability_careless`, `group_playability`: 10 semi per percorso, seme per seme) e gli scenari passati con `-Scenarios`/`--scenarios`; stesso controllo delle righe `ERROR`/`WARNING`, con la stessa eccezione di Jolt |
+
+L'elenco delle partite di riferimento sta in un solo punto per script (`$GoldenScenarios` in `verify.ps1`, `GOLDEN_SCENARIOS` in `verify.sh`) ed è identico nei due. Gli scenari lunghi d'attesa (`playability_dawdling`, `playability_by_difficulty`, `alert_*`, `load_twelve_actors`…) restano fuori per costruzione: girano solo nel `verify` completo o per nome, quando l'ordine li chiede. L'esito finale è `QUICK: GREEN` o `QUICK: RED` (`VERIFY: …` senza `-Quick`); entrambi i modi stampano la durata (`Duration: …`), da riportare nei briefing. `-Scenarios` senza `-Quick` è un errore: il `verify` completo gira già tutti gli scenari.
+
+**Banco in due tempi (`-Runs`, D-37).** `-Runs N` (`--runs=N` in `verify.sh`) passa `--runs=N` al runner, nei due modi: il banco gira prima a 30 semi e si estende a 50 (che comprendono i primi 30) solo nella zona grigia di `CLAUDE.md` §5.3. Per la sola misura del banco, fuori dal `verify`:
+
+```
+godot … -- --scenario=playability_reference,playability_careless --runs=30
+godot … -- --scenario=playability_reference,playability_careless --runs=50
+```
+
 **In una sessione cloud di Claude** (Linux, ambiente nuovo a ogni sessione) gli strumenti non ci sono: li installa un solo comando, che si può rilanciare senza danni.
 
 ```
@@ -2000,7 +2025,7 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 
 La **mappa di raggiungibilità** (`dev/ReachabilityMap.cs`) è lo strumento del principio di level design "il perimetro si verifica, non si presume": calcola una mesh di navigazione grande quanto il giocatore e conta l'area raggiungibile dal punto di partenza. Ogni livello futuro avrà il suo scenario con l'area attesa.
 
-Per aggiungere uno scenario: un metodo `async Task Nome(ScenarioContext c)` in `Scenarios.cs` (o in un altro file della stessa classe `partial`: gli scenari dell'allerta e della ricognizione stanno in `AlertScenarios.cs`) e una riga nella lista `All`. Gli scenari usano un seme fisso (`ScenarioContext.DefaultSeed`), quindi sono ripetibili. Il filtro `--scenario=` sceglie tutti gli scenari il cui nome **contiene** il testo: `--scenario=playability` prende anche `playability_dawdling` e `playability_by_difficulty`, quindi per una misura si lancia lo scenario per nome intero.
+Per aggiungere uno scenario: un metodo `async Task Nome(ScenarioContext c)` in `Scenarios.cs` (o in un altro file della stessa classe `partial`: gli scenari dell'allerta e della ricognizione stanno in `AlertScenarios.cs`) e una riga nella lista `All`. Gli scenari usano un seme fisso (`ScenarioContext.DefaultSeed`), quindi sono ripetibili. Il filtro `--scenario=` sceglie tutti gli scenari il cui nome **contiene** il testo: `--scenario=playability` prende anche `playability_dawdling` e `playability_by_difficulty`, quindi per una misura si lancia lo scenario per nome intero. Accetta anche un **elenco separato da virgole** (M2.6): ogni elemento è un «contiene» e uno scenario che corrisponde a più elementi gira una volta sola, nell'ordine della lista `All` (`--scenario=playability_reference,group_yard_loads`).
 
 **Difficoltà negli scenari (D-22).** Gli scenari girano a *normale* con avanzamento 0, come il gioco. Uno scenario che ne prova altri sceglie grado e avanzamento con `DevDifficulty.Set(nome, avanzamento)` **prima** di caricare il livello (gli attori li leggono una volta, al caricamento) e li riporta a *normale* e 0 con `DevDifficulty.Reset()` in un `finally`, anche se fallisce: il banco lo fa con `At(config, …)`. Le guardie degli scenari dell'allerta lavorano senza giocatore: `HidePlayer` lo porta dietro la casa del mercante, fuori portata, e lo ferma.
 
