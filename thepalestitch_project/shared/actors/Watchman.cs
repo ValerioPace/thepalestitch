@@ -28,6 +28,14 @@ public partial class Watchman : Actor, IWatchPost
     /// </summary>
     [Export] public bool Sentry { get; set; }
 
+    /// <summary>
+    /// Comes in already hunting (M2.5, the trap): at <c>_Ready</c> his awareness
+    /// is roused to the hunt (<see cref="AwarenessComponent.Rouse"/>), and he
+    /// checks the hiding places of <see cref="SearchPath"/> from the nearest,
+    /// without knowing where the intruder is. Instance data, like <see cref="Sentry"/>.
+    /// </summary>
+    [Export] public bool StartsHunting { get; set; }
+
     public Vector3 PostPosition { get; private set; }
 
     /// <summary>His mind, for the scenarios and the overlay: reconnaissance numbers and counters (CR-026).</summary>
@@ -59,6 +67,7 @@ public partial class Watchman : Actor, IWatchPost
         AddToGroup(Group);
         PostPosition = GlobalPosition;
         base._Ready();
+        if (StartsHunting) Awareness.Rouse(AlertLevel.Hunting);
     }
 
     /// <summary>Makes him a sentry at <paramref name="post"/>, facing <paramref name="yaw"/> (levels, scenarios).</summary>

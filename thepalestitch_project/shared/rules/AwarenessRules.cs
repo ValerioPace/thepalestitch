@@ -94,6 +94,17 @@ public static class AwarenessRules
         return eventUnrest;
     }
 
+    /// <summary>
+    /// The event part of an actor roused to <paramref name="level"/> by the
+    /// level's script (M2.5: guards who come in already hunting): the top of
+    /// that level, as after a serious scare (<see cref="ToTopOf"/>), so the
+    /// level holds for a whole <c>1/EventFade</c> and then goes down one step at
+    /// a time (note to D-22). Never lowers the event part: an actor already
+    /// higher stays where he is.
+    /// </summary>
+    public static float Rouse(float eventUnrest, float timeUnrest, AlertLevel level) =>
+        ToTopOf(eventUnrest, timeUnrest, level);
+
     /// <summary>The event part after <paramref name="dt"/> seconds of quiet: <c>− fade × dt</c>, never below 0.</summary>
     public static float FadeEvents(float eventUnrest, float fade, float dt) =>
         MathF.Max(0f, eventUnrest - fade * dt);
