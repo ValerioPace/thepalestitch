@@ -153,6 +153,17 @@ public class LevelKitModuleTests
         Assert.True(Near(max.Y, ModuleRules.WallHeight) && Near(min.Y, 0f));
     }
 
+    [Theory]
+    [InlineData("wall")]
+    [InlineData("wall_door")]
+    [InlineData("wall_window")]
+    [InlineData("corner")]
+    public void Walls_stand_on_their_grid_line_and_grow_towards_plus_z(string name)
+    {
+        var (min, max) = Bounds(ReadParts(name));
+        Assert.True(Near(min.Z, 0f) && Near(max.Z, ModuleRules.WallThickness) && Near(min.Y, 0f), $"{name}: {min} – {max}");
+    }
+
     [Fact]
     public void The_floor_slab_has_its_top_at_the_origin()
     {

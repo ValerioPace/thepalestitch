@@ -22,7 +22,7 @@ Il kit modulare sulla griglia di D-24: sette definizioni (`ModuleDef`, risorsa) 
 | `tests/…/LevelKitModuleTests.cs` (nuovo) | Regole e coerenza scena ↔ definizione ↔ §4.3 |
 | Guida §26.12 (nuova), Architettura §6.6 | Il kit modulare |
 
-Le scene **non** richiamano la loro definizione (si legano per nome): un livello non carica una risorsa C# per ogni modulo istanziato (ADR-022). Origini: muri e angolo al centro della base; solaio al centro della faccia superiore (il piano di calpestio sta alla quota d'origine); rampa sul piano di sotto, sotto il centro del bordo alto, scende verso +Z; falda alla base, sotto il colmo, scende verso +Z.
+Le scene **non** richiamano la loro definizione (si legano per nome): un livello non carica una risorsa C# per ogni modulo istanziato (ADR-022). Origini: muri sulla linea di griglia della faccia posteriore, al centro dello spigolo in basso (lo spessore va verso +Z: un muro perimetrale ha la faccia esterna sul bordo dell'involucro e l'origine sulla sotto-griglia); angolo in uno spigolo; solaio al centro della faccia superiore (il piano di calpestio sta alla quota d'origine); rampa sul piano di sotto, sotto il centro del bordo alto, scende verso +Z; falda alla base, sotto il colmo, scende verso +Z.
 
 ## Numeri introdotti o cambiati
 

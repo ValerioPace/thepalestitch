@@ -4,8 +4,8 @@
 size = Vector3(0.5, 3, 0.5)
 
 [node name="Corner" type="StaticBody3D"]
-editor_description = "Module of the kit (M2.4, D-24): corner post 0.5 x 3 x 0.5 m, where walls meet. Origin at the middle of its base."
+editor_description = "Module of the kit (M2.4, D-24): corner post 0.5 x 3 x 0.5 m, where walls meet. Origin at one bottom corner: the post fills the 0.5 x 0.5 m square towards +X and +Z."
 
 [node name="Shape" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.5, 0.25)
 shape = SubResource("shape_shape")

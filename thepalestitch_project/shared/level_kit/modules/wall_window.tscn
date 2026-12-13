@@ -13,20 +13,20 @@ size = Vector3(1, 1, 0.5)
 size = Vector3(1, 1, 0.5)
 
 [node name="WallWindow" type="StaticBody3D"]
-editor_description = "Module of the kit (M2.4, D-24): wall 2 x 3 x 0.5 m with a window 1.0 x 1.0 m in the middle, sill at 1.0 m. Origin at the middle of its base."
+editor_description = "Module of the kit (M2.4, D-24): wall 2 x 3 x 0.5 m with a window 1.0 x 1.0 m in the middle, sill at 1.0 m. Origin at the middle of the bottom edge of its back face: the wall stands on the grid line and runs towards +Z for its thickness."
 
 [node name="Left" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.5, 0.25)
 shape = SubResource("left_shape")
 
 [node name="Right" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.5, 0.25)
 shape = SubResource("right_shape")
 
 [node name="Sill" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.25)
 shape = SubResource("sill_shape")
 
 [node name="Lintel" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.25)
 shape = SubResource("lintel_shape")

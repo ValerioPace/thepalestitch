@@ -1848,10 +1848,10 @@ Da M2.4 gli edifici in cui si entra si costruiscono con i **moduli** di `shared/
 
 | Modulo | Misure | Origine |
 |---|---|---|
-| `wall` | 2 × 3 × 0,5 m | centro della base |
-| `corner` | 0,5 × 3 × 0,5 m (pilastro dove i muri si incontrano) | centro della base |
-| `wall_door` | 2 × 3 × 0,5 m, apertura 1,0 × 2,0 m al centro, da terra | centro della base |
-| `wall_window` | 2 × 3 × 0,5 m, finestra 1,0 × 1,0 m al centro, davanzale a 1,0 m | centro della base |
+| `wall` | 2 × 3 × 0,5 m | centro dello spigolo in basso della faccia posteriore: il muro sta sulla linea di griglia e occupa lo spessore verso +Z (così un muro perimetrale ha la faccia esterna sul bordo dell'involucro) |
+| `corner` | 0,5 × 3 × 0,5 m (pilastro dove i muri si incontrano) | uno spigolo in basso: occupa il quadrato di 0,5 m verso +X e +Z |
+| `wall_door` | 2 × 3 × 0,5 m, apertura 1,0 × 2,0 m al centro, da terra | come `wall` |
+| `wall_window` | 2 × 3 × 0,5 m, finestra 1,0 × 1,0 m al centro, davanzale a 1,0 m | come `wall` |
 | `floor` | solaio 2 × 2 m, spesso 0,5 m | centro della faccia superiore (il piano di calpestio) |
 | `stair_ramp` | rampa 2 m × 3,6 m in pianta, 12 alzate da 0,25 m (≈ 40°, sotto i 45° che il giocatore sale); cuneo pieno, gradini solo disegnati (R6) | sul piano di sotto, sotto il centro del bordo alto; scende verso +Z |
 | `roof_pitch` | falda 2 × 2 m in pianta, alta 1 m (cuneo pieno) | alla base, sotto il centro del colmo; scende verso +Z |
