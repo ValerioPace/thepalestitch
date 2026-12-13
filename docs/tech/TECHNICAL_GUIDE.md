@@ -502,7 +502,7 @@ Il codice dopo `await` riprende sul thread principale del motore, quindi può to
 
 Prima di eseguire il gioco, Godot compila tutto il C# del progetto in una DLL. La catena:
 
-1. `The Pale Stitch.csproj` dichiara l'SDK `Godot.NET.Sdk/4.7.2` e il framework `net8.0`.
+1. `The Pale Stitch.csproj` dichiara l'SDK `Godot.NET.Sdk/4.7.2` e il framework `net10.0` (C# 14).
 2. `dotnet build` scarica da NuGet i pacchetti di Godot, esegue i generatori, compila.
 3. La DLL finisce in `.godot/mono/temp/bin/Debug/The Pale Stitch.dll`.
 4. L'editor e il gioco caricano quella DLL.
@@ -512,7 +512,9 @@ Due versioni diverse entrano in gioco, ed è facile confonderle:
 | Che cosa | Versione | Perché |
 |---|---|---|
 | **.NET SDK** installato sul PC | **10** | L'editor di Godot 4.7.2 rifiuta di compilare senza un SDK 10 (errore *.NET Sdk not found. The required version is '10.0.x'*) |
-| **Framework di destinazione** nel `.csproj` | `net8.0` | È il minimo supportato dalle librerie di Godot; l'SDK 10 sa compilare per .NET 8 e il gioco gira sul runtime più recente installato |
+| **Framework di destinazione** nel `.csproj` (gioco e test) | `net10.0` | .NET 10 è la versione con supporto lungo; .NET 8 è fuori supporto dal 10 novembre 2026 (verifica del 12 dicembre 2026, §2). Con `net10.0` il linguaggio predefinito è **C# 14**: nessun `LangVersion` esplicito |
+
+**Il passaggio da `net8.0` a `net10.0` (M2.6, 13 dicembre 2026).** Fino a M2 il progetto compilava per `net8.0`, il minimo delle librerie di Godot, e girava sul runtime più recente installato. Con .NET 8 fuori supporto il progetto è passato a `net10.0` nel gioco e nei test, con le partite di riferimento identiche seme per seme come prova. È sparita anche la riga condizionale per Android (`net9.0`), che con `net10.0` sarebbe stata un passo indietro: nessuna esportazione Android è prevista. Nel cloud `tools/setup-cloud.sh` non installa più i pacchetti 8.0. Godot resta 4.7.2 (D-44).
 
 Il file `global.json` alla radice del repository richiede l'SDK 10 (accetta qualsiasi 10.0.x a partire da 10.0.100): chi clona il progetto con un SDK più vecchio riceve subito un errore chiaro da `dotnet`, invece di un editor che non compila.
 
@@ -1962,7 +1964,7 @@ godot … -- --scenario=playability_reference,playability_careless --runs=50
 **In una sessione cloud di Claude** (Linux, ambiente nuovo a ogni sessione) gli strumenti non ci sono: li installa un solo comando, che si può rilanciare senza danni.
 
 ```
-bash tools/setup-cloud.sh            # .NET SDK 10 e pacchetti net8.0 da Ubuntu, Godot 4.7.2 .NET da GitHub
+bash tools/setup-cloud.sh            # .NET SDK 10 da Ubuntu, Godot 4.7.2 .NET da GitHub
 bash tools/setup-cloud.sh --verify   # come sopra, poi la verifica completa
 ```
 
