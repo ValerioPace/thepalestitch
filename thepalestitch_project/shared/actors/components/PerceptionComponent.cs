@@ -92,6 +92,9 @@ public partial class PerceptionComponent : Node, IActorComponent
     /// <summary>Metres above the eyes within the band now: the profile's band, or the raised gaze.</summary>
     public float BandAbove => GazeRaised ? RaisedAbove : Profile.VerticalBand;
 
+    /// <summary>The reusable query of his ears (M2.9): made once here, used for every noise and every shout he hears.</summary>
+    internal HearingProbe Ears { get; private set; }
+
     /// <summary>A noise reached the ears: origin and distance from them.</summary>
     public event Action<NoiseEvent, float> Heard;
 
@@ -109,6 +112,7 @@ public partial class PerceptionComponent : Node, IActorComponent
         _allies = actor.Get<AlliesComponent>();
         _eyes = actor.GetNode<Node3D>("Eyes");
         _space = actor.GetWorld3D().DirectSpaceState;
+        Ears = new HearingProbe();
     }
 
     public override void _EnterTree() => NoiseBus.Emitted += OnNoise;
@@ -264,7 +268,7 @@ public partial class PerceptionComponent : Node, IActorComponent
             }
         }
         Vector3 ears = _eyes.GlobalPosition;
-        if (!NoiseBus.CanHear(_space, noise, ears)) return;
+        if (!NoiseBus.CanHear(_space, noise, ears, Ears)) return;
         Heard?.Invoke(noise, noise.Origin.DistanceTo(ears));
     }
 }

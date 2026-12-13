@@ -173,7 +173,7 @@ public partial class AlliesComponent : Node, IActorComponent
                 continue;
             }
             float distance = noise.Origin.DistanceTo(ears);
-            if (distance < best && NoiseBus.CanHear(_actor.Perception.Space, noise, ears))
+            if (distance < best && NoiseBus.CanHear(_actor.Perception.Space, noise, ears, _actor.Perception.Ears))
             {
                 best = distance;
                 heard = noise;

@@ -1061,6 +1061,8 @@ sente = raggio ≥ distanza(origine, ascoltatore)
 
 Escludere il corpo colpito e ripetere serve a contare **corpi** diversi: un muro spesso conta una volta sola, due case in fila contano due volte.
 
+**Uscita anticipata e sonda riusata** (M2.9, G-2, C-2). I muri possono solo ridurre il raggio (0,45 < 1): se l'ascoltatore sta oltre il raggio emesso, `CanHear` risponde «no» **prima di ogni raggio**. A distanza uguale al raggio il raggio si lancia come prima (confronto stretto), e senza muri `AudibleRadius` restituisce proprio il raggio emesso: il risultato è identico per costruzione, e lo scenario `hearing_is_unchanged` lo prova su oltre mille coppie. Ogni ascoltatore ha la sua **sonda** (`HearingProbe`, in `shared/senses/`): la query del raggio e l'elenco dei muri esclusi, creati una volta da `PerceptionComponent.Attach` e riusati per ogni rumore e per le grida dei compagni (`AlliesComponent.TakeShout`). L'elenco si svuota a ogni rumore e si riassegna alla query dopo ogni muro (in C# la proprietà `Exclude` restituisce una copia); il dizionario del risultato si rilascia subito (`using`). Senza sonda (`dev/`) `AudibleRadius` crea una query per muro, come prima. Nessun oggetto di Godot statico nel bus (ADR-022, regola 3).
+
 ### 21.2 Le superfici
 
 | Superficie | Moltiplicatore | Nel prologo |
@@ -1113,7 +1115,7 @@ La campana avanza nel passo fisico (60 volte al secondo, §21.7): la maschera ca
 ### 21.6 Limiti del modello
 
 - Il suono viaggia in linea retta: non gira gli angoli e non passa meglio da una porta aperta che da un muro (CR-002).
-- La quota conta poco: il raggio parte da 1 m sopra l'origine.
+- La quota conta poco: il raggio parte da 1 m sopra l'origine. L'udito resta **in 3D**: la fascia verticale della vista (§22.2, D-43) non lo riguarda; un solaio fra i piani attenua come un muro.
 - Tutti i corpi del layer 1 attenuano allo stesso modo, che sia un muro di pietra o una cassa di legno.
 
 ### 21.7 Il tempo fisico dei rumori (FIX-007)

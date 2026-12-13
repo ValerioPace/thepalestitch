@@ -1107,7 +1107,7 @@ Principio del committente (12 dicembre 2026, ADR-022), dopo il crash della verif
 2. **`Dispose` solo dei temporanei creati e posseduti**: una query fisica creata al volo, l'`Array` restituito da `GetChildren()`.
 3. **Un globale non tiene oggetti di scena.** Autoload (`GameState`, `SceneRouter`, `DebugOverlay`) e classi statiche (`GameEvents`, `NoiseBus`, `AlertNetwork`): ci si iscrive e si entra in `_EnterTree`, si esce in `_ExitTree`; liste di nodi tenute da un autoload si svuotano al cambio di scena.
 4. **Un'unica porta per i cambi di scena: `SceneRouter`.** Prima di caricare svuota la coda dei finalizzatori (`GC.Collect`, `GC.WaitForPendingFinalizers`), durante la dissolvenza al nero. Nessun `ChangeSceneToFile`/`ChangeSceneToPacked` fuori dal router: lo controlla un test d'architettura.
-5. **Niente wrapper nuovi a ogni passo.** `GetWorld3D()`, query, array creati per tick riempiono la coda dei finalizzatori: si riusano, come le query di raycast (G8).
+5. **Niente wrapper nuovi a ogni passo.** `GetWorld3D()`, query, array creati per tick riempiono la coda dei finalizzatori: si riusano, come le query di raycast (G8). Esempio (M2.9): la `HearingProbe` di ogni ascoltatore tiene la query dell'udito e l'elenco dei muri esclusi, creati una volta in `PerceptionComponent.Attach`; i temporanei che il motore restituisce (dizionario di `IntersectRay`, array di `GetNodesInGroup` nel sensore di luce) si rilasciano subito con `using`.
 6. **Niente object pooling**: gli attori sono pochi e fissi e il riciclo metterebbe a rischio il determinismo.
 7. **`GC.Collect` altrove solo come sonda di diagnosi**, mai come rimedio.
 
