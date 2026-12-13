@@ -31,8 +31,8 @@ The Pale Stitch è un gioco stealth in 3D con camera isometrica e passaggi in pr
 | Elemento | Scelta | Note |
 |---|---|---|
 | Motore | Godot 4.7.2, edizione .NET | `X:/Installations/Godot_v4.7.2-stable_mono_win64` |
-| Linguaggio | C# 12 | Nessuno script GDScript nel gioco |
-| Framework .NET compilato | `net8.0` | Godot avvia il runtime .NET con la propria configurazione (`GodotPlugins.runtimeconfig.json`, `rollForward: LatestMajor`) e vi carica la DLL del gioco: per questo gira anche dove è installato solo il runtime .NET 10 |
+| Linguaggio | C# 14 | Nessuno script GDScript nel gioco; è il linguaggio predefinito di `net10.0`, nessun `LangVersion` esplicito |
+| Framework .NET compilato | `net10.0` (gioco e test) | Da M2.6 (13 dicembre 2026): .NET 8 è fuori supporto dal 10 novembre 2026. Godot avvia il runtime .NET con la propria configurazione (`GodotPlugins.runtimeconfig.json`, `rollForward: LatestMajor`) e vi carica la DLL del gioco: serve il runtime .NET 10, che l'SDK 10 installa. Nessuna variante per Android |
 | SDK necessario per compilare | .NET SDK 10 | Lo richiede l'editor di Godot 4.7.2 (vedi Technical Guide §9.6); `global.json` lo impone a tutta la soluzione |
 | Test | Progetto `tests/ThePaleStitch.Tests` (unitari) + banco di scenari in Godot | Technical Guide §29 |
 | Fisica | Jolt Physics | Impostazione `physics/3d/physics_engine` |
@@ -673,7 +673,7 @@ flowchart LR
 - L'SDK `Godot.NET.Sdk/4.7.2` viene scaricato da NuGet alla prima compilazione, insieme alle librerie `GodotSharp`.
 - I **generatori di codice** di Godot scrivono, per ogni classe `partial`, il codice che collega proprietà `[Export]`, segnali e metodi al motore.
 - Il risultato va in `.godot/mono/temp/`, non in `bin/` e `obj/` come in un progetto .NET normale.
-- `global.json` alla radice del repository richiede l'SDK 10 (10.0.100 o successivo nella stessa versione) per il gioco e per i test.
+- Gioco e test compilano per `net10.0` (C# 14). `global.json` alla radice del repository richiede l'SDK 10 (10.0.100 o successivo nella stessa versione) per il gioco e per i test.
 - I test (`tests/ThePaleStitch.Tests`) sono un progetto .NET separato, fuori dalla cartella del progetto Godot: Godot compila tutto il C# che trova sotto `thepalestitch_project/`, e i test non devono finire nel gioco.
 - Godot compila da solo quando si avvia il gioco (F5) e quando si preme il martello. Se la compilazione fallisce, le scene si aprono ma gli script non vengono collegati: è quello che succedeva prima di installare l'SDK 10.
 

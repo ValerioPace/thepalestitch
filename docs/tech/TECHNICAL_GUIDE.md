@@ -502,7 +502,7 @@ Il codice dopo `await` riprende sul thread principale del motore, quindi può to
 
 Prima di eseguire il gioco, Godot compila tutto il C# del progetto in una DLL. La catena:
 
-1. `The Pale Stitch.csproj` dichiara l'SDK `Godot.NET.Sdk/4.7.2` e il framework `net8.0`.
+1. `The Pale Stitch.csproj` dichiara l'SDK `Godot.NET.Sdk/4.7.2` e il framework `net10.0` (C# 14).
 2. `dotnet build` scarica da NuGet i pacchetti di Godot, esegue i generatori, compila.
 3. La DLL finisce in `.godot/mono/temp/bin/Debug/The Pale Stitch.dll`.
 4. L'editor e il gioco caricano quella DLL.
@@ -512,7 +512,9 @@ Due versioni diverse entrano in gioco, ed è facile confonderle:
 | Che cosa | Versione | Perché |
 |---|---|---|
 | **.NET SDK** installato sul PC | **10** | L'editor di Godot 4.7.2 rifiuta di compilare senza un SDK 10 (errore *.NET Sdk not found. The required version is '10.0.x'*) |
-| **Framework di destinazione** nel `.csproj` | `net8.0` | È il minimo supportato dalle librerie di Godot; l'SDK 10 sa compilare per .NET 8 e il gioco gira sul runtime più recente installato |
+| **Framework di destinazione** nel `.csproj` (gioco e test) | `net10.0` | .NET 10 è la versione con supporto lungo; .NET 8 è fuori supporto dal 10 novembre 2026 (verifica del 12 dicembre 2026, §2). Con `net10.0` il linguaggio predefinito è **C# 14**: nessun `LangVersion` esplicito |
+
+**Il passaggio da `net8.0` a `net10.0` (M2.6, 13 dicembre 2026).** Fino a M2 il progetto compilava per `net8.0`, il minimo delle librerie di Godot, e girava sul runtime più recente installato. Con .NET 8 fuori supporto il progetto è passato a `net10.0` nel gioco e nei test, con le partite di riferimento identiche seme per seme come prova. È sparita anche la riga condizionale per Android (`net9.0`), che con `net10.0` sarebbe stata un passo indietro: nessuna esportazione Android è prevista. Nel cloud `tools/setup-cloud.sh` non installa più i pacchetti 8.0. Godot resta 4.7.2 (D-44).
 
 Il file `global.json` alla radice del repository richiede l'SDK 10 (accetta qualsiasi 10.0.x a partire da 10.0.100): chi clona il progetto con un SDK più vecchio riceve subito un errore chiaro da `dotnet`, invece di un editor che non compila.
 
@@ -1934,10 +1936,35 @@ powershell -ExecutionPolicy Bypass -File tools\verify.ps1
 - **Perché si tollera.** Non è un difetto del gioco e non si corregge dal progetto senza toccare il motore o le impostazioni della fisica; i controlli degli scenari, che sono la prova, restano tutti attivi.
 - **Quando si toglie.** Quando una versione di Godot corregge #110724: si aggiorna Godot, si toglie l'eccezione dai due script e si controlla con qualche `verify` che l'avviso non compaia più. Finché c'è, le sessioni lunghe si lanciano una alla volta, mai due Godot insieme, perché la concorrenza lo rende più frequente.
 
+**Controllo rapido (`-Quick`, D-37).** Lo stesso script esegue il controllo rapido di `CLAUDE.md` §5.1, quello di ogni passo intermedio; il `verify` completo resta uno per task, sul task integrato.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\verify.ps1 -Quick                                   # solo le partite di riferimento
+powershell -ExecutionPolicy Bypass -File tools\verify.ps1 -Quick -Scenarios scene_reload_survives_gc,group_yard_loads
+```
+
+```bash
+GODOT=godot bash tools/verify.sh --quick --scenarios=scene_reload_survives_gc,group_yard_loads
+```
+
+| Passo | Che cosa fa nel controllo rapido |
+|---|---|
+| 1–3 | Identici al `verify` completo: build con avvisi come errori, test unitari, importazione (serve a un worktree nuovo) |
+| 4 | Solo le **partite di riferimento** (`playability_reference`, `playability_careless`, `group_playability`: 10 semi per percorso, seme per seme) e gli scenari passati con `-Scenarios`/`--scenarios`; stesso controllo delle righe `ERROR`/`WARNING`, con la stessa eccezione di Jolt |
+
+L'elenco delle partite di riferimento sta in un solo punto per script (`$GoldenScenarios` in `verify.ps1`, `GOLDEN_SCENARIOS` in `verify.sh`) ed è identico nei due. Gli scenari lunghi d'attesa (`playability_dawdling`, `playability_by_difficulty`, `alert_*`, `load_twelve_actors`…) restano fuori per costruzione: girano solo nel `verify` completo o per nome, quando l'ordine li chiede. L'esito finale è `QUICK: GREEN` o `QUICK: RED` (`VERIFY: …` senza `-Quick`); entrambi i modi stampano la durata (`Duration: …`), da riportare nei briefing. `-Scenarios` senza `-Quick` è un errore: il `verify` completo gira già tutti gli scenari.
+
+**Banco in due tempi (`-Runs`, D-37).** `-Runs N` (`--runs=N` in `verify.sh`) passa `--runs=N` al runner, nei due modi: il banco gira prima a 30 semi e si estende a 50 (che comprendono i primi 30) solo nella zona grigia di `CLAUDE.md` §5.3. Per la sola misura del banco, fuori dal `verify`:
+
+```
+godot … -- --scenario=playability_reference,playability_careless --runs=30
+godot … -- --scenario=playability_reference,playability_careless --runs=50
+```
+
 **In una sessione cloud di Claude** (Linux, ambiente nuovo a ogni sessione) gli strumenti non ci sono: li installa un solo comando, che si può rilanciare senza danni.
 
 ```
-bash tools/setup-cloud.sh            # .NET SDK 10 e pacchetti net8.0 da Ubuntu, Godot 4.7.2 .NET da GitHub
+bash tools/setup-cloud.sh            # .NET SDK 10 da Ubuntu, Godot 4.7.2 .NET da GitHub
 bash tools/setup-cloud.sh --verify   # come sopra, poi la verifica completa
 ```
 
@@ -2000,7 +2027,7 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 
 La **mappa di raggiungibilità** (`dev/ReachabilityMap.cs`) è lo strumento del principio di level design "il perimetro si verifica, non si presume": calcola una mesh di navigazione grande quanto il giocatore e conta l'area raggiungibile dal punto di partenza. Ogni livello futuro avrà il suo scenario con l'area attesa.
 
-Per aggiungere uno scenario: un metodo `async Task Nome(ScenarioContext c)` in `Scenarios.cs` (o in un altro file della stessa classe `partial`: gli scenari dell'allerta e della ricognizione stanno in `AlertScenarios.cs`) e una riga nella lista `All`. Gli scenari usano un seme fisso (`ScenarioContext.DefaultSeed`), quindi sono ripetibili. Il filtro `--scenario=` sceglie tutti gli scenari il cui nome **contiene** il testo: `--scenario=playability` prende anche `playability_dawdling` e `playability_by_difficulty`, quindi per una misura si lancia lo scenario per nome intero.
+Per aggiungere uno scenario: un metodo `async Task Nome(ScenarioContext c)` in `Scenarios.cs` (o in un altro file della stessa classe `partial`: gli scenari dell'allerta e della ricognizione stanno in `AlertScenarios.cs`) e una riga nella lista `All`. Gli scenari usano un seme fisso (`ScenarioContext.DefaultSeed`), quindi sono ripetibili. Il filtro `--scenario=` sceglie tutti gli scenari il cui nome **contiene** il testo: `--scenario=playability` prende anche `playability_dawdling` e `playability_by_difficulty`, quindi per una misura si lancia lo scenario per nome intero. Accetta anche un **elenco separato da virgole** (M2.6): ogni elemento è un «contiene» e uno scenario che corrisponde a più elementi gira una volta sola, nell'ordine della lista `All` (`--scenario=playability_reference,group_yard_loads`).
 
 **Difficoltà negli scenari (D-22).** Gli scenari girano a *normale* con avanzamento 0, come il gioco. Uno scenario che ne prova altri sceglie grado e avanzamento con `DevDifficulty.Set(nome, avanzamento)` **prima** di caricare il livello (gli attori li leggono una volta, al caricamento) e li riporta a *normale* e 0 con `DevDifficulty.Reset()` in un `finally`, anche se fallisce: il banco lo fa con `At(config, …)`. Le guardie degli scenari dell'allerta lavorano senza giocatore: `HidePlayer` lo porta dietro la casa del mercante, fuori portata, e lo ferma.
 
