@@ -82,7 +82,6 @@ L'ultima misura completa del banco valida per la punta di gameplay della milesto
 | Punta di gameplay | Misurato su | Semi | Grado | Riferimento | Negligenti | Fonte |
 |---|---|---|---|---|---|---|
 | M1.8 unito (`b800039`; misura su `bd24c50`, stesso codice) | PC del committente (TL B) | 50 | *normale*, prologo | 92 % (46/50, media 55,8 s) | 0/50 · 0/50 · 0/50 | Rapporto M1.8 §10 |
-
 | M1.7 unito (`c96c238`; misura su `f9e9466`) | Linux cloud (verifica finale) | 50 | *normale*, prologo | 92 % (46/50, media 55,8 s) | 0/50 · 0/50 · 0/50 | Rapporto M1.7 §3 |
 | M1.7 unito (`c96c238`; misura su `f9e9466`) | Linux cloud (verifica finale) | 50 | *normale*, cortile `GroupYard` | 98 % (49/50, media 92,1 s) | 0/50 · 0/50 | Rapporto M1.7 §3 |
 
