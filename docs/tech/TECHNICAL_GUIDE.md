@@ -2214,7 +2214,9 @@ Il codice di `dev/` (pannello F3 e banco di scenari) è compilato nel gioco ma s
 
 Dall'iterazione M1.7 (CR-035) il costo dei sensi e degli attori ha un budget misurato, non solo sentito. Lo scenario `load_twelve_actors` carica `dev/scenes/LoadYard.tscn` (60 × 40 m, chiuso da muri): **dodici attori**, nove guardie in ronda (`watchman.tres`, una ronda di quattro punti per ciascuna, in una griglia 3 × 3) e tre sentinelle (`sentry.tres`, solo dati), e il giocatore che segue per 60 secondi un percorso scritto: striscia al buio lungo lo spazio tra le prime due file di ronde (z = −6) da ovest verso est fino a x = 10 e ritorno. La luna è spenta quasi del tutto (energia 0,05) e le torce stanno lontano dal percorso, così nessuno dà l'allarme: lo script del cortile (`dev/LoadYard.cs`) comunque **non chiude la misura** all'allarme (lo conta soltanto), e lo scenario controlla che non ce ne siano stati, perché una guardia allarmata smette di percepire e la misura varrebbe meno. Ogni attore ha il suo percorso e i nascondigli noti, come nel cortile di gruppo.
 
-**Il metodo.** `dev/StepMeter.cs` si mette sotto la radice, spegne il `_PhysicsProcess` di ogni `Actor` e del sensore di luce del giocatore ed esegue lui i loro passi, uno per passo fisico, tra due cronometri. `shared/` non si tocca, quindi i **raycast sono contati da fuori, ricalcolandoli**: per la percezione i raggi che `PerceptionComponent.Sense` lancerebbe (un raggio per punto del corpo dentro una zona di vista, più quelli di presenza e di urto), per l'udito quelli che `NoiseBus.AudibleRadius` lancia verso ogni guardia in ascolto (muri attraversati più uno, al massimo tre), per il sensore di luce quelli che `LightSensor.Rays` registra. Il **limite**: se `Sense`, `AudibleRadius` o il sensore cambiano, il conteggio va riallineato a mano; l'alternativa solida è un contatore dentro `shared/`, da decidere. Altri limiti: la navigazione dentro il cervello non si separa dal cervello (il monitor del motore misura solo il server); i millisecondi di percezione vengono da una chiamata in più a `Sense()`, cronometrata a parte; i picchi in millisecondi (1–16 ms) sono compilazione JIT, collezione di memoria o il PC, non il gioco. Misurare disturba la partita (raggi in più, un altro ordine): mai in una partita di riferimento.
+**Il metodo.** `dev/StepMeter.cs` si mette sotto la radice, spegne il `_PhysicsProcess` di ogni `Actor` e del sensore di luce del giocatore ed esegue lui i loro passi, uno per passo fisico, tra due cronometri. `shared/` non si tocca, quindi i **raycast sono contati da fuori, ricalcolandoli**: per la percezione i raggi che `PerceptionComponent.Sense` lancerebbe (un raggio per punto del corpo dentro una zona di vista **e dentro la fascia verticale**, più quelli di presenza e di urto se testa e petto sono in fascia: M2.9), per l'udito quelli che `NoiseBus.CanHear` lancia verso ogni guardia in ascolto (**nessuno oltre il raggio del rumore**, M2.9; altrimenti muri attraversati più uno, al massimo tre), per il sensore di luce quelli che `LightSensor.Rays` registra. Il **limite**: se `Sense`, `AudibleRadius` o il sensore cambiano, il conteggio va riallineato a mano; l'alternativa solida è un contatore dentro `shared/`, da decidere. Altri limiti: la navigazione dentro il cervello non si separa dal cervello (il monitor del motore misura solo il server); i millisecondi di percezione vengono da una chiamata in più a `Sense()`, cronometrata a parte; i picchi in millisecondi (1–16 ms) sono compilazione JIT, collezione di memoria o il PC, non il gioco. Misurare disturba la partita (raggi in più, un altro ordine): mai in una partita di riferimento.
+
+**Byte e raccolte** (M2.9, C-2, CR-059 punti 1–2). Il misuratore legge anche `GC.GetAllocatedBytesForCurrentThread` attorno al passo degli attori, al sensore di luce e alla sua replica dell'udito, e per il resto del thread principale fra due passi (giocatore, udito delle guardie, richiami del motore, lo scenario stesso), lasciando fuori i propri byte; `load_twelve_actors` riporta le medie per passo e le raccolte per generazione (`GC.CollectionCount(0..2)`) nei 60 s misurati. **Solo riportati, mai controllati** (verifica del 12 dicembre, M-01): i byte dipendono dal runtime, i raggi no.
 
 **I budget in raycast** sono deterministici, uguali su ogni piattaforma e **controllati dal `verify`**. Il valore definitivo è la misura × 1,5 (se sta sotto la proposta dell'ordine: 12 raycast per attore per passo in media, 200 di picco):
 
@@ -2241,6 +2243,21 @@ La misura è molto sotto la proposta (14 volte sulla media), quindi il budget de
 | · server di navigazione (monitor), ms | 0,028 | 0,063 | 0,063 |
 
 Per attore, nella stessa corsa, una guardia che vede il giocatore costa fino a 7 raycast per passo (massimo di ciascuna) e in media tra 0 e 1,9, a seconda di quanto il giocatore le passa vicino; l'udito conta circa 90–120 raggi in tutto per attore in 60 s.
+
+**Prima e dopo M2.9** (Linux cloud, stesso seme, 60 s; il «prima» sulla punta `b9870ae` con il misuratore di allora):
+
+| Per passo fisico | Prima | Dopo |
+|---|---|---|
+| Raycast per attore, media · massimo | 0,850 · 4 | 0,823 · 3 |
+| Raycast in un passo, media · picco | 10,2 · 48 | 9,9 · 36 |
+| · di udito, media · massimo | 0,33 · 15 | 0 · 0 (tutti oltre il raggio: il giocatore striscia) |
+| Byte, attori (media) | 1868 | 1868 |
+| Byte, sensore di luce (media) | 461 | 461 |
+| Byte, replica dell'udito (media · massimo) | 258 · 186 496 | 0 · 0 |
+| Byte, resto del thread (media · massimo) | 753 · 90 976 | 523 · 2848 |
+| Raccolte gen0 · gen1 · gen2 | 0 · 0 · 0 | 0 · 0 · 0 |
+
+I `using` sui temporanei del motore non riducono i byte gestiti (il wrapper si crea comunque), li rilasciano subito invece di lasciarli al finalizzatore. Nel cortile di gruppo, su 5385 coppie rumore–ascoltatore (`hearing_is_unchanged`), l'uscita anticipata risparmia il **77 %** dei raggi dell'udito (7064 → 1611) con risultato identico.
 
 **Il budget in tempo** (attori e sensi ≤ 2,0 ms per passo fisico con 12 attori) vale solo sul PC del committente ed è **solo riportato**: lo scenario lo scrive nelle note e non fallisce mai (S4). Su questo PC, headless, la media è 0,195 ms, **un decimo del budget**, e anche il massimo (1,3 ms) lo rispetta; il rapporto riporta il confronto a ogni task.
 
