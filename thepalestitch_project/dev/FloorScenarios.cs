@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Threading.Tasks;
 using Godot;
 using ThePaleStitch.Actors;
@@ -16,10 +15,8 @@ namespace ThePaleStitch.Dev;
 /// noise on the gallery climbs to it. Fixed seed. Each scenario has a
 /// <c>--negative</c> that must fail: the ones that "do not perceive" raise the
 /// gaze to 100 m (no band above), the ones that "see" close the band.
-///
-/// The band and the storey tolerance are reached through reflection until the
-/// step that adds them is in the task (ORDINE M2.9 §4.2: on the tip of the task
-/// before step 1 these scenarios must fail, and still compile).
+/// Also <c>hearing_is_unchanged</c>: the hearing with the early exit and the
+/// probe against the hearing of before, in the yard.
 /// </summary>
 public static partial class Scenarios
 {
@@ -52,22 +49,6 @@ public static partial class Scenarios
         return (p, g);
     }
 
-    /// <summary><c>PerceptionComponent.RaiseGaze(above)</c> (step 1 of M2.9); false if the method does not exist yet.</summary>
-    private static bool RaiseGazeOf(Watchman guard, float above)
-    {
-        MethodInfo raise = typeof(PerceptionComponent).GetMethod("RaiseGaze");
-        raise?.Invoke(guard.Perception, new object[] { above });
-        return raise != null;
-    }
-
-    /// <summary><c>PerceptionComponent.LowerGaze()</c> (step 1 of M2.9); false if the method does not exist yet.</summary>
-    private static bool LowerGazeOf(Watchman guard)
-    {
-        MethodInfo lower = typeof(PerceptionComponent).GetMethod("LowerGaze");
-        lower?.Invoke(guard.Perception, null);
-        return lower != null;
-    }
-
     /// <summary>The line from the guard's eyes to the point is free of walls and slabs (the precondition of the scenarios).</summary>
     private static bool LineFree(Watchman guard, PlayerController player, Vector3 point)
     {
@@ -89,7 +70,7 @@ public static partial class Scenarios
     {
         var post = new Vector3(0f, 0f, -3f);
         var (player, guard) = await StageFloors(c, new Vector3(0f, GalleryY, -1.2f), post, post + Vector3.Forward * 5f);
-        if (ScenarioContext.Negative) RaiseGazeOf(guard, NoBandAbove);
+        if (ScenarioContext.Negative) guard.Perception.RaiseGaze(NoBandAbove);
         Vector3 head = player.BodyPointWorld(PerceptionRules.HeadIndex);
         c.Check("precondition: within the presence radius in plan, the line to the head free through the well",
             ScenarioContext.Flat(guard.GlobalPosition, player.GlobalPosition) <= PerceptionRules.PresenceRadius(false) && LineFree(guard, player, head),
@@ -116,7 +97,7 @@ public static partial class Scenarios
     {
         var post = new Vector3(0f, 0f, -3.6f);
         var (player, guard) = await StageFloors(c, new Vector3(0f, GalleryY, -0.8f), post, post + Vector3.Back * 5f);
-        if (ScenarioContext.Negative) RaiseGazeOf(guard, NoBandAbove);
+        if (ScenarioContext.Negative) guard.Perception.RaiseGaze(NoBandAbove);
         await SeesNothingAbove(c, player, guard);
     }
 
@@ -149,7 +130,7 @@ public static partial class Scenarios
     {
         var post = new Vector3(4f, GalleryY, -1f);
         var (player, guard) = await StageFloors(c, new Vector3(0f, GalleryY, -1f), post, post + Vector3.Left * 5f);
-        if (ScenarioContext.Negative) RaiseGazeOf(guard, ClosedBand);
+        if (ScenarioContext.Negative) guard.Perception.RaiseGaze(ClosedBand);
         c.Note($"guard eyes at {guard.EyesPosition.Y:0.00} m, {Band(guard, player)}");
         double t = await TimeToAlarm(c, guard, 3.0);
         c.Check("on the same storey, lit in front of him: the alarm", t >= 0, t >= 0 ? $"alarm after {t:0.00} s" : $"no alarm, suspicion {guard.Suspicion:0.00}");
@@ -160,7 +141,7 @@ public static partial class Scenarios
     {
         var post = new Vector3(7f, 0f, 5f);
         var (player, guard) = await StageFloors(c, new Vector3(7f, 1.5f, 1.8f), post, post + Vector3.Forward * 5f);
-        if (ScenarioContext.Negative) RaiseGazeOf(guard, ClosedBand);
+        if (ScenarioContext.Negative) guard.Perception.RaiseGaze(ClosedBand);
         c.Note($"player feet at {player.GlobalPosition.Y:0.00} m, {Band(guard, player)}");
         double t = await TimeToAlarm(c, guard, 3.0);
         c.Check("half-way up the ramp, lit in front of him: the alarm", t >= 0, t >= 0 ? $"alarm after {t:0.00} s" : $"no alarm, suspicion {guard.Suspicion:0.00}");
@@ -175,7 +156,7 @@ public static partial class Scenarios
     {
         var post = new Vector3(0f, 0f, -2.6f);
         var (player, guard) = await StageFloors(c, new Vector3(0f, GalleryY, -1.75f), post, post + Vector3.Forward * 5f);
-        if (ScenarioContext.Negative) RaiseGazeOf(guard, NoBandAbove);
+        if (ScenarioContext.Negative) guard.Perception.RaiseGaze(NoBandAbove);
         Vector3 chest = player.BodyPointWorld(PerceptionRules.ChestIndex);
         c.Check("precondition: within the bump distance in plan, the line to the chest free through the well",
             ScenarioContext.Flat(guard.GlobalPosition, player.GlobalPosition) < guard.Archetype.Senses.BumpDistance && LineFree(guard, player, chest),
@@ -211,8 +192,9 @@ public static partial class Scenarios
         var post = new Vector3(0f, 0f, -3.6f);
         var (player, guard) = await StageFloors(c, new Vector3(0f, GalleryY, -0.8f), post, post + Vector3.Back * 5f);
         bool raise = !ScenarioContext.Negative;
-        bool exists = !raise || RaiseGazeOf(guard, 8f);
-        c.Check("the contract exists: PerceptionComponent.RaiseGaze and LowerGaze", exists && typeof(PerceptionComponent).GetMethod("LowerGaze") != null);
+        if (raise) guard.Perception.RaiseGaze(8f);
+        c.Check("the gaze is raised to 8 m", guard.Perception.GazeRaised == raise && guard.Perception.BandAbove == (raise ? 8f : guard.Archetype.Senses.VerticalBand),
+            $"raised {guard.Perception.GazeRaised}, upper edge {guard.Perception.BandAbove:0.0} m");
         // The light on the body is measured every few steps: the best verdict over half a second.
         Verdict raised = Verdict.Nothing;
         for (int i = 0; i < 10; i++)
@@ -222,10 +204,10 @@ public static partial class Scenarios
             await c.Wait(0.05);
         }
         c.Check("gaze raised to 8 m: the lit man above is seen", raised >= Verdict.LitTorsoFar, $"verdict {raised}, {Band(guard, player)}");
-        if (raise) LowerGazeOf(guard);
+        if (raise) guard.Perception.LowerGaze();
         Verdict lowered = guard.Perception.Sense().Verdict;
         c.Check("gaze lowered: nothing again", lowered == Verdict.Nothing, $"verdict {lowered}");
-        if (raise) RaiseGazeOf(guard, 8f);
+        if (raise) guard.Perception.RaiseGaze(8f);
         double t = await TimeToAlarm(c, guard, 3.0);
         c.Check("gaze raised: the alarm", t >= 0, t >= 0 ? $"alarm after {t:0.00} s" : $"no alarm, suspicion {guard.Suspicion:0.00}");
     }
@@ -243,13 +225,10 @@ public static partial class Scenarios
         var (player, guard) = await StageFloors(c, new Vector3(-8f, 0f, 5f), post, post + Vector3.Back * 5f, crouch: true);
         if (ScenarioContext.Negative)
         {
-            PropertyInfo tolerance = typeof(ArchetypeDef).GetProperty("StoreyTolerance");
-            if (tolerance != null)
-            {
-                var def = (ArchetypeDef)guard.Archetype.Duplicate();
-                tolerance.SetValue(def, 100f);
-                guard.Archetype = def;
-            }
+            // A copy of the archetype: the shared one stays as it is for the scenarios after this.
+            var def = (ArchetypeDef)guard.Archetype.Duplicate();
+            def.StoreyTolerance = 100f;
+            guard.Archetype = def;
         }
         var noise = new Vector3(0f, GalleryY, -1.5f);
         // Loud enough to be heard through the slab (one wall: × WallDamping).
@@ -279,5 +258,78 @@ public static partial class Scenarios
         c.Check("he looks about within 25 s", at >= 0, at >= 0 ? $"after {at:0.0} s" : $"state {guard.Current}, at {guard.GlobalPosition}");
         c.Check("at the first look about he is up on the gallery (≥ 2.5 m)", at >= 0 && y >= 2.5f,
             $"height {y:0.00} m, {ScenarioContext.Flat(guard.GlobalPosition, noise):0.00} m in plan from the noise, highest {highest:0.00} m");
+    }
+
+    /// <summary>Noise radii of <c>hearing_is_unchanged</c>: from a creeping step to a shout.</summary>
+    private static readonly float[] HearingRadii = { 1.5f, 3f, 5f, 8f, 11f, 14f };
+
+    /// <summary>Ears of <c>hearing_is_unchanged</c>, at the height of a guard's eyes: open yard, by the walls, by the gate inside and outside.</summary>
+    private static readonly Vector3[] HearingEars =
+    {
+        new(-12f, 1.62f, -8f), new(0f, 1.62f, 0f), new(12f, 1.62f, 6f), new(14f, 1.62f, 0f),
+        new(17f, 1.62f, 0f), new(-12.5f, 1.62f, 8f), new(4.5f, 1.62f, -9f),
+    };
+
+    /// <summary>
+    /// M2.9 §4.5, A7: in the yard (gate, walls), on a grid of noise origins, for
+    /// every ear and radius from 1.5 to 14 m, plus one pair per origin and ear
+    /// at a radius exactly equal to the distance (the edge of the strict
+    /// comparison): the hearing of today, with the early exit and the probe,
+    /// hears exactly what the hearing of before heard, with the same radius
+    /// after the walls; the rays saved are reported. Negative: a non-strict
+    /// early exit, which must differ on the edge pairs.
+    /// </summary>
+    private static async Task HearingIsUnchanged(ScenarioContext c)
+    {
+        await c.Load(GroupYardScene);
+        await c.Wait(0.3);
+        PhysicsDirectSpaceState3D space = c.Guard.GetWorld3D().DirectSpaceState;
+        var probe = new HearingProbe();
+        int pairs = 0, heard = 0, differences = 0, radiusDifferences = 0, beyond = 0, raysToday = 0, raysSaved = 0;
+        string first = null;
+        HearingReference.Rays = 0;
+        for (float x = -14f; x <= 18f; x += 2f)
+            for (float z = -9f; z <= 9f; z += 3f)
+                foreach (Vector3 ears in HearingEars)
+                {
+                    var origin = new Vector3(x, 0f, z);
+                    float distance = origin.DistanceTo(ears);
+                    float edge = distance >= HearingRadii[0] && distance <= HearingRadii[^1] ? distance : -1f;
+                    for (int r = 0; r <= HearingRadii.Length; r++)
+                    {
+                        float radius = r < HearingRadii.Length ? HearingRadii[r] : edge;
+                        if (radius <= 0f) continue;
+                        var noise = new NoiseEvent(origin, radius, NoiseKind.Footstep, null);
+                        int raysBefore = HearingReference.Rays;
+                        bool was = HearingReference.CanHear(space, noise, ears);
+                        int rays = HearingReference.Rays - raysBefore;
+                        bool now = ScenarioContext.Negative
+                            ? HearingReference.LooseCanHear(space, noise, ears, probe)
+                            : NoiseBus.CanHear(space, noise, ears, probe);
+                        pairs++;
+                        if (was) heard++;
+                        if (distance > radius)
+                        {
+                            beyond++;
+                            raysSaved += rays;
+                        }
+                        else
+                        {
+                            raysToday += rays;
+                            if (NoiseBus.AudibleRadius(space, noise, ears, probe) != HearingReference.AudibleRadius(space, noise, ears))
+                                radiusDifferences++;
+                        }
+                        if (was != now)
+                        {
+                            differences++;
+                            first ??= $"origin {origin}, ears {ears}, radius {radius:0.###}, distance {distance:0.###}: before {was}, now {now}";
+                        }
+                    }
+                }
+        c.Note($"{pairs} pairs ({heard} heard before), {beyond} beyond the radius of the noise");
+        c.Note($"hearing rays: {raysToday + raysSaved} before, {raysToday} now, {raysSaved} saved ({100.0 * raysSaved / System.Math.Max(1, raysToday + raysSaved):0}%)");
+        c.Check("at least 1000 pairs, through the gate and the walls", pairs >= 1000, $"{pairs} pairs");
+        c.Check("the same hearing as before, pair by pair (zero differences)", differences == 0, first ?? "none");
+        c.Check("within the radius, the same radius after the walls", radiusDifferences == 0, $"{radiusDifferences} differ");
     }
 }

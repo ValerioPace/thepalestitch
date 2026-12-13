@@ -114,4 +114,50 @@ public class SceneSeparationTests
         Assert.True(resource.Success, "prologue_visual.tscn is not referenced by the prologue.");
         Assert.Contains($"[node name=\"Visual\" parent=\".\" instance=ExtResource(\"{resource.Groups[1].Value}\")]", level);
     }
+
+    // ------------------------------------------------ actors (M2.9, C-3, ADR-021, S3)
+
+    private static string Actors => Path.Combine(Repo.Project, "shared", "actors");
+
+    /// <summary>The visual scenes of the actors: the bodies of <c>shared/actors/bodies/</c> and the player's mannequin (S1).</summary>
+    private static IEnumerable<string> ActorVisualScenes() =>
+        Directory.EnumerateFiles(Path.Combine(Actors, "bodies"), "*_visual.tscn")
+            .Append(Path.Combine(Repo.Project, "shared", "player", "Mannequin.tscn"));
+
+    [Fact]
+    public void The_watchman_draws_nothing_but_the_glass_of_his_lantern()
+    {
+        string file = Path.Combine(Actors, "Watchman.tscn");
+        List<SceneNode> nodes = TypedNodes(File.ReadAllText(file));
+        // S3: a mesh may hang from a gameplay light (the glass moves with the lantern) until M3.
+        var lights = nodes.Where(n => n.Groups.Contains($"\"{LightGroup}\"")).Select(n => n.Path).ToHashSet();
+        var offenders = nodes
+            .Where(n => (VisualTypes.Contains(n.Type) || IsCsg(n)) && !(n.Parent != null && lights.Contains(n.Parent)))
+            .Select(n => $"{Rel(file)}: {n.Path} ({n.Type}) belongs in shared/actors/bodies/watchman_visual.tscn");
+        Assert.Empty(offenders);
+    }
+
+    [Fact]
+    public void Actor_visual_scenes_have_no_gameplay()
+    {
+        Assert.True(ActorVisualScenes().Any(f => Path.GetFileName(f) == "watchman_visual.tscn" && File.Exists(f)), "No shared/actors/bodies/watchman_visual.tscn.");
+        var offenders = ActorVisualScenes()
+            .SelectMany(f => TypedNodes(File.ReadAllText(f))
+                .Where(n => GameTypes.Contains(n.Type)
+                    || n.Type.EndsWith("Light3D", StringComparison.Ordinal)
+                    || n.Groups.Contains($"\"{LightGroup}\""))
+                .Select(n => $"{Rel(f)}: {n.Path} ({n.Type}) belongs in the game scene of the actor"));
+        Assert.Empty(offenders);
+    }
+
+    [Theory]
+    [InlineData("shared/actors/Watchman.tscn", "res://shared/actors/bodies/watchman_visual.tscn")]
+    [InlineData("shared/player/Player.tscn", "res://shared/player/Mannequin.tscn")]
+    public void Actors_instance_their_visual_scene_as_Visual(string scene, string visual)
+    {
+        string text = File.ReadAllText(Path.Combine(Repo.Project, scene));
+        Match resource = Regex.Match(text, $"\\[ext_resource type=\"PackedScene\"[^\\]]*path=\"{Regex.Escape(visual)}\" id=\"([^\"]+)\"\\]");
+        Assert.True(resource.Success, $"{scene} does not reference {visual}.");
+        Assert.Contains($"[node name=\"Visual\" parent=\".\" instance=ExtResource(\"{resource.Groups[1].Value}\")]", text);
+    }
 }

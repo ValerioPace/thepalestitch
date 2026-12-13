@@ -180,6 +180,9 @@ public static partial class Scenarios
         c.Note(Row("· bytes per step, hearing check (the meter's replica: same calls as the guards')", Stats(steps.Select(s => (double)s.HearingBytes)), "0"));
         c.Note(Row("· bytes per step, rest of the main thread (player, guards' hearing, engine callbacks, scenario)", Stats(steps.Skip(1).Select(s => (double)s.OtherBytes)), "0"));
         c.Note($"garbage collections in the {run.Seconds} s measured: gen0 {run.Collections[0]}, gen1 {run.Collections[1]}, gen2 {run.Collections[2]}");
+        // The "before" of M2.9 (task tip b9870ae, Linux cloud, same seed): rays as the meter then counted them (no band, no early exit of hearing).
+        c.Note("before M2.9 (b9870ae, Linux): rays per actor per step mean 0.850, max 4; per step mean 10.2, max 48 (hearing mean 0.33, max 15); " +
+               "bytes per step: actors 1868, sensor 461, hearing replica 258, rest 753 (means); collections 0/0/0");
         c.Note($"time budget {BudgetMs:0.0} ms: {(ms.Mean <= BudgetMs ? "within" : "EXCEEDED")} by the mean ({ms.Mean:0.000} ms), p95 {(ms.P95 <= BudgetMs ? "within" : "exceeded")} ({ms.P95:0.000}); reported, not checked");
 
         // Determinism (G8): the same seed counts the same rays, step by step.
