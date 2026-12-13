@@ -2267,7 +2267,7 @@ Le soglie e i pesi sono **letti** dal codice di gioco (`HatchRules.DarkBelow`, `
 
 `EngravingLook` (nodo da mettere nella scena) fa tutto il resto: al primo frame dà ai `MeshInstance3D` e ai CSG il materiale del mondo (quello del personaggio sotto il gruppo `player`) con la voce di palette più vicina al vecchio colore (`EngravingPalette.Nearest`), spegne le ombre degli attori (il sensore si ferma solo sul layer del mondo), aggiunge il passaggio a schermo, la finitura e un ambiente senza luce ambientale; a ogni frame passa ai materiali le luci di gioco (al più 8 lampade e la luna). È solo resa: `_Process`, nessun corpo, nessuna luce, nessun numero di gioco toccato.
 
-**Vista di controllo.** `DebugView` di `EngravingLook`: `Bands` mostra le tre fasce piatte (bianco nessun tratto, grigio medio, nero fitto), `Light` la luce sommata in grigio. Si cambia dall'Inspector o dall'albero remoto mentre la scena gira.
+**Vista di controllo.** `DebugView` di `EngravingLook`: `Bands` mostra le tre fasce piatte (bianco nessun tratto, grigio scuro medio, nero fitto), `Light` la luce sommata in grigio; nelle viste di controllo la finitura è nascosta, così i pixel si leggono senza grana né vignettatura. Si cambia dall'Inspector o dall'albero remoto mentre la scena gira.
 
 ### 30.3 Palette (bibbia v0, proposta)
 

@@ -62,6 +62,7 @@ public partial class EngravingLook : Node3D
 
     private bool _applied;
     private Material _silhouette;
+    private CanvasLayer _finish;
     private Godot.Collections.Array<Node> _lights;
     private readonly Vector4[] _posRange = new Vector4[MaxLamps];
     private readonly Vector4[] _params = new Vector4[MaxLamps];
@@ -90,6 +91,8 @@ public partial class EngravingLook : Node3D
         }
         UpdateLights();
         ScreenMaterial.SetShaderParameter("debug_bands", DebugView);
+        // The control views are read pixel by pixel: no grain, vignette or toning on them.
+        if (_finish != null) _finish.Visible = DebugView == 0;
     }
 
     private void SetStaticUniforms()
@@ -144,6 +147,7 @@ public partial class EngravingLook : Node3D
     private void AddFinish()
     {
         var layer = new CanvasLayer { Name = "Finish", Layer = -1 };
+        _finish = layer;
         var rect = new ColorRect
         {
             Name = "FinishRect",

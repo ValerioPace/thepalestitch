@@ -46,7 +46,7 @@ uniform vec4 fog_max[4];
 uniform float fog_density = 0.35;
 uniform vec3 fog_color : source_color = vec3(0.106, 0.122, 0.149);
 
-// 1: flat bands for the A2 pixel check (white none, grey medium, black dense); 2: raw light.
+// 1: flat bands for the A2 pixel check (white none, grey medium = 0.2 linear, black dense); 2: raw light.
 uniform int debug_bands = 0;
 
 void vertex() {
@@ -101,7 +101,7 @@ void fragment() {
         bool character = code >= 16;
         int entry = clamp(code % 16, 0, 15);
         if (debug_bands == 1) {
-            float level = light < dark_below ? 0.0 : (light < lit_at ? 0.5 : 1.0);
+            float level = light < dark_below ? 0.0 : (light < lit_at ? 0.2 : 1.0);
             ALBEDO = vec3(level);
         } else if (debug_bands == 2) {
             ALBEDO = vec3(light);
