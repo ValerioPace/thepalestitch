@@ -5,7 +5,7 @@
 | Branch | `sub/m2.4/kit-di-livello-3` · ultimo commit: vedi `git log` del branch |
 | Base | `task/m2.4-casa-del-mercante` a `fd21018` (passi 1–2 e sincronizzazione S-2) |
 | Passo dell'ordine | 3 · Moduli: definizioni e collider sulla griglia (gruppo A) |
-| Build e test | 0 avvisi · 444 test verdi (413 + 31 di `LevelKitModuleTests`) |
+| Build e test | 0 avvisi · 448 test verdi (413 + 35 di `LevelKitModuleTests`) |
 | Verifica di `qualita` | controllo rapido nel worktree `m2.4-qualita` (rapporto finale) |
 
 Eseguito dal Team Leader B nel ruolo di `kit-di-livello` (Agent non disponibile), nel worktree `/home/claude/wt/m2.4-kit-3`. Il passo 4, dello stesso gruppo, è stato prodotto in un worktree separato dalla stessa punta: file disgiunti (per non entrare in conflitto, la riga dell'Architettura §6.6 di questo passo è in fondo alla tabella).
