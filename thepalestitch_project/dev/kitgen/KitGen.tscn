@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/kitgen/KitGen.cs" id="1_kitgen"]
+
+[node name="KitGen" type="Node"]
+script = ExtResource("1_kitgen")
+editor_description = "Generator of the kit's visual modules (M2.1): run it with tools/kitgen/kitgen.sh or kitgen.ps1."
