@@ -562,6 +562,7 @@ shape = SubResource("house_bars_shape")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -1.25)
 script = ExtResource("doorleaf")
 VisualPath = NodePath("../../../../../Visual/World/MerchantHouse/First/Study/StudyDoor")
+LinkPath = NodePath("../../../NavLinks/StudyDoor")
 
 [node name="Shape" type="CollisionShape3D" parent="World/MerchantHouse/First/Study/StudyDoor"]
 shape = SubResource("house_studydoor_shape")
@@ -771,6 +772,38 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6.5, 3)
 
 [node name="Upper20" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7, 3)
+[node name="NavLinks" type="Node3D" parent="World/MerchantHouse"]
+editor_description = "FIX-020: the navigation mesh is baked once with the doors shut and agent radius 0.5, which closes every 1 m opening of the house. One link per opening, in house coordinates; the links of the doors are switched on by their DoorLeaf. StairHeadKeepOff keeps the guards' paths off the side of the ramp head (navigation only, no collider)."
+
+[node name="Entrance" type="NavigationLink3D" parent="World/MerchantHouse/NavLinks"]
+enabled = false
+start_position = Vector3(0, 0.5, 4.75)
+end_position = Vector3(0, 0.5, 3)
+
+[node name="KitchenDoor" type="NavigationLink3D" parent="World/MerchantHouse/NavLinks"]
+start_position = Vector3(-2.25, 0.5, 1)
+end_position = Vector3(-0.5, 0.5, 1)
+
+[node name="Bales" type="NavigationLink3D" parent="World/MerchantHouse/NavLinks"]
+start_position = Vector3(2.5, 0.5, 0.75)
+end_position = Vector3(2.5, 0.5, -1.5)
+
+[node name="StudyDoor" type="NavigationLink3D" parent="World/MerchantHouse/NavLinks"]
+enabled = false
+start_position = Vector3(0, 3.5, -2.25)
+end_position = Vector3(0, 3.5, -0.5)
+
+[node name="ChamberDoor" type="NavigationLink3D" parent="World/MerchantHouse/NavLinks"]
+start_position = Vector3(-2.25, 3.5, -3)
+end_position = Vector3(-0.25, 3.5, -3)
+
+[node name="StairHeadKeepOff" type="NavigationObstacle3D" parent="World/MerchantHouse/NavLinks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 2.9, -1.75)
+height = 1.0
+vertices = PackedVector3Array(-0.5, 0, -0.25, 0.5, 0, -0.25, 0.5, 0, 0.25, -0.5, 0, 0.25)
+affect_navigation_mesh = true
+avoidance_enabled = false
+
 [node name="WestOutbuilding" type="StaticBody3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 2, -7)
 
@@ -853,6 +886,7 @@ shape = SubResource("barrels_shape")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 1.2, -7.95)
 script = ExtResource("doorleaf")
 VisualPath = NodePath("../../Visual/World/Door")
+LinkPath = NodePath("../MerchantHouse/NavLinks/Entrance")
 
 [node name="Shape" type="CollisionShape3D" parent="World/Door"]
 shape = SubResource("door_shape")

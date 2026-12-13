@@ -104,6 +104,9 @@ public static partial class Scenarios
         new("floor_guard_climbs_to_a_noise", "S2, A6", FloorGuardClimbsToANoise),
         new("hearing_is_unchanged", "G-2, A7", HearingIsUnchanged),
         // end M2.9
+        // M2.5
+        new("house_guard_reachability", "FIX-020, M2.5 rev. 1", HouseGuardReachability),
+        // end M2.5
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).
