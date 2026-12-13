@@ -430,6 +430,16 @@ I componenti non conoscono HUD, camera né giocatore concreto (`ArchitectureTest
 
 → Guida §23.
 
+### 6.8 Audio — il suono che si sente (`shared/audio`, M2.10)
+
+| Classe | Base | Responsabilità |
+|---|---|---|
+| `SoundSynth` | C# puro (`synth/`) | Genera i campioni PCM dei suoni da codice, deterministici (seme costante), senza file né programmi (G11) |
+| `SoundBank`, `SoundDef` | `Resource` residenti (ADR-022) | Le chiavi dei suoni con generatore, numeri, bus e volume (`sound_bank.tres`); `ReferenceRadius` dei passi |
+| `SoundBoard` | `Node`, nodo `Audio` in fondo alla scena di gioco | Ascolta `NoiseBus.Emitted`, `GameEvents.PlayerChanged`/`AlarmRaised` e gli eventi di `AmbientNoiseSource`, `LockInteraction`, `DoorLeaf`; suona con un numero fisso di player creati una volta; solo `_Process`; non emette rumori né eventi |
+
+Il suono è **di sola presentazione**: nessun file fuori da `shared/audio/`, `levels/` e `dev/` usa `ThePaleStitch.Audio`, e `shared/audio/` non usa `Actors`, `Player`, `UI` (test d'architettura). Bus in `default_bus_layout.tres`. → Guida §21.8.
+
 ### 6.7 UI e Frontend — presentazione (`shared/ui`, `frontend/`)
 
 | Classe | Scena | Responsabilità |
@@ -602,6 +612,8 @@ Nel progetto convivono cinque meccanismi. Sapere quale si usa dove è la chiave 
 | **Gruppi** | `"player"`, `"guards"`, `"stealth_light"` | Ricerca per categoria (`GetNodesInGroup`), senza conoscere la posizione nell'albero |
 | **Singleton** (`static Instance`) | `GameState`, `SceneRouter` (autoload), `CameraRig.Current` (scena) | Accesso globale; `CameraRig.Current` vale solo finché il livello è caricato |
 | **Polling** (lettura ogni frame) | `PerceptionComponent` legge i punti del corpo e la loro salienza tramite `IPerceivable`; `PlayerController` legge `CameraRig.Current.Yaw` | Semplice; resta solo dove serve una misura a ogni passo |
+
+**Ascoltatori di presentazione (M2.10).** `SoundBoard` è un ascoltatore in più di `NoiseBus.Emitted`, `GameEvents.PlayerChanged` e `AlarmRaised` (statici, `_EnterTree`/`_ExitTree`) e degli eventi C# di `AmbientNoiseSource.RingingChanged`, `LockInteraction.Opened` e `DoorLeaf.Opened` (risolti in `_Ready` dai `NodePath` del nodo `Audio`); legge `NoiseBus.AmbientMask` in `_Process`. Non risponde con niente: nessun evento, nessun rumore, nessuna scrittura su stato del gioco. Un ascoltatore che lancia un'eccezione dentro `NoiseBus.Emitted` interromperebbe gli altri: i gestori del suono controllano tutto e non lanciano.
 
 ### 9.1 Un frame di gioco nel prologo
 

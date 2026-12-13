@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" path="res://shared/ui/Hud.tscn" id="hud"]
 [ext_resource type="Script" path="res://shared/level_kit/LevelSection.cs" id="section"]
 [ext_resource type="Script" path="res://shared/level_kit/Checkpoint.cs" id="checkpoint"]
+[ext_resource type="Script" path="res://shared/audio/SoundBoard.cs" id="soundboard"]
+[ext_resource type="Resource" path="res://shared/audio/sound_bank.tres" id="soundbank"]
 
 [sub_resource type="Environment" id="night"]
 background_mode = 1
@@ -434,3 +436,7 @@ SectionId = "east"
 Size = Vector3(2, 2, 2)
 PlayerPath = NodePath("../../Player")
 AttemptPath = NodePath("../../Attempt")
+
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("soundboard")
+Bank = ExtResource("soundbank")
