@@ -16,6 +16,9 @@
 [ext_resource type="PackedScene" path="res://shared/actors/Watchman.tscn" id="watchman"]
 [ext_resource type="PackedScene" path="res://shared/ui/Hud.tscn" id="hud"]
 [ext_resource type="PackedScene" path="res://levels/prologue/prologue_visual.tscn" id="visual"]
+[ext_resource type="PackedScene" path="res://shared/level_kit/modules/floor.tscn" id="mod_floor"]
+[ext_resource type="PackedScene" path="res://shared/level_kit/modules/wall.tscn" id="mod_wall"]
+[ext_resource type="PackedScene" path="res://shared/level_kit/modules/wall_door.tscn" id="mod_wall_door"]
 
 [sub_resource type="NavigationMesh" id="navmesh"]
 geometry_parsed_geometry_type = 1
@@ -32,9 +35,6 @@ size = Vector3(10, 6, 8)
 
 [sub_resource type="BoxShape3D" id="houseeast_shape"]
 size = Vector3(10, 5, 8)
-
-[sub_resource type="BoxShape3D" id="merchanthouse_shape"]
-size = Vector3(10, 7, 8)
 
 [sub_resource type="BoxShape3D" id="westoutbuilding_shape"]
 size = Vector3(2, 4, 8)
@@ -164,12 +164,304 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.5, -7)
 [node name="Shape" type="CollisionShape3D" parent="World/HouseEast"]
 shape = SubResource("houseeast_shape")
 
-[node name="MerchantHouse" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 3.5, -12)
+[node name="MerchantHouse" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -12)
 
-[node name="Shape" type="CollisionShape3D" parent="World/MerchantHouse"]
-shape = SubResource("merchanthouse_shape")
+[node name="Ground" type="Node3D" parent="World/MerchantHouse"]
 
+[node name="WallSouth1" parent="World/MerchantHouse/Ground" instance=ExtResource("mod_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 0, 4)
+
+[node name="WallNorth1" parent="World/MerchantHouse/Ground" instance=ExtResource("mod_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -4)
+
+[node name="WallSouth2" parent="World/MerchantHouse/Ground" instance=ExtResource("mod_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0, 4)
+
+[node name="WallNorth2" parent="World/MerchantHouse/Ground" instance=ExtResource("mod_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -4)
+
+[node name="WallSouth3" parent="World/MerchantHouse/Ground" instance=ExtResource("mod_wall_door")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 4)
+
+[node name="WallNorth3" parent="World/MerchantHouse/Ground" instance=ExtResource("mod_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
+
+[node name="WallSouth4" parent="World/MerchantHouse/Ground" instance=ExtResource("mod_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0, 4)
+
+[node name="WallNorth4" parent="World/MerchantHouse/Ground" instance=ExtResource("mod_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -4)
+
+[node name="WallSouth5" parent="World/MerchantHouse/Ground" instance=ExtResource("mod_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 0, 4)
+
+[node name="WallNorth5" parent="World/MerchantHouse/Ground" instance=ExtResource("mod_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -4)
+
+[node name="WallWest1" parent="World/MerchantHouse/Ground" instance=ExtResource("mod_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 0, -3)
+
+[node name="WallEast1" parent="World/MerchantHouse/Ground" instance=ExtResource("mod_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, -3)
+
+[node name="WallWest2" parent="World/MerchantHouse/Ground" instance=ExtResource("mod_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 0, -1)
+
+[node name="WallEast2" parent="World/MerchantHouse/Ground" instance=ExtResource("mod_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, -1)
+
+[node name="WallWest3" parent="World/MerchantHouse/Ground" instance=ExtResource("mod_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 0, 1)
+
+[node name="WallEast3" parent="World/MerchantHouse/Ground" instance=ExtResource("mod_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, 1)
+
+[node name="WallWest4" parent="World/MerchantHouse/Ground" instance=ExtResource("mod_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 0, 3)
+
+[node name="WallEast4" parent="World/MerchantHouse/Ground" instance=ExtResource("mod_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, 3)
+
+[node name="First" type="Node3D" parent="World/MerchantHouse"]
+
+[node name="WallSouth1" parent="World/MerchantHouse/First" instance=ExtResource("mod_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 3, 4)
+
+[node name="WallNorth1" parent="World/MerchantHouse/First" instance=ExtResource("mod_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3, -4)
+
+[node name="WallSouth2" parent="World/MerchantHouse/First" instance=ExtResource("mod_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 3, 4)
+
+[node name="WallNorth2" parent="World/MerchantHouse/First" instance=ExtResource("mod_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3, -4)
+
+[node name="WallSouth3" parent="World/MerchantHouse/First" instance=ExtResource("mod_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3, 4)
+
+[node name="WallNorth3" parent="World/MerchantHouse/First" instance=ExtResource("mod_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -4)
+
+[node name="WallSouth4" parent="World/MerchantHouse/First" instance=ExtResource("mod_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 3, 4)
+
+[node name="WallNorth4" parent="World/MerchantHouse/First" instance=ExtResource("mod_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3, -4)
+
+[node name="WallSouth5" parent="World/MerchantHouse/First" instance=ExtResource("mod_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 3, 4)
+
+[node name="WallNorth5" parent="World/MerchantHouse/First" instance=ExtResource("mod_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3, -4)
+
+[node name="WallWest1" parent="World/MerchantHouse/First" instance=ExtResource("mod_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 3, -3)
+
+[node name="WallEast1" parent="World/MerchantHouse/First" instance=ExtResource("mod_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 3, -3)
+
+[node name="WallWest2" parent="World/MerchantHouse/First" instance=ExtResource("mod_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 3, -1)
+
+[node name="WallEast2" parent="World/MerchantHouse/First" instance=ExtResource("mod_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 3, -1)
+
+[node name="WallWest3" parent="World/MerchantHouse/First" instance=ExtResource("mod_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 3, 1)
+
+[node name="WallEast3" parent="World/MerchantHouse/First" instance=ExtResource("mod_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 3, 1)
+
+[node name="WallWest4" parent="World/MerchantHouse/First" instance=ExtResource("mod_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 3, 3)
+
+[node name="WallEast4" parent="World/MerchantHouse/First" instance=ExtResource("mod_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 3, 3)
+
+[node name="Attic" type="Node3D" parent="World/MerchantHouse"]
+
+[node name="Floor1" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6, -3)
+
+[node name="Floor2" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6, -3)
+
+[node name="Floor3" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -3)
+
+[node name="Floor4" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6, -3)
+
+[node name="Floor5" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6, -3)
+
+[node name="Floor6" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6, -1)
+
+[node name="Floor7" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6, -1)
+
+[node name="Floor8" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -1)
+
+[node name="Floor9" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6, -1)
+
+[node name="Floor10" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6, -1)
+
+[node name="Floor11" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6, 1)
+
+[node name="Floor12" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6, 1)
+
+[node name="Floor13" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 1)
+
+[node name="Floor14" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6, 1)
+
+[node name="Floor15" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6, 1)
+
+[node name="Floor16" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6, 3)
+
+[node name="Floor17" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6, 3)
+
+[node name="Floor18" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 3)
+
+[node name="Floor19" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6, 3)
+
+[node name="Floor20" parent="World/MerchantHouse/Attic" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6, 3)
+
+[node name="Roof" type="Node3D" parent="World/MerchantHouse"]
+
+[node name="Lower1" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6.5, -3)
+
+[node name="Upper1" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7, -3)
+
+[node name="Lower2" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6.5, -3)
+
+[node name="Upper2" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 7, -3)
+
+[node name="Lower3" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -3)
+
+[node name="Upper3" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -3)
+
+[node name="Lower4" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6.5, -3)
+
+[node name="Upper4" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 7, -3)
+
+[node name="Lower5" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6.5, -3)
+
+[node name="Upper5" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7, -3)
+
+[node name="Lower6" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6.5, -1)
+
+[node name="Upper6" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7, -1)
+
+[node name="Lower7" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6.5, -1)
+
+[node name="Upper7" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 7, -1)
+
+[node name="Lower8" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -1)
+
+[node name="Upper8" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -1)
+
+[node name="Lower9" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6.5, -1)
+
+[node name="Upper9" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 7, -1)
+
+[node name="Lower10" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6.5, -1)
+
+[node name="Upper10" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7, -1)
+
+[node name="Lower11" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6.5, 1)
+
+[node name="Upper11" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7, 1)
+
+[node name="Lower12" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6.5, 1)
+
+[node name="Upper12" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 7, 1)
+
+[node name="Lower13" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, 1)
+
+[node name="Upper13" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 1)
+
+[node name="Lower14" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6.5, 1)
+
+[node name="Upper14" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 7, 1)
+
+[node name="Lower15" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6.5, 1)
+
+[node name="Upper15" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7, 1)
+
+[node name="Lower16" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6.5, 3)
+
+[node name="Upper16" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7, 3)
+
+[node name="Lower17" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6.5, 3)
+
+[node name="Upper17" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 7, 3)
+
+[node name="Lower18" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, 3)
+
+[node name="Upper18" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 3)
+
+[node name="Lower19" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6.5, 3)
+
+[node name="Upper19" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 7, 3)
+
+[node name="Lower20" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6.5, 3)
+
+[node name="Upper20" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7, 3)
 [node name="WestOutbuilding" type="StaticBody3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 2, -7)
 
