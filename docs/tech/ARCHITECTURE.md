@@ -155,10 +155,13 @@ thepalestitch/                         radice del repository git
 │       └── TECHNICAL_GUIDE.md
 └── thepalestitch_project/             il progetto Godot (res://)
     ├── project.godot                  configurazione del motore
+    ├── default_bus_layout.tres        bus audio (Master, Effects, Ambience, Voice, Music), M2.10
     ├── The Pale Stitch.csproj / .sln  progetto C#
     ├── icon.svg
     ├── shared/                        condiviso tra le scene (§3)
     │   ├── actors/                    Watchman.cs, Watchman.tscn
+    │   ├── audio/                     suono di sola presentazione: SoundSynth (synth/, C# puro),
+    │   │                              SoundBank, sound_bank.tres (M2.10)
     │   ├── character/                 catalogo e profilo del personaggio
     │   ├── core/                      autoload e infrastruttura
     │   ├── level_kit/                 SurfaceZone, Interactable, TorchFlicker
@@ -1062,6 +1065,7 @@ thepalestitch_project/
 │   │   ├── archetypes/          watchman.tres, sentry.tres, …
 │   │   └── bodies/              sotto-scene visive degli attori (watchman_visual.tscn; modelli in M3)
 │   ├── senses/                  LightSensor, NoiseBus, IPerceivable
+│   ├── audio/                   suono che si sente: sintesi, banca, SoundBoard (M2.10)
 │   ├── level_kit/               PatrolRoute, SearchPointSet, trigger, …
 │   ├── player/                  PlayerController, CameraRig
 │   ├── rules/                   regole pure (compilate anche dai test)
@@ -1077,6 +1081,8 @@ thepalestitch_project/
 **Stato (28 novembre 2026, M1.2).** Le cartelle `shared/`, `frontend/`, `levels/prologue/` e `dev/` esistono e sono verificate. Mancano `shared/actors/archetypes/` (M1.4) e `shared/actors/bodies/` (M3); `GameEvents` arriva con M1.5. Lo spostamento è stato fatto con `git mv`, conservando i file `.uid`, così le scene non si sono rotte.
 
 **Stato (13 dicembre 2026, M2.9, ADR-021 per gli attori).** `shared/actors/bodies/` esiste: `watchman_visual.tscn` è la **sotto-scena visiva** della guardia (radice `Node3D` senza script; `Body`, `Helm`, `Nasal`), istanziata in `Watchman.tscn` come nodo `Visual`. La scena di gioco tiene solo ciò che il gioco legge: `Collision`, `Lantern` (luce di gioco, con il suo `Glass`, eccezione dichiarata finché M3 non aggancia la lanterna alla mano), `Eyes`, `NavAgent`, `Mark` (lettura del gioco, D-07b) e i componenti. **Contratto `Visual`:** un `Node3D` figlio diretto del corpo, all'origine, di cui il gioco non legge i figli; la corsia Resa lo veste (M2.3, M3) senza toccare cervelli e sensi. Il giocatore ha già il suo `Visual` (`Player.tscn` istanzia `shared/player/Mannequin.tscn`, che resta lì ed è assegnato alla corsia Resa per nome, S1). `SceneSeparationTests` controlla la separazione.
+
+**Stato (13 dicembre 2026, M2.10).** `shared/audio/` (namespace `ThePaleStitch.Audio`, corsia Livelli per D-40) tiene il suono **di sola presentazione**: `synth/SoundSynth.cs` (C# puro, compilato anche dai test), `SoundBank` e `SoundDef` (risorse residenti, ADR-022) con `sound_bank.tres`; il layout dei bus è `default_bus_layout.tres` nella radice del progetto. Il gioco non usa `ThePaleStitch.Audio`; `shared/audio/` ascolta gli eventi e non ne alza (Guida §21.8).
 
 ### 13.10 Come si verifica
 

@@ -1132,6 +1132,39 @@ Fino a M1.8 la serratura e la campana avanzavano in `_Process`, cioè a ogni fra
 
 La serratura dura quindi lo stesso numero di passi fisici a ogni frequenza del monitor: con `LockpickSeconds` 1,5 s, 90 passi sia a `--fixed-fps 60` sia a `144` (scenario `lock_time_is_fps_independent`, da lanciare alle due frequenze).
 
+### 21.8 Il suono che si sente (M2.10)
+
+Fin qui «suono» voleva dire il **rumore di gioco**: il `NoiseBus` e i suoi raggi, che le guardie ascoltano. Da M2.10 c'è anche il suono che sente il committente in cuffia, ed è **solo presentazione**: ascolta gli eventi che esistono già e non decide nulla. Il gioco non sa che c'è (test d'architettura); le partite di riferimento restano identiche seme per seme.
+
+**Sintesi (S1).** Ogni suono è generato da codice da `ThePaleStitch.Audio.SoundSynth` (`shared/audio/synth/`, C# puro senza Godot, compilato anche dai test): PCM a 16 bit mono a 22 050 Hz, picco a −1,4 dBFS. Nessun file audio, nessun programma esterno (G11). Il rumore viene da un `System.Random` con **seme costante** derivato dal generatore e dalla variante: gli stessi byte a ogni avvio, nessun numero casuale della partita (G8).
+
+| Generatore | Che cosa fa | Chiavi |
+|---|---|---|
+| `Footstep` | rumore filtrato a impulso (tacco e suola), colpo grave (`Body`), grana (`Grain`) | `step_cobble`, `step_straw`, `step_gravel`, `step_wood`, `step_mud`, `step_wallwood` |
+| `CreakingStep` | passo sordo più un cigolio a frequenza che scivola (`Pitch` → `PitchEnd`) | `step_creakingwood` |
+| `Bell` | parziali non armoniche con decadimento lungo; un rintocco per giro, **in anello** | `bell_toll` |
+| `Scrape` | rumore in banda stretta (`Pitch`) con tremolio (`Grain`) | `lock_scrape` |
+| `Click` | due transienti: il chiavistello che scorre e lo scatto | `lock_open` |
+| `DoorCreak` | treno di impulsi «stick-slip» che accelera, colpo dell'anta in fondo | `door_open` |
+| `Shout` | dente di sega con glissando e vibrato attraverso due formanti di vocale aperta: nessuna parola | `guard_shout` |
+| `AlarmChord` | bordone di dente di sega desintonizzati, accordo minore con l'ottava sotto | `alarm_sting` |
+
+**Banca (S3).** `shared/audio/sound_bank.tres` (`SoundBank`, risorsa residente come gli archetipi, ADR-022) tiene un `SoundDef` per chiave: generatore e parametri (`Seconds`, `Pitch`, `PitchEnd`, `Tone`, `Grain`, `Body`, `Variants`), `Bus`, `VolumeDb` (≤ 0 dB) e, per i suoni posizionati, `UnitSize` e `MaxDistance`. `ReferenceRadius` = **9 m**: un passo di raggio *r* suona a `20·log10(r / 9)` dB oltre al suo volume, quindi la corsa sui ciottoli è a 0 dB, il furtivo sulla paglia molto sotto, e sotto la campana il passo si attenua come il suo anello (il raggio è già mascherato). Nessun numero nel codice (G4); `SoundBank.Validate` controlla la banca come `ArchetypeDef.Validate` gli archetipi.
+
+**Bus (S2).** `default_bus_layout.tres`, nella radice del progetto: Godot lo carica da solo, senza righe in `project.godot`.
+
+| Bus | Volume | Che cosa ci passa |
+|---|---|---|
+| `Master` | 0 dB | tutto |
+| `Effects` | −6 dB | passi, serratura, porte |
+| `Ambience` | −8 dB | campana |
+| `Voice` | −4 dB | grida delle guardie (e, da M2.2, la voce del cartello) |
+| `Music` | −10 dB | accordo d'allarme (e la musica, più avanti) |
+
+**Come si cambia un volume.** Un bus: pannello *Audio* in basso nell'editor, si trascina il cursore del bus e si salva il layout (`default_bus_layout.tres`). Un suono: si apre `shared/audio/sound_bank.tres` nell'Inspector, si espande `Sounds`, si sceglie la voce e si cambia `VolumeDb` (mai sopra 0). Nessun codice da toccare; `SoundSynthTests` controlla che ogni chiave abbia un bus del layout e un volume ≤ 0 dB, e le partite non cambiano.
+
+Il nodo che suona (`SoundBoard`) arriva con il passo 2 di M2.10.
+
 ---
 
 ## 22. La guardia
