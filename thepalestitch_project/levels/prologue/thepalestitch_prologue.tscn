@@ -230,6 +230,17 @@ AttemptPath = NodePath("Attempt")
 BellPath = NodePath("Bell")
 TutorialPath = NodePath("Tutorial")
 ObjectivePath = NodePath("ObjectiveTracker")
+EntrancePath = NodePath("World/Door")
+StudyDoorPath = NodePath("World/MerchantHouse/First/Study/StudyDoor")
+KeyholePath = NodePath("House/Keyhole")
+LedgerPath = NodePath("House/Ledger")
+DormerPath = NodePath("House/Dormer")
+CandlePath = NodePath("House/Lights/Candle")
+MerchantPath = NodePath("House/Merchant")
+HeadPath = NodePath("Visual/World/MerchantHouse/First/Study/MerchantHead")
+FlamePath = NodePath("Visual/House/Lights/Candle")
+PageSeconds = 6.0
+HeadTurnSeconds = 1.5
 
 [node name="Attempt" type="Node" parent="."]
 script = ExtResource("attempt")
@@ -1316,6 +1327,7 @@ collision_layer = 8
 collision_mask = 0
 monitoring = false
 script = ExtResource("peephole")
+PromptKey = "PROMPT_KEYHOLE"
 ViewPath = NodePath("KeyholeView")
 
 [node name="Shape" type="CollisionShape3D" parent="House/Keyhole"]
@@ -1331,6 +1343,7 @@ collision_layer = 8
 collision_mask = 0
 monitoring = false
 script = ExtResource("interactable")
+PromptKey = "PROMPT_LEDGER"
 LookTargetPath = NodePath("../Merchant/Ledger")
 
 [node name="Shape" type="CollisionShape3D" parent="House/Ledger"]
@@ -1353,6 +1366,7 @@ collision_layer = 8
 collision_mask = 0
 monitoring = false
 script = ExtResource("levelexit")
+PromptKey = "PROMPT_DORMER"
 
 [node name="Shape" type="CollisionShape3D" parent="House/Dormer"]
 shape = SubResource("dormer_reach")
