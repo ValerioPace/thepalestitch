@@ -1,0 +1,67 @@
+{
+  "Route": "interior_reference",
+  "Platform": "linux",
+  "Godot": "4.7.2-stable (official)",
+  "Games": [
+    {
+      "Seed": 1000,
+      "Succeeded": true,
+      "Seconds": 27.3,
+      "Story": "3s al piede della scala \u2192 9s al buco della serratura \u2192 14s al registro \u2192 21s la testa si gira, la candela si spegne \u2192 27s fuori dall\u0027abbaino"
+    },
+    {
+      "Seed": 8919,
+      "Succeeded": true,
+      "Seconds": 27.3,
+      "Story": "3s al piede della scala \u2192 9s al buco della serratura \u2192 14s al registro \u2192 21s la testa si gira, la candela si spegne \u2192 27s fuori dall\u0027abbaino"
+    },
+    {
+      "Seed": 16838,
+      "Succeeded": true,
+      "Seconds": 27.3,
+      "Story": "3s al piede della scala \u2192 9s al buco della serratura \u2192 14s al registro \u2192 21s la testa si gira, la candela si spegne \u2192 27s fuori dall\u0027abbaino"
+    },
+    {
+      "Seed": 24757,
+      "Succeeded": true,
+      "Seconds": 27.3,
+      "Story": "3s al piede della scala \u2192 9s al buco della serratura \u2192 14s al registro \u2192 21s la testa si gira, la candela si spegne \u2192 27s fuori dall\u0027abbaino"
+    },
+    {
+      "Seed": 32676,
+      "Succeeded": true,
+      "Seconds": 27.3,
+      "Story": "3s al piede della scala \u2192 9s al buco della serratura \u2192 14s al registro \u2192 21s la testa si gira, la candela si spegne \u2192 27s fuori dall\u0027abbaino"
+    },
+    {
+      "Seed": 40595,
+      "Succeeded": true,
+      "Seconds": 27.3,
+      "Story": "3s al piede della scala \u2192 9s al buco della serratura \u2192 14s al registro \u2192 21s la testa si gira, la candela si spegne \u2192 27s fuori dall\u0027abbaino"
+    },
+    {
+      "Seed": 48514,
+      "Succeeded": true,
+      "Seconds": 27.3,
+      "Story": "3s al piede della scala \u2192 9s al buco della serratura \u2192 14s al registro \u2192 21s la testa si gira, la candela si spegne \u2192 27s fuori dall\u0027abbaino"
+    },
+    {
+      "Seed": 56433,
+      "Succeeded": true,
+      "Seconds": 27.3,
+      "Story": "3s al piede della scala \u2192 9s al buco della serratura \u2192 14s al registro \u2192 21s la testa si gira, la candela si spegne \u2192 27s fuori dall\u0027abbaino"
+    },
+    {
+      "Seed": 64352,
+      "Succeeded": true,
+      "Seconds": 27.3,
+      "Story": "3s al piede della scala \u2192 9s al buco della serratura \u2192 14s al registro \u2192 21s la testa si gira, la candela si spegne \u2192 27s fuori dall\u0027abbaino"
+    },
+    {
+      "Seed": 72271,
+      "Succeeded": true,
+      "Seconds": 27.3,
+      "Story": "3s al piede della scala \u2192 9s al buco della serratura \u2192 14s al registro \u2192 21s la testa si gira, la candela si spegne \u2192 27s fuori dall\u0027abbaino"
+    }
+  ]
+}

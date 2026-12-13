@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxShape3D" id="shape_shape"]
+size = Vector3(2, 3, 0.5)
+
+[node name="Wall" type="StaticBody3D"]
+editor_description = "Module of the kit (M2.4, D-24): wall 2 x 3 x 0.5 m. Origin at the middle of the bottom edge of its back face: the wall stands on the grid line and runs towards +Z for its thickness. Colliders only: the mesh is in shared/render/modules/."
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+shape = SubResource("shape_shape")

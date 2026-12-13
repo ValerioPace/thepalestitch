@@ -409,6 +409,9 @@ Dal 28 novembre 2026 (M1.3, CR-030) la guardia è l'**attore a componenti** del 
 | `LevelSection` | `Marker3D` | Stato di inizio di una sezione (G-3): `Id`; ordine di gioco = ordine tra i figli di `Sections` |
 | `InteriorZone` | `Area3D` | Volume di una stanza: `Building`, `Floor`, `Room` (`InteriorPlace`); eventi `Entered`, `Exited`; gruppo `InteriorZone.Group` |
 | `InteriorOpening` | `Marker3D` | Varco tra due stanze o verso l'esterno: `Building`, `RoomA`, `RoomB`, `DoorPath` (una porta `IDoor`), `IsOpen`. Solo dati (CR-002) |
+| `DoorLeaf` | `StaticBody3D`, `IDoor` | Anta che chiude un varco: `Open()` spegne i collider (differito, sicuro nel passo fisico) e nasconde il nodo visivo `VisualPath`; `IsOpen`, evento `Opened`. Nessun rumore (M2.10) |
+| `PeepHole` | `Interactable` | Buco della serratura: con E passa a una `Camera3D` della scena di gioco (`ViewPath`), con V o S torna alla camera di prima; eventi `Started`, `Ended`. Solo uno sguardo; non tocca `CameraRig` |
+| `LevelExit` | `Interactable` | Uscita del livello: evento `Used`; che cosa succede lo decide il livello |
 | `SurfaceZone` | `Area3D` | Zona di pavimento con rumorosità propria; avvisa il giocatore quando entra ed esce |
 | `Interactable` | `Area3D` | Oggetto usabile; emette il segnale `Interacted` |
 | `LockInteraction` | `Interactable` | Serratura: progresso, rumore `Tool` a battito, annullamento; eventi C# `Started`, `Progress`, `Cancelled`, `Opened`; chi scassina è un `ILockpicker` |
@@ -417,6 +420,7 @@ Dal 28 novembre 2026 (M1.3, CR-030) la guardia è l'**attore a componenti** del 
 | `TutorialTrigger` | `Area3D` | Un suggerimento, una volta, col giocatore nell'area; evento `Triggered`; sospendibile |
 | `ObjectiveTracker` | `Node` | Chiave dell'obiettivo corrente, evento `Changed` |
 | `TorchFlicker` | `OmniLight3D` | Fa tremolare l'energia della luce con rumore di Perlin |
+| `ModuleDef` e moduli | `Resource` + scene di soli collider in `shared/level_kit/modules/` | Il kit modulare sulla griglia di D-24 (M2.4): muro, angolo, muro con porta, muro con finestra, solaio, rampa, falda; regole pure in `ModuleRules`. Le mesh dei moduli sono della Resa (`shared/render/modules/`) |
 | `Checkpoint` | `Node3D`, senza corpo fisico | Zona d'innesco di una sezione che non comincia con un fatto scritto (M2.6, ADR-024): quando il corpo del giocatore (`PlayerPath`) entra nella scatola `Size`, chiama una volta `LevelAttempt.EnterSection(SectionId)` (non dopo una cattura, non se il tentativo è già in quella sezione); non sposta il giocatore e non applica stato |
 
 I componenti non conoscono HUD, camera né giocatore concreto (`ArchitectureTests`: `LevelKit` non usa `Player` né `Actors`): espongono eventi C#, e lo script del livello li collega. Le regole pure (`BellRules`, `LockRules`, `TutorialRules`, `PointSetRules`) stanno in `shared/level_kit/rules/`, compilate anche dai test.
@@ -478,10 +482,16 @@ Watchman (CharacterBody3D, Watchman : Actor)  layer 3 "guards", mask 3 "world" +
 
 ```
 Prologue (Node3D, PrologueLevel)
+├── Attempt (Node, LevelAttempt)             primo figlio: seme, navigazione, cattura, sezioni (M2.4)
 ├── Moon (DirectionalLight3D)                gruppo "stealth_light"
 ├── World (NavigationRegion3D)               tutto ciò che è solido; sorgente del navmesh
 │   └── Ground, case, muri, ripari, porta,   StaticBody3D su layer 1, solo Shape (CollisionShape3D)
 │       chiusure del perimetro (CR-021)
+│   ├── MerchantHouse (Node3D, M2.4)         la casa in moduli di shared/level_kit/modules/
+│   │   ├── Ground, First                    muri e solai istanziati; stanze (Kitchen, Storeroom,
+│   │   │                                    Study, Chamber) con gli arredi come StaticBody3D
+│   │   └── Attic, Roof                      solai pieni fino a 7 m (sottotetto non calpestabile)
+│   └── Door (StaticBody3D, DoorLeaf)        l'anta d'ingresso, si apre con la serratura
 ├── Surfaces (Node3D)
 │   └── Straw, GravelStreet, GravelYard,     SurfaceZone su layer 5, mask 2, solo Shape
 │       YardPlanks (priority 1), AlleyMud
@@ -502,17 +512,30 @@ Prologue (Node3D, PrologueLevel)
 ├── Tutorial (Node3D)
 │   └── HintMove … HintDoor                  TutorialTrigger su layer 4, mask 2
 ├── ObjectiveTracker (ObjectiveTracker)
+├── House (Node3D, M2.4)
+│   ├── Rooms → InteriorZone                 cucina, fondaco, scala (piano 0); corridoio, studio, camera (1)
+│   ├── Openings → InteriorOpening           ingresso, varchi, porta dello studio, abbaino
+│   ├── Surfaces → SurfaceZone               paglia del fondaco, assi, gradini consumati, lato del muro
+│   ├── Lights → Candle, Embers              OmniLight3D, gruppo "stealth_light"
+│   ├── Keyhole (PeepHole) → KeyholeView     Camera3D dietro la serratura dello studio
+│   ├── Ledger (Interactable)                il registro
+│   ├── Merchant → Chair, Ledger, Head       marcatori del momento E
+│   └── Dormer (LevelExit)                   l'abbaino
+├── Sections → House, Trap (LevelSection)    "house", "trap"
 └── Visual (istanza di prologue_visual.tscn) la resa, senza gioco (ADR-021)
 
 levels/prologue/prologue_visual.tscn
 PrologueVisual (Node3D)
 ├── Environment (WorldEnvironment)           notte, nebbia, glow
 ├── World (Node3D)
-│   └── Ground … Door (MeshInstance3D)       una mesh per corpo di World, stessa posizione globale
+│   ├── Ground … Door (MeshInstance3D)       una mesh per corpo di World, stessa posizione globale
+│   └── MerchantHouse/<piano>/<modulo|stanza/arredo>  blocchi grigi con gli stessi nomi (M2.4),
+│                                            compresa First/Study/MerchantHead (la testa a blocco)
 ├── Surfaces (Node3D)
 │   └── Straw … AlleyMud (CSGBox3D)          l'aspetto delle superfici, senza collisione
-└── Torches (Node3D)
-    └── TorchAlley … TorchGate (CSGBox3D)    le fiamme, senza ombra
+├── Torches (Node3D)
+│   └── TorchAlley … TorchGate (CSGBox3D)    le fiamme, senza ombra
+└── House (Node3D)                           M2.4: Surfaces (paglia, assi), Lights (fiamme di Candle, Embers)
 ```
 
 I nodi aggiunti in M1.8 (`Bell`, `Tutorial`, `ObjectiveTracker`, `Visual`) stanno in fondo: i corpi fisici di prima vengono creati nello stesso ordine. Le priorità del passo fisico (`process_physics_priority`) di `Bell` e `MerchantDoor` riproducono l'ordine del vecchio `_Process` del livello (campana, poi serratura, prima di ogni altro nodo), ora che i due componenti avanzano nel passo fisico (FIX-007): Guida §23.3.
@@ -1018,7 +1041,7 @@ GroupRules (shared/rules, puro)               Shouts, LevelAfterShout/Sight, Eve
 | `LockInteraction` | La serratura in `PrologueLevel` | Script del nodo `MerchantDoor` |
 | `LevelAttempt` | Seme, allarme, ripartenza, navigazione in `PrologueLevel` e `GroupYard` | Nodo `Attempt`, primo figlio della radice (M2.4, ADR-023); sezioni dichiarate per i punti di controllo (M2.6) |
 | `InteriorZone`, `InteriorOpening` | — | Stanze e varchi degli edifici (M2.4): per i tetti che si scoperchiano (M2.3) e il suono che gira gli angoli (CR-002) |
-| `LevelExit` | Fine livello in `PrologueLevel` | Non ancora: la fine resta nello script del livello |
+| `LevelExit` | Fine livello in `PrologueLevel` | Componente del kit (M2.4): l'abbaino del mercante; il livello ascolta `Used` |
 | `Checkpoint` | — | Da M2.6: zona d'innesco di una sezione dichiarata (ogni sezione è un punto di controllo, ADR-024); la memoria è `Core.Checkpoints` |
 
 Restano nel prologo solo i fatti del prologo: quale porta, quale sequenza di suggerimenti, quale sceneggiatura, quando finisce. Le regole del collegamento:

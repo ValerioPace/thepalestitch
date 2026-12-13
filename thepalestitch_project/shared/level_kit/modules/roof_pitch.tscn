@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[sub_resource type="ConvexPolygonShape3D" id="wedge_shape"]
+points = PackedVector3Array(-1, 0, 0, 1, 0, 0, -1, 1, 0, 1, 1, 0, -1, 0, 2, 1, 0, 2)
+
+[node name="RoofPitch" type="StaticBody3D"]
+editor_description = "Module of the kit (M2.4, D-24): roof pitch 2 x 2 m in plan, rising 1 m from the eave (+Z) to the ridge (Z = 0). A solid wedge. Origin at the base, under the middle of the ridge."
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("wedge_shape")

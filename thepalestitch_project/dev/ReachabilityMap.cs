@@ -35,6 +35,8 @@ public sealed class ReachabilityMap
 
     private const float FloorTolerance = 0.8f;
 
+    private readonly List<List<Vector2>> _reached = new();
+
     private Rid _map;
     private Rid _region;
 
@@ -73,6 +75,7 @@ public sealed class ReachabilityMap
             float y = Floors[f];
             var picture = Image.CreateEmpty(w, h, false, Image.Format.Rgb8);
             int reachable = 0;
+            var reached = new List<Vector2>();
             for (int zi = 0; zi < h; zi++)
             for (int xi = 0; xi < w; xi++)
             {
@@ -80,7 +83,7 @@ public sealed class ReachabilityMap
                 Color colour = new(0.08f, 0.08f, 0.09f);
                 if (OnGround(p, out Vector3 q))
                 {
-                    if (Reaches(start, q)) { colour = new Color(0.85f, 0.8f, 0.6f); reachable++; }
+                    if (Reaches(start, q)) { colour = new Color(0.85f, 0.8f, 0.6f); reachable++; reached.Add(new Vector2(p.X, p.Z)); }
                     else colour = new Color(0.35f, 0.15f, 0.15f);
                 }
                 picture.SetPixel(xi, zi, colour);
@@ -95,7 +98,17 @@ public sealed class ReachabilityMap
             picture.Resize(w * 6, h * 6, Image.Interpolation.Nearest);
             Pictures.Add(picture);
             Areas.Add(reachable * Cell * Cell);
+            _reached.Add(reached);
         }
+    }
+
+    /// <summary>Reachable area of a floor outside (or, with <paramref name="inside"/>, inside) a rectangle in plan (x, z).</summary>
+    public float AreaOf(int floor, Rect2 rect, bool inside)
+    {
+        int n = 0;
+        foreach (Vector2 cell in _reached[floor])
+            if (rect.HasPoint(cell) == inside) n++;
+        return n * Cell * Cell;
     }
 
     /// <summary>Saves one PNG per floor: <c>&lt;stem&gt;.png</c> for the ground floor, <c>&lt;stem&gt;_floor&lt;n&gt;.png</c> above. Returns the paths.</summary>

@@ -1070,6 +1070,10 @@ Escludere il corpo colpito e ripetere serve a contare **corpi** diversi: un muro
 | Selciato | ×1,00 | ovunque non ci sia altro |
 | Assi | ×1,25 | passerella fino alla porta (priorità 1) |
 | Ghiaia | ×1,60 | metà strada e cortile |
+| Assi che scricchiolano (`CreakingWood`) | ×1,60 | centro dei tre gradini consumati della scala del mercante (M2.4, S4) |
+| Assi lungo il muro (`WallWood`) | ×0,70 | lato del muro della scala del mercante (M2.4, S4) |
+
+I due valori di M2.4 stanno **in coda** a `SurfaceType`: le scene salvano la superficie come numero, e i valori esistenti non si spostano. Le chiavi del nome sull'HUD sono `SURFACE_CREAKINGWOOD` e `SURFACE_WALLWOOD`.
 
 Ogni `SurfaceZone` è un'`Area3D` sul layer 5 che guarda solo il giocatore. Quando il giocatore entra o esce, la zona lo avvisa (`EnterSurface`/`ExitSurface`); il giocatore tiene la lista delle zone in cui si trova. Se le zone si sovrappongono vince quella con la **priorità** più alta (proprietà `Priority` di `Area3D` nell'Inspector): così la passerella di assi copre la ghiaia del cortile.
 
@@ -1580,7 +1584,11 @@ Chi scassina è un `ILockpicker` (il giocatore): la serratura non conosce né il
 
 | Evento | Che cosa succede |
 |---|---|
-| Serratura aperta (`Opened`) | `DoorOpened`, campana ferma, maschera azzerata, banner "La serratura cede", dopo 7 s ritorno al menu |
+| Serratura aperta (`Opened`) | Da M2.4 il prologo **non finisce**: uscita dalla prima persona, `DoorOpened`, serratura ferma, `World/Door` (`DoorLeaf`) aperta, suggerimenti della strada sospesi, obiettivo «sali allo studio», sezione `house`. La campana continua |
+| Buco della serratura (`House/Keyhole`, `PeepHole`) | `Started`: comandi bloccati, vignetta (`Hud.SetFirstPerson`), suggerimento `HINT_KEYHOLE`; `Ended` (V o S): comandi restituiti, buco disattivato, **porta dello studio aperta**, obiettivo «prendi il registro» |
+| Registro (`House/Ledger`) | Momento E: guardie (`Watchman.Group`) e campana con `ProcessMode` disabilitato (S5, niente `SceneTree.Paused`), prima persona scritta sul marcatore `Merchant/Ledger`, pagina `LEDGER_PAGE` con `{nickname}` sostituito dal soprannome tradotto per `PageSeconds` (6 s), poi la testa a blocco (`Visual/…/Study/MerchantHead`) gira verso il personaggio in `HeadTurnSeconds` (1,5 s) e alla fine la candela si spegne (`Visible = false`: fuori dal `LightSensor`). Una `Tween` nel passo fisico. Poi tutto riparte, abbaino attivo, obiettivo «esci dall'abbaino», sezione `trap` |
+| Abbaino (`House/Dormer`, `LevelExit`) | `Attempt.End()`, campana ferma, maschera azzerata, giocatore bloccato, banner di fine, dopo 7 s ritorno al menu |
+| Avvio da sezione (`SectionStarted` al caricamento) | Giocatore sul marcatore; `house`: lo stato di dopo la serratura; `trap`: in più porta dello studio aperta, buco e registro spenti, testa girata, candela spenta, abbaino attivo |
 | Allarme (`Attempt.Caught` → `OnCaught`) | `LockInteraction.Stop()` (nessun altro tentativo, nessun evento), uscita dalla prima persona, giocatore bloccato, campana ferma, maschera azzerata, banner "Visto"; dopo 4 s `LevelAttempt` fa ricominciare il livello da capo |
 
 Alla serratura aperta il livello chiama `Attempt.End()`: un allarme successivo non è più una cattura. In entrambi i casi il flag `_over` impedisce che i due eventi si sovrappongano; la campana si ferma (`SetPhysicsProcess(false)`) e i suggerimenti restano sospesi, come quando si fermava il vecchio `_Process` del livello.
@@ -1603,6 +1611,8 @@ Da M1.8 (scelta S1, Architettura ADR-021) il prologo è fatto di **due scene**:
 I nodi della scena visiva hanno lo **stesso nome** del corpo, della zona o della torcia a cui corrispondono e la loro **posizione globale** (la scena visiva è nell'origine). Non c'è alcun legame automatico tra le due: chi sposta un corpo sposta anche la sua mesh (§26.11).
 
 **Perché il gioco non cambia.** La mesh di navigazione legge solo i collider statici (`geometry_parsed_geometry_type = 1`), il `LightSensor` e il `NoiseBus` fanno raycast sui collider, la luce di gioco è calcolata e non letta dal rendering (ADR-004). `Visual` sta in fondo alla scena: i corpi fisici vengono creati nello stesso ordine di prima. Le partite di riferimento restano identiche seme per seme (criterio A2 di M1.8).
+
+**La casa del mercante (M2.4).** `World/MerchantHouse` non è più un blocco pieno: è un `Node3D` in (22; 0; −12) con i gruppi `Ground`, `First`, `Attic`, `Roof` di moduli istanziati (§26.13) e, nei gruppi dei piani, le stanze (`Kitchen`, `Storeroom`, `Study`, `Chamber`) con gli arredi come `StaticBody3D`. La scena visiva ripete l'albero con gli stessi nomi: un `Node3D` per modulo con un `MeshInstance3D` per ogni collider del modulo (stessi nomi: `Shape`, `Left`, `Right`, `Lintel`, `Sill`), un blocco grigio per arredo, la testa a blocco `World/MerchantHouse/First/Study/MerchantHead` (solo visiva). Le facce esterne sono quelle del blocco di prima (muri perimetrali con la faccia sul bordo, finestra dello studio e abbaino chiusi da un collider, sottotetto pieno fino a 7 m): ombra della luna, vista e rumori in strada non cambiano, e le partite di riferimento restano identiche. Il resto della casa (stanze, varchi, superfici, luci, buco della serratura, registro, marcatori, abbaino) sta sotto il nodo `House`; le sezioni `house` e `trap` sotto `Sections`. Pianta quotata: briefing del passo 5 di M2.4.
 
 **Il controllo.** `SceneSeparationTests` (test unitario, a ogni `verify`) legge ogni `.tscn` di `levels/`: nella scena di gioco nessun nodo `MeshInstance3D`, `CSG*`, `WorldEnvironment`, `GPUParticles3D`, `Decal`; in una `*_visual.tscn` nessun corpo o area (`CollisionObject3D` e sottotipi), `CollisionShape3D`, `CollisionPolygon3D`, `Marker3D`, nessuna luce del gruppo `stealth_light`, nessun CSG con `use_collision`. I nodi delle scene istanziate (giocatore, guardia, HUD) non contano: le loro scene visive arrivano con M3 (CR-043). Le scene di `dev/` (p. es. `KitSmoke`) non sono controllate.
 
@@ -1856,6 +1866,30 @@ Chi viene catturato riparte dall'ultimo punto di controllo raggiunto, non dall'i
 
 **Determinismo.** Il seme resta nuovo a ogni tentativo (D-10): la coppia **(seme, sezione)** riproduce il tentativo. Con `RunSeed.Forced` è l'inizio del banco per sezioni (M2.5).
 
+### 26.13 I moduli del kit (griglia di D-24)
+
+Da M2.4 gli edifici in cui si entra si costruiscono con i **moduli** di `shared/level_kit/modules/` (corsia Livelli; le mesh dei moduli sono della Resa, in `shared/render/modules/`, piano di M2 §3 regola 5). Ogni modulo ha una **definizione** (`<nome>.tres`, risorsa `ModuleDef`: tipo, misure, apertura) e una **scena di soli collider** (`<nome>.tscn`, `StaticBody3D` sul layer 1). La scena non richiama la definizione: un livello non carica risorse C# per ogni modulo (ADR-022); `LevelKitModuleTests` controlla che i collider di ogni scena abbiano le misure della sua definizione e quelle del §4.3 dell'ordine M2.4.
+
+| Modulo | Misure | Origine |
+|---|---|---|
+| `wall` | 2 × 3 × 0,5 m | centro dello spigolo in basso della faccia posteriore: il muro sta sulla linea di griglia e occupa lo spessore verso +Z (così un muro perimetrale ha la faccia esterna sul bordo dell'involucro) |
+| `corner` | 0,5 × 3 × 0,5 m (pilastro dove i muri si incontrano) | uno spigolo in basso: occupa il quadrato di 0,5 m verso +X e +Z |
+| `wall_door` | 2 × 3 × 0,5 m, apertura 1,0 × 2,0 m al centro, da terra | come `wall` |
+| `wall_window` | 2 × 3 × 0,5 m, finestra 1,0 × 1,0 m al centro, davanzale a 1,0 m | come `wall` |
+| `floor` | solaio 2 × 2 m, spesso 0,5 m | centro della faccia superiore (il piano di calpestio) |
+| `stair_ramp` | rampa 2 m × 3,6 m in pianta, 12 alzate da 0,25 m (≈ 40°, sotto i 45° che il giocatore sale); cuneo pieno, gradini solo disegnati (R6) | sul piano di sotto, sotto il centro del bordo alto; scende verso +Z |
+| `roof_pitch` | falda 2 × 2 m in pianta, alta 1 m (cuneo pieno) | alla base, sotto il centro del colmo; scende verso +Z |
+
+**La griglia.** 2 m in pianta, 3 m per piano, sotto-griglia di 0,5 m (D-24). Un modulo si istanzia con l'origine sulla sotto-griglia in x, y e z e ruotato di multipli di 90°; i solai di un piano hanno l'origine alla quota del piano (3 m, 6 m). Le regole pure stanno in `shared/level_kit/rules/ModuleRules.cs` (compilata nei test): misure, `OnGrid`, `RightAngle`, `OpeningFits`, `Inside` (dentro l'involucro) e `MaxHeightUnderLight` (quanto un punto può salire sopra un blocco senza cambiarne l'ombra sotto la luna).
+
+### 26.14 Aggiungere una stanza con `InteriorZone` e i varchi
+
+1. **I muri.** Moduli di §26.13 sotto `World/<edificio>/<piano>`, con l'origine sulla sotto-griglia; un muro perimetrale ha la faccia esterna sul bordo dell'edificio. Gli arredi sono `StaticBody3D` con la sola `Shape` sotto `World/<edificio>/<piano>/<stanza>`. Nella scena visiva, lo stesso albero con un blocco per collider.
+2. **La stanza.** Un'`Area3D` con script `InteriorZone` (sotto `House/Rooms` nel prologo): `Building`, `Floor` (0 terreno, 1 primo, 2 sottotetto), `Room`; una o più `CollisionShape3D` a scatola dal pavimento al soffitto. Le zone di stanze diverse non si sovrappongono (una scala alta due piani è una stanza sola, del piano da cui parte).
+3. **I varchi.** Un `Marker3D` con script `InteriorOpening` per ogni passaggio: `Building`, `RoomA`, `RoomB` (vuoto = esterno), `Door Path` verso la porta (`DoorLeaf`) o vuoto se il varco è sempre aperto.
+4. **Le superfici.** Una `SurfaceZone` per pavimento con una rumorosità propria; dove si sovrappongono vince la `Priority` più alta (nella scala: lato del muro 3, gradini consumati 2, assi 1).
+5. **La prova.** Mappa di raggiungibilità per piani (`Build(…, 0f, 3f, 6f)`): ogni stanza raggiungibile, nient'altro; poi `interior_zones_report_the_place` come modello per controllare le zone.
+
 ## 27. Diagnosi dei problemi
 
 ### 27.1 Errori frequenti
@@ -2005,6 +2039,7 @@ Coprono il codice **puro**, senza Godot: le cartelle `shared/rules/` e `shared/l
 | `ProjectConfigTests` | Nomi dei layer, azioni di input, layer e maschere nelle scene, interpolazione fisica attiva |
 | `LocalizationTests` | CSV completo, chiavi uniche, segnaposto coerenti, nessuna chiave usata nel codice e mancante nel CSV |
 | `LevelAttemptContractTests` | M2.4, A3: `PrologueLevel` e `GroupYard` non chiamano `RunSeed.Begin`, `NoiseBus.Reset`, `BakeNavigationMesh`, `Restart` né `AlarmRaised`; nel kit e nei livelli solo `LevelAttempt` chiama `RunSeed.Begin`; nelle loro scene `Attempt` è il primo figlio della radice |
+| `LevelKitModuleTests`, `MerchantHouseGridTests` | M2.4, A7: misure dei moduli (definizione, scena, §4.3); la casa del mercante sulla griglia di D-24 e dentro il blocco di prima |
 
 Si eseguono da soli con `dotnet run --project tests/ThePaleStitch.Tests`, eventualmente con un filtro (`-- Hearing`). Il progetto usa un esecutore minimo con la stessa sintassi di xUnit (`[Fact]`, `[Theory]`, `Assert`), perché l'ambiente di sviluppo di Claude non può scaricare pacchetti NuGet. Passare a xUnit vero, con la CI, significa cancellare la cartella `Framework/` e aggiungere tre pacchetti.
 
@@ -2056,6 +2091,14 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `section_start_is_deterministic` | G-3, D-10 | Due caricamenti con `LoadAtSection(cortile, "middle", 0, seme)`: posizioni del giocatore fermo e delle guardie identiche ogni 0,5 s per 20 s simulati |
 | `level_attempt_cycle` | CR-014, C-1, ADR-023 | Nel prologo e nel cortile `Attempt` è il primo figlio della radice; un allarme (`GameEvents.Alarm`, come una guardia) è una cattura sola anche se ripetuto, chiude il tentativo e blocca il giocatore; il livello ricarica **una volta**, non prima di `RestartSeconds` (4 s; misurato 4,68 s con la dissolvenza), con un seme nuovo. Con `--negative` il tentativo è chiuso prima (`End`): nessuna cattura, nessuna ripartenza |
 | `interior_zones_report_the_place` | CR-014, ADR-023 | In `dev/scenes/InteriorSmoke.tscn` il giocatore passa dall'atrio (piano 0), fuori, alla camera (piano 1, sul solaio) e fuori: le `InteriorZone` riportano entrate e uscite in quest'ordine, con edificio, piano e stanza; ogni `InteriorOpening` nomina stanze esistenti del suo edificio, e un varco senza porta è aperto. Con `--negative` l'atrio perde la stanza |
+| `house_reachability` | CR-021, A6 | Mappa per piani (0, 3, 6 m) in tre fasi: porta chiusa (casa irraggiungibile, strada 385 m² su Linux), ingresso aperto (cucina, fondaco, scala, corridoio, camera; non lo studio), porta dello studio aperta (anche lo studio). Mai sottotetto, tetto, retro, ripiano sopra il piede della rampa; strada sempre identica (`AreaOf` fuori dal rettangolo della casa). Un'immagine per piano e per fase. Con `--negative` la porta è aperta già nella prima fase |
+| `worn_steps_creak` | S4, A8 | Dalla sezione `house`, su per la scala: lungo il muro ×0,7 a ogni passo della rampa; al centro ×1,6 sui tre gradini consumati e ×1,25 altrove; in cima si arriva al corridoio. Con `--negative` i gradini consumati sono assi |
+| `keyhole_is_only_a_look` | A9 | Due partite allo stesso seme dalla sezione `house`, con e senza 3 s al buco della serratura: guardia e campana identiche; durante lo sguardo la camera è `KeyholeView`, comandi bloccati, nessun rumore; V restituisce la vista e apre la porta dello studio. Con `--negative` lo sguardo fa rumore |
+| `ledger_names_the_alias` | A10 | Pagina del registro in inglese e italiano con due soprannomi: contiene il soprannome tradotto e nessuna `{`. Con `--negative` la pagina è la traduzione grezza |
+| `merchant_turns_his_head` | S5, A11 | Presa del registro: momento in corso, pagina con il soprannome, comandi bloccati; guardia identica all'inizio e alla fine del momento; testa che gira mentre la candela brucia, poi candela spenta (invisibile: fuori dal sensore) e testa verso il personaggio; sezione `trap`, abbaino attivo, comandi restituiti, guardia che riparte. Con `--negative` la guardia viene risvegliata durante il momento |
+| `dormer_ends_the_prologue` | CR-014, A12 | Dalla sezione `house` l'abbaino non fa nulla; dalla `trap` chiude il tentativo, blocca il giocatore, una cattura dopo non conta, e dopo il ritardo si torna al menu |
+| `house_section_starts_declared` | G-3, A5 | Avvio da `house` e da `trap`: sezione, giocatore sul marcatore, ingresso aperto, candela e porta dello studio come dichiarato, richiesta usata una volta; stesso seme, stessa storia dopo 5 s. Con `--negative` il secondo avvio ha un altro seme |
+| `interior_playability_reference` | S2, A14 | Percorso di riferimento della casa (D–E) dalla sezione `house` all'abbaino, lungo il muro della scala, con buco della serratura e registro; partite di riferimento `interior_reference`. Non si giudica D-09 (S2): si controlla che ogni partita arrivi all'abbaino |
 
 La **mappa di raggiungibilità** (`dev/ReachabilityMap.cs`) è lo strumento del principio di level design "il perimetro si verifica, non si presume": calcola una mesh di navigazione grande quanto il giocatore e conta l'area raggiungibile dal punto di partenza. Ogni livello futuro avrà il suo scenario con l'area attesa. Da M2.4 la mappa si disegna **per piani**: `Build(…, 0f, 3f, 6f)` dichiara le quote (piano terra, primo piano, sottotetto, griglia di D-24) e produce un'area (`Areas`) e un'immagine (`Pictures`, `SavePictures`) per piano. Un punto appartiene al piano della quota più vicina: al piano terra vale la regola di prima (terreno sotto 0,8 m), quindi area e punti del piano terra non cambiano (prologo: 385 m² su Linux prima e dopo); sopra, il terreno entro ±0,8 m dalla quota. `prologue_reachability` salva `prologue_reachability.png`, `…_floor1.png` e `…_floor2.png`.
 
