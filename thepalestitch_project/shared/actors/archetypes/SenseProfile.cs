@@ -31,6 +31,15 @@ public partial class SenseProfile : Resource
     [ExportGroup("Contact")]
     [Export] public float BumpDistance { get; set; }
 
+    [ExportGroup("Vertical band")]
+    /// <summary>
+    /// Metres above and below the eyes within which sight, presence and bump
+    /// reach (D-43): a body point outside the band is not seen, felt or bumped,
+    /// whatever the distance (a man on the gallery above, a guard on the street
+    /// below the roofs). Hearing is not limited: it stays in 3D.
+    /// </summary>
+    [Export] public float VerticalBand { get; set; }
+
     public void Check(string owner, List<string> errors)
     {
         Archetypes.Positive(errors, owner, nameof(ViewRange), ViewRange);
@@ -40,5 +49,6 @@ public partial class SenseProfile : Resource
         Archetypes.Between(errors, owner, nameof(PeripheralHalfAngleDegrees), PeripheralHalfAngleDegrees, ViewHalfAngleDegrees, 180f);
         Archetypes.Positive(errors, owner, nameof(MovementCatchesEye), MovementCatchesEye);
         Archetypes.Positive(errors, owner, nameof(BumpDistance), BumpDistance);
+        Archetypes.Positive(errors, owner, nameof(VerticalBand), VerticalBand);
     }
 }

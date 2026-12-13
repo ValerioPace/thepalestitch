@@ -878,7 +878,7 @@ classDiagram
 
 | Componente | Responsabilità | Oggi in |
 |---|---|---|
-| `PerceptionComponent` | Vista per parti (focale, periferia), presenza, udito; produce dei **percetti** (`Percept`: chi, dove, quale parte, salienza, quale senso) | `Watchman.Sense`, `OnNoise` |
+| `PerceptionComponent` | Vista per parti (focale, periferia), presenza, udito; produce dei **percetti** (`Percept`: chi, dove, quale parte, salienza, quale senso). Vista, presenza e contatto dentro la fascia verticale del profilo (M2.9, D-43), con `RaiseGaze`/`LowerGaze` per lo sguardo alzato | `Watchman.Sense`, `OnNoise` |
 | `AwarenessComponent` | Sospetto e **livello di allerta** (CR-025, D-07: calmo, inquieto, sospettoso, in caccia); regole in `Rules/AwarenessRules` | `Watchman.Suspicion` |
 | `GazeComponent` | Preavviso, scatto, sguardi spontanei con il seme; frequenza governata dall'allerta | `Watchman.React`, `Glance` |
 | `LocomotionComponent` | Navigazione, velocità, rotazione; percorso aggiornato solo quando la meta cambia (FIX-013) | `Watchman.StepTowards`, `Face` |
@@ -987,6 +987,8 @@ public interface IPerceivable
 - Il giocatore la implementa con i sette punti di oggi; con lo scheletro (M3) i punti si legano alle ossa (G7).
 - Un cadavere (CR-005) la implementa senza movimento; una guardia alleata in allarme la implementa con `Kind = Ally` e uno stato visibile.
 - Lo stesso vale per l'udito: i rumori restano sul `NoiseBus`, a cui si aggiungono richiami e grida delle guardie (CR-034).
+
+**La fascia verticale (13 dicembre 2026, M2.9, D-43).** Il contratto fra sensi e percepibili è in 3D per l'altezza: vista, presenza e contatto considerano un punto solo se `PerceptionRules.InBand(dy, sotto, sopra)`, con `dy` misurato dagli occhi e i bordi da `SenseProfile.VerticalBand` (±2 m); il controllo viene prima del raggio. Le distanze e i coni restano in pianta. L'udito no: resta in 3D, attenuato dai muri. Lo **sguardo alzato** è un contratto del componente, `RaiseGaze(sopra)`/`LowerGaze()`: lo usa uno stato (M2.7, la lanterna alzata verso i tetti) con il numero della propria risorsa; il componente non sa perché. Le **tappe per piano** (S2) sono il gemello nel cervello: `ReconRules.SameStorey(dy, StoreyTolerance)` accompagna ogni arrivo e ogni raggio di perlustrazione. Dettagli: [Guida §22.2](TECHNICAL_GUIDE.md#222-il-campo-visivo-cono-focale-e-periferia) e §22.6.
 
 ### 13.7 Dinamiche di gruppo
 

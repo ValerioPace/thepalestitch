@@ -21,6 +21,7 @@ SearchPointsMax = 3
 SearchSweep = 2.0
 SearchForgetRate = 0.3
 ExtraStopRadius = 6.0
+StoreyTolerance = 1.5
 TurnSmoothing = 6.0
 RetargetDistance = 0.5
 CarriesLantern = true

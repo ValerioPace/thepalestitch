@@ -50,6 +50,13 @@ public partial class ArchetypeDef : Resource
     /// his extra stops at the hiding places (CR-026); × <c>ExtraStopRadiusScale</c>.
     /// </summary>
     [Export] public float ExtraStopRadius { get; set; }
+    /// <summary>
+    /// Metres of height within which a place is on his storey (ORDINE M2.9, S2):
+    /// he has reached a stop, a point of the round or the point of interest only
+    /// when he stands within this height of it, and a search takes only the hiding
+    /// places within it of where it happened. Half a storey (D-24).
+    /// </summary>
+    [Export] public float StoreyTolerance { get; set; }
 
     [ExportGroup("Body")]
     /// <summary>Smoothing of the turn towards the walking direction (Guide §5.3).</summary>
@@ -105,6 +112,7 @@ public partial class ArchetypeDef : Resource
         Archetypes.Positive(errors, owner, nameof(SearchSweep), SearchSweep);
         Archetypes.Between(errors, owner, nameof(SearchForgetRate), SearchForgetRate, 0f, 1f);
         Archetypes.Between(errors, owner, nameof(ExtraStopRadius), ExtraStopRadius, 0.5f, 30f);
+        Archetypes.Positive(errors, owner, nameof(StoreyTolerance), StoreyTolerance);
         Archetypes.Positive(errors, owner, nameof(TurnSmoothing), TurnSmoothing);
         Archetypes.Between(errors, owner, nameof(RetargetDistance), RetargetDistance, 0f, 5f);
         Archetypes.Between(errors, owner, nameof(LanternRaise), LanternRaise, 0f, 1f);

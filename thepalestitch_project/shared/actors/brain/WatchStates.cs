@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using ThePaleStitch.Rules;
 
 namespace ThePaleStitch.Actors;
 
@@ -14,10 +15,17 @@ public abstract class WatchState : State
     protected Vector3 Position => Brain.Self.GlobalPosition;
     protected static Vector3 Flat(Vector3 v) => Planar.Flat(v);
 
+    /// <summary>
+    /// <paramref name="place"/> is on his storey (ORDINE M2.9, S2): arrivals are
+    /// measured on the ground plane, and a place over his head is not reached
+    /// until he has climbed to it (<c>StoreyTolerance</c>).
+    /// </summary>
+    protected bool OnMyStorey(Vector3 place) => ReconRules.SameStorey(place.Y - Position.Y, Brain.Def.StoreyTolerance);
+
     /// <summary>Walk to <paramref name="place"/> at <paramref name="speed"/>, then sweep the lantern there; true once the sweep is over.</summary>
     protected bool SweepAt(Vector3 place, float speed, ref float wait, float dt, out Vector3 move)
     {
-        if (Flat(place - Position).Length() > HidingPlaceReach)
+        if (Flat(place - Position).Length() > HidingPlaceReach || !OnMyStorey(place))
         {
             move = Brain.Legs.StepTowards(place, speed, dt);
             return false;
@@ -69,7 +77,7 @@ public sealed class PatrolState : WatchState
         if (Brain.KeepsPost)
         {
             IWatchPost post = Brain.Post;
-            if (Flat(post.PostPosition - Position).Length() > 0.4f)
+            if (Flat(post.PostPosition - Position).Length() > 0.4f || !OnMyStorey(post.PostPosition))
                 return Brain.Legs.StepTowards(post.PostPosition, Brain.PatrolSpeed, dt);
             return Vector3.Zero;
         }
@@ -96,7 +104,7 @@ public sealed class PatrolState : WatchState
         }
 
         Vector3 target = round[_point];
-        if (Flat(target - Position).Length() < 0.4f)
+        if (Flat(target - Position).Length() < 0.4f && OnMyStorey(target))
         {
             Wait -= dt;
             if (Wait <= 0f)
@@ -130,7 +138,7 @@ public sealed class InvestigateState : WatchState
     public override Vector3 Tick(float dt)
     {
         Vector3 interest = Brain.Interest;
-        if (Flat(interest - Position).Length() > 1.2f)
+        if (Flat(interest - Position).Length() > 1.2f || !OnMyStorey(interest))
             return Brain.Legs.StepTowards(interest, Brain.Def.InvestigateSpeed, dt);
 
         Brain.Legs.Sweep(Wait, dt);
@@ -161,12 +169,16 @@ public sealed class SearchState : WatchState
 
     public void Clear() => _queue.Clear();
 
-    /// <summary>Queue up to <paramref name="max"/> hiding places within <paramref name="radius"/> of <paramref name="around"/>, nearest first.</summary>
+    /// <summary>
+    /// Queue up to <paramref name="max"/> hiding places within <paramref name="radius"/> of <paramref name="around"/>
+    /// and on its storey (S2), nearest first.
+    /// </summary>
     public bool Plan(Vector3 around, IReadOnlyList<Vector3> places, float radius, int max)
     {
         _near.Clear();
+        float tolerance = Brain.Def.StoreyTolerance;
         foreach (Vector3 point in places)
-            if (Flat(point - around).Length() <= radius) _near.Add(point);
+            if (Flat(point - around).Length() <= radius && ReconRules.SameStorey(point.Y - around.Y, tolerance)) _near.Add(point);
         _near.Sort((a, b) => Flat(a - around).Length().CompareTo(Flat(b - around).Length()));
         _queue.Clear();
         for (int i = 0; i < _near.Count && i < max; i++) _queue.Enqueue(_near[i]);
