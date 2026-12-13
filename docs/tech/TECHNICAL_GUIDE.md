@@ -1132,6 +1132,54 @@ Fino a M1.8 la serratura e la campana avanzavano in `_Process`, cioè a ogni fra
 
 La serratura dura quindi lo stesso numero di passi fisici a ogni frequenza del monitor: con `LockpickSeconds` 1,5 s, 90 passi sia a `--fixed-fps 60` sia a `144` (scenario `lock_time_is_fps_independent`, da lanciare alle due frequenze).
 
+### 21.8 Il suono che si sente (M2.10)
+
+Fin qui «suono» voleva dire il **rumore di gioco**: il `NoiseBus` e i suoi raggi, che le guardie ascoltano. Da M2.10 c'è anche il suono che sente il committente in cuffia, ed è **solo presentazione**: ascolta gli eventi che esistono già e non decide nulla. Il gioco non sa che c'è (test d'architettura); le partite di riferimento restano identiche seme per seme.
+
+**Sintesi (S1).** Ogni suono è generato da codice da `ThePaleStitch.Audio.SoundSynth` (`shared/audio/synth/`, C# puro senza Godot, compilato anche dai test): PCM a 16 bit mono a 22 050 Hz, picco a −1,4 dBFS. Nessun file audio, nessun programma esterno (G11). Il rumore viene da un `System.Random` con **seme costante** derivato dal generatore e dalla variante: gli stessi byte a ogni avvio, nessun numero casuale della partita (G8).
+
+| Generatore | Che cosa fa | Chiavi |
+|---|---|---|
+| `Footstep` | rumore filtrato a impulso (tacco e suola), colpo grave (`Body`), grana (`Grain`) | `step_cobble`, `step_straw`, `step_gravel`, `step_wood`, `step_mud`, `step_wallwood` |
+| `CreakingStep` | passo sordo più un cigolio a frequenza che scivola (`Pitch` → `PitchEnd`) | `step_creakingwood` |
+| `Bell` | parziali non armoniche con decadimento lungo; un rintocco per giro, **in anello** | `bell_toll` |
+| `Scrape` | rumore in banda stretta (`Pitch`) con tremolio (`Grain`) | `lock_scrape` |
+| `Click` | due transienti: il chiavistello che scorre e lo scatto | `lock_open` |
+| `DoorCreak` | treno di impulsi «stick-slip» che accelera, colpo dell'anta in fondo | `door_open` |
+| `Shout` | dente di sega con glissando e vibrato attraverso due formanti di vocale aperta: nessuna parola | `guard_shout` |
+| `AlarmChord` | bordone di dente di sega desintonizzati, accordo minore con l'ottava sotto | `alarm_sting` |
+
+**Banca (S3).** `shared/audio/sound_bank.tres` (`SoundBank`, risorsa residente come gli archetipi, ADR-022) tiene un `SoundDef` per chiave: generatore e parametri (`Seconds`, `Pitch`, `PitchEnd`, `Tone`, `Grain`, `Body`, `Variants`), `Bus`, `VolumeDb` (≤ 0 dB) e, per i suoni posizionati, `UnitSize` e `MaxDistance`. `ReferenceRadius` = **9 m**: un passo di raggio *r* suona a `20·log10(r / 9)` dB oltre al suo volume, quindi la corsa sui ciottoli è a 0 dB, il furtivo sulla paglia molto sotto, e sotto la campana il passo si attenua come il suo anello (il raggio è già mascherato). Nessun numero nel codice (G4); `SoundBank.Validate` controlla la banca come `ArchetypeDef.Validate` gli archetipi.
+
+**Bus (S2).** `default_bus_layout.tres`, nella radice del progetto: Godot lo carica da solo, senza righe in `project.godot`.
+
+| Bus | Volume | Che cosa ci passa |
+|---|---|---|
+| `Master` | 0 dB | tutto |
+| `Effects` | −6 dB | passi, serratura, porte |
+| `Ambience` | −8 dB | campana |
+| `Voice` | −4 dB | grida delle guardie (e, da M2.2, la voce del cartello) |
+| `Music` | −10 dB | accordo d'allarme (e la musica, più avanti) |
+
+**Come si cambia un volume.** Un bus: pannello *Audio* in basso nell'editor, si trascina il cursore del bus e si salva il layout (`default_bus_layout.tres`). Un suono: si apre `shared/audio/sound_bank.tres` nell'Inspector, si espande `Sounds`, si sceglie la voce e si cambia `VolumeDb` (mai sopra 0). Nessun codice da toccare; `SoundSynthTests` controlla che ogni chiave abbia un bus del layout e un volume ≤ 0 dB, e le partite non cambiano.
+
+**Chi suona: `SoundBoard`.** Un nodo `Audio` (`ThePaleStitch.Audio.SoundBoard`) **in fondo** alla scena di gioco del livello (S4), con la banca, il percorso della campana, della serratura e delle porte. Al `_Ready` sintetizza i flussi (`AudioStreamWav` posseduti dal nodo, nessuna cache statica, rilasciati in `_ExitTree`) e crea **una volta** i suoi player: quattro per i passi, usati a turno, e uno per ogni altra chiave; nessun nodo nuovo per suono, nessun pool (Architettura §13.11). Ha solo `_Process` (la campana); nessun `_PhysicsProcess`, corpo, gruppo; non emette rumori né eventi. L'ascoltatore è la camera attiva. I suoni posizionati (`Positional` nella banca: raschio e grido) usano `AudioStreamPlayer3D` portato all'origine del rumore, gli altri `AudioStreamPlayer`.
+
+| Evento (esistente) | Suono |
+|---|---|
+| `GameEvents.PlayerChanged` → `SurfaceKey` | ricorda la superficie (`SURFACE_GRAVEL` → `step_gravel`); nessun suono |
+| `NoiseBus.Emitted`, `Footstep` | passo della superficie ricordata, una delle 4 varianti a turno, a `VolumeDb + 20·log10(raggio / 9 m)`: furtivo più piano, corsa più forte, sotto la campana attenuato come l'anello |
+| `NoiseBus.Emitted`, `Tool` | `lock_scrape`, all'origine del rumore |
+| `NoiseBus.Emitted`, `Voice` | `guard_shout`, all'origine del rumore |
+| `AmbientNoiseSource.RingingChanged` + `NoiseBus.AmbientMask` (letta in `_Process`) | `bell_toll` in anello dal primo rintocco, a `VolumeDb + 20·log10(maschera)`: sale, tiene e si spegne con la copertura; finché la maschera è sopra zero suona (anche a martello) |
+| `LockInteraction.Opened` | `lock_open` |
+| `DoorLeaf.Opened` (porta del mercante, porta dello studio) | `door_open` |
+| `GameEvents.AlarmRaised` | `alarm_sting`, una volta per tentativo (la ripartenza ricarica la scena) |
+
+Per gli scenari: `Played` (quante volte per chiave), `LastVolumeDb` (ultimo volume per chiave), `StepKey`, `SynthesisMs` (tempo della sintesi al caricamento, budget 50 ms per S2).
+
+**Headless.** Nel cloud e nel `verify` Godot usa il driver audio fittizio: si prova il cablaggio (eventi → suoni, bus, volumi) e la sintesi come dati; l'ascolto si fa sul PC, in cuffia.
+
 ---
 
 ## 22. La guardia
@@ -1907,6 +1955,18 @@ Da M2.4 gli edifici in cui si entra si costruiscono con i **moduli** di `shared/
 4. **Le superfici.** Una `SurfaceZone` per pavimento con una rumorosità propria; dove si sovrappongono vince la `Priority` più alta (nella scala: lato del muro 3, gradini consumati 2, assi 1).
 5. **La prova.** Mappa di raggiungibilità per piani (`Build(…, 0f, 3f, 6f)`): ogni stanza raggiungibile, nient'altro; poi `interior_zones_report_the_place` come modello per controllare le zone.
 
+### 26.15 Agganciare un suono a un evento (M2.10)
+
+Il suono ascolta, non decide (Guida §21.8). Per un suono nuovo:
+
+1. **La voce della banca.** In `shared/audio/sound_bank.tres` (Inspector) si aggiunge un `SoundDef` a `Sounds`: `Key` (minuscolo, con trattino basso), `Generator` e i suoi numeri, `Bus` (uno di `default_bus_layout.tres`), `VolumeDb` ≤ 0, e `Positional` con `UnitSize`/`MaxDistance` se deve venire da un punto. Si aggiunge la chiave a `SoundSynthTests.The_bank_has_the_keys_of_S3`.
+2. **L'evento.** Deve già esistere: un evento C# di un componente (come `DoorLeaf.Opened`), di `GameEvents` o del `NoiseBus`. Se manca, **non** lo si aggiunge per il suono: è un cambio del gioco e lo decide il PM.
+3. **L'ascolto.** In `SoundBoard`: per un evento statico iscrizione in `_EnterTree` e disiscrizione in `_ExitTree`; per l'evento di un nodo, un `NodePath` esportato risolto in `_Ready` e disiscritto in `_ExitTree`. Il gestore chiama `Play(chiave)` (o `PlayAt` per un suono posizionato) e non fa altro: niente eccezioni, niente allocazioni, nessun evento in uscita.
+4. **La scena.** Si imposta il percorso sul nodo `Audio` del livello. Il player della chiave nasce da solo dalla banca.
+5. **La prova.** Uno scenario in `dev/SoundScenarios.cs` conta `Played[chiave]`; le partite di riferimento restano identiche.
+
+Per sostituire un generatore con un file (S1, solo CC0 con licenza verificata dal committente): il file va in `shared/audio/cc0/` con una riga nel Registro degli strumenti; il resto del gioco non cambia.
+
 ## 27. Diagnosi dei problemi
 
 ### 27.1 Errori frequenti
@@ -2116,6 +2176,13 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `dormer_ends_the_prologue` | CR-014, A12 | Dalla sezione `house` l'abbaino non fa nulla; dalla `trap` chiude il tentativo, blocca il giocatore, una cattura dopo non conta, e dopo il ritardo si torna al menu |
 | `house_section_starts_declared` | G-3, A5 | Avvio da `house` e da `trap`: sezione, giocatore sul marcatore, ingresso aperto, candela e porta dello studio come dichiarato, richiesta usata una volta; stesso seme, stessa storia dopo 5 s. Con `--negative` il secondo avvio ha un altro seme |
 | `interior_playability_reference` | S2, A14 | Percorso di riferimento della casa (D–E) dalla sezione `house` all'abbaino, lungo il muro della scala, con buco della serratura e registro; partite di riferimento `interior_reference`. Non si giudica D-09 (S2): si controlla che ogni partita arrivi all'abbaino |
+| `sound_steps_follow_surface` | CR-007, A4 | In `SoundSmoke` (`SoundBoard` senza livello né attori): un passo per ognuna delle sette superfici con la chiave giusta (`step_<superficie>`) e il volume del suo raggio (`20·log10(r / 9 m)`); furtivo < passo < corsa, corsa sui ciottoli a 0 dB; sotto la campana (maschera 0,8) lo stesso passo è più basso del suo raggio mascherato; otto passi non creano nodi |
+| `sound_bell_follows_mask` | CR-007, A5 | La campana parte al rintocco e suona finché maschera; volume = volume della banca + `20·log10(maschera)` in salita, tenuta e discesa (errore ≤ 0,5 dB); muta a fine rintocco; a martello (maschera tenuta senza nuovi rintocchi) suona sempre a pieno volume e si ferma con la maschera |
+| `sound_lock_and_door` | CR-007, A6 | Scasso con un `ILockpicker` senza corpo: un raschio per ogni rumore `Tool`, nel punto del rumore; uno scatto all'apertura; un cigolio alla prima apertura della `DoorLeaf`, nessuno alla seconda |
+| `sound_shout_and_alarm` | CR-007, A6 | Un grido per ogni rumore `Voice`, nel punto del rumore, sul bus `Voice`; un accordo per due allarmi dello stesso tentativo, sul bus `Music`; nient'altro suona |
+| `sound_survives_scene_reload` | ADR-022, A8 | Menu → prologo → cattura → menu, due volte: ogni prologo ha il suo `Audio` e un accordo, ogni `SoundBoard` è liberato con la scena; il «leaked at exit» lo giudica il `verify`. Annota tempo di caricamento e di sintesi (budget 50 ms, S2) |
+
+Con `--negative` gli scenari `sound_*` tolgono il `SoundBoard` prima dei controlli: falliscono tutti. Nel `verify` headless il driver audio è fittizio: gli scenari provano il cablaggio, non l'ascolto.
 
 La **mappa di raggiungibilità** (`dev/ReachabilityMap.cs`) è lo strumento del principio di level design "il perimetro si verifica, non si presume": calcola una mesh di navigazione grande quanto il giocatore e conta l'area raggiungibile dal punto di partenza. Ogni livello futuro avrà il suo scenario con l'area attesa. Da M2.4 la mappa si disegna **per piani**: `Build(…, 0f, 3f, 6f)` dichiara le quote (piano terra, primo piano, sottotetto, griglia di D-24) e produce un'area (`Areas`) e un'immagine (`Pictures`, `SavePictures`) per piano. Un punto appartiene al piano della quota più vicina: al piano terra vale la regola di prima (terreno sotto 0,8 m), quindi area e punti del piano terra non cambiano (prologo: 385 m² su Linux prima e dopo); sopra, il terreno entro ±0,8 m dalla quota. `prologue_reachability` salva `prologue_reachability.png`, `…_floor1.png` e `…_floor2.png`.
 

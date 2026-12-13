@@ -113,6 +113,13 @@ public static partial class Scenarios
         new("lookdev_hatch_pixels", "CR-039, A2 (window)", LookdevHatchPixels),
         new("lookdev_frame_time", "CR-048, A5 (window)", LookdevFrameTime),
         // end M2.1
+        // M2.10
+        new("sound_steps_follow_surface", "CR-007, A4", SoundStepsFollowSurface),
+        new("sound_bell_follows_mask", "CR-007, A5", SoundBellFollowsMask),
+        new("sound_lock_and_door", "CR-007, A6", SoundLockAndDoor),
+        new("sound_shout_and_alarm", "CR-007, A6", SoundShoutAndAlarm),
+        new("sound_survives_scene_reload", "ADR-022, A8", SoundSurvivesSceneReload),
+        // end M2.10
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).

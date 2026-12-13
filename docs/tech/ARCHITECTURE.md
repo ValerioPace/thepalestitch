@@ -155,10 +155,13 @@ thepalestitch/                         radice del repository git
 │       └── TECHNICAL_GUIDE.md
 └── thepalestitch_project/             il progetto Godot (res://)
     ├── project.godot                  configurazione del motore
+    ├── default_bus_layout.tres        bus audio (Master, Effects, Ambience, Voice, Music), M2.10
     ├── The Pale Stitch.csproj / .sln  progetto C#
     ├── icon.svg
     ├── shared/                        condiviso tra le scene (§3)
     │   ├── actors/                    Watchman.cs, Watchman.tscn
+    │   ├── audio/                     suono di sola presentazione: SoundSynth (synth/, C# puro),
+    │   │                              SoundBank, sound_bank.tres (M2.10)
     │   ├── character/                 catalogo e profilo del personaggio
     │   ├── core/                      autoload e infrastruttura
     │   ├── level_kit/                 SurfaceZone, Interactable, TorchFlicker
@@ -427,6 +430,16 @@ I componenti non conoscono HUD, camera né giocatore concreto (`ArchitectureTest
 
 → Guida §23.
 
+### 6.8 Audio — il suono che si sente (`shared/audio`, M2.10)
+
+| Classe | Base | Responsabilità |
+|---|---|---|
+| `SoundSynth` | C# puro (`synth/`) | Genera i campioni PCM dei suoni da codice, deterministici (seme costante), senza file né programmi (G11) |
+| `SoundBank`, `SoundDef` | `Resource` residenti (ADR-022) | Le chiavi dei suoni con generatore, numeri, bus e volume (`sound_bank.tres`); `ReferenceRadius` dei passi |
+| `SoundBoard` | `Node`, nodo `Audio` in fondo alla scena di gioco | Ascolta `NoiseBus.Emitted`, `GameEvents.PlayerChanged`/`AlarmRaised` e gli eventi di `AmbientNoiseSource`, `LockInteraction`, `DoorLeaf`; suona con un numero fisso di player creati una volta; solo `_Process`; non emette rumori né eventi |
+
+Il suono è **di sola presentazione**: nessun file fuori da `shared/audio/`, `levels/` e `dev/` usa `ThePaleStitch.Audio`, e `shared/audio/` non usa `Actors`, `Player`, `UI` (test d'architettura). Bus in `default_bus_layout.tres`. → Guida §21.8.
+
 ### 6.7 UI e Frontend — presentazione (`shared/ui`, `frontend/`)
 
 | Classe | Scena | Responsabilità |
@@ -599,6 +612,8 @@ Nel progetto convivono cinque meccanismi. Sapere quale si usa dove è la chiave 
 | **Gruppi** | `"player"`, `"guards"`, `"stealth_light"` | Ricerca per categoria (`GetNodesInGroup`), senza conoscere la posizione nell'albero |
 | **Singleton** (`static Instance`) | `GameState`, `SceneRouter` (autoload), `CameraRig.Current` (scena) | Accesso globale; `CameraRig.Current` vale solo finché il livello è caricato |
 | **Polling** (lettura ogni frame) | `PerceptionComponent` legge i punti del corpo e la loro salienza tramite `IPerceivable`; `PlayerController` legge `CameraRig.Current.Yaw` | Semplice; resta solo dove serve una misura a ogni passo |
+
+**Ascoltatori di presentazione (M2.10).** `SoundBoard` è un ascoltatore in più di `NoiseBus.Emitted`, `GameEvents.PlayerChanged` e `AlarmRaised` (statici, `_EnterTree`/`_ExitTree`) e degli eventi C# di `AmbientNoiseSource.RingingChanged`, `LockInteraction.Opened` e `DoorLeaf.Opened` (risolti in `_Ready` dai `NodePath` del nodo `Audio`); legge `NoiseBus.AmbientMask` in `_Process`. Non risponde con niente: nessun evento, nessun rumore, nessuna scrittura su stato del gioco. Un ascoltatore che lancia un'eccezione dentro `NoiseBus.Emitted` interromperebbe gli altri: i gestori del suono controllano tutto e non lanciano.
 
 ### 9.1 Un frame di gioco nel prologo
 
@@ -1063,6 +1078,7 @@ thepalestitch_project/
 │   │   ├── archetypes/          watchman.tres, sentry.tres, …
 │   │   └── bodies/              sotto-scene visive degli attori (watchman_visual.tscn; modelli in M3)
 │   ├── senses/                  LightSensor, NoiseBus, IPerceivable
+│   ├── audio/                   suono che si sente: sintesi, banca, SoundBoard (M2.10)
 │   ├── level_kit/               PatrolRoute, SearchPointSet, trigger, …
 │   ├── player/                  PlayerController, CameraRig
 │   ├── rules/                   regole pure (compilate anche dai test)
@@ -1078,6 +1094,8 @@ thepalestitch_project/
 **Stato (28 novembre 2026, M1.2).** Le cartelle `shared/`, `frontend/`, `levels/prologue/` e `dev/` esistono e sono verificate. Mancano `shared/actors/archetypes/` (M1.4) e `shared/actors/bodies/` (M3); `GameEvents` arriva con M1.5. Lo spostamento è stato fatto con `git mv`, conservando i file `.uid`, così le scene non si sono rotte.
 
 **Stato (13 dicembre 2026, M2.9, ADR-021 per gli attori).** `shared/actors/bodies/` esiste: `watchman_visual.tscn` è la **sotto-scena visiva** della guardia (radice `Node3D` senza script; `Body`, `Helm`, `Nasal`), istanziata in `Watchman.tscn` come nodo `Visual`. La scena di gioco tiene solo ciò che il gioco legge: `Collision`, `Lantern` (luce di gioco, con il suo `Glass`, eccezione dichiarata finché M3 non aggancia la lanterna alla mano), `Eyes`, `NavAgent`, `Mark` (lettura del gioco, D-07b) e i componenti. **Contratto `Visual`:** un `Node3D` figlio diretto del corpo, all'origine, di cui il gioco non legge i figli; la corsia Resa lo veste (M2.3, M3) senza toccare cervelli e sensi. Il giocatore ha già il suo `Visual` (`Player.tscn` istanzia `shared/player/Mannequin.tscn`, che resta lì ed è assegnato alla corsia Resa per nome, S1). `SceneSeparationTests` controlla la separazione.
+
+**Stato (13 dicembre 2026, M2.10).** `shared/audio/` (namespace `ThePaleStitch.Audio`, corsia Livelli per D-40) tiene il suono **di sola presentazione**: `synth/SoundSynth.cs` (C# puro, compilato anche dai test), `SoundBank` e `SoundDef` (risorse residenti, ADR-022) con `sound_bank.tres`; il layout dei bus è `default_bus_layout.tres` nella radice del progetto. Il gioco non usa `ThePaleStitch.Audio`; `shared/audio/` ascolta gli eventi e non ne alza (Guida §21.8).
 
 ### 13.10 Come si verifica
 

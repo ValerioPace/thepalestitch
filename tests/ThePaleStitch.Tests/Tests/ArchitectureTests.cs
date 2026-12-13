@@ -36,6 +36,7 @@ public class ArchitectureTests
         ("shared/level_kit", "ThePaleStitch.LevelKit"),
         ("shared/ui", "ThePaleStitch.UI"),
         ("shared/render", "ThePaleStitch.Render"),
+        ("shared/audio", "ThePaleStitch.Audio"),
         ("frontend", "ThePaleStitch.Frontend"),
         ("dev", "ThePaleStitch.Dev"),
     };
@@ -186,6 +187,10 @@ public class ArchitectureTests
     [InlineData("shared/rules/", "ThePaleStitch.Render")]
     [InlineData("shared/player/", "ThePaleStitch.Render")]
     [InlineData("shared/level_kit/", "ThePaleStitch.Render")]
+    // The sound listens to events and the noise bus; it knows no actor, player or HUD (M2.10).
+    [InlineData("shared/audio/", "ThePaleStitch.Actors")]
+    [InlineData("shared/audio/", "ThePaleStitch.Player")]
+    [InlineData("shared/audio/", "ThePaleStitch.UI")]
     public void Shared_modules_keep_their_boundaries(string folder, string forbidden)
     {
         var bad = Files("*.cs").Where(f => Rel(f).StartsWith(folder))
@@ -246,5 +251,44 @@ public class ArchitectureTests
             .Where(f => File.ReadAllText(f).Contains("ThePaleStitch.Dev") || File.ReadAllText(f).Contains("res://dev/"))
             .Select(Rel).ToList();
         Assert.True(bad.Count == 0, string.Join(", ", bad));
+    }
+
+    /// <summary>
+    /// The sound is presentation only (M2.10, A3): the game does not depend on it.
+    /// Outside shared/audio/, levels/ (which place the board) and dev/ (scenarios)
+    /// no script names ThePaleStitch.Audio, and no scene or resource outside
+    /// levels/ and dev/ refers to a file of shared/audio/.
+    /// </summary>
+    [Fact]
+    public void The_game_does_not_depend_on_the_sound()
+    {
+        static bool Allowed(string rel) => rel.StartsWith("shared/audio/") || rel.StartsWith("levels/") || rel.StartsWith("dev/");
+        var bad = Files("*.cs").Where(f => !Allowed(Rel(f)))
+            .Where(f => Regex.IsMatch(File.ReadAllText(f), @"\bThePaleStitch\.Audio\b"))
+            .Select(Rel).ToList();
+        bad.AddRange(Files("*.tscn").Concat(Files("*.tres")).Where(f => !Allowed(Rel(f)))
+            .Where(f => File.ReadAllText(f).Contains("res://shared/audio/"))
+            .Select(Rel));
+        Assert.True(bad.Count == 0, "the game uses the sound: " + string.Join(", ", bad));
+    }
+
+    /// <summary>
+    /// The sound only listens (M2.10, A3): shared/audio/ emits no noise, raises no
+    /// event of GameEvents, writes no ambient mask, joins no group and does not
+    /// advance in the physics step.
+    /// </summary>
+    [Theory]
+    [InlineData(@"\b_PhysicsProcess\b", "a physics step")]
+    [InlineData(@"\bNoiseBus\.Emit\s*\(", "a noise")]
+    [InlineData(@"\bNoiseBus\.(AmbientMask\s*=[^=]|Reset\s*\()", "a write to the noise bus")]
+    [InlineData(@"\bGameEvents\.(Player|Suspicion|AlertLevel|Alarm|Left)\s*\(", "a game event")]
+    [InlineData(@"\bAddToGroup\s*\(", "a group")]
+    [InlineData(@"\b(StaticBody3D|RigidBody3D|CharacterBody3D|Area3D)\b", "a physics body")]
+    public void The_sound_only_listens(string pattern, string what)
+    {
+        var bad = Files("*.cs").Where(f => Rel(f).StartsWith("shared/audio/"))
+            .Where(f => Regex.IsMatch(File.ReadAllText(f), pattern))
+            .Select(Rel).ToList();
+        Assert.True(bad.Count == 0, $"shared/audio/ makes {what}: " + string.Join(", ", bad));
     }
 }
