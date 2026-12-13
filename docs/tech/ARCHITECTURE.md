@@ -1069,6 +1069,8 @@ Restano nel prologo solo i fatti del prologo: quale porta, quale sequenza di sug
 - **Il kit funziona senza script di livello**: `dev/scenes/KitSmoke.tscn` e lo scenario `kit_works_without_a_level_script` lo provano.
 - **Il tentativo è un componente** (M2.4, ADR-023): `LevelAttempt` è l'unico che chiama `RunSeed.Begin`, `NoiseBus.Reset`, `BakeNavigationMesh` e `SceneRouter.Restart` in un livello; lo script del livello ascolta `Caught` e `SectionStarted`. Una sezione è uno stato di inizio dichiarato (`LevelSection`), non un salvataggio: i punti di controllo di M2.6 sono sezioni richieste con `RequestedSection`.
 
+- **Attori che arrivano a tempo** (M2.5): `TimedArrival` istanzia una scena di attori dopo un tempo scritto × il fattore di difficoltà `ScriptedGraceScale`, come proprio figlio; prima la scena di gioco non li contiene. Il kit non conosce `Actors` (`ArchitectureTests`): istanzia una `PackedScene` e solleva `Warned` e `Arrived`; il resto (sottotitolo, caccia) è del livello e degli attori. Lo stesso vale per il modo a martello della campana (`AmbientNoiseSource.Hammer`): un modo del componente, chiamato dal livello.
+
 ### 13.9 Struttura delle cartelle obiettivo
 
 ```

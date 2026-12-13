@@ -14,6 +14,11 @@ namespace ThePaleStitch.LevelKit;
 /// Give the source a lower <c>process_physics_priority</c> than the emitters it
 /// masks, so they see the mask of the current step (Guide §23). Stop it with
 /// <c>SetPhysicsProcess(false)</c>. The level still owns <see cref="NoiseBus.Reset"/>.
+///
+/// <see cref="Hammer"/> (M2.5, the trap) rings it without pause: from the next
+/// physics step the cover swells as at the start of a toll and then holds at
+/// full cover (<see cref="BellRules.HammerEnvelope"/>) until <see cref="StopHammer"/>.
+/// The periodic tolling is untouched until then.
 /// </summary>
 [GlobalClass]
 public partial class AmbientNoiseSource : Node
@@ -35,15 +40,21 @@ public partial class AmbientNoiseSource : Node
 
     private float _timer;
     private float _left;
+    private bool _hammer;
+    private float _hammerTime;
+    private float _hammerFrom;
 
     /// <summary>Raised when a toll starts (true) or ends (false).</summary>
     public event Action<bool> RingingChanged;
 
-    /// <summary>True while the sound is tolling.</summary>
-    public bool Ringing => _left > 0f;
+    /// <summary>True while the sound is tolling, periodically or hammered.</summary>
+    public bool Ringing => _hammer || _left > 0f;
+
+    /// <summary>True while it is rung without pause (<see cref="Hammer"/>).</summary>
+    public bool Hammering => _hammer;
 
     /// <summary>Seconds until the next toll starts (0 while it rings).</summary>
-    public float SecondsToNext => _left > 0f ? 0f : Mathf.Max(0f, _timer);
+    public float SecondsToNext => Ringing ? 0f : Mathf.Max(0f, _timer);
 
     public override void _Ready()
     {
@@ -60,9 +71,41 @@ public partial class AmbientNoiseSource : Node
         if (Ringing) NoiseBus.AmbientMask = 0f;
     }
 
+    /// <summary>
+    /// Rings without pause from the next physics step: the cover swells from
+    /// where it is and holds at full cover. Raises <see cref="RingingChanged"/>
+    /// (true) unless a toll is already sounding. A second call does nothing.
+    /// </summary>
+    public void Hammer()
+    {
+        if (_hammer) return;
+        bool wasRinging = Ringing;
+        _hammerFrom = _left > 0f ? BellRules.Envelope(1f - _left / Seconds, Rise, Fall) : 0f;
+        _hammerTime = 0f;
+        _hammer = true;
+        _left = 0f;
+        if (!wasRinging) RingingChanged?.Invoke(true);
+    }
+
+    /// <summary>Stops the hammering: silence at once, then the periodic tolling from a full <see cref="Every"/>.</summary>
+    public void StopHammer()
+    {
+        if (!_hammer) return;
+        _hammer = false;
+        _timer = Every;
+        NoiseBus.AmbientMask = 0f;
+        RingingChanged?.Invoke(false);
+    }
+
     public override void _PhysicsProcess(double delta)
     {
         float dt = (float)delta;
+        if (_hammer)
+        {
+            _hammerTime += dt;
+            NoiseBus.AmbientMask = BellRules.HammerEnvelope(_hammerFrom, _hammerTime, Seconds, Rise);
+            return;
+        }
         if (_left > 0f)
         {
             _left -= dt;

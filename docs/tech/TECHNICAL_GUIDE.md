@@ -1108,6 +1108,8 @@ AmbientMask = clamp(min(4t, 3(1 − t)), 0, 1)
 
 La campana avanza nel passo fisico (60 volte al secondo, §21.7): la maschera cambia solo tra un passo e l'altro, e nello stesso passo tutti i rumori la vedono uguale.
 
+**A martello (M2.5, la trappola).** `AmbientNoiseSource.Hammer()` fa suonare la campana senza pause: dal passo fisico successivo la copertura sale dal valore che ha (0 se la campana tace, quello del rintocco in corso altrimenti) con la pendenza di un rintocco (`Rise` per `Seconds`: piena dopo 7/4 = 1,75 s) e **resta a 1** finché `StopHammer()` (`BellRules.HammerEnvelope`, regola pura). `RingingChanged(true)` all'inizio (se non suonava già), `(false)` all'arresto; `Ringing` è vero e `SecondsToNext` 0 per tutto il tempo; `Hammering` dice il modo. Dopo `StopHammer` torna il ciclo periodico da un `Every` intero. Maschera piena 1 (S2): i passi perdono il 60 % del raggio (`StealthRules.MaxMaskCut`), come al culmine di un rintocco. Fino alla chiamata il comportamento periodico è quello di sempre: la strada non cambia. Le guardie non emettono passi: «copre i passi delle guardie» vale solo per il suono (M2.10).
+
 ### 21.5 Gli anelli a terra
 
 `NoiseRingSpawner` è iscritto al bus. Per ogni rumore di almeno 0,8 m crea un toro piatto (una "ciambella" di mesh) al livello del suolo, lo allarga da 0,2 al raggio del rumore in 0,7 s mentre lo rende trasparente, poi lo distrugge. Il raggio disegnato è quello **emesso**, prima dei muri: mostra fin dove arriverebbe all'aperto.
@@ -1972,6 +1974,13 @@ Il suono ascolta, non decide (Guida §21.8). Per un suono nuovo:
 5. **La prova.** Uno scenario in `dev/SoundScenarios.cs` conta `Played[chiave]`; le partite di riferimento restano identiche.
 
 Per sostituire un generatore con un file (S1, solo CC0 con licenza verificata dal committente): il file va in `shared/audio/cc0/` con una riga nel Registro degli strumenti; il resto del gioco non cambia.
+
+### 26.16 Far arrivare attori dopo un tempo (`TimedArrival`, M2.5)
+
+1. **La scena degli arrivi.** Una scena a parte (per esempio `levels/prologue/trap_guards.tscn`) con gli attori sotto un nodo radice, con **nomi fissi**: i loro generatori sono `RunSeed.For(Name)` (G8). Prima dell'arrivo la scena di gioco non li contiene: niente cambia prima.
+2. **Il nodo.** Un `Node3D` con script `TimedArrival` nella scena di gioco, dove gli attori devono comparire: `Arrivals` (la scena), `Seconds` (tempo scritto), `WarnBefore` (anticipo dell'avviso). I numeri stanno nella scena, nessuno nel C#. Dichiarare la sua `process_physics_priority` (l'ordine nel passo fisico, §23.3).
+3. **La chiamata.** Lo script del livello chiama `Arrive(scale)` con il `ScriptedGraceScale` della difficoltà (§22.8): da quel passo il conto avanza nel passo fisico; a `Seconds × scale − WarnBefore` arriva `Warned`, a `Seconds × scale` gli attori diventano figli del nodo e arriva `Arrived(istanza)` (tempi in `ArrivalRules`). Una volta per tentativo; una seconda chiamata non fa nulla. Il kit non conosce gli attori: istanzia e basta.
+4. **Niente pool** (Architettura §13.11, regola 6): pochi attori, una volta.
 
 ## 27. Diagnosi dei problemi
 
