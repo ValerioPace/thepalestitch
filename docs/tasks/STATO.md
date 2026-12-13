@@ -19,7 +19,7 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 
 | Task | Titolo | Corsia | TL | Fase | Ordine | Stato |
 |---|---|---|---|---|---|---|
-| M2.4 | Casa del mercante in graybox (P1) | Livelli | B | 1 | **Approvato** il 13 dicembre 2026 (S1–S5), `task/m2.4-casa-del-mercante` | **In esecuzione** |
+| M2.4 | Casa del mercante in graybox (P1) | Livelli | B | 1 | **Approvato** il 13 dicembre 2026 (S1–S5), `task/m2.4-casa-del-mercante` | **Chiuso** il 13 dicembre 2026 (`5e559b8`); playtest, partite Windows di `interior_playability_reference` e `verify.ps1` sul PC da fare |
 | M2.6 | Punti di controllo | Piattaforma | A | 1 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.6-punti-di-controllo` | **Chiuso** il 13 dicembre 2026 (`4a4e7d0`); playtest e `verify.ps1` sul PC da fare |
 | M2.5 | La trappola (F) e banco per sezioni | Gameplay | A | 1 | **Bozza** del 13 dicembre 2026, da approvare (S1–S4) | Pianificato |
 | M2.1 | Lookdev procedurale | Resa | C | 2, appena M2.4 è unito (D-39) | **Approvato** con le revisioni 2 e 3 | Pianificato |
@@ -52,6 +52,7 @@ Un task si chiude quando il PM lo unisce nella milestone; da quel momento il suo
 
 | Task | Chiuso il | Merge nella milestone |
 |---|---|---|
+| M2.4 | 13 dicembre 2026 | `5e559b8` (verify Linux verde del Team Leader su `76023b0`: 478 test, 391 controlli; controllo rapido del PM sulla punta `c022bb0` verde; partite di strada e cortile identiche; `dev/golden/linux/interior_reference.json` esaminato dal PM) |
 | M2.6 | 13 dicembre 2026 | `4a4e7d0` (verify Linux verde sul task integrato: 430 test, 303 controlli, partite identiche) |
 
 ## 4. Turni del PC
