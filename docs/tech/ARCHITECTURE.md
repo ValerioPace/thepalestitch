@@ -404,7 +404,7 @@ Dal 28 novembre 2026 (M1.3, CR-030) la guardia è l'**attore a componenti** del 
 | Classe | Tipo | Responsabilità |
 |---|---|---|
 | `PrologueLevel` | `Node3D`, radice del livello | Collegamento (M1.8, CR-014): gira gli eventi dei componenti all'HUD e alla camera; alla cattura blocca e mostra il banner; serratura aperta → menu. Nessun `_Process` |
-| `LevelAttempt` | `Node`, primo figlio della radice | Ciclo del tentativo (M2.4, ADR-023): `RunSeed.Begin` e iscrizione all'allarme in `_EnterTree`, `NoiseBus.Reset` e cottura della navigazione al `ready` della radice, evento `Caught` e `SceneRouter.Restart` dopo `RestartSeconds`; sezioni dichiarate (`Section`, `EnterSection`, `SectionStarted`, `RequestedSection`, `FindSection`); `End()`. Lo usano il prologo e il cortile `GroupYard` |
+| `LevelAttempt` | `Node`, primo figlio della radice | Ciclo del tentativo (M2.4, ADR-023): `RunSeed.Begin` e iscrizione all'allarme in `_EnterTree`, `NoiseBus.Reset` e cottura della navigazione al `ready` della radice, evento `Caught` e `SceneRouter.Restart` dopo `RestartSeconds`; sezioni dichiarate (`Section`, `EnterSection`, `SectionStarted`, `RequestedSection`, `FindSection`); `End()`. Da M2.6 (ADR-024): senza `RequestedSection` parte dalla sezione di `Core.Checkpoints.For(scena)`, ed `EnterSection` la registra lì. Lo usano il prologo e il cortile `GroupYard` |
 | `LevelSection` | `Marker3D` | Stato di inizio di una sezione (G-3): `Id`; ordine di gioco = ordine tra i figli di `Sections` |
 | `InteriorZone` | `Area3D` | Volume di una stanza: `Building`, `Floor`, `Room` (`InteriorPlace`); eventi `Entered`, `Exited`; gruppo `InteriorZone.Group` |
 | `InteriorOpening` | `Marker3D` | Varco tra due stanze o verso l'esterno: `Building`, `RoomA`, `RoomB`, `DoorPath` (una porta `IDoor`), `IsOpen`. Solo dati (CR-002) |
@@ -416,7 +416,7 @@ Dal 28 novembre 2026 (M1.3, CR-030) la guardia è l'**attore a componenti** del 
 | `TutorialTrigger` | `Area3D` | Un suggerimento, una volta, col giocatore nell'area; evento `Triggered`; sospendibile |
 | `ObjectiveTracker` | `Node` | Chiave dell'obiettivo corrente, evento `Changed` |
 | `TorchFlicker` | `OmniLight3D` | Fa tremolare l'energia della luce con rumore di Perlin |
-| `Checkpoint` | `Node3D`, senza corpo fisico | Zona d'innesco di una sezione che non comincia con un fatto scritto (M2.6, ADR-024): quando il corpo del giocatore (`PlayerPath`) entra nella scatola `Size`, chiama una volta `LevelAttempt.EnterSection(SectionId)`; non sposta il giocatore e non applica stato. Arriva con il passo 3 di M2.6 |
+| `Checkpoint` | `Node3D`, senza corpo fisico | Zona d'innesco di una sezione che non comincia con un fatto scritto (M2.6, ADR-024): quando il corpo del giocatore (`PlayerPath`) entra nella scatola `Size`, chiama una volta `LevelAttempt.EnterSection(SectionId)` (non dopo una cattura, non se il tentativo è già in quella sezione); non sposta il giocatore e non applica stato |
 
 I componenti non conoscono HUD, camera né giocatore concreto (`ArchitectureTests`: `LevelKit` non usa `Player` né `Actors`): espongono eventi C#, e lo script del livello li collega. Le regole pure (`BellRules`, `LockRules`, `TutorialRules`, `PointSetRules`) stanno in `shared/level_kit/rules/`, compilate anche dai test.
 
@@ -1018,7 +1018,7 @@ GroupRules (shared/rules, puro)               Shouts, LevelAfterShout/Sight, Eve
 | `LevelAttempt` | Seme, allarme, ripartenza, navigazione in `PrologueLevel` e `GroupYard` | Nodo `Attempt`, primo figlio della radice (M2.4, ADR-023); sezioni dichiarate per i punti di controllo (M2.6) |
 | `InteriorZone`, `InteriorOpening` | — | Stanze e varchi degli edifici (M2.4): per i tetti che si scoperchiano (M2.3) e il suono che gira gli angoli (CR-002) |
 | `LevelExit` | Fine livello in `PrologueLevel` | Non ancora: la fine resta nello script del livello |
-| `Checkpoint` | — | Da M2.6 (passo 3): zona d'innesco di una sezione dichiarata (ogni sezione è un punto di controllo, ADR-024); la memoria è `Core.Checkpoints` |
+| `Checkpoint` | — | Da M2.6: zona d'innesco di una sezione dichiarata (ogni sezione è un punto di controllo, ADR-024); la memoria è `Core.Checkpoints` |
 
 Restano nel prologo solo i fatti del prologo: quale porta, quale sequenza di suggerimenti, quale sceneggiatura, quando finisce. Le regole del collegamento:
 
