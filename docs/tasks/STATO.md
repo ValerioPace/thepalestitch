@@ -64,6 +64,8 @@ Banchi (30 o 50 semi), `verify` completi, scenari di carico e controlli rapidi o
 3. se l'ultima riga dell'altro ha la fine vuota, aspetta e riprova; altrimenti aggiunge la propria riga (chi, cosa, inizio), la committa direttamente sul proprio task e ne fa il push;
 4. a lavoro finito compila la fine, committa e fa il push.
 
+**Due PC Windows in uso alternato (D-45, 13 dicembre 2026).** I PC del committente (PC-1, PC-2) sono in luoghi diversi e non sono accesi insieme; c'è poi la sessione cloud (D-38). Ogni riga del registro dei turni dice **dove** si lavora (`PC-1`, `PC-2`, `cloud`) e, alla fine, l'ultimo branch pushato. **Prima di lasciare una postazione** il Team Leader pusha tutto il lavoro in corso sul suo `sub/…` (commit dichiarato «in corso», compilabile o con il motivo nel messaggio): le cartelle di lavoro locali non contano, sull'altra postazione si ricreano dal remoto. Il Claude Code di ogni PC riprende leggendo questo file dalla milestone, l'ultima riga di ogni registro e i branch `sub/…` del proprio task. Le partite `dev/golden/windows/` valgono per entrambi i PC solo dopo la **prova di equivalenza** al primo turno sul PC-2 (verify completo e partite identiche seme per seme con quelle registrate sul PC-1); fino ad allora il PC-2 non rigenera partite.
+
 ## 5. Registro del banco
 
 L'ultima misura completa del banco valida per la punta di gameplay della milestone. Un task il cui «prima» coincide con questa punta (nessun cambio di partite da allora) **non** rimisura: cita la riga. Lo aggiorna il PM a ogni merge che cambia le partite, dai rapporti.

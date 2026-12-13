@@ -115,6 +115,17 @@ Stati di un task: **Da fare** → **In corso** → **In verifica** (consegnato, 
 
 Avanzamento: **6 di 8 task chiusi**, circa 13½ giornate su 18½ stimate (M1.6 passa da 3 a 4 giornate, D-22; M1.8 da 2 a 2½ per la scena visiva separata). Pausa prima di M1.6: vedi il [Briefing](BRIEFING.md). Prima di M1.6, impianto del Team Leader (`task/m1-impianto-team-leader`), unito alla milestone il 28 novembre 2026.
 
+
+**M2 · Il prologo completo** — aggiornato al 13 dicembre 2026, sera (piano in [`tasks/M2/PIANO.md`](tasks/M2/PIANO.md), stato in `docs/tasks/STATO.md` della milestone)
+
+| Task | Titolo | Stato | Stima | Consegna | Note |
+|---|---|---|---|---|---|
+| M2.4 | Casa del mercante in graybox | **Unito nella milestone** il 13 dic 2026 (`5e559b8`); playtest da fare | 4½ g | 13 dic 2026 | Team Leader B in cloud: contratto `LevelAttempt`/`LevelSection`/`InteriorZone` (ADR-023), kit modulare (7 moduli), casa a due piani (128 moduli), momento E, abbaino; 478 test, 391 controlli; strada e cortile identici; qualità ≈ 24 % |
+| M2.6 | Punti di controllo | **Unito nella milestone** il 13 dic 2026 (`4a4e7d0`); playtest e `verify.ps1` sul PC da fare | 1½ g | 13 dic 2026 | Team Leader A in cloud: `verify --quick`, `net10.0` (D-45), memoria in `Core.Checkpoints` (ADR-024, D-41), ogni sezione è un punto di controllo; 430 test, 303 controlli; partite identiche; qualità ≈ 29 % |
+| M2.9 · M2.5 · M2.10 | Sensi su più piani · Trappola e banco per sezioni · Suono minimo | Ordini in **bozza**, da approvare | 2 · 3 · 2 g | — | `b0bbf89` |
+| M2.1 · M2.2 · M2.3 | Resa | Ordini approvati; M2.1 può partire (D-39) dopo il riallineamento del perimetro dei moduli | 3½ · 3 · 4 g | — | Team Leader C |
+| M2.7 · M2.8 | Tetti · Serva | Ordini da scrivere | 3 · 2 g | — | Fase 2 |
+
 ---
 
 ## 3. Schede dei task
@@ -542,6 +553,7 @@ D-16, D-17, D-18, D-19 e D-21 sono state prese il 28 novembre 2026 con le raccom
 | D-42 | Precisazione di D-23 (S-D) | Ammesso un passaggio a schermo che traduce la luminanza sommata in tratto, con il personaggio escluso, **solo se** la prova tecnica di M2.1 dimostra che è l'unico modo di rispettare R1 con luci sovrapposte; scelta registrata in un ADR | 13 dicembre 2026 |
 | D-43 | Vista verso l'alto (S-E) | Vista, presenza e urto delle guardie limitati a una **fascia verticale** attorno agli occhi (proposta ±2 m, nel `SenseProfile`), salvo uno stato scritto che guarda in alto (lanterna alzata verso i tetti, momento G). Nuovo task **M2.9** (corsia Gameplay, A), con `NoiseBus` senza raggi inutili, sotto-scene visive degli attori e i punti 1–2 di CR-059 | 13 dicembre 2026 |
 | D-44 | Versione di Godot (S-F) | **4.7.2 per tutto M2**; la 4.8.x si valuta all'apertura di M3, dalla 4.8.1, come modifica fondamentale (partite da rigenerare) | 13 dicembre 2026 |
+| D-45 | Piattaforma e postazioni di lavoro | **.NET 10 (`net10.0`, C# 14) sulla piattaforma target: Windows desktop.** Tolta la destinazione Android `net9.0`. Linux serve solo alla verifica del PM nel cloud, non è un target. Il committente potrà usare un **secondo PC Windows** identico (Godot 4.7.2 .NET, .NET SDK 10.0.405), in **uso alternato** con il primo perché in luoghi diversi, ciascuno con Claude Code: lo stato vive solo nel repository (lavoro in corso sempre pushato sul suo `sub/…` prima di lasciare un PC), il registro dei turni indica il PC, e le partite Windows si confrontano una volta tra i due PC prima di usare il secondo | 13 dicembre 2026 |
 | — | Ordini della corsia Resa | Approvate come raccomandate: M2.1 revisioni 2 e 3; M2.2 S3 (`ScriptedBeat` in `shared/cinematics/`), S4 (testi del cartello del §8) e revisione (cartello come intermezzo del cambio di scena, contratto `GamePause`); M2.3 S2 (soglia decorativa 1,0), S3 (tolleranza 2 %/10 %), S4 (niente sagome delle guardie ai piani coperti) e revisione (copie «solo ombra», `LightCoherenceTests` anche su `shared/`, ombre obbligatorie per le luci di gioco, sagoma dal gruppo `player`) | 13 dicembre 2026 |
 | D-37 | Costo della qualità | Verifica a due livelli (controllo rapido a ogni passo, `verify` completo una volta per task); banco in due tempi (30 semi appaiati, 50 nella zona grigia, nell'accettazione dei cambi di gameplay, alla chiusura delle milestone e tra piattaforme); «prima» del banco riusato dal registro di `STATO.md` §5; Opus solo per la verifica indipendente finale; tempi divisi tra produzione e qualità, obiettivo qualità < 35 % del tempo dei subagenti. Motivo: in M1.6 la qualità ha preso il 56 % del tempo e il 48 % dei token dei subagenti. Regole in `CLAUDE.md` §5; in vigore per M1.7 e M1.8 con S-5 e S-6 | 12 dicembre 2026 |
 

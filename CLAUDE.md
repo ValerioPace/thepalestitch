@@ -40,6 +40,8 @@ Il Project Manager non vede la tua sessione e tu non vedi il suo Project: **il c
 
 **Turni del PC.** Prima di un `verify` completo, di un banco (30 o 50 semi), di uno scenario di carico o di un controllo rapido che dura più di 5 minuti, segui [STATO.md §4](docs/tasks/STATO.md#4-turni-del-pc): leggi i registri degli altri task aperti dai loro branch remoti, parti solo se le loro ultime righe sono chiuse, registra il tuo turno in `docs/tasks/turni/<task>.md` con un commit diretto sul tuo task e il push, e chiudilo alla fine.
 
+**Due PC, uso alternato (D-45).** Il committente può lavorare da due PC Windows identici, mai accesi insieme, oltre al cloud. Lo stato vive solo nel repository: **prima di fermarti, pusha sempre il lavoro in corso** sul suo `sub/…`, e scrivi nel registro dei turni la postazione (`PC-1`, `PC-2`, `cloud`). Quando riprendi su un'altra postazione riparti da `STATO.md`, dai registri e dai branch remoti, mai da una cartella locale. Il secondo PC non rigenera partite Windows finché la prova di equivalenza di `STATO.md` §4 non è fatta.
+
 **Quando fermarsi.** Verifica rossa che il subagente non sa correggere nel perimetro; partite di riferimento cambiate in un passo che deve lasciarle identiche; banco sotto D-09 (riferimento < 80 %, negligenti > 10 %); un file fuori perimetro da toccare; due subagenti che devono cambiare lo stesso file; una scelta non prevista; un errore di Godot o di .NET che non si capisce. Ti fermi, fai pushare il lavoro compilabile fatto fin lì sul suo `sub/…`, e scrivi il rapporto con lo stato **Bloccato** e la domanda precisa. Non aggirare un blocco abbassando una soglia, saltando un test o disattivando un controllo.
 
 ## 4. Subagenti, worktree e branch `sub/…`
@@ -74,9 +76,11 @@ Nel rapporto riporta per ogni subagente durata e token che il risultato dell'Age
 
 1. build con avvisi come errori (`dotnet build -warnaserror`);
 2. test unitari (`dotnet run --project tests/ThePaleStitch.Tests`);
-3. partite di riferimento (`--scenario=playability`, 10 semi per percorso, identiche seme per seme salvo nel passo di cambio di gameplay indicato dall'ordine);
+3. partite di riferimento (`playability_reference,playability_careless,group_playability`, 10 semi per percorso, identiche seme per seme salvo nel passo di cambio di gameplay indicato dall'ordine; il filtro `playability` da solo prende anche gli scenari lunghi e non va usato);
 4. gli scenari che il passo tocca o che l'ordine indica per quel passo, uno per uno con `--scenario=<nome>`;
 5. nessuna riga `ERROR` o `WARNING` nei log di questi comandi (eccezione dichiarata per l'avviso di Jolt).
+
+Dal 13 dicembre 2026 (M2.6) i punti 1–5 li esegue un solo comando: `tools\verify.ps1 -Quick -Scenarios <nomi>` su Windows, `tools/verify.sh --quick --scenarios=<nomi>` su Linux (circa 1 minuto più gli scenari del passo).
 
 Niente `verify` completo, niente scenari lunghi d'attesa, niente banchi a 50 semi nei passi intermedi, salvo che l'ordine li chieda espressamente. Il controllo rapido non richiede il turno del PC se dura meno di 5 minuti.
 

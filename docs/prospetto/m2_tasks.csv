@@ -1,10 +1,10 @@
 task,titolo,corsia,fase,stima_g,stato,nota
-M2.4,La casa del mercante in graybox,Livelli (B),1,4.5,In esecuzione,Primo task · contratto LevelAttempt e InteriorZone · casa a due piani con sottotetto
-M2.6,Punti di controllo,Piattaforma (A),1,2,In esecuzione,In parallelo con M2.4 · ripartenza dall'ingresso della casa e dalla trappola · passaggio a .NET 10
-M2.9,Sensi su più piani,Gameplay (A),1,2,Ordine da scrivere,Le guardie non vedono attraverso i piani · rumore più economico
-M2.5,La trappola e il banco per sezioni,Gameplay (A),1,3,Ordine da scrivere,Due guardie salgono le scale · difficoltà misurata per ogni sezione
-M2.10,Suono minimo,Livelli (B),1–2,2,Ordine da scrivere,Passi per superficie · campana · serratura · grida
-M2.1,Lookdev procedurale,Resa (C),2,3.5,Ordine approvato,Stile «incisione notturna» · parte appena la casa è unita (D-39)
+M2.4,La casa del mercante in graybox,Livelli (B),1,4.5,Chiuso,Unito il 13 dicembre · casa a due piani (128 moduli) · momento E · abbaino · playtest da fare
+M2.6,Punti di controllo,Piattaforma (A),1,1.5,Chiuso,Unito il 13 dicembre · ripartenza dall'ingresso della casa e dalla trappola · .NET 10 · playtest da fare
+M2.9,Sensi su più piani,Gameplay (A),1,2,Ordine in bozza,Le guardie non vedono attraverso i piani · rumore più economico
+M2.5,La trappola e il banco per sezioni,Gameplay (A),1,3,Ordine in bozza,Due guardie salgono le scale · difficoltà misurata per ogni sezione
+M2.10,Suono minimo,Livelli (B),1–2,2,Ordine in bozza,Passi per superficie · campana · serratura · grida
+M2.1,Lookdev procedurale,Resa (C),2,3.5,Ordine approvato,Stile «incisione notturna» · può partire ora che la casa è unita (D-39)
 M2.2,Regia di base,Resa (C),2,2.5,Ordine approvato,Transizioni · prima persona in tre tempi · cartello dell'incarico
 M2.3,Prologo vestito e interni visibili,Resa (C),2,4.5,Ordine approvato,Moduli al posto dei blocchi · tetti che si scoperchiano
 M2.7,Tetti e arrampicata,Livelli (B),2,3,Ordine da scrivere,Fuga dall'abbaino · titolo del capitolo 1
