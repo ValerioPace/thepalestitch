@@ -103,6 +103,14 @@ public static class PerceptionRules
     /// <summary>Longest wait between two glances, as a multiple of the mean: no guard daydreams for a minute.</summary>
     public const float MaxGlanceGapOfMean = 2.5f;
 
+    /// <summary>
+    /// A point <paramref name="dy"/> metres above the eyes (negative: below) is
+    /// within the vertical band of sight, presence and bump (D-43): true when
+    /// <c>−below ≤ dy ≤ above</c>, edges included. On one floor it always is:
+    /// eyes at 1.62 m, body points between about 0.1 and 1.7 m, so |dy| ≤ 1.52 m.
+    /// </summary>
+    public static bool InBand(float dy, float below, float above) => dy >= -below && dy <= above;
+
     /// <summary>Height of a sampled point, scaled by posture.</summary>
     public static float PointHeight(BodyPoint point, bool crouched) => point.Height * (crouched ? CrouchScale : 1f);
 

@@ -7,6 +7,37 @@ namespace ThePaleStitch.Tests;
 /// <summary>CR-023 (parts of the body) and CR-024 (periphery, presence, glances); decisions D-05, D-06.</summary>
 public class PerceptionRulesTests
 {
+    // ------------------------------------------------ vertical band (D-43, ORDINE M2.9 §4.1)
+
+    [Theory]
+    [InlineData(0f, true)]
+    [InlineData(2f, true)]          // upper edge, included
+    [InlineData(-2f, true)]         // lower edge, included
+    [InlineData(2.001f, false)]
+    [InlineData(-2.001f, false)]
+    [InlineData(1.48f, true)]       // half-way up the ramp (1.5 m): his head is 1.48 m above the eyes
+    [InlineData(2.98f, false)]      // the head of a man on the gallery (3 m): 3 + 1.6 − 1.62
+    [InlineData(-1.52f, true)]      // the knee of a crouching man on the same floor
+    public void The_band_holds_its_edges(float dy, bool inside) =>
+        Assert.Equal(inside, PerceptionRules.InBand(dy, 2f, 2f));
+
+    [Fact]
+    public void A_raised_gaze_widens_only_the_upper_edge()
+    {
+        Assert.True(PerceptionRules.InBand(7.9f, 2f, 8f));
+        Assert.False(PerceptionRules.InBand(-2.5f, 2f, 8f));
+    }
+
+    /// <summary>On one floor the band never cuts: eyes at 1.62 m, every body point standing or crouched within 1.52 m.</summary>
+    [Fact]
+    public void On_one_floor_every_body_point_is_in_the_band()
+    {
+        const float eyes = 1.62f;
+        foreach (BodyPoint point in PerceptionRules.Body)
+            foreach (bool crouched in new[] { false, true })
+                Assert.True(PerceptionRules.InBand(PerceptionRules.PointHeight(point, crouched) - eyes, 2f, 2f), $"{point.Part} crouched={crouched}");
+    }
+
     [Fact]
     public void Body_has_seven_points_and_only_head_and_chest_are_torso()
     {

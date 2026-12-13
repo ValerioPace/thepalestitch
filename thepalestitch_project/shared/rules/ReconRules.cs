@@ -13,6 +13,15 @@ namespace ThePaleStitch.Rules;
 public static class ReconRules
 {
     /// <summary>
+    /// A place <paramref name="dy"/> metres above (negative: below) is on the same
+    /// storey: <c>|dy| ≤ tolerance</c>, edges included (ORDINE M2.9, S2). The
+    /// distances of arrivals and searches are on the ground plane; this is the
+    /// height that goes with them, so that a guard below a gallery does not
+    /// "arrive" at a hiding place over his head.
+    /// </summary>
+    public static bool SameStorey(float dy, float tolerance) => MathF.Abs(dy) <= tolerance;
+
+    /// <summary>
     /// A count of the archetype scaled by a difficulty factor, rounded half up:
     /// <c>floor(count × scale + 0.5)</c>, never below 0 (ORDINE M1.6 §4.3, §4.5).
     /// </summary>

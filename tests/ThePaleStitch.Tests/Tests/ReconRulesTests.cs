@@ -207,4 +207,17 @@ public class ReconRulesTests
     {
         Assert.Equal(0, ReconRules.HuntCycle(ReadOnlySpan<Vector2>.Empty, Vector2.Zero, Span<int>.Empty, Span<bool>.Empty));
     }
+
+    // ------------------------------------------------ storeys (ORDINE M2.9, S2)
+
+    [Theory]
+    [InlineData(0f, true)]
+    [InlineData(1.5f, true)]        // edges included
+    [InlineData(-1.5f, true)]
+    [InlineData(1.501f, false)]
+    [InlineData(-1.501f, false)]
+    [InlineData(3f, false)]         // the gallery of the house, one storey up (D-24)
+    [InlineData(-3f, false)]
+    public void Same_storey_within_the_tolerance(float dy, bool same) =>
+        Assert.Equal(same, ReconRules.SameStorey(dy, 1.5f));
 }
