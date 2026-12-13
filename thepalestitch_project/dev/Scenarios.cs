@@ -94,6 +94,15 @@ public static partial class Scenarios
         new("checkpoint_cleared_when_leaving_level", "CR-006, D-41", CheckpointClearedWhenLeavingLevel),
         new("section_start_is_deterministic", "G-3, D-10", SectionStartIsDeterministic),
         // end M2.6
+        // M2.1
+        new("lookdev_alley_loads", "CR-039, R1", LookdevAlleyLoads),
+        new("lookdev_hatch_follows_sensor", "CR-039, A2, R1", LookdevHatchFollowsSensor),
+        new("lookdev_roof_lifts_inside", "CR-001, D-01, A4", LookdevRoofLiftsInside),
+        new("lookdev_silhouette_on_player", "CR-001, D-01, R3, A4", LookdevSilhouetteOnPlayer),
+        new("kitgen_meshes_match_definitions", "CR-042, D-24, A3", KitgenMeshesMatchDefinitions),
+        new("lookdev_hatch_pixels", "CR-039, A2 (window)", LookdevHatchPixels),
+        new("lookdev_frame_time", "CR-048, A5 (window)", LookdevFrameTime),
+        // end M2.1
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).

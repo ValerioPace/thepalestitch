@@ -2305,6 +2305,29 @@ Le mesh versionate sono quelle del seme 1 con 2 varianti: rigenerarle con un alt
 - **Tetti che si scoperchiano.** `RoofReveal` (nodo con una scatola `Size` centrata su di sé e la lista `Lifted` dei gruppi visivi): quando il giocatore è dentro la scatola, i gruppi svaniscono con una dissolvenza a punti di cucitura in `Seconds` (0,25 s), con il parametro d'istanza `fade` di `hatch.gdshader`. I collider restano; all'avvio ogni mesh dei gruppi riceve una copia «solo ombra» e smette di proiettare la propria, così la luna resta fuori dalla casa come dice il sensore (R1). Nella scena di prova: `Visual/World/MerchantHouse/{First,Attic,Roof}`, con i nomi speculari di ADR-021; nel prologo arriva con M2.3.
 - **Contorni incisi.** Il passaggio a schermo traccia a inchiostro i salti di profondità oltre `contour_depth` (0,12 m) lungo la vista: spigoli dei muri, gradini, conci. È inchiostro, mai luce, e non cambia le fasce.
 
+### 30.7 Scenari e prove sul PC
+
+| Scenario | Criterio | Che cosa controlla |
+|---|---|---|
+| `lookdev_alley_loads` | R1, revisione 3 | Resa applicata; ogni luce visibile è di gioco; `Presence` spenta; tutte le lampade arrivano agli shader; numeri del sensore e soglie letti dal codice di gioco; gli attori non proiettano ombre |
+| `lookdev_hatch_follows_sensor` | A2 senza finestra | In 20 punti (`LookdevPoints`) la luce che lo shader calcola dalle uniform, con la stessa formula, coincide con quella del sensore a ogni punto del corpo (media su 60 passi, scarto ≤ 0,05, fasce uguali fuori da ±0,02 dai bordi); la scena mostra le tre fasce. Con `--negative` il modello ignora le ombre e il controllo deve fallire |
+| `lookdev_roof_lifts_inside` | A4 | Il tetto svanisce entrando (0,4 s), torna uscendo; collider e copie «solo ombra» restano; la luna non entra |
+| `lookdev_silhouette_on_player` | A4, R3 | Sagoma solo sul giocatore, materiale del personaggio, nessuna luce nello shader della sagoma |
+| `kitgen_meshes_match_definitions` | A3 | Le mesh salvate sono quelle che il generatore ricostruisce, nella scatola del `ModuleDef`, entro il budget; nodo visivo con il nome del corpo |
+| `lookdev_hatch_pixels` | A2 con finestra | Vista `Bands`: legge il pixel di ogni punto del corpo visibile nei 20 punti e lo confronta con la fascia del sensore (tolleranza ±0,02 ai bordi). Senza finestra lascia solo una nota |
+| `lookdev_frame_time` | A5 | Tempo medio di un frame della scena in 5 s. Senza finestra lascia solo una nota |
+
+**Sul PC del committente** (Forward+, RTX 3060), dalla radice:
+
+```powershell
+# A2 con finestra (lettura dei pixel nei 20 punti)
+& $env:GODOT --fixed-fps 144 --path thepalestitch_project res://dev/ScenarioRunner.tscn -- --scenario=lookdev_hatch_pixels --report=verify-report
+# A5: tempo di resa, senza --fixed-fps (vsync spento nel pannello del driver o con --disable-vsync)
+& $env:GODOT --disable-vsync --path thepalestitch_project res://dev/ScenarioRunner.tscn -- --scenario=lookdev_frame_time --report=verify-report
+```
+
+Nel cloud la lettura dei pixel si può lanciare come indicazione con `xvfb-run -a godot --rendering-driver opengl3 …` (renderer Compatibility su llvmpipe).
+
 ## Glossario
 
 | Termine | Significato |
