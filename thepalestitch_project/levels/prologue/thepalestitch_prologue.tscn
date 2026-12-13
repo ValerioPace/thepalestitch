@@ -29,6 +29,8 @@
 [ext_resource type="Script" path="res://shared/level_kit/InteriorZone.cs" id="interiorzone"]
 [ext_resource type="Script" path="res://shared/level_kit/InteriorOpening.cs" id="opening"]
 [ext_resource type="Script" path="res://shared/level_kit/LevelSection.cs" id="section"]
+[ext_resource type="Script" path="res://shared/audio/SoundBoard.cs" id="soundboard"]
+[ext_resource type="Resource" path="res://shared/audio/sound_bank.tres" id="soundbank"]
 
 [sub_resource type="NavigationMesh" id="navmesh"]
 geometry_parsed_geometry_type = 1
@@ -1417,3 +1419,10 @@ script = ExtResource("section")
 Id = "trap"
 
 [node name="Visual" parent="." instance=ExtResource("visual")]
+
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("soundboard")
+Bank = ExtResource("soundbank")
+BellPath = NodePath("../Bell")
+LockPath = NodePath("../MerchantDoor")
+DoorPaths = Array[NodePath]([NodePath("../World/Door"), NodePath("../World/MerchantHouse/First/Study/StudyDoor")])

@@ -104,6 +104,22 @@ public static partial class Scenarios
         new("floor_guard_climbs_to_a_noise", "S2, A6", FloorGuardClimbsToANoise),
         new("hearing_is_unchanged", "G-2, A7", HearingIsUnchanged),
         // end M2.9
+        // M2.1
+        new("lookdev_alley_loads", "CR-039, R1", LookdevAlleyLoads),
+        new("lookdev_hatch_follows_sensor", "CR-039, A2, R1", LookdevHatchFollowsSensor),
+        new("lookdev_roof_lifts_inside", "CR-001, D-01, A4", LookdevRoofLiftsInside),
+        new("lookdev_silhouette_on_player", "CR-001, D-01, R3, A4", LookdevSilhouetteOnPlayer),
+        new("kitgen_meshes_match_definitions", "CR-042, D-24, A3", KitgenMeshesMatchDefinitions),
+        new("lookdev_hatch_pixels", "CR-039, A2 (window)", LookdevHatchPixels),
+        new("lookdev_frame_time", "CR-048, A5 (window)", LookdevFrameTime),
+        // end M2.1
+        // M2.10
+        new("sound_steps_follow_surface", "CR-007, A4", SoundStepsFollowSurface),
+        new("sound_bell_follows_mask", "CR-007, A5", SoundBellFollowsMask),
+        new("sound_lock_and_door", "CR-007, A6", SoundLockAndDoor),
+        new("sound_shout_and_alarm", "CR-007, A6", SoundShoutAndAlarm),
+        new("sound_survives_scene_reload", "ADR-022, A8", SoundSurvivesSceneReload),
+        // end M2.10
         // M2.5
         new("house_guard_reachability", "FIX-020, M2.5 rev. 1", HouseGuardReachability),
         // end M2.5

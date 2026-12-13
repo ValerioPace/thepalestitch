@@ -155,10 +155,13 @@ thepalestitch/                         radice del repository git
 │       └── TECHNICAL_GUIDE.md
 └── thepalestitch_project/             il progetto Godot (res://)
     ├── project.godot                  configurazione del motore
+    ├── default_bus_layout.tres        bus audio (Master, Effects, Ambience, Voice, Music), M2.10
     ├── The Pale Stitch.csproj / .sln  progetto C#
     ├── icon.svg
     ├── shared/                        condiviso tra le scene (§3)
     │   ├── actors/                    Watchman.cs, Watchman.tscn
+    │   ├── audio/                     suono di sola presentazione: SoundSynth (synth/, C# puro),
+    │   │                              SoundBank, sound_bank.tres (M2.10)
     │   ├── character/                 catalogo e profilo del personaggio
     │   ├── core/                      autoload e infrastruttura
     │   ├── level_kit/                 SurfaceZone, Interactable, TorchFlicker
@@ -427,6 +430,16 @@ I componenti non conoscono HUD, camera né giocatore concreto (`ArchitectureTest
 
 → Guida §23.
 
+### 6.8 Audio — il suono che si sente (`shared/audio`, M2.10)
+
+| Classe | Base | Responsabilità |
+|---|---|---|
+| `SoundSynth` | C# puro (`synth/`) | Genera i campioni PCM dei suoni da codice, deterministici (seme costante), senza file né programmi (G11) |
+| `SoundBank`, `SoundDef` | `Resource` residenti (ADR-022) | Le chiavi dei suoni con generatore, numeri, bus e volume (`sound_bank.tres`); `ReferenceRadius` dei passi |
+| `SoundBoard` | `Node`, nodo `Audio` in fondo alla scena di gioco | Ascolta `NoiseBus.Emitted`, `GameEvents.PlayerChanged`/`AlarmRaised` e gli eventi di `AmbientNoiseSource`, `LockInteraction`, `DoorLeaf`; suona con un numero fisso di player creati una volta; solo `_Process`; non emette rumori né eventi |
+
+Il suono è **di sola presentazione**: nessun file fuori da `shared/audio/`, `levels/` e `dev/` usa `ThePaleStitch.Audio`, e `shared/audio/` non usa `Actors`, `Player`, `UI` (test d'architettura). Bus in `default_bus_layout.tres`. → Guida §21.8.
+
 ### 6.7 UI e Frontend — presentazione (`shared/ui`, `frontend/`)
 
 | Classe | Scena | Responsabilità |
@@ -600,6 +613,8 @@ Nel progetto convivono cinque meccanismi. Sapere quale si usa dove è la chiave 
 | **Singleton** (`static Instance`) | `GameState`, `SceneRouter` (autoload), `CameraRig.Current` (scena) | Accesso globale; `CameraRig.Current` vale solo finché il livello è caricato |
 | **Polling** (lettura ogni frame) | `PerceptionComponent` legge i punti del corpo e la loro salienza tramite `IPerceivable`; `PlayerController` legge `CameraRig.Current.Yaw` | Semplice; resta solo dove serve una misura a ogni passo |
 
+**Ascoltatori di presentazione (M2.10).** `SoundBoard` è un ascoltatore in più di `NoiseBus.Emitted`, `GameEvents.PlayerChanged` e `AlarmRaised` (statici, `_EnterTree`/`_ExitTree`) e degli eventi C# di `AmbientNoiseSource.RingingChanged`, `LockInteraction.Opened` e `DoorLeaf.Opened` (risolti in `_Ready` dai `NodePath` del nodo `Audio`); legge `NoiseBus.AmbientMask` in `_Process`. Non risponde con niente: nessun evento, nessun rumore, nessuna scrittura su stato del gioco. Un ascoltatore che lancia un'eccezione dentro `NoiseBus.Emitted` interromperebbe gli altri: i gestori del suono controllano tutto e non lanciano.
+
 ### 9.1 Un frame di gioco nel prologo
 
 Godot esegue la fisica a 60 Hz (`_PhysicsProcess`) e il disegno a ogni frame dello schermo (`_Process`). L'ordine tra nodi dello stesso tipo segue l'albero della scena (dall'alto verso il basso).
@@ -751,6 +766,7 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 | ADR-022 | Due cicli di vita: **dati globali dell'applicazione** (archetipi, profili, modelli, difficoltà: caricati una volta, vivi per tutto il gioco, mai liberati né ricaricati) e **oggetti di scena** (attori, componenti, geometria: nascono e muoiono con la scena); **un'unica porta** per i cambi di scena, `SceneRouter`, che prima di caricare svuota la coda dei finalizzatori (§13.11) | Incidente del 12 dicembre 2026 in M1.7: crash fatale di Godot .NET (`gchandle.is_released()`, guardia senza archetipo) per una corsa tra il GC e la cache delle risorse su una risorsa C# ricaricata. Principio del committente, stesso giorno | Nessun `Dispose`/`using`/`Free` su ciò che non si possiede; nessun riferimento da un globale a un oggetto di scena; cambio di scena solo da `SceneRouter` (test d'architettura); scenario di regressione che apre la finestra del GC. Correzione nel router in M1.7 (passo 3b); residenza dei dati globali in `Core.ResidentResources` in M1.7 (passo 3d), approvata dal committente |
 | ADR-023 | **Tentativo del livello e sezioni dichiarate**: il ciclo di un tentativo (seme, maschera del suono, cottura della navigazione, allarme, ripartenza) è il componente `LevelAttempt`, primo figlio della radice di ogni livello; una sezione è uno stato di inizio dichiarato (`LevelSection` con `Id`), da cui un tentativo può partire con `RequestedSection` (una stringa, ADR-022) | Il ciclo era copiato in `PrologueLevel` e `GroupYard` (rilievo C-1 della verifica del 12 dicembre); i punti di controllo (M2.6) e il banco per sezioni (M2.5) servono uno stato di inizio dichiarato e deterministico (G-3) | Fatto in M2.4 (passo 1) a partite di riferimento invariate: `_EnterTree` del tentativo prima di ogni attore, reset e cottura al `ready` della radice. Lo script del livello non chiama più `RunSeed.Begin`, `NoiseBus.Reset`, `BakeNavigationMesh`, `Restart`. `dev/LoadYard.cs` resta com'è (l'allarme non finisce il tentativo) |
 | ADR-024 | Punti di controllo come **stato di sezione in memoria**: ogni `LevelSection` dichiarata del tentativo del livello (ADR-023) è un punto di controllo; `Core.Checkpoints` tiene la sezione raggiunta (scena, id, ordine) per la partita corrente; la ripartenza dopo una cattura riparte da lì, ogni altro cambio di scena la dimentica | D-12 (nessun salvataggio libero), D-41 (stato di inizio sezione in memoria, nessun file), G-3 (stato di inizio dichiarato, non un'istantanea), ADR-022 (nessun globale che tiene oggetti di scena); arbitrato del PM del 13 dicembre 2026 con M2.4: un solo contratto di sezione | La scena si ricarica intera e il giocatore parte dal marcatore: le guardie ripartono dal loro inizio; il seme resta nuovo per tentativo, la coppia (seme, sezione) riproduce il tentativo ed è l'inizio del banco per sezioni (M2.5). Il file di «Riprendi» (M6) salverà lo stesso `SectionStart`. Fatto in M2.6 |
+| ADR-025 | **Tratteggio dalla luce sommata con un passaggio a schermo** (D-42): i materiali del mondo e del personaggio (`shared/render/hatch.gdshader`) non disegnano colori ma scrivono nel buffer opaco la luce che misurerebbe il `LightSensor` (pavimento d'ambiente più la somma delle luci del gruppo `stealth_light`, con la curva `(1 − d/r)²` e i pesi del sensore, l'ombra dal motore), la parte calda e il codice di palette; un passaggio a schermo (`hatch_screen.gdshader`) traduce la luce **sommata** in tono e tratto con le soglie di `PerceptionRules` (`HatchRules`), con il personaggio a tratto rado e contorno costante | Prova tecnica della revisione 3 di M2.1 (rilievo R-1 della verifica del 12 dicembre): il candidato (a), soglie dentro `light()`, vede una luce alla volta e dà «penombra» dove due penombre sommate sono «luce» per il sensore (`HatchRulesTests`); il (b) concorda con il sensore per costruzione | Le luci che non sono di gioco non illuminano nulla (R1); gli attori non proiettano ombre (il sensore si ferma solo sul layer del mondo); nebbia di zona nel passaggio a schermo, non volumetrica. Confronto a pixel (A2 con finestra) sul PC del committente; nel cloud la prova gira con il renderer Compatibility su llvmpipe come indicazione. Fatto in M2.1 (passo 2) |
 
 ---
 
@@ -1062,6 +1078,7 @@ thepalestitch_project/
 │   │   ├── archetypes/          watchman.tres, sentry.tres, …
 │   │   └── bodies/              sotto-scene visive degli attori (watchman_visual.tscn; modelli in M3)
 │   ├── senses/                  LightSensor, NoiseBus, IPerceivable
+│   ├── audio/                   suono che si sente: sintesi, banca, SoundBoard (M2.10)
 │   ├── level_kit/               PatrolRoute, SearchPointSet, trigger, …
 │   ├── player/                  PlayerController, CameraRig
 │   ├── rules/                   regole pure (compilate anche dai test)
@@ -1077,6 +1094,8 @@ thepalestitch_project/
 **Stato (28 novembre 2026, M1.2).** Le cartelle `shared/`, `frontend/`, `levels/prologue/` e `dev/` esistono e sono verificate. Mancano `shared/actors/archetypes/` (M1.4) e `shared/actors/bodies/` (M3); `GameEvents` arriva con M1.5. Lo spostamento è stato fatto con `git mv`, conservando i file `.uid`, così le scene non si sono rotte.
 
 **Stato (13 dicembre 2026, M2.9, ADR-021 per gli attori).** `shared/actors/bodies/` esiste: `watchman_visual.tscn` è la **sotto-scena visiva** della guardia (radice `Node3D` senza script; `Body`, `Helm`, `Nasal`), istanziata in `Watchman.tscn` come nodo `Visual`. La scena di gioco tiene solo ciò che il gioco legge: `Collision`, `Lantern` (luce di gioco, con il suo `Glass`, eccezione dichiarata finché M3 non aggancia la lanterna alla mano), `Eyes`, `NavAgent`, `Mark` (lettura del gioco, D-07b) e i componenti. **Contratto `Visual`:** un `Node3D` figlio diretto del corpo, all'origine, di cui il gioco non legge i figli; la corsia Resa lo veste (M2.3, M3) senza toccare cervelli e sensi. Il giocatore ha già il suo `Visual` (`Player.tscn` istanzia `shared/player/Mannequin.tscn`, che resta lì ed è assegnato alla corsia Resa per nome, S1). `SceneSeparationTests` controlla la separazione.
+
+**Stato (13 dicembre 2026, M2.10).** `shared/audio/` (namespace `ThePaleStitch.Audio`, corsia Livelli per D-40) tiene il suono **di sola presentazione**: `synth/SoundSynth.cs` (C# puro, compilato anche dai test), `SoundBank` e `SoundDef` (risorse residenti, ADR-022) con `sound_bank.tres`; il layout dei bus è `default_bus_layout.tres` nella radice del progetto. Il gioco non usa `ThePaleStitch.Audio`; `shared/audio/` ascolta gli eventi e non ne alza (Guida §21.8).
 
 ### 13.10 Come si verifica
 

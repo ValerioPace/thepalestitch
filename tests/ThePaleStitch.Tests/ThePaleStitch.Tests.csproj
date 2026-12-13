@@ -25,5 +25,8 @@
     <Compile Include="../../thepalestitch_project/shared/core/Checkpoints.cs" Link="Game/Core/Checkpoints.cs" />
     <!-- Pure level-kit rules only (no Godot): put them in shared/level_kit/rules/. -->
     <Compile Include="../../thepalestitch_project/shared/level_kit/rules/**/*.cs" Link="Game/LevelKit/Rules/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Pure render rules only (no Godot): shared/render/rules/ (M2.1). -->
+    <Compile Include="../../thepalestitch_project/shared/render/rules/**/*.cs" Link="Game/Render/Rules/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../thepalestitch_project/shared/audio/synth/**/*.cs" Link="Game/Audio/Synth/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

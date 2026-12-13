@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shared/level_kit/AmbientNoiseSource.cs" id="bell"]
+[ext_resource type="Script" path="res://shared/level_kit/LockInteraction.cs" id="lock"]
+[ext_resource type="Script" path="res://shared/level_kit/DoorLeaf.cs" id="doorleaf"]
+[ext_resource type="Script" path="res://shared/level_kit/SurfaceZone.cs" id="surface"]
+[ext_resource type="Script" path="res://shared/audio/SoundBoard.cs" id="soundboard"]
+[ext_resource type="Resource" path="res://shared/audio/sound_bank.tres" id="soundbank"]
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(30, 1, 20)
+
+[sub_resource type="BoxShape3D" id="patch_shape"]
+size = Vector3(2, 1, 2)
+
+[sub_resource type="BoxShape3D" id="lock_reach"]
+size = Vector3(2.2, 2.4, 1.6)
+
+[sub_resource type="BoxShape3D" id="door_shape"]
+size = Vector3(1.2, 2.4, 0.2)
+
+[node name="SoundSmoke" type="Node3D"]
+editor_description = "Smoke scene of the sound (M2.10): a SoundBoard with a bell, seven surfaces, a lock and a door, no level script and no actor. The sound_* scenarios play it; with --negative they free the board first and must fail."
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866025, 0, -0.866025, 0.5, 0, 20, 12)
+current = true
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("ground_shape")
+
+[node name="Bell" type="Node" parent="."]
+process_physics_priority = -2
+script = ExtResource("bell")
+Every = 6.0
+Seconds = 3.0
+FirstAt = 0.2
+
+[node name="Surfaces" type="Node3D" parent="."]
+
+[node name="Cobble" type="Area3D" parent="Surfaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -6)
+collision_layer = 0
+monitorable = false
+script = ExtResource("surface")
+Surface = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Surfaces/Cobble"]
+shape = SubResource("patch_shape")
+
+[node name="Straw" type="Area3D" parent="Surfaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -6)
+collision_layer = 0
+monitorable = false
+script = ExtResource("surface")
+Surface = 1
+
+[node name="Shape" type="CollisionShape3D" parent="Surfaces/Straw"]
+shape = SubResource("patch_shape")
+
+[node name="Gravel" type="Area3D" parent="Surfaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -6)
+collision_layer = 0
+monitorable = false
+script = ExtResource("surface")
+Surface = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Surfaces/Gravel"]
+shape = SubResource("patch_shape")
+
+[node name="Wood" type="Area3D" parent="Surfaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+collision_layer = 0
+monitorable = false
+script = ExtResource("surface")
+Surface = 3
+
+[node name="Shape" type="CollisionShape3D" parent="Surfaces/Wood"]
+shape = SubResource("patch_shape")
+
+[node name="Mud" type="Area3D" parent="Surfaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -6)
+collision_layer = 0
+monitorable = false
+script = ExtResource("surface")
+Surface = 4
+
+[node name="Shape" type="CollisionShape3D" parent="Surfaces/Mud"]
+shape = SubResource("patch_shape")
+
+[node name="CreakingWood" type="Area3D" parent="Surfaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -6)
+collision_layer = 0
+monitorable = false
+script = ExtResource("surface")
+Surface = 5
+
+[node name="Shape" type="CollisionShape3D" parent="Surfaces/CreakingWood"]
+shape = SubResource("patch_shape")
+
+[node name="WallWood" type="Area3D" parent="Surfaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -6)
+collision_layer = 0
+monitorable = false
+script = ExtResource("surface")
+Surface = 6
+
+[node name="Shape" type="CollisionShape3D" parent="Surfaces/WallWood"]
+shape = SubResource("patch_shape")
+
+[node name="Lock" type="Area3D" parent="."]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.2, 4)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("lock")
+PromptKey = "PROMPT_PICK_LOCK"
+
+[node name="Shape" type="CollisionShape3D" parent="Lock"]
+shape = SubResource("lock_reach")
+
+[node name="Door" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.2, 5)
+script = ExtResource("doorleaf")
+
+[node name="Shape" type="CollisionShape3D" parent="Door"]
+shape = SubResource("door_shape")
+
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("soundboard")
+Bank = ExtResource("soundbank")
+BellPath = NodePath("../Bell")
+LockPath = NodePath("../Lock")
+DoorPaths = Array[NodePath]([NodePath("../Door")])
