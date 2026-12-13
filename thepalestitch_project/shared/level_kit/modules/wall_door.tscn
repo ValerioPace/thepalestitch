@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxShape3D" id="left_shape"]
+size = Vector3(0.5, 3, 0.5)
+
+[sub_resource type="BoxShape3D" id="right_shape"]
+size = Vector3(0.5, 3, 0.5)
+
+[sub_resource type="BoxShape3D" id="lintel_shape"]
+size = Vector3(1, 1, 0.5)
+
+[node name="WallDoor" type="StaticBody3D"]
+editor_description = "Module of the kit (M2.4, D-24): wall 2 x 3 x 0.5 m with a door opening 1.0 x 2.0 m in the middle, from the floor. Origin at the middle of its base."
+
+[node name="Left" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.5, 0)
+shape = SubResource("left_shape")
+
+[node name="Right" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.5, 0)
+shape = SubResource("right_shape")
+
+[node name="Lintel" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+shape = SubResource("lintel_shape")
