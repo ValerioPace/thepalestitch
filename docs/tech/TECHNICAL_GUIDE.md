@@ -2039,6 +2039,7 @@ Coprono il codice **puro**, senza Godot: le cartelle `shared/rules/` e `shared/l
 | `ProjectConfigTests` | Nomi dei layer, azioni di input, layer e maschere nelle scene, interpolazione fisica attiva |
 | `LocalizationTests` | CSV completo, chiavi uniche, segnaposto coerenti, nessuna chiave usata nel codice e mancante nel CSV |
 | `LevelAttemptContractTests` | M2.4, A3: `PrologueLevel` e `GroupYard` non chiamano `RunSeed.Begin`, `NoiseBus.Reset`, `BakeNavigationMesh`, `Restart` né `AlarmRaised`; nel kit e nei livelli solo `LevelAttempt` chiama `RunSeed.Begin`; nelle loro scene `Attempt` è il primo figlio della radice |
+| `LevelKitModuleTests`, `MerchantHouseGridTests` | M2.4, A7: misure dei moduli (definizione, scena, §4.3); la casa del mercante sulla griglia di D-24 e dentro il blocco di prima |
 
 Si eseguono da soli con `dotnet run --project tests/ThePaleStitch.Tests`, eventualmente con un filtro (`-- Hearing`). Il progetto usa un esecutore minimo con la stessa sintassi di xUnit (`[Fact]`, `[Theory]`, `Assert`), perché l'ambiente di sviluppo di Claude non può scaricare pacchetti NuGet. Passare a xUnit vero, con la CI, significa cancellare la cartella `Framework/` e aggiungere tre pacchetti.
 
