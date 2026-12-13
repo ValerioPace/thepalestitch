@@ -787,6 +787,7 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 **Vincoli.** Partite di riferimento identiche (il riuso non cambia i risultati dei raggi); nessun «leaked at exit»; nessun `Dispose` o `Free` su ciò che non si possiede; i dati globali restano residenti (`ResidentResources`), gli oggetti di scena muoiono con la scena.
 
 **Quando.** Punti 1 e 2 con il task dei sensi di M2 (M2.9 proposto nella verifica del 12 dicembre) o con lo scenario di carico del capitolo 1; punto 3 con il primo oggetto di scena transitorio (combattimento, bestiario).
+
 ### CR-036 · Il bestiario: nuovi archetipi sugli stessi componenti
 
 | Tipo | Priorità | Stima |
