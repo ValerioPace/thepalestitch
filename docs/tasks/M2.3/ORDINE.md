@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Stato | **Bozza** del PM, 12 dicembre 2026, da approvare con le scelte S2–S4 del §10. Poi *Approvato, in attesa dell'apertura di M2* ([ciclo di vita](../../MILESTONES.md)); il PM lo rivede dopo l'approvazione dello stile in M2.1 |
+| Stato | **Approvato** il 13 dicembre 2026 con le scelte S2–S4 del §10 e la revisione 1 (in fondo): **il PM riscrive i §4.2–§4.4 secondo la revisione prima di creare il task**. Poi *Approvato, in attesa dell'apertura di M2* ([ciclo di vita](../../MILESTONES.md)); il PM lo rivede dopo l'approvazione dello stile in M2.1 |
 | Milestone | M2 · Prologo completo — [piano dei task](../M2/PIANO.md) |
 | Voci del backlog | CR-001 (sagoma e tetti, D-01), CR-042 prima parte (kit in blockout con le misure definitive, nella scena visiva), CR-040 prima parte (controllo statico delle luci), CR-049 (immagini di riferimento) |
 | Decisioni applicate | D-01, D-20, D-23, D-24, D-28, D-30 (regola 3); [Design n. 3](../../design/03-bibbia-visiva.md) nella versione approvata alla fine di M2.1 |
@@ -148,3 +148,4 @@ Checklist di playtest proposta: partita completa a 144 Hz; vicoli con la sagoma;
 
 | Data | Che cosa cambia | Approvata |
 |---|---|---|
+| 13 dicembre 2026 | **Revisione 1** (verifica del 12 dicembre, M-08): (1) **copie «solo ombra»** dei gruppi tagliabili (tetti e piani), mai dissolte, così la luna non entra a schermo in una casa buia per il sensore; A6 esteso con una sonda in 5 punti interni a tetto svanito; (2) `LightCoherenceTests` legge anche le scene di `shared/` e richiede l'**ombra su ogni luce di gioco**; conteggio delle luci con ombre per inquadratura nel passo 1; (3) luce `Presence` del giocatore tolta quando arriva il contorno; (4) la sagoma si applica cercando il personaggio nel gruppo `player` e il suo nodo `Visual` (contratto di M2.9), non con `CameraRig.Current`. S2, S3, S4 approvate | 13 dicembre 2026 (committente, come raccomandato) |

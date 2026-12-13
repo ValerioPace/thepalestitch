@@ -13,7 +13,7 @@ All'apertura di M2 questo piano passa nel Piano §3 e gli ordini approvati diven
 
 | Task | Titolo | Corsia | TL | Voci | Tipo | Stima | Dipende da | Ordine |
 |---|---|---|---|---|---|---|---|---|
-| **M2.1** | Lookdev procedurale | Resa | C | CR-039, CR-042 (generatore), CR-001 (prova) | Partite identiche | 3 g | M2.4 e M2.5 nella milestone | **Approvato**, revisione 2 proposta |
+| **M2.1** | Lookdev procedurale | Resa | C | CR-039, CR-042 (generatore), CR-001 (prova) | Partite identiche | 3½ g | M2.4 nella milestone (D-39) | **Approvato** con le revisioni 2 e 3 |
 | **M2.2** | Regia di base: transizioni, prima persona in tre tempi, sequenze, cartello dell'incarico | Resa | C | CR-046 prima parte (fetta P4, sistemi) | Partite identiche | 3 g | M2.1 | **Bozza** completa |
 | **M2.3** | Prologo vestito e interni visibili | Resa | C | CR-001, CR-042 prima parte, CR-040 prima parte, CR-049 | Partite identiche | 4 g | M2.2 (quindi M2.1 e M2.4) nella milestone | **Bozza** completa |
 | **M2.4** | La casa del mercante in graybox (fetta P1, senza la trappola) | Livelli | B | Design n. 4 §2–§3 (D, E), CR-014 seconda parte | Livello nuovo con le sue partite | 4 g | M1 chiusa | Scheda (§2) |
@@ -21,8 +21,10 @@ All'apertura di M2 questo piano passa nel Piano §3 e gli ordini approvati diven
 | **M2.6** | Punti di controllo (D-12) | Piattaforma | A | CR-006 prima parte | Partite identiche | 2 g | M1 chiusa | Scheda (§2) |
 | **M2.7** | Tetti e arrampicata (fetta P2) | Livelli (+ contratto Gameplay) | B | CR-050 | Livello esteso con le sue partite | 3 g | M2.4, M2.5 | Scheda (§2) |
 | **M2.8** | La serva che dorme (fetta P3) | Gameplay | A | Design n. 4 §3 D | **Cambio di gameplay** (interno D) | 2 g | M2.5 chiuso | Scheda (§2) |
+| **M2.9** | Sensi su più piani, `NoiseBus` senza raggi inutili, sotto-scene visive degli attori | Gameplay | A | D-43; rilievi G-1, G-2, C-3; CR-059 punti 1–2 | Partite identiche sulla strada; casa con la fascia verticale | 2 g | M2.6; prima di M2.5 | Da scrivere |
+| **M2.10** | Suono minimo | Livelli | B | D-40; CR-007 prima parte | Partite identiche | 2 g | M2.4 | Da scrivere |
 
-Totale circa 24 giornate di lavoro. Con la scelta S1 (prima casa e trappola, poi la resa) **circa 13–14 giornate di calendario**: la corsia Resa parte quando casa e trappola sono nella milestone, così il gameplay del prologo completo si gioca dopo circa 7 giornate e il PC non è conteso da tre Team Leader nella prima fase.
+Totale circa 29 giornate di lavoro. Con D-39 (la resa parte appena la casa è nella milestone) **circa 14–15 giornate di calendario**: M2.9 e M2.10 stanno nei giorni in cui A e B sarebbero fermi, e il gameplay del prologo completo si gioca dopo circa 7 giornate. CR-002 (suono che gira gli angoli) passa a M4 (D-40).
 
 ## 2. Schede dei task di Livelli, Gameplay e Piattaforma
 
@@ -46,21 +48,24 @@ Due fasi (scelta S1 del committente): **prima il gameplay del prologo completo**
 gantt
     dateFormat  X
     axisFormat  g%s
-    section Fase 1 · casa e trappola
-    M2.4 Casa del mercante (B)      :l1, 0, 4
-    M2.6 Punti di controllo (A)     :g1, 0, 2
-    M2.5 La trappola (A)            :g2, after l1, 3
-    section Fase 2 · resa e resto del prologo
-    M2.1 Lookdev (C)                :r1, after g2, 3
-    M2.2 Regia di base (C)          :r2, after r1, 3
-    M2.3 Prologo vestito (C)        :r3, after r2, 4
-    M2.7 Tetti e arrampicata (B)    :l2, after g2, 3
-    M2.8 La serva (A)               :g3, after g2, 2
+    section Livelli (B)
+    M2.4 Casa del mercante          :l1, 0, 4
+    M2.10 Suono minimo              :l3, after l1, 2
+    M2.7 Tetti e arrampicata        :l2, after l3, 3
+    section Gameplay e Piattaforma (A)
+    M2.6 Punti di controllo         :g1, 0, 2
+    M2.9 Sensi su più piani         :g4, after g1, 2
+    M2.5 La trappola                :g2, after l1, 3
+    M2.8 La serva                   :g3, after g2, 2
+    section Resa (C)
+    M2.1 Lookdev                    :r1, after l1, 3.5
+    M2.2 Regia di base              :r2, after r1, 3
+    M2.3 Prologo vestito            :r3, after r2, 4
 ```
 
 Regole per questa milestone, oltre a quelle di D-30:
 
-1. **Fase 1 con due Team Leader (A e B).** Il Team Leader C parte con M2.1 quando M2.4 e M2.5 sono nella milestone. Nella fase 2 i Team Leader tornano tre.
+1. **Fase 1 con due Team Leader (A e B), fino al merge di M2.4.** Il Team Leader C parte con M2.1 appena la casa è nella milestone (D-39, 13 dicembre 2026), mentre A fa la trappola; da lì i Team Leader sono tre, e il banco lo usa solo A.
 2. **Un cambio di partite alla volta.** Solo M2.5 e M2.8 le cambiano, in quest'ordine; mentre uno dei due è aperto il PM porta la milestone negli altri task dopo ogni merge.
 3. **Prima il contratto.** `InteriorZone` (M2.4) è già nella milestone quando parte la resa; il momento E passa al `ScriptedBeat` dopo M2.2.
 4. **Scena visiva del prologo:** fino al merge di M2.4 la scrive B con soli blocchi grigi; poi è della corsia Resa (S2). M2.7 aggiunge i blocchi grigi dei tetti in un file proprio, `levels/prologue/roofs_graybox_visual.tscn`, istanziato nella scena visiva: Resa lo assorbe in M2.3.
@@ -93,7 +98,7 @@ Che cosa **non** arriva in M2: modelli veri dei personaggi, scheletri e animazio
 
 | # | Scelta | Proposta del PM | Esito (committente, 12 dicembre 2026) |
 |---|---|---|---|
-| S1 | Ripartizione e ordine dei task (§1, §3) | Otto task in tre corsie, tutte subito | **Alternativa**: prima tutta la casa e la trappola, poi la resa; i risultati devono essere percepibili subito nel gameplay, che non si blocca per settimane in attesa della grafica |
+| S1 | Ripartizione e ordine dei task (§1, §3) | Otto task in tre corsie, tutte subito | **Alternativa**: prima tutta la casa e la trappola, poi la resa; i risultati devono essere percepibili subito nel gameplay, che non si blocca per settimane in attesa della grafica. **Precisata il 13 dicembre (D-39):** la resa parte appena la casa è unita, mentre A fa la trappola |
 | S2 | Proprietà della scena visiva del prologo | B con blocchi grigi fino al merge di M2.4, poi Resa | **Approvata** |
 | S3 | Moduli generati in `shared/level_kit/modules/`, di Resa fino a M2.3 | | **Approvata in parte**: la resa degli oggetti riutilizzati in più scene in `shared/render/modules/` (Resa), per ridurre il rework sui componenti condivisi; collider e definizioni in `shared/level_kit/modules/` (Livelli) (§3, regola 5) |
 | S4 | Punti di controllo nella corsia Piattaforma eseguiti da A | Sì, niente quarto Team Leader (D-30) | **Approvata** |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Stato | **Bozza** del PM, 12 dicembre 2026: S1 e S2 approvate (D-35, D-36); restano da approvare S3 e S4 del §10. Poi *Approvato, in attesa dell'apertura di M2* ([ciclo di vita](../../MILESTONES.md)) |
+| Stato | **Approvato** il 13 dicembre 2026 con tutte le scelte del §10 e la revisione 1 (in fondo): **il PM riscrive i §4.3 e §4.5 secondo la revisione prima di creare il task**. Poi *Approvato, in attesa dell'apertura di M2* ([ciclo di vita](../../MILESTONES.md)) |
 | Milestone | M2 · Prologo completo — [piano dei task](../M2/PIANO.md) |
 | Voci del backlog | CR-046 prima parte (fetta P4 del [Design n. 4](../../design/04-prologo-interni.md), parte dei sistemi) |
 | Decisioni applicate | D-27 (regia in C# nostro), D-11 (cartello con voce, scena vera più avanti), R7 del [Design n. 2](../../design/02-resa-grafica-animazione-regia.md); **D-35** e **D-36** (prese il 12 dicembre 2026) |
@@ -151,3 +151,4 @@ Perimetro: `shared/cinematics/`, `frontend/intro/`, le istanze di regia nelle sc
 
 | Data | Che cosa cambia | Approvata |
 |---|---|---|
+| 13 dicembre 2026 | **Revisione 1** (verifica del 12 dicembre, P-3): il cartello dell'incarico diventa un **intermezzo del cambio di scena** tra la creazione del personaggio e il prologo (una volta per partita, nessun contatto con la simulazione), non più un `ScriptedBeat` con `AutoplayOnReady` nella scena del livello, che tornerebbe a ogni ripartenza dopo una cattura; contratto piccolo **`GamePause`** in `Core` (pausa per motivo) usato da `ScriptedBeat` e dal menu di pausa, al posto di `SceneTree.Paused` diretto. S3 e S4 approvate | 13 dicembre 2026 (committente, come raccomandato) |
