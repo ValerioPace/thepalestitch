@@ -19,12 +19,13 @@ public class DifficultyTests
 {
     private static string Folder => Path.Combine(Repo.Project, "shared", "core", "difficulty");
 
-    /// <summary>The fourteen factors of §4.3.1, in the order of the table.</summary>
+    /// <summary>The fourteen factors of §4.3.1, in the order of the table, and the scripted moments of M2.5.</summary>
     private static readonly string[] Factors =
     {
         "ReactionTimeScale", "SuspicionGainScale", "ForgetScale",
         "AlertGraceScale", "AlertTimeRateScale", "EventUnrestScale", "EventFadeScale", "TimeUnrestCap", "LevelEffectScale",
         "ExtraStopsPerPoint", "ExtraStopRadiusScale", "SearchPointsScale", "HidingGlanceScale", "SweepScale",
+        "ScriptedGraceScale",
     };
 
     private static Dictionary<string, string> Resource(string file) =>
@@ -54,6 +55,7 @@ public class DifficultyTests
     [InlineData("SearchPointsScale", 0.67, 1.0)]
     [InlineData("HidingGlanceScale", 0.6, 0.9)]
     [InlineData("SweepScale", 0.8, 1.0)]
+    [InlineData("ScriptedGraceScale", 1.5, 1.5)]
     public void Novice_is_the_documented_one(string factor, double start, double end) =>
         AssertFactor("difficulty_novice.tres", factor, start, end);
 
@@ -72,6 +74,7 @@ public class DifficultyTests
     [InlineData("SearchPointsScale", 1.0, 1.33)]
     [InlineData("HidingGlanceScale", 0.8, 1.0)]
     [InlineData("SweepScale", 0.9, 1.0)]
+    [InlineData("ScriptedGraceScale", 1.0, 1.0)]
     public void Normal_is_the_documented_one(string factor, double start, double end) =>
         AssertFactor("difficulty_normal.tres", factor, start, end);
 
@@ -90,6 +93,7 @@ public class DifficultyTests
     [InlineData("SearchPointsScale", 1.33, 1.67)]
     [InlineData("HidingGlanceScale", 1.0, 1.4)]
     [InlineData("SweepScale", 1.0, 1.25)]
+    [InlineData("ScriptedGraceScale", 1.0, 1.0)]
     public void Hard_is_the_documented_one(string factor, double start, double end) =>
         AssertFactor("difficulty_hard.tres", factor, start, end);
 

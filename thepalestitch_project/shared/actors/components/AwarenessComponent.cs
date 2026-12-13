@@ -188,6 +188,16 @@ public partial class AwarenessComponent : Node, IActorComponent
     public void OnInvestigationEnded(float searchAt) =>
         _eventUnrest = AwarenessRules.AfterInvestigation(_eventUnrest, _timeUnrest, Peak, searchAt, Profile.HuntAt);
 
+    /// <summary>
+    /// The level's script rouses him to <paramref name="level"/> (M2.5: he comes
+    /// in already hunting). A move of the game, not the development-only
+    /// <see cref="ForceLevel"/>: the event part goes to the top of the level
+    /// (<see cref="AwarenessRules.Rouse"/>) and then fades like any scare. It
+    /// knows no position of the intruder.
+    /// </summary>
+    public void Rouse(AlertLevel level) =>
+        _eventUnrest = AwarenessRules.Rouse(_eventUnrest, _timeUnrest, level);
+
     /// <summary>A quiet step of the round or the hunt: the event part fades.</summary>
     public void Settle(float dt) =>
         _eventUnrest = AwarenessRules.FadeEvents(_eventUnrest, EventFade, dt);

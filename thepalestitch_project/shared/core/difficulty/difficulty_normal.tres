@@ -32,3 +32,5 @@ HidingGlanceScaleStart = 0.8
 HidingGlanceScaleEnd = 1.0
 SweepScaleStart = 0.9
 SweepScaleEnd = 1.0
+ScriptedGraceScaleStart = 1.0
+ScriptedGraceScaleEnd = 1.0

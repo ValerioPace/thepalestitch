@@ -1472,6 +1472,8 @@ Su cono e vista agisce l'intensità `LevelEffectScale` della difficoltà: il bon
 
 **Determinismo.** Nessuna casualità nuova: l'allerta cambia solo la media degli sguardi, che usano il generatore della guardia come prima. Nessuna allocazione per passo; ordine di `Brain.Tick` invariato, con una chiamata in più all'inizio (`PassTime`, senza casualità).
 
+**Una guardia che entra già in caccia (M2.5).** `AwarenessComponent.Rouse(AlertLevel)` è un metodo **di gioco**, non dello sviluppo come `ForceLevel`: porta la parte degli eventi alla cima del livello chiesto (`AwarenessRules.Rouse` = `ToTopOf`, come dopo uno spavento serio) e non la abbassa mai. Il livello poi evolve come ogni spavento: resta per un intero `1/EventFade` effettivo (a *normale* nel prologo 1/(0,00833 × 1,5) = 80 s; 60 s a *principiante*) e scende di un gradino alla volta. Lo usa `Watchman.StartsHunting` (`[Export] bool`, dato d'istanza come `Sentry`): al `_Ready`, dopo l'aggancio dei componenti, la guardia chiama `Awareness.Rouse(AlertLevel.Hunting)`; al primo passo il cervello entra nella caccia sui nascondigli del suo `SearchPath`, dal più vicino (§22.6), e la rete d'allarme la fa gridare (§22.9). Nessuna posizione del giocatore entra in gioco.
+
 ### 22.8 Difficoltà e avanzamento (M1.6, D-22)
 
 **Codice:** `shared/core/difficulty/DifficultyDef.cs` e i tre profili `.tres` accanto; `shared/rules/DifficultyRules.cs`; `GameState.Difficulty` e `GameState.Progression`; `Actor.Pace`. **Test:** `DifficultyRulesTests`, `DifficultyTests`, `ArchitectureTests`.
@@ -1514,6 +1516,7 @@ La formula è esatta ai due estremi: con `a` = 0 vale la serie d'inizio, con `a`
 | Ricognizione | `SearchPointsScale` | 0,67 → 1,0 | 1,0 → 1,33 | 1,33 → 1,67 | Nascondigli per perlustrazione (base 3) | M1.6, §22.6 |
 | Ricognizione | `HidingGlanceScale` | 0,6 → 0,9 | 0,8 → 1,0 | 1,0 → 1,4 | Quota degli sguardi rivolti ai nascondigli (base 0,5) | M1.6, §22.4 |
 | Ricognizione | `SweepScale` | 0,8 → 1,0 | 0,9 → 1,0 | 1,0 → 1,25 | Durata delle spazzate con la lanterna | M1.6, §22.6 |
+| Momenti scritti | `ScriptedGraceScale` | 1,5 → 1,5 | 1,0 → 1,0 | 1,0 → 1,0 | × i tempi scritti dei momenti di un livello: oggi solo l'arrivo delle guardie nella trappola (20 s a *normale* e *difficile*, 30 s a *principiante*). Lo legge il livello da `Actor.Pace` o dal profilo risolto, non un attore | M2.5 (S2), §23 |
 
 Nella colonna *Applicato*, «M1.6» vuol dire che il fattore agisce: tutti, dai tempi di reazione all'allerta a livelli (§22.7) fino alla ricognizione (§22.4, §22.6). *Difficile* nel prologo coincide con la prima bozza dell'ordine M1.6; *normale* nel prologo è la versione più morbida chiesta dal committente.
 
@@ -1557,6 +1560,8 @@ Fra più grida arrivate nello stesso passo conta la più vicina udibile.
 **Esempio (cortile di prova).** La guardia della ronda ovest-est entra in caccia a (−9,9; −2,5) e grida. La guardia nord-sud, a 8,6 m senza muri in mezzo, la sente: al passo dopo si volta, sale da *calma* a *sospettosa* e va a (−9,9; −2,5) a 2,4 m/s; il giocatore nascosto altrove non viene rivelato. La sentinella al cancello, a 23 m, non sente il grido (oltre i 14 m), ma vede la guardia nord-sud che parte a indagare, a 17 m dentro il suo cono focale: sale di un gradino, a *inquieta*, e non oltre. Dietro un muro il grido arriva a 6,3 m, dietro due a 2,8 m.
 
 **Determinismo.** Ciò che viene da un compagno si usa nel `Perceive` del passo **successivo**, per tutti: così l'ordine in cui le guardie fanno il loro passo non cambia la partita (G8). Nessuna estrazione casuale nuova. Con **una guardia sola** (il prologo) la rete non cambia nulla: la guardia grida, ma nessuno la ascolta.
+
+**Dentro la casa (M2.5).** Le due guardie della trappola entrano in caccia insieme (`StartsHunting`) e gridano al primo passo; ciascuna sente il grido dell'altra e ne controlla il punto prima di proseguire il giro dei nascondigli. Le grida dentro la casa passano dai muri come ogni rumore (smorzate da `WallDamping`); quelle che arrivano in strada possono far accorrere la guardia della ronda, che è della stessa fazione, sempre passando dai sensi.
 
 **Che cosa leggono scenari e overlay** (`Actor.Allies`): `ShoutsGiven`, `LastShout`; `ShoutsHeard`, `LastShoutHeard`, `LastShoutFrom` (la linea dal grido a chi l'ha sentito); `CompanionsSeen`, `LastCompanionSeen`; `Searching`. `AlertNetwork.Count(faction)` dice quanti compagni ci sono nella scena.
 
