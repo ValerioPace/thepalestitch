@@ -1606,6 +1606,8 @@ I nodi della scena visiva hanno lo **stesso nome** del corpo, della zona o della
 
 **Perché il gioco non cambia.** La mesh di navigazione legge solo i collider statici (`geometry_parsed_geometry_type = 1`), il `LightSensor` e il `NoiseBus` fanno raycast sui collider, la luce di gioco è calcolata e non letta dal rendering (ADR-004). `Visual` sta in fondo alla scena: i corpi fisici vengono creati nello stesso ordine di prima. Le partite di riferimento restano identiche seme per seme (criterio A2 di M1.8).
 
+**La casa del mercante (M2.4).** `World/MerchantHouse` non è più un blocco pieno: è un `Node3D` in (22; 0; −12) con i gruppi `Ground`, `First`, `Attic`, `Roof` di moduli istanziati (§26.12) e, nei gruppi dei piani, le stanze (`Kitchen`, `Storeroom`, `Study`, `Chamber`) con gli arredi come `StaticBody3D`. La scena visiva ripete l'albero con gli stessi nomi: un `Node3D` per modulo con un `MeshInstance3D` per ogni collider del modulo (stessi nomi: `Shape`, `Left`, `Right`, `Lintel`, `Sill`), un blocco grigio per arredo, la testa a blocco `World/MerchantHouse/First/Study/MerchantHead` (solo visiva). Le facce esterne sono quelle del blocco di prima (muri perimetrali con la faccia sul bordo, finestra dello studio e abbaino chiusi da un collider, sottotetto pieno fino a 7 m): ombra della luna, vista e rumori in strada non cambiano, e le partite di riferimento restano identiche. Il resto della casa (stanze, varchi, superfici, luci, buco della serratura, registro, marcatori, abbaino) sta sotto il nodo `House`; le sezioni `house` e `trap` sotto `Sections`. Pianta quotata: briefing del passo 5 di M2.4.
+
 **Il controllo.** `SceneSeparationTests` (test unitario, a ogni `verify`) legge ogni `.tscn` di `levels/`: nella scena di gioco nessun nodo `MeshInstance3D`, `CSG*`, `WorldEnvironment`, `GPUParticles3D`, `Decal`; in una `*_visual.tscn` nessun corpo o area (`CollisionObject3D` e sottotipi), `CollisionShape3D`, `CollisionPolygon3D`, `Marker3D`, nessuna luce del gruppo `stealth_light`, nessun CSG con `use_collision`. I nodi delle scene istanziate (giocatore, guardia, HUD) non contano: le loro scene visive arrivano con M3 (CR-043). Le scene di `dev/` (p. es. `KitSmoke`) non sono controllate.
 
 ---
@@ -1861,6 +1863,14 @@ Da M2.4 gli edifici in cui si entra si costruiscono con i **moduli** di `shared/
 | `roof_pitch` | falda 2 × 2 m in pianta, alta 1 m (cuneo pieno) | alla base, sotto il centro del colmo; scende verso +Z |
 
 **La griglia.** 2 m in pianta, 3 m per piano, sotto-griglia di 0,5 m (D-24). Un modulo si istanzia con l'origine sulla sotto-griglia in x, y e z e ruotato di multipli di 90°; i solai di un piano hanno l'origine alla quota del piano (3 m, 6 m). Le regole pure stanno in `shared/level_kit/rules/ModuleRules.cs` (compilata nei test): misure, `OnGrid`, `RightAngle`, `OpeningFits`, `Inside` (dentro l'involucro) e `MaxHeightUnderLight` (quanto un punto può salire sopra un blocco senza cambiarne l'ombra sotto la luna).
+
+### 26.13 Aggiungere una stanza con `InteriorZone` e i varchi
+
+1. **I muri.** Moduli di §26.12 sotto `World/<edificio>/<piano>`, con l'origine sulla sotto-griglia; un muro perimetrale ha la faccia esterna sul bordo dell'edificio. Gli arredi sono `StaticBody3D` con la sola `Shape` sotto `World/<edificio>/<piano>/<stanza>`. Nella scena visiva, lo stesso albero con un blocco per collider.
+2. **La stanza.** Un'`Area3D` con script `InteriorZone` (sotto `House/Rooms` nel prologo): `Building`, `Floor` (0 terreno, 1 primo, 2 sottotetto), `Room`; una o più `CollisionShape3D` a scatola dal pavimento al soffitto. Le zone di stanze diverse non si sovrappongono (una scala alta due piani è una stanza sola, del piano da cui parte).
+3. **I varchi.** Un `Marker3D` con script `InteriorOpening` per ogni passaggio: `Building`, `RoomA`, `RoomB` (vuoto = esterno), `Door Path` verso la porta (`DoorLeaf`) o vuoto se il varco è sempre aperto.
+4. **Le superfici.** Una `SurfaceZone` per pavimento con una rumorosità propria; dove si sovrappongono vince la `Priority` più alta (nella scala: lato del muro 3, gradini consumati 2, assi 1).
+5. **La prova.** Mappa di raggiungibilità per piani (`Build(…, 0f, 3f, 6f)`): ogni stanza raggiungibile, nient'altro; poi `interior_zones_report_the_place` come modello per controllare le zone.
 
 ## 27. Diagnosi dei problemi
 

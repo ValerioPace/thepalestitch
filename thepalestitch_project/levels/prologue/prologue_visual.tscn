@@ -72,9 +72,6 @@ size = Vector3(10, 6, 8)
 [sub_resource type="BoxMesh" id="houseeast_mesh"]
 size = Vector3(10, 5, 8)
 
-[sub_resource type="BoxMesh" id="merchanthouse_mesh"]
-size = Vector3(10, 7, 8)
-
 [sub_resource type="BoxMesh" id="westoutbuilding_mesh"]
 size = Vector3(2, 4, 8)
 
@@ -117,6 +114,67 @@ size = Vector3(1.4, 1.2, 1.2)
 [sub_resource type="BoxMesh" id="door_mesh"]
 size = Vector3(1.4, 2.4, 0.16)
 
+[sub_resource type="BoxMesh" id="house_mesh_1"]
+size = Vector3(2, 3, 0.5)
+
+[sub_resource type="BoxMesh" id="house_mesh_2"]
+size = Vector3(0.5, 3, 0.5)
+
+[sub_resource type="BoxMesh" id="house_mesh_3"]
+size = Vector3(1, 1, 0.5)
+
+[sub_resource type="PrismMesh" id="house_ramp_prism"]
+left_to_right = 0.0
+size = Vector3(3.6, 3, 2)
+
+[sub_resource type="BoxMesh" id="house_mesh_5"]
+size = Vector3(0.8, 1, 1.6)
+
+[sub_resource type="BoxMesh" id="house_mesh_6"]
+size = Vector3(1.2, 0.75, 0.8)
+
+[sub_resource type="BoxMesh" id="house_mesh_7"]
+size = Vector3(1.6, 1, 1)
+
+[sub_resource type="BoxMesh" id="house_mesh_8"]
+size = Vector3(1.2, 1, 1.2)
+
+[sub_resource type="BoxMesh" id="house_mesh_9"]
+size = Vector3(0.9, 0.9, 0.9)
+
+[sub_resource type="BoxMesh" id="house_mesh_10"]
+size = Vector3(2, 0.5, 2)
+
+[sub_resource type="BoxMesh" id="house_mesh_11"]
+size = Vector3(1.4, 0.75, 0.8)
+
+[sub_resource type="BoxMesh" id="house_mesh_12"]
+size = Vector3(0.55, 0.95, 0.55)
+
+[sub_resource type="BoxMesh" id="house_mesh_13"]
+size = Vector3(0.45, 0.8, 0.35)
+
+[sub_resource type="BoxMesh" id="house_mesh_14"]
+size = Vector3(0.4, 2, 2)
+
+[sub_resource type="BoxMesh" id="house_mesh_15"]
+size = Vector3(1, 1, 0.1)
+
+[sub_resource type="BoxMesh" id="house_mesh_16"]
+size = Vector3(1, 2, 0.1)
+
+[sub_resource type="BoxMesh" id="house_mesh_17"]
+size = Vector3(0.26, 0.3, 0.26)
+
+[sub_resource type="BoxMesh" id="house_mesh_18"]
+size = Vector3(1.4, 0.6, 2)
+
+[sub_resource type="BoxMesh" id="house_mesh_19"]
+size = Vector3(0.5, 0.5, 1)
+
+[sub_resource type="BoxMesh" id="house_mesh_20"]
+size = Vector3(0.1, 1, 1)
+
 [node name="PrologueVisual" type="Node3D"]
 
 [node name="Environment" type="WorldEnvironment" parent="."]
@@ -144,11 +202,1193 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.5, -7)
 mesh = SubResource("houseeast_mesh")
 surface_material_override/0 = SubResource("wall")
 
-[node name="MerchantHouse" type="MeshInstance3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 3.5, -12)
-mesh = SubResource("merchanthouse_mesh")
+[node name="MerchantHouse" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -12)
+
+[node name="Ground" type="Node3D" parent="World/MerchantHouse"]
+
+[node name="WallSouth1" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 0, 4)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallSouth1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
 surface_material_override/0 = SubResource("merchant")
 
+[node name="WallNorth1" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -4)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallNorth1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallSouth2" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0, 4)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallSouth2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallNorth2" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -4)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallNorth2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallSouth3" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 4)
+
+[node name="Left" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallSouth3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.5, 0.25)
+mesh = SubResource("house_mesh_2")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Right" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallSouth3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.5, 0.25)
+mesh = SubResource("house_mesh_2")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lintel" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallSouth3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.25)
+mesh = SubResource("house_mesh_3")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallNorth3" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallNorth3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallSouth4" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0, 4)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallSouth4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallNorth4" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -4)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallNorth4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallSouth5" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 0, 4)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallSouth5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallNorth5" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -4)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallNorth5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallWest1" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 0, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallWest1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallEast1" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallEast1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallWest2" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 0, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallWest2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallEast2" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallEast2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallWest3" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 0, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallWest3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallEast3" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallEast3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallWest4" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 0, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallWest4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallEast4" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/WallEast4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="KitchenWall1" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/KitchenWall1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="KitchenWall2" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/KitchenWall2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="KitchenWall3" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, 1)
+
+[node name="Left" type="MeshInstance3D" parent="World/MerchantHouse/Ground/KitchenWall3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.5, 0.25)
+mesh = SubResource("house_mesh_2")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Right" type="MeshInstance3D" parent="World/MerchantHouse/Ground/KitchenWall3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.5, 0.25)
+mesh = SubResource("house_mesh_2")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lintel" type="MeshInstance3D" parent="World/MerchantHouse/Ground/KitchenWall3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.25)
+mesh = SubResource("house_mesh_3")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="KitchenWall4" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/KitchenWall4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Stair" type="Node3D" parent="World/MerchantHouse/Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -2)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Ground/Stair"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 1.5, 1.8)
+mesh = SubResource("house_ramp_prism")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Kitchen" type="Node3D" parent="World/MerchantHouse/Ground"]
+
+[node name="Hearth" type="MeshInstance3D" parent="World/MerchantHouse/Ground/Kitchen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0.5, 0)
+mesh = SubResource("house_mesh_5")
+surface_material_override/0 = SubResource("lowwall")
+
+[node name="Table" type="MeshInstance3D" parent="World/MerchantHouse/Ground/Kitchen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0.375, 2)
+mesh = SubResource("house_mesh_6")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Storeroom" type="Node3D" parent="World/MerchantHouse/Ground"]
+
+[node name="Bales1" type="MeshInstance3D" parent="World/MerchantHouse/Ground/Storeroom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.5, -0.4)
+mesh = SubResource("house_mesh_7")
+surface_material_override/0 = SubResource("straw")
+
+[node name="Bales2" type="MeshInstance3D" parent="World/MerchantHouse/Ground/Storeroom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.5, -2.6)
+mesh = SubResource("house_mesh_8")
+surface_material_override/0 = SubResource("straw")
+
+[node name="Crates" type="MeshInstance3D" parent="World/MerchantHouse/Ground/Storeroom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.45, 2.8)
+mesh = SubResource("house_mesh_9")
+surface_material_override/0 = SubResource("timber")
+
+[node name="First" type="Node3D" parent="World/MerchantHouse"]
+
+[node name="WallSouth1" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 3, 4)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/WallSouth1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallNorth1" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3, -4)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/WallNorth1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallSouth2" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 3, 4)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/WallSouth2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallNorth2" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3, -4)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/WallNorth2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallSouth3" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3, 4)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/WallSouth3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallNorth3" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -4)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/WallNorth3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallSouth4" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 3, 4)
+
+[node name="Left" type="MeshInstance3D" parent="World/MerchantHouse/First/WallSouth4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.5, 0.25)
+mesh = SubResource("house_mesh_2")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Right" type="MeshInstance3D" parent="World/MerchantHouse/First/WallSouth4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.5, 0.25)
+mesh = SubResource("house_mesh_2")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Sill" type="MeshInstance3D" parent="World/MerchantHouse/First/WallSouth4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.25)
+mesh = SubResource("house_mesh_3")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lintel" type="MeshInstance3D" parent="World/MerchantHouse/First/WallSouth4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.25)
+mesh = SubResource("house_mesh_3")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallNorth4" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3, -4)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/WallNorth4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallSouth5" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 3, 4)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/WallSouth5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallNorth5" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3, -4)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/WallNorth5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallWest1" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 3, -3)
+
+[node name="Left" type="MeshInstance3D" parent="World/MerchantHouse/First/WallWest1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.5, 0.25)
+mesh = SubResource("house_mesh_2")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Right" type="MeshInstance3D" parent="World/MerchantHouse/First/WallWest1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.5, 0.25)
+mesh = SubResource("house_mesh_2")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Sill" type="MeshInstance3D" parent="World/MerchantHouse/First/WallWest1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.25)
+mesh = SubResource("house_mesh_3")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lintel" type="MeshInstance3D" parent="World/MerchantHouse/First/WallWest1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.25)
+mesh = SubResource("house_mesh_3")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallEast1" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 3, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/WallEast1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallWest2" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 3, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/WallWest2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallEast2" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 3, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/WallEast2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallWest3" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 3, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/WallWest3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallEast3" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 3, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/WallEast3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallWest4" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 3, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/WallWest4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="WallEast4" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 3, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/WallEast4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor1" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/Floor1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor2" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/Floor2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor3" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/Floor3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor4" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/Floor4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor5" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/Floor5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor6" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/Floor6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor7" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/Floor7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor8" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/Floor8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor9" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/Floor9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor10" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/Floor10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor11" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/Floor11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor12" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/Floor12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor13" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/Floor13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor14" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/Floor14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor15" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/Floor15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor16" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/Floor16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor17" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/Floor17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor18" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/Floor18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="StudyWall1" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -1.5)
+
+[node name="Left" type="MeshInstance3D" parent="World/MerchantHouse/First/StudyWall1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.5, 0.25)
+mesh = SubResource("house_mesh_2")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Right" type="MeshInstance3D" parent="World/MerchantHouse/First/StudyWall1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.5, 0.25)
+mesh = SubResource("house_mesh_2")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lintel" type="MeshInstance3D" parent="World/MerchantHouse/First/StudyWall1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.25)
+mesh = SubResource("house_mesh_3")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="StudyWall2" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3, -1.5)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/StudyWall2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="ChamberWall1" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 3, -3)
+
+[node name="Left" type="MeshInstance3D" parent="World/MerchantHouse/First/ChamberWall1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.5, 0.25)
+mesh = SubResource("house_mesh_2")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Right" type="MeshInstance3D" parent="World/MerchantHouse/First/ChamberWall1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.5, 0.25)
+mesh = SubResource("house_mesh_2")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lintel" type="MeshInstance3D" parent="World/MerchantHouse/First/ChamberWall1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.25)
+mesh = SubResource("house_mesh_3")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="ChamberWall2" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 3, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/ChamberWall2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="ChamberWall3" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 3, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/ChamberWall3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="ChamberWall4" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 3, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/ChamberWall4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="StairWall1" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3, 3, 0)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/StairWall1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="StairWall2" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3, 3, 2)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/StairWall2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.25)
+mesh = SubResource("house_mesh_1")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="StairCorner" type="Node3D" parent="World/MerchantHouse/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 3, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/First/StairCorner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.5, 0.25)
+mesh = SubResource("house_mesh_2")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Study" type="Node3D" parent="World/MerchantHouse/First"]
+
+[node name="Desk" type="MeshInstance3D" parent="World/MerchantHouse/First/Study"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 3.375, 2.9)
+mesh = SubResource("house_mesh_11")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Chair" type="MeshInstance3D" parent="World/MerchantHouse/First/Study"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 3.475, 2)
+mesh = SubResource("house_mesh_12")
+surface_material_override/0 = SubResource("timber")
+
+[node name="MerchantBody" type="MeshInstance3D" parent="World/MerchantHouse/First/Study"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 4.3, 2)
+mesh = SubResource("house_mesh_13")
+surface_material_override/0 = SubResource("door")
+
+[node name="Shelf" type="MeshInstance3D" parent="World/MerchantHouse/First/Study"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 4, 0.5)
+mesh = SubResource("house_mesh_14")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Bars" type="MeshInstance3D" parent="World/MerchantHouse/First/Study"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4.5, 3.75)
+mesh = SubResource("house_mesh_15")
+surface_material_override/0 = SubResource("lowwall")
+
+[node name="StudyDoor" type="MeshInstance3D" parent="World/MerchantHouse/First/Study"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -1.25)
+mesh = SubResource("house_mesh_16")
+surface_material_override/0 = SubResource("door")
+
+[node name="MerchantHead" type="MeshInstance3D" parent="World/MerchantHouse/First/Study"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 4.88, 2)
+mesh = SubResource("house_mesh_17")
+surface_material_override/0 = SubResource("door")
+
+[node name="Chamber" type="Node3D" parent="World/MerchantHouse/First"]
+
+[node name="Bed" type="MeshInstance3D" parent="World/MerchantHouse/First/Chamber"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 3.3, 2.4)
+mesh = SubResource("house_mesh_18")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Chest" type="MeshInstance3D" parent="World/MerchantHouse/First/Chamber"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3.25, 0)
+mesh = SubResource("house_mesh_19")
+surface_material_override/0 = SubResource("timber")
+
+[node name="DormerShutter" type="MeshInstance3D" parent="World/MerchantHouse/First/Chamber"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 4.5, -3)
+mesh = SubResource("house_mesh_20")
+surface_material_override/0 = SubResource("door")
+
+[node name="Attic" type="Node3D" parent="World/MerchantHouse"]
+
+[node name="Floor1" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor2" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor3" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor4" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor5" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor6" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor7" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor8" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor9" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor10" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor11" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor12" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor13" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor14" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor15" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor16" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor17" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor18" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor19" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Floor20" type="Node3D" parent="World/MerchantHouse/Attic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Attic/Floor20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Roof" type="Node3D" parent="World/MerchantHouse"]
+
+[node name="Lower1" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6.5, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper1" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower2" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6.5, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper2" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 7, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower3" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper3" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower4" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6.5, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper4" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 7, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower5" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6.5, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper5" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7, -3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower6" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6.5, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper6" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower7" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6.5, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper7" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 7, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower8" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper8" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower9" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6.5, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper9" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 7, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower10" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6.5, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper10" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7, -1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower11" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6.5, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper11" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower12" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6.5, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper12" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 7, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower13" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper13" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower14" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6.5, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper14" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 7, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower15" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6.5, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper15" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7, 1)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower16" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6.5, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper16" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower17" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6.5, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper17" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 7, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower18" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper18" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower19" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6.5, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper19" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 7, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Lower20" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6.5, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Lower20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
+
+[node name="Upper20" type="Node3D" parent="World/MerchantHouse/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7, 3)
+
+[node name="Shape" type="MeshInstance3D" parent="World/MerchantHouse/Roof/Upper20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("house_mesh_10")
+surface_material_override/0 = SubResource("merchant")
 [node name="WestOutbuilding" type="MeshInstance3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 2, -7)
 mesh = SubResource("westoutbuilding_mesh")
@@ -264,4 +1504,32 @@ material = SubResource("flame")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.3, 2.3, -2.7)
 cast_shadow = 0
 size = Vector3(0.12, 0.22, 0.12)
+material = SubResource("flame")
+
+[node name="House" type="Node3D" parent="."]
+
+[node name="Surfaces" type="Node3D" parent="House"]
+
+[node name="Straw" type="CSGBox3D" parent="House/Surfaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.75, 0.02, -12)
+size = Vector3(5.5, 0.04, 7)
+material = SubResource("straw")
+
+[node name="StairBoards" type="CSGBox3D" parent="House/Surfaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.75, 0.02, -12.2)
+size = Vector3(1.5, 0.04, 3.6)
+material = SubResource("planks")
+
+[node name="Lights" type="Node3D" parent="House"]
+
+[node name="Candle" type="CSGBox3D" parent="House/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.9, 3.85, -9.2)
+cast_shadow = 0
+size = Vector3(0.05, 0.12, 0.05)
+material = SubResource("flame")
+
+[node name="Embers" type="CSGBox3D" parent="House/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1, 1.02, -12)
+cast_shadow = 0
+size = Vector3(0.5, 0.04, 1.0)
 material = SubResource("flame")
