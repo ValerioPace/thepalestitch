@@ -31,8 +31,9 @@ The Pale Stitch è un gioco stealth in 3D con camera isometrica e passaggi in pr
 | Elemento | Scelta | Note |
 |---|---|---|
 | Motore | Godot 4.7.2, edizione .NET | `X:/Installations/Godot_v4.7.2-stable_mono_win64` |
-| Linguaggio | C# 12 | Nessuno script GDScript nel gioco |
-| Framework .NET compilato | `net8.0` | Godot avvia il runtime .NET con la propria configurazione (`GodotPlugins.runtimeconfig.json`, `rollForward: LatestMajor`) e vi carica la DLL del gioco: per questo gira anche dove è installato solo il runtime .NET 10 |
+| Linguaggio | C# 14 | Nessuno script GDScript nel gioco; è il linguaggio predefinito di `net10.0`, nessun `LangVersion` esplicito |
+| Piattaforme | **Target Windows desktop, `net10.0`; Linux solo per la verifica cloud; tolta la riga Android `net9.0`** | Decisione del committente del 13 dicembre 2026 (anche un secondo PC Windows con Godot 4.7.2 .NET e .NET 10). Linux serve solo alla verifica cloud del PM, non è un target |
+| Framework .NET compilato | `net10.0` (gioco e test) | Da M2.6 (13 dicembre 2026): .NET 8 è fuori supporto dal 10 novembre 2026. Godot avvia il runtime .NET con la propria configurazione (`GodotPlugins.runtimeconfig.json`, `rollForward: LatestMajor`) e vi carica la DLL del gioco: serve il runtime .NET 10, che l'SDK 10 installa. Nessuna variante per Android |
 | SDK necessario per compilare | .NET SDK 10 | Lo richiede l'editor di Godot 4.7.2 (vedi Technical Guide §9.6); `global.json` lo impone a tutta la soluzione |
 | Test | Progetto `tests/ThePaleStitch.Tests` (unitari) + banco di scenari in Godot | Technical Guide §29 |
 | Fisica | Jolt Physics | Impostazione `physics/3d/physics_engine` |
@@ -269,11 +270,12 @@ Per ogni componente: responsabilità, interfaccia verso gli altri, dati che poss
 | Classe | Tipo Godot | Responsabilità | Interfaccia pubblica |
 |---|---|---|---|
 | `GameState` | `Node`, autoload | Personaggio scelto, lingua, "video già visto". Legge e scrive `user://settings.cfg` | `Instance`, `Profile`, `IntroSeen`, `Locale`, `CommitProfile()`, `SetLocale()`, `MarkIntroSeen()` |
-| `SceneRouter` | `CanvasLayer` (layer 100), autoload | Cambi scena con dissolvenza; una richiesta in arrivo durante una transizione viene eseguita dopo; costanti dei percorsi | `Instance`, `GoTo(path, fadeSeconds)`, `Busy` |
+| `SceneRouter` | `CanvasLayer` (layer 100), autoload | Cambi scena con dissolvenza; una richiesta in arrivo durante una transizione viene eseguita dopo; costanti dei percorsi. `ChangeScene`, l'unica porta (ADR-022), avvisa `Checkpoints` prima di ogni cambio | `Instance`, `GoTo(path, fadeSeconds)`, `Restart()`, `GoHome()`, `ChangeScene(tree, path)`, `Busy` |
 | `InputActions` | classe statica | Nomi delle azioni della Input Map come `StringName` | campi statici `MoveLeft`, `Interact`, … |
 | `PhysicsLayers` | classe statica pura | Layer fisici e maschere come costanti nominate (CR-008) | `World`, `Player`, `Guards`, `PlayerMask`, `OccluderMask`, … |
 | `Mouse` | classe statica | Cambia la modalità del mouse solo se c'è un display (niente errori senza finestra) | `SetMode()` |
 | `RunSeed` | classe statica | Seme della partita (D-10): nuovo a ogni tentativo, stampato e mostrato in F3; forzabile per riprodurre una partita | `Begin()`, `Current`, `Forced`, `For(attore)` |
+| `Checkpoints` | classe statica pura (compilata anche dai test) | Memoria dei punti di controllo della partita corrente (D-12, D-41, ADR-024): un solo `SectionStart(ScenePath, SectionId, Order)` o nessuno; registra solo in avanti nella stessa scena; si svuota cambiando scena (lo chiama `SceneRouter.ChangeScene`), resta alla ripartenza della stessa scena. Solo stringhe e interi, nessun file | `Reach(scena, id, ordine)`, `For(scena)`, `SceneChanging(percorso)`, `Clear()`, `Current` |
 
 Persistenza (`user://settings.cfg`, formato INI di Godot):
 
@@ -403,7 +405,7 @@ Dal 28 novembre 2026 (M1.3, CR-030) la guardia è l'**attore a componenti** del 
 | Classe | Tipo | Responsabilità |
 |---|---|---|
 | `PrologueLevel` | `Node3D`, radice del livello | Collegamento (M1.8, CR-014): gira gli eventi dei componenti all'HUD e alla camera; alla cattura blocca e mostra il banner; serratura aperta → menu. Nessun `_Process` |
-| `LevelAttempt` | `Node`, primo figlio della radice | Ciclo del tentativo (M2.4, ADR-023): `RunSeed.Begin` e iscrizione all'allarme in `_EnterTree`, `NoiseBus.Reset` e cottura della navigazione al `ready` della radice, evento `Caught` e `SceneRouter.Restart` dopo `RestartSeconds`; sezioni dichiarate (`Section`, `EnterSection`, `SectionStarted`, `RequestedSection`, `FindSection`); `End()`. Lo usano il prologo e il cortile `GroupYard` |
+| `LevelAttempt` | `Node`, primo figlio della radice | Ciclo del tentativo (M2.4, ADR-023): `RunSeed.Begin` e iscrizione all'allarme in `_EnterTree`, `NoiseBus.Reset` e cottura della navigazione al `ready` della radice, evento `Caught` e `SceneRouter.Restart` dopo `RestartSeconds`; sezioni dichiarate (`Section`, `EnterSection`, `SectionStarted`, `RequestedSection`, `FindSection`); `End()`. Da M2.6 (ADR-024): senza `RequestedSection` parte dalla sezione di `Core.Checkpoints.For(scena)`, ed `EnterSection` la registra lì. Lo usano il prologo e il cortile `GroupYard` |
 | `LevelSection` | `Marker3D` | Stato di inizio di una sezione (G-3): `Id`; ordine di gioco = ordine tra i figli di `Sections` |
 | `InteriorZone` | `Area3D` | Volume di una stanza: `Building`, `Floor`, `Room` (`InteriorPlace`); eventi `Entered`, `Exited`; gruppo `InteriorZone.Group` |
 | `InteriorOpening` | `Marker3D` | Varco tra due stanze o verso l'esterno: `Building`, `RoomA`, `RoomB`, `DoorPath` (una porta `IDoor`), `IsOpen`. Solo dati (CR-002) |
@@ -415,6 +417,7 @@ Dal 28 novembre 2026 (M1.3, CR-030) la guardia è l'**attore a componenti** del 
 | `TutorialTrigger` | `Area3D` | Un suggerimento, una volta, col giocatore nell'area; evento `Triggered`; sospendibile |
 | `ObjectiveTracker` | `Node` | Chiave dell'obiettivo corrente, evento `Changed` |
 | `TorchFlicker` | `OmniLight3D` | Fa tremolare l'energia della luce con rumore di Perlin |
+| `Checkpoint` | `Node3D`, senza corpo fisico | Zona d'innesco di una sezione che non comincia con un fatto scritto (M2.6, ADR-024): quando il corpo del giocatore (`PlayerPath`) entra nella scatola `Size`, chiama una volta `LevelAttempt.EnterSection(SectionId)` (non dopo una cattura, non se il tentativo è già in quella sezione); non sposta il giocatore e non applica stato |
 
 I componenti non conoscono HUD, camera né giocatore concreto (`ArchitectureTests`: `LevelKit` non usa `Player` né `Actors`): espongono eventi C#, e lo script del livello li collega. Le regole pure (`BellRules`, `LockRules`, `TutorialRules`, `PointSetRules`) stanno in `shared/level_kit/rules/`, compilate anche dai test.
 
@@ -677,7 +680,7 @@ flowchart LR
 - L'SDK `Godot.NET.Sdk/4.7.2` viene scaricato da NuGet alla prima compilazione, insieme alle librerie `GodotSharp`.
 - I **generatori di codice** di Godot scrivono, per ogni classe `partial`, il codice che collega proprietà `[Export]`, segnali e metodi al motore.
 - Il risultato va in `.godot/mono/temp/`, non in `bin/` e `obj/` come in un progetto .NET normale.
-- `global.json` alla radice del repository richiede l'SDK 10 (10.0.100 o successivo nella stessa versione) per il gioco e per i test.
+- Gioco e test compilano per `net10.0` (C# 14). `global.json` alla radice del repository richiede l'SDK 10 (10.0.100 o successivo nella stessa versione) per il gioco e per i test.
 - I test (`tests/ThePaleStitch.Tests`) sono un progetto .NET separato, fuori dalla cartella del progetto Godot: Godot compila tutto il C# che trova sotto `thepalestitch_project/`, e i test non devono finire nel gioco.
 - Godot compila da solo quando si avvia il gioco (F5) e quando si preme il martello. Se la compilazione fallisce, le scene si aprono ma gli script non vengono collegati: è quello che succedeva prima di installare l'SDK 10.
 
@@ -724,6 +727,7 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 | ADR-021 | Scena di gioco e scena visiva separate per ogni livello: la scena di gioco (corpi, collider, luci di gioco, aree, marcatori, componenti) istanzia in fondo una `<livello>_visual.tscn` come nodo `Visual` (mesh, CSG di resa, `WorldEnvironment`, particelle, decal) | Navmesh, sensore di luce e rumori leggono solo i collider (ADR-004, ADR-008): la resa può cambiare senza cambiare il gioco; le corsie Livelli e Resa lavorano su file diversi (M1.8, scelta S1) | Fatto in M1.8 per il prologo, a partite di riferimento invariate (A2). `SceneSeparationTests` lo controlla per ogni `.tscn` di `levels/`; spostare un muro vuol dire spostarlo in due scene (Guida §26.11). I nodi delle scene istanziate (giocatore, guardia) restano fuori fino a M3 (CR-043) |
 | ADR-022 | Due cicli di vita: **dati globali dell'applicazione** (archetipi, profili, modelli, difficoltà: caricati una volta, vivi per tutto il gioco, mai liberati né ricaricati) e **oggetti di scena** (attori, componenti, geometria: nascono e muoiono con la scena); **un'unica porta** per i cambi di scena, `SceneRouter`, che prima di caricare svuota la coda dei finalizzatori (§13.11) | Incidente del 12 dicembre 2026 in M1.7: crash fatale di Godot .NET (`gchandle.is_released()`, guardia senza archetipo) per una corsa tra il GC e la cache delle risorse su una risorsa C# ricaricata. Principio del committente, stesso giorno | Nessun `Dispose`/`using`/`Free` su ciò che non si possiede; nessun riferimento da un globale a un oggetto di scena; cambio di scena solo da `SceneRouter` (test d'architettura); scenario di regressione che apre la finestra del GC. Correzione nel router in M1.7 (passo 3b); residenza dei dati globali in `Core.ResidentResources` in M1.7 (passo 3d), approvata dal committente |
 | ADR-023 | **Tentativo del livello e sezioni dichiarate**: il ciclo di un tentativo (seme, maschera del suono, cottura della navigazione, allarme, ripartenza) è il componente `LevelAttempt`, primo figlio della radice di ogni livello; una sezione è uno stato di inizio dichiarato (`LevelSection` con `Id`), da cui un tentativo può partire con `RequestedSection` (una stringa, ADR-022) | Il ciclo era copiato in `PrologueLevel` e `GroupYard` (rilievo C-1 della verifica del 12 dicembre); i punti di controllo (M2.6) e il banco per sezioni (M2.5) servono uno stato di inizio dichiarato e deterministico (G-3) | Fatto in M2.4 (passo 1) a partite di riferimento invariate: `_EnterTree` del tentativo prima di ogni attore, reset e cottura al `ready` della radice. Lo script del livello non chiama più `RunSeed.Begin`, `NoiseBus.Reset`, `BakeNavigationMesh`, `Restart`. `dev/LoadYard.cs` resta com'è (l'allarme non finisce il tentativo) |
+| ADR-024 | Punti di controllo come **stato di sezione in memoria**: ogni `LevelSection` dichiarata del tentativo del livello (ADR-023) è un punto di controllo; `Core.Checkpoints` tiene la sezione raggiunta (scena, id, ordine) per la partita corrente; la ripartenza dopo una cattura riparte da lì, ogni altro cambio di scena la dimentica | D-12 (nessun salvataggio libero), D-41 (stato di inizio sezione in memoria, nessun file), G-3 (stato di inizio dichiarato, non un'istantanea), ADR-022 (nessun globale che tiene oggetti di scena); arbitrato del PM del 13 dicembre 2026 con M2.4: un solo contratto di sezione | La scena si ricarica intera e il giocatore parte dal marcatore: le guardie ripartono dal loro inizio; il seme resta nuovo per tentativo, la coppia (seme, sezione) riproduce il tentativo ed è l'inizio del banco per sezioni (M2.5). Il file di «Riprendi» (M6) salverà lo stesso `SectionStart`. Fatto in M2.6 |
 
 ---
 
@@ -1015,6 +1019,7 @@ GroupRules (shared/rules, puro)               Shouts, LevelAfterShout/Sight, Eve
 | `LevelAttempt` | Seme, allarme, ripartenza, navigazione in `PrologueLevel` e `GroupYard` | Nodo `Attempt`, primo figlio della radice (M2.4, ADR-023); sezioni dichiarate per i punti di controllo (M2.6) |
 | `InteriorZone`, `InteriorOpening` | — | Stanze e varchi degli edifici (M2.4): per i tetti che si scoperchiano (M2.3) e il suono che gira gli angoli (CR-002) |
 | `LevelExit` | Fine livello in `PrologueLevel` | Non ancora: la fine resta nello script del livello |
+| `Checkpoint` | — | Da M2.6: zona d'innesco di una sezione dichiarata (ogni sezione è un punto di controllo, ADR-024); la memoria è `Core.Checkpoints` |
 
 Restano nel prologo solo i fatti del prologo: quale porta, quale sequenza di suggerimenti, quale sceneggiatura, quando finisce. Le regole del collegamento:
 

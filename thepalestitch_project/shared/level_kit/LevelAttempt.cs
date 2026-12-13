@@ -56,7 +56,7 @@ public partial class LevelAttempt : Node
     {
         RunSeed.Begin();
         GameEvents.AlarmRaised += OnAlarm;
-        _startSection = RequestedSection ?? "";
+        _startSection = string.IsNullOrEmpty(RequestedSection) ? Checkpoints.For(GetParent()?.SceneFilePath) ?? "" : RequestedSection;
         RequestedSection = null;
         if (GetParent() is { } root)
             root.Connect(Node.SignalName.Ready, Callable.From(OnLevelReady), (uint)ConnectFlags.OneShot);
@@ -91,6 +91,7 @@ public partial class LevelAttempt : Node
     public void EnterSection(string id)
     {
         Section = id ?? "";
+        if (FindSection(Section) is { } reached) Checkpoints.Reach(GetParent()?.SceneFilePath, Section, reached.GetIndex());
         SectionStarted?.Invoke(Section);
     }
 

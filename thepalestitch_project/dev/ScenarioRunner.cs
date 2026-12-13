@@ -10,8 +10,11 @@ namespace ThePaleStitch.Dev;
 /// Entry point of the gameplay scenario bench (CR-011). Run headless:
 ///
 /// <code>
-/// godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/ScenarioRunner.tscn -- [--scenario=name] [--report=dir]
+/// godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/ScenarioRunner.tscn -- [--scenario=name[,name…]] [--report=dir]
 /// </code>
+///
+/// <c>--scenario=</c> takes a comma-separated list: a scenario runs (once) when
+/// its name contains any of the elements.
 ///
 /// <c>--fixed-fps</c> makes simulated time run as fast as the machine allows.
 /// 144 draws 144 frames per simulated second over 60 physics steps, like a
@@ -32,7 +35,7 @@ public partial class ScenarioRunner : Node
     private static async Task Run(Node host)
     {
         Core.SceneRouter.HomeScene = Frontend.Routes.MainMenu;
-        string filter = Arg("scenario");
+        string[] filters = Arg("scenario")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         string reportDir = Arg("report") ?? ProjectSettings.GlobalizePath("res://").PathJoin("../verify-report").SimplifyPath();
         DirAccess.MakeDirRecursiveAbsolute(reportDir);
 
@@ -43,7 +46,7 @@ public partial class ScenarioRunner : Node
         report.AppendLine("|---|---|---|---|---|");
 
         int failed = 0, passed = 0;
-        foreach (Scenarios.Entry scenario in Scenarios.All.Where(s => filter == null || s.Name.Contains(filter)))
+        foreach (Scenarios.Entry scenario in Scenarios.All.Where(s => filters is null or { Length: 0 } || filters.Any(f => s.Name.Contains(f))))
         {
             var context = new ScenarioContext(host, reportDir);
             GD.Print($"--- scenario {scenario.Name}");

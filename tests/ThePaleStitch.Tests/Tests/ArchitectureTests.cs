@@ -170,6 +170,10 @@ public class ArchitectureTests
     // Core holds the numbers of the match (difficulty, D-22) but knows no actor:
     // the actors read Core, never the other way round.
     [InlineData("shared/core/", "ThePaleStitch.Actors")]
+    // The checkpoint memory holds strings and integers only (M2.6, ADR-024):
+    // Core knows neither the level kit nor the player.
+    [InlineData("shared/core/", "ThePaleStitch.LevelKit")]
+    [InlineData("shared/core/", "ThePaleStitch.Player")]
     // The HUD listens to GameEvents only.
     [InlineData("shared/ui/", "ThePaleStitch.Player")]
     [InlineData("shared/ui/", "ThePaleStitch.Actors")]

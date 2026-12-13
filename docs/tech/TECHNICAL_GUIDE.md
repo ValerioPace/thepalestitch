@@ -502,7 +502,7 @@ Il codice dopo `await` riprende sul thread principale del motore, quindi può to
 
 Prima di eseguire il gioco, Godot compila tutto il C# del progetto in una DLL. La catena:
 
-1. `The Pale Stitch.csproj` dichiara l'SDK `Godot.NET.Sdk/4.7.2` e il framework `net8.0`.
+1. `The Pale Stitch.csproj` dichiara l'SDK `Godot.NET.Sdk/4.7.2` e il framework `net10.0` (C# 14).
 2. `dotnet build` scarica da NuGet i pacchetti di Godot, esegue i generatori, compila.
 3. La DLL finisce in `.godot/mono/temp/bin/Debug/The Pale Stitch.dll`.
 4. L'editor e il gioco caricano quella DLL.
@@ -512,7 +512,9 @@ Due versioni diverse entrano in gioco, ed è facile confonderle:
 | Che cosa | Versione | Perché |
 |---|---|---|
 | **.NET SDK** installato sul PC | **10** | L'editor di Godot 4.7.2 rifiuta di compilare senza un SDK 10 (errore *.NET Sdk not found. The required version is '10.0.x'*) |
-| **Framework di destinazione** nel `.csproj` | `net8.0` | È il minimo supportato dalle librerie di Godot; l'SDK 10 sa compilare per .NET 8 e il gioco gira sul runtime più recente installato |
+| **Framework di destinazione** nel `.csproj` (gioco e test) | `net10.0` | **Target Windows desktop, `net10.0`; Linux solo per la verifica cloud; tolta la riga Android `net9.0`** (decisione del committente del 13 dicembre 2026). .NET 10 è la versione con supporto lungo; .NET 8 è fuori supporto dal 10 novembre 2026 (verifica del 12 dicembre 2026, §2). Con `net10.0` il linguaggio predefinito è **C# 14**: nessun `LangVersion` esplicito |
+
+**Il passaggio da `net8.0` a `net10.0` (M2.6, 13 dicembre 2026).** Fino a M2 il progetto compilava per `net8.0`, il minimo delle librerie di Godot, e girava sul runtime più recente installato. Con .NET 8 fuori supporto il progetto è passato a `net10.0` nel gioco e nei test, con le partite di riferimento identiche seme per seme come prova. È sparita anche la riga condizionale per Android (`net9.0`), che con `net10.0` sarebbe stata un passo indietro: nessuna esportazione Android è prevista. Nel cloud `tools/setup-cloud.sh` non installa più i pacchetti 8.0. Godot resta 4.7.2 (D-44).
 
 Il file `global.json` alla radice del repository richiede l'SDK 10 (accetta qualsiasi 10.0.x a partire da 10.0.100): chi clona il progetto con un SDK più vecchio riceve subito un errore chiaro da `dotnet`, invece di un editor che non compila.
 
@@ -1842,6 +1844,18 @@ Un collider senza mesh è un muro invisibile; una mesh senza collider è un muro
 
 ---
 
+### 26.12 Mettere un punto di controllo in un livello
+
+Chi viene catturato riparte dall'ultimo punto di controllo raggiunto, non dall'inizio del livello (D-12); non ci sono salvataggi liberi. Un punto di controllo è lo **stato di inizio di una sezione dichiarata** (G-3): il `LevelSection` del tentativo del livello (`LevelAttempt`, M2.4). Non esiste un secondo contratto: **ogni sezione dichiarata è un punto di controllo** (arbitrato del PM del 13 dicembre 2026, ADR-024).
+
+1. **La sezione.** Sotto il nodo `Sections` del livello (quello di `LevelAttempt.SectionsPath`) un `LevelSection` (`Marker3D`) con il suo `Id`, nel punto in cui il giocatore ricomincia. L'**ordine dei figli** di `Sections` è l'ordine delle sezioni lungo il livello: disponili nell'ordine di gioco, perché il punto non torna mai indietro.
+2. **Quando si raggiunge.** Se la sezione comincia con un fatto scritto (la serratura aperta, la fine di un momento) lo script del livello chiama `LevelAttempt.EnterSection(id)` in quel momento: non servono altri nodi (nel prologo `house` e `trap`). Se comincia in un luogo, una zona **`Checkpoint`** (`Node3D` del kit) con `SectionId`, `Size`, `PlayerPath` e `AttemptPath` chiama `EnterSection` una volta quando il corpo del giocatore ci entra. Il `Checkpoint` non ha corpo fisico (la simulazione di Jolt non lo vede) e va nella **scena di gioco** (ADR-021). La zona non scatta più dopo una cattura (`LevelAttempt.Over`) né quando il tentativo è già in quella sezione (ripartenza dal punto). Esempio: le due zone `MiddleZone` e `EastZone` sotto `Sections` in `dev/scenes/GroupYard.tscn`.
+3. **Che cosa succede alla cattura.** `EnterSection` registra la sezione in `Core.Checkpoints` (scena, id, ordine = indice del `LevelSection` tra i figli di `Sections`); all'avvio, se `LevelAttempt.RequestedSection` è vuota, `LevelAttempt` chiede `Checkpoints.For(scena)`; la ripartenza (`SceneRouter.Restart`, stessa scena) la conserva e il nuovo tentativo parte con quella sezione richiesta: `LevelAttempt` emette `SectionStarted(id)` e il livello mette il giocatore sul marcatore (con `ResetPhysicsInterpolation()`, e la camera con lui) e applica lo stato della sezione. `SectionStarted` scatta anche quando una sezione si raggiunge giocando: lì il giocatore **non** si sposta (il cortile distingue i due casi con un flag che vale solo nel fotogramma del caricamento, `dev/GroupYard.cs`). Le guardie ripartono dal loro inizio: la scena si ricarica intera, nessuna istantanea.
+4. **Quando si dimentica.** Ogni altro cambio di scena (menu, fine del livello, livello successivo) passa da `SceneRouter.ChangeScene`, che chiama `Checkpoints.SceneChanging(percorso)`: con un percorso diverso la memoria si svuota. Il punto vive solo in memoria (D-41): nessun file; il formato su disco arriverà con «Riprendi» (M6) e leggerà lo stesso valore `SectionStart`.
+5. **La prova.** Uno scenario che raggiunge il punto, provoca l'allarme e controlla che il giocatore riparta dal marcatore (modello: gli scenari `checkpoint_*` del cortile, §29.2).
+
+**Determinismo.** Il seme resta nuovo a ogni tentativo (D-10): la coppia **(seme, sezione)** riproduce il tentativo. Con `RunSeed.Forced` è l'inizio del banco per sezioni (M2.5).
+
 ## 27. Diagnosi dei problemi
 
 ### 27.1 Errori frequenti
@@ -1946,10 +1960,35 @@ powershell -ExecutionPolicy Bypass -File tools\verify.ps1
 - **Perché si tollera.** Non è un difetto del gioco e non si corregge dal progetto senza toccare il motore o le impostazioni della fisica; i controlli degli scenari, che sono la prova, restano tutti attivi.
 - **Quando si toglie.** Quando una versione di Godot corregge #110724: si aggiorna Godot, si toglie l'eccezione dai due script e si controlla con qualche `verify` che l'avviso non compaia più. Finché c'è, le sessioni lunghe si lanciano una alla volta, mai due Godot insieme, perché la concorrenza lo rende più frequente.
 
+**Controllo rapido (`-Quick`, D-37).** Lo stesso script esegue il controllo rapido di `CLAUDE.md` §5.1, quello di ogni passo intermedio; il `verify` completo resta uno per task, sul task integrato.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\verify.ps1 -Quick                                   # solo le partite di riferimento
+powershell -ExecutionPolicy Bypass -File tools\verify.ps1 -Quick -Scenarios scene_reload_survives_gc,group_yard_loads
+```
+
+```bash
+GODOT=godot bash tools/verify.sh --quick --scenarios=scene_reload_survives_gc,group_yard_loads
+```
+
+| Passo | Che cosa fa nel controllo rapido |
+|---|---|
+| 1–3 | Identici al `verify` completo: build con avvisi come errori, test unitari, importazione (serve a un worktree nuovo) |
+| 4 | Solo le **partite di riferimento** (`playability_reference`, `playability_careless`, `group_playability`: 10 semi per percorso, seme per seme) e gli scenari passati con `-Scenarios`/`--scenarios`; stesso controllo delle righe `ERROR`/`WARNING`, con la stessa eccezione di Jolt |
+
+L'elenco delle partite di riferimento sta in un solo punto per script (`$GoldenScenarios` in `verify.ps1`, `GOLDEN_SCENARIOS` in `verify.sh`) ed è identico nei due. Gli scenari lunghi d'attesa (`playability_dawdling`, `playability_by_difficulty`, `alert_*`, `load_twelve_actors`…) restano fuori per costruzione: girano solo nel `verify` completo o per nome, quando l'ordine li chiede. L'esito finale è `QUICK: GREEN` o `QUICK: RED` (`VERIFY: …` senza `-Quick`); entrambi i modi stampano la durata (`Duration: …`), da riportare nei briefing. `-Scenarios` senza `-Quick` è un errore: il `verify` completo gira già tutti gli scenari.
+
+**Banco in due tempi (`-Runs`, D-37).** `-Runs N` (`--runs=N` in `verify.sh`) passa `--runs=N` al runner, nei due modi: il banco gira prima a 30 semi e si estende a 50 (che comprendono i primi 30) solo nella zona grigia di `CLAUDE.md` §5.3. Per la sola misura del banco, fuori dal `verify`:
+
+```
+godot … -- --scenario=playability_reference,playability_careless --runs=30
+godot … -- --scenario=playability_reference,playability_careless --runs=50
+```
+
 **In una sessione cloud di Claude** (Linux, ambiente nuovo a ogni sessione) gli strumenti non ci sono: li installa un solo comando, che si può rilanciare senza danni.
 
 ```
-bash tools/setup-cloud.sh            # .NET SDK 10 e pacchetti net8.0 da Ubuntu, Godot 4.7.2 .NET da GitHub
+bash tools/setup-cloud.sh            # .NET SDK 10 da Ubuntu, Godot 4.7.2 .NET da GitHub
 bash tools/setup-cloud.sh --verify   # come sopra, poi la verifica completa
 ```
 
@@ -1957,7 +1996,7 @@ Nel cloud nuget.org e i server di Microsoft sono bloccati: lo script prende .NET
 
 ### 29.1 Test unitari
 
-Coprono il codice **puro**, senza Godot: le cartelle `shared/rules/` e `shared/core/PhysicsLayers.cs` vengono compilate direttamente nel progetto di test. In più, i test leggono i file di testo del progetto e controllano che siano coerenti con il codice:
+Coprono il codice **puro**, senza Godot: le cartelle `shared/rules/` e `shared/level_kit/rules/` e i file `shared/core/PhysicsLayers.cs` e `shared/core/Checkpoints.cs` vengono compilati direttamente nel progetto di test. In più, i test leggono i file di testo del progetto e controllano che siano coerenti con il codice:
 
 | Classe | Che cosa garantisce |
 |---|---|
@@ -2010,12 +2049,17 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `calm_guard_never_enters_alley` | CR-026 | 300 s con il livello forzato a *calmo*, nessuno stimolo: la guardia non entra mai nel rettangolo del vicolo (ricavato da `World/AlleyEnd` e `Surfaces/AlleyMud`) |
 | `hunting_guard_walks_alley_to_the_end` | CR-026 | Livello forzato a *in caccia* (a *principiante*, *normale* e *difficile*, prologo): caccia al primo passo; entro un ciclo la guardia arriva a meno di 0,85 m da `AlleyDeep` (la guardia si ferma appena entra nei 0,8 m del nascondiglio, quindi poco sotto: 0,78 m; la soglia lascia 0,07 m di margine) e la lanterna illumina il fondo del vicolo (luce misurata lì da un `LightSensor` > 0,08; senza di lei ≤ 0,08) |
 | `suspicious_round_has_extra_stops` | CR-026, D-22 | Livello forzato a *sospettoso*, due giri: a *normale* almeno una tappa per giro, tutte entro il raggio; a *principiante* nel prologo nessuna; a *difficile* a fine gioco fino a due per punto, e due fatte |
+| `checkpoint_restart_from_reached_point` | CR-006, D-12 | Nel cortile il giocatore entra nella zona `MiddleZone`, l'allarme suona e il tentativo riparte (`LevelAttempt` → `SceneRouter.Restart`): giocatore entro 0,1 m dal marcatore `Middle`, camera già su di lui, guardie entro 0,3 m dalle posizioni d'inizio, sezione `middle` avviata una volta sola |
+| `checkpoint_unreached_restarts_from_start` | CR-006, D-12 | Catturato prima di ogni zona: si riparte dall'inizio del cortile |
+| `checkpoint_does_not_regress` | CR-006, D-12 | Zona `EastZone`, poi di nuovo `MiddleZone`: il punto resta `east` e si riparte da lì |
+| `checkpoint_cleared_when_leaving_level` | CR-006, D-41 | Punto raggiunto, poi menu e di nuovo cortile dal router: si riparte dall'inizio |
+| `section_start_is_deterministic` | G-3, D-10 | Due caricamenti con `LoadAtSection(cortile, "middle", 0, seme)`: posizioni del giocatore fermo e delle guardie identiche ogni 0,5 s per 20 s simulati |
 | `level_attempt_cycle` | CR-014, C-1, ADR-023 | Nel prologo e nel cortile `Attempt` è il primo figlio della radice; un allarme (`GameEvents.Alarm`, come una guardia) è una cattura sola anche se ripetuto, chiude il tentativo e blocca il giocatore; il livello ricarica **una volta**, non prima di `RestartSeconds` (4 s; misurato 4,68 s con la dissolvenza), con un seme nuovo. Con `--negative` il tentativo è chiuso prima (`End`): nessuna cattura, nessuna ripartenza |
 | `interior_zones_report_the_place` | CR-014, ADR-023 | In `dev/scenes/InteriorSmoke.tscn` il giocatore passa dall'atrio (piano 0), fuori, alla camera (piano 1, sul solaio) e fuori: le `InteriorZone` riportano entrate e uscite in quest'ordine, con edificio, piano e stanza; ogni `InteriorOpening` nomina stanze esistenti del suo edificio, e un varco senza porta è aperto. Con `--negative` l'atrio perde la stanza |
 
 La **mappa di raggiungibilità** (`dev/ReachabilityMap.cs`) è lo strumento del principio di level design "il perimetro si verifica, non si presume": calcola una mesh di navigazione grande quanto il giocatore e conta l'area raggiungibile dal punto di partenza. Ogni livello futuro avrà il suo scenario con l'area attesa. Da M2.4 la mappa si disegna **per piani**: `Build(…, 0f, 3f, 6f)` dichiara le quote (piano terra, primo piano, sottotetto, griglia di D-24) e produce un'area (`Areas`) e un'immagine (`Pictures`, `SavePictures`) per piano. Un punto appartiene al piano della quota più vicina: al piano terra vale la regola di prima (terreno sotto 0,8 m), quindi area e punti del piano terra non cambiano (prologo: 385 m² su Linux prima e dopo); sopra, il terreno entro ±0,8 m dalla quota. `prologue_reachability` salva `prologue_reachability.png`, `…_floor1.png` e `…_floor2.png`.
 
-Per aggiungere uno scenario: un metodo `async Task Nome(ScenarioContext c)` in `Scenarios.cs` (o in un altro file della stessa classe `partial`: gli scenari dell'allerta e della ricognizione stanno in `AlertScenarios.cs`) e una riga nella lista `All`. Gli scenari usano un seme fisso (`ScenarioContext.DefaultSeed`), quindi sono ripetibili. Il filtro `--scenario=` sceglie tutti gli scenari il cui nome **contiene** il testo: `--scenario=playability` prende anche `playability_dawdling` e `playability_by_difficulty`, quindi per una misura si lancia lo scenario per nome intero.
+Per aggiungere uno scenario: un metodo `async Task Nome(ScenarioContext c)` in `Scenarios.cs` (o in un altro file della stessa classe `partial`: gli scenari dell'allerta e della ricognizione stanno in `AlertScenarios.cs`) e una riga nella lista `All`. Gli scenari usano un seme fisso (`ScenarioContext.DefaultSeed`), quindi sono ripetibili. Il filtro `--scenario=` sceglie tutti gli scenari il cui nome **contiene** il testo: `--scenario=playability` prende anche `playability_dawdling` e `playability_by_difficulty`, quindi per una misura si lancia lo scenario per nome intero. Accetta anche un **elenco separato da virgole** (M2.6): ogni elemento è un «contiene» e uno scenario che corrisponde a più elementi gira una volta sola, nell'ordine della lista `All` (`--scenario=playability_reference,group_yard_loads`). Gli scenari dei punti di controllo hanno tutti il loro `--negative` (`--scenario=checkpoint_,section_start --negative`: 14 controlli devono fallire).
 
 **Difficoltà negli scenari (D-22).** Gli scenari girano a *normale* con avanzamento 0, come il gioco. Uno scenario che ne prova altri sceglie grado e avanzamento con `DevDifficulty.Set(nome, avanzamento)` **prima** di caricare il livello (gli attori li leggono una volta, al caricamento) e li riporta a *normale* e 0 con `DevDifficulty.Reset()` in un `finally`, anche se fallisce: il banco lo fa con `At(config, …)`. Le guardie degli scenari dell'allerta lavorano senza giocatore: `HidePlayer` lo porta dietro la casa del mercante, fuori portata, e lo ferma.
 
@@ -2087,6 +2131,8 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 ```
 
 e il commit dice perché sono cambiate. Le partite di riferimento esistono **solo a *normale* nel prologo** (D-22): con `--difficulty` o `--progression` diversi il banco non le confronta né le registra. Dall'ordine M1.6 esistono anche quelle di Windows (`dev/golden/windows/`), registrate con 50 semi per percorso (`--runs=50`): il `verify` (10 semi) confronta i primi 10 seme per seme, una misura a 50 semi li confronta tutti. Le due cartelle si rigenerano separatamente: `windows/` nel passo che l'ordine indica, `linux/` dal Project Manager. Il filtro `--scenario` è un «contiene» (§29.2): per rigenerare si lanciano `playability_reference` e `playability_careless`, non `playability`, che prenderebbe anche l'indugio e il confronto tra difficoltà.
+
+**Inizio di sezione (M2.6, G-3).** `ScenarioContext.Load` svuota la memoria dei punti di controllo (`Checkpoints.Clear()`): ogni partita del banco parte dall'inizio, anche se la precedente ha raggiunto un punto. `ScenarioContext.LoadAtSection(percorso, sezione, ordine, seme)` registra la sezione, imposta `LevelAttempt.RequestedSection` e carica: la coppia (seme, sezione) riproduce un tentativo da quel punto. È l'inizio del banco per sezioni (M2.5).
 
 Perché una partita dipenda **solo dal seme** valgono tre regole, scoperte costruendo le partite di riferimento:
 

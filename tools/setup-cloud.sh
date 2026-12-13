@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs the toolchain of The Pale Stitch in a fresh Linux cloud session
-# (Ubuntu 24.04, root): .NET SDK 10 with the net8.0 packs, and Godot 4.7.2 .NET
+# (Ubuntu 24.04, root): .NET SDK 10 (the game targets net10.0), and Godot 4.7.2 .NET
 # headless. Idempotent: run it again and it only checks what is already there.
 #
 # Usage:  tools/setup-cloud.sh            install and check
@@ -18,7 +18,7 @@ GODOT_DIR="/opt/godot"
 GODOT_ZIP="Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64.zip"
 GODOT_URL="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/${GODOT_ZIP}"
 GODOT_BIN="${GODOT_DIR}/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64"
-APT_PACKAGES="dotnet-sdk-10.0 dotnet-targeting-pack-8.0 aspnetcore-targeting-pack-8.0 dotnet-runtime-8.0 aspnetcore-runtime-8.0 unzip"
+APT_PACKAGES="dotnet-sdk-10.0 unzip"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 say() { printf '== %s\n' "$1"; }
@@ -26,8 +26,8 @@ say() { printf '== %s\n' "$1"; }
 if [ "$(id -u)" -ne 0 ]; then SUDO="sudo"; else SUDO=""; fi
 export DEBIAN_FRONTEND=noninteractive DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 
-say "1/4 .NET SDK 10 and net8.0 packs (Ubuntu archive)"
-if dotnet --list-sdks 2>/dev/null | grep -q '^10\.' && ls -d /usr/lib/dotnet/packs/Microsoft.AspNetCore.App.Ref/8.0.* > /dev/null 2>&1; then
+say "1/4 .NET SDK 10 (Ubuntu archive)"
+if dotnet --list-sdks 2>/dev/null | grep -q '^10\.' && command -v unzip > /dev/null; then
     echo "already installed"
 else
     $SUDO apt-get update -qq
