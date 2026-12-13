@@ -28,7 +28,7 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.7 | Tetti e arrampicata (P2) | Livelli | B | 2 | **Da scrivere** | Pianificato |
 | M2.8 | La serva (P3) | Gameplay | A | 2 | **Da scrivere** | Pianificato |
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.9-sensi-su-piu-piani` | **Chiuso** il 13 dicembre 2026 (`0f239fc`); playtest da fare |
-| M2.10 | Suono minimo | Livelli | B | 1–2, dopo M2.4 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.10-suono-minimo` | **In esecuzione** |
+| M2.10 | Suono minimo | Livelli | B | 1–2, dopo M2.4 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.10-suono-minimo` | **Chiuso** il 13 dicembre 2026 (`3c459ea`); ascolto in cuffia sul PC da fare |
 
 Decisioni prese il 13 dicembre 2026: S-A…S-F della [verifica complessiva](../VERIFICA-2026-12-12.md) tutte come raccomandate (**D-39…D-44** nel Piano §4), con le revisioni degli ordini della Resa. Nessuna decisione aperta blocca la scrittura degli ordini. Approvati tutti gli ordini scritti (13 dicembre 2026, sera): in esecuzione M2.9 (A) e M2.1 (C), pronto M2.10 (B), M2.5 dopo M2.9; da scrivere M2.7 e M2.8; prima di M2.2 e M2.3 il PM riscrive i loro §4; gli ordini della Resa si riallineano alle revisioni prima del merge di M2.4.
 
@@ -41,6 +41,7 @@ Ogni ordine ha un numero, un destinatario e un modo di confermarlo. Il Team Lead
 | # | Data | Per | Che cosa fare | Conferma |
 |---|---|---|---|---|
 | S-1 | 13 dic 2026 | M2.6 | Passi 1–2 di M2.4 nella milestone (`3eec9c3`, contratto `LevelAttempt`/`LevelSection`): `git merge --no-ff origin/milestone/m2-prologo-completo` nel task dopo i passi 1–2 di M2.6, poi passo 3 | Hash nel rapporto |
+| S-5 | 13 dic 2026 | M2.5 | Prima di unire il passo 0 nel task: `git merge --no-ff origin/milestone/m2-prologo-completo` (M2.1 e M2.10 uniti: il nodo `Audio` è già in fondo a `thepalestitch_prologue.tscn`, tieni entrambe le aggiunte; `DoorLeaf.Opened` è ascoltato da `SoundBoard`, non cambiarne il contratto) | Hash nel rapporto |
 | S-4 | 13 dic 2026 | M2.5 | Leggere `docs/tasks/M2.5/REVISIONI.md` (revisione 1, FIX-020: casa percorribile dalle guardie) dalla milestone ed eseguire il passo 0 prima del passo 1 | Hash nel rapporto |
 | S-3 | 13 dic 2026 | M2.4 | Prima del passo successivo a quello in corso: `git merge --no-ff origin/milestone/m2-prologo-completo` (M2.6 unito: `net10.0`, `verify.sh --quick`/`verify.ps1 -Quick`, `Checkpoint`, sezioni del cortile). Nel cablaggio di `house` e `trap` il giocatore va sul marcatore **solo alla ripartenza** da un punto di controllo, non quando la sezione si raggiunge giocando (come nel cortile) | Hash nel rapporto |
 | S-2 | 13 dic 2026 | M2.4 | Prima del passo 3: `git merge --no-ff origin/milestone/m2-prologo-completo` nel task (porta lo stato e le bozze degli ordini; nessun codice nuovo) | Hash nel rapporto |
@@ -53,6 +54,7 @@ Un task si chiude quando il PM lo unisce nella milestone; da quel momento il suo
 
 | Task | Chiuso il | Merge nella milestone |
 |---|---|---|
+| M2.10 | 13 dicembre 2026 | `3c459ea` (verify Linux verde del Team Leader su `b05d7f9`: 529 test, 428 controlli; controllo rapido del PM verde sulla milestone integrata con `sound_*`, `lookdev_alley`, `floor_*`; conflitti solo nei blocchi di registrazione, tenute entrambe le parti; da valutare: risintesi a ogni caricamento di scena (22–32 ms) e attesa fino a 200 ms all'uscita, candidati a dati residenti ADR-022) |
 | M2.1 | 13 dicembre 2026 | `113d452` (verify Linux verde del Team Leader su `91158b8`: 529 test, 461 controlli; controllo rapido del PM verde su `d922bb1` con gli scenari `lookdev_*`; nessun file di gioco toccato; partite identiche) |
 | M2.9 | 13 dicembre 2026 | `0f239fc` (verify Linux verde del Team Leader su `c17589c`: 509 test, 412 controlli; controllo rapido del PM verde su `189fe68` con `floor_*` e `hearing_is_unchanged`; partite identiche; revisione del PM di `NoiseBus.Damped` e `WatchStates.OnMyStorey`) |
 | M2.4 | 13 dicembre 2026 | `5e559b8` (verify Linux verde del Team Leader su `76023b0`: 478 test, 391 controlli; controllo rapido del PM sulla punta `c022bb0` verde; partite di strada e cortile identiche; `dev/golden/linux/interior_reference.json` esaminato dal PM) |
