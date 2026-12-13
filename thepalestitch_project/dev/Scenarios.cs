@@ -94,6 +94,15 @@ public static partial class Scenarios
         new("checkpoint_cleared_when_leaving_level", "CR-006, D-41", CheckpointClearedWhenLeavingLevel),
         new("section_start_is_deterministic", "G-3, D-10", SectionStartIsDeterministic),
         // end M2.6
+        // M2.9
+        new("floor_below_does_not_feel_above", "D-43, G-1, A3", FloorBelowDoesNotFeelAbove),
+        new("floor_below_does_not_see_above", "D-43, G-1, A3", FloorBelowDoesNotSeeAbove),
+        new("floor_same_storey_sees", "D-43, A3", FloorSameStoreySees),
+        new("floor_stairs_within_band_sees", "D-43, A3", FloorStairsWithinBandSees),
+        new("floor_bump_same_storey_only", "D-43, A3", FloorBumpSameStoreyOnly),
+        new("floor_raised_gaze_sees_above", "D-43, A5", FloorRaisedGazeSeesAbove),
+        new("floor_guard_climbs_to_a_noise", "S2, A6", FloorGuardClimbsToANoise),
+        // end M2.9
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).

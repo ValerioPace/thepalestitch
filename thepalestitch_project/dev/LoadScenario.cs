@@ -38,7 +38,7 @@ public static partial class Scenarios
     /// <summary>The player's route, creeping in the dark: out of the north-west corner, east along the gap between the first two rows of rounds (z = -6), then south along the east wall. In view of many guards, never in their way.</summary>
     private static readonly Vector3[] LoadRoute = { new(-29f, 0f, -6f), new(10f, 0f, -6f), new(-29f, 0f, -6f) };
 
-    private sealed record LoadRun(List<StepMeter.Sample> Samples, List<string> Names, int Alarms, string FirstAlarm, int Seconds, float Walked, string Start);
+    private sealed record LoadRun(List<StepMeter.Sample> Samples, List<string> Names, int Alarms, string FirstAlarm, int Seconds, float Walked, string Start, int[] Collections);
 
     /// <summary>
     /// The global state a measure must not inherit from the scenarios that ran before it
@@ -70,6 +70,8 @@ public static partial class Scenarios
         await c.Tap(InputActions.Sneak);   // creeping: quiet, low
 
         StepMeter meter = StepMeter.Attach(c.Tree);
+        // M2.9, C-2: garbage collections by generation during the measure (reported, never checked).
+        int[] collections = { GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2) };
         Vector3 start = player.GlobalPosition;
         int wanted = LoadSeconds * Engine.PhysicsTicksPerSecond;
         int leg = 0;
@@ -88,8 +90,9 @@ public static partial class Scenarios
             last = player.GlobalPosition;
         }
         ReleaseMovement();
+        for (int g = 0; g < collections.Length; g++) collections[g] = GC.CollectionCount(g) - collections[g];
 
-        var run = new LoadRun(meter.Samples.Take(wanted).ToList(), meter.Roster.Select(a => a.Name.ToString()).ToList(), yard.Alarms, yard.FirstAlarm, LoadSeconds, walked, startState);
+        var run = new LoadRun(meter.Samples.Take(wanted).ToList(), meter.Roster.Select(a => a.Name.ToString()).ToList(), yard.Alarms, yard.FirstAlarm, LoadSeconds, walked, startState, collections);
         meter.QueueFree();
         await c.Frames(2);
         return run;
@@ -171,6 +174,12 @@ public static partial class Scenarios
         c.Note(Row("· brain + locomotion + presenters (the step less the perception), ms", Stats(steps.Select(s => s.ActorMs - s.PerceptionMs)), "0.000"));
         c.Note(Row("· light sensor, ms", Stats(steps.Select(s => s.SensorMs)), "0.000"));
         c.Note(Row("· navigation server (engine monitor), ms", Stats(steps.Select(s => s.NavigationMs)), "0.000"));
+        // M2.9, C-2 (CR-059 points 1–2): bytes allocated per step and garbage collections; reported, never checked (M-01).
+        c.Note(Row("bytes allocated per step, actors (perception, brain, locomotion, presenters)", Stats(steps.Select(s => (double)s.ActorBytes)), "0"));
+        c.Note(Row("· bytes per step, light sensor", Stats(steps.Select(s => (double)s.SensorBytes)), "0"));
+        c.Note(Row("· bytes per step, hearing check (the meter's replica: same calls as the guards')", Stats(steps.Select(s => (double)s.HearingBytes)), "0"));
+        c.Note(Row("· bytes per step, rest of the main thread (player, guards' hearing, engine callbacks, scenario)", Stats(steps.Skip(1).Select(s => (double)s.OtherBytes)), "0"));
+        c.Note($"garbage collections in the {run.Seconds} s measured: gen0 {run.Collections[0]}, gen1 {run.Collections[1]}, gen2 {run.Collections[2]}");
         c.Note($"time budget {BudgetMs:0.0} ms: {(ms.Mean <= BudgetMs ? "within" : "EXCEEDED")} by the mean ({ms.Mean:0.000} ms), p95 {(ms.P95 <= BudgetMs ? "within" : "exceeded")} ({ms.P95:0.000}); reported, not checked");
 
         // Determinism (G8): the same seed counts the same rays, step by step.
