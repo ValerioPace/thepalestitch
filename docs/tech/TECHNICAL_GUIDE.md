@@ -2279,6 +2279,26 @@ Le soglie e i pesi sono **letti** dal codice di gioco (`HatchRules.DarkBelow`, `
 - L'ombra del motore (mappe d'ombra) e il raggio del sensore differiscono di qualche centimetro ai bordi delle ombre.
 - Nel cloud non c'è GPU: la scena si prova con il renderer Compatibility su llvmpipe (`xvfb-run godot --rendering-driver opengl3`), che dà un'indicazione; il riferimento è Forward+ sul PC del committente.
 
+### 30.5 I moduli generati (D-20, D-24)
+
+Le mesh visive del kit si generano da codice, senza programmi esterni. `ModuleMesher` (puro, in `shared/render/rules/`) costruisce per ogni modulo una mesh sfaccettata che riempie **esattamente** la scatola del suo `ModuleDef` e della sua scena di collider (stessa origine), con al più 600 triangoli: corsi di pietre irregolari sulle due facce dei muri (cinque corsi, giunti di 12 mm, rilievo fino a 3 cm), conci negli angoli, tavole nel pavimento, i 12 gradini di `ModuleRules` nella scala, file di tegole sul tetto. Lo stesso seme dà la stessa mesh (generatore SplitMix64 nostro, uguale su ogni piattaforma).
+
+Il generatore legge le definizioni in `shared/level_kit/modules/` (della corsia Livelli: **solo lettura**) e scrive **solo** in `shared/render/modules/`:
+
+| File | Che cosa |
+|---|---|
+| `<modulo>_v<k>.tres` | La mesh (`ArrayMesh`) della variante k, seme `seme + k` |
+| `<modulo>_visual.tscn` | La scena visiva: un `MeshInstance3D` con lo stesso nome del corpo della scena di collider (`Wall`, `WallDoor`, …), la variante 0, il materiale del mondo e la voce di palette (pietra per i muri, legno per pavimento, scala e tetto) |
+
+Comando (Godot senza finestra):
+
+```bash
+tools/kitgen/kitgen.sh --seed=7 --variants=3          # Linux
+powershell -ExecutionPolicy Bypass -File tools\kitgen\kitgen.ps1 -Seed 7 -Variants 3   # Windows
+```
+
+Le mesh versionate sono quelle del seme 1 con 2 varianti: rigenerarle con un altro seme cambia i file di `shared/render/modules/` e va committato solo se lo si vuole. `ModuleMeshTests` controlla scatola, budget, determinismo, verso delle facce e convenzione delle scene visive; lo scenario `kitgen_meshes_match_definitions` confronta le mesh salvate con una nuova generazione.
+
 ## Glossario
 
 | Termine | Significato |
