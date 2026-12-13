@@ -6,7 +6,7 @@
 | Ordine | [ORDINE.md](ORDINE.md), approvato il 13 dicembre 2026 (S1–S5 come proposte) |
 | Branch del rapporto | `sub/m2.4/team-leader` (nato da `3cfb29f`) |
 | Base | `task/m2.4-casa-del-mercante` a `19764d2`; punta finale del task `3cfb29f` più il merge di questo rapporto |
-| Inizio · fine | 13 dicembre 2026, 09:37 · 17:10 (ora italiana), con un'interruzione per il limite d'uso tra il passo 5 e la ripresa delle 15:31 |
+| Inizio · fine | 13 dicembre 2026, 09:37 · 15:55 (ora italiana), con un'interruzione per il limite d'uso tra il passo 5 e la ripresa delle 15:31 |
 | Esito del verify | **VERIFY: GREEN** su `76023b0` (task integrato, passi 1–7 e S-3; Linux, `tools/verify.sh`): 478 test, 391 controlli negli scenari, 1 avviso di Jolt ammesso. Dopo il verify: +4 test di `MerchantHouseGridTests` (482 verdi), nessuno scenario cambiato |
 
 Eseguito dal Team Leader B in una **sessione cloud Linux** (D-38) **senza lo strumento Agent**. Ho eseguito io ogni passo nel ruolo dell'agente indicato, ciascuno in un worktree proprio (`/home/claude/wt/m2.4-<agente>-<passo>`). Ogni controllo rapido è un passo separato, fatto nel worktree di verifica `/home/claude/wt/m2.4-qualita`, mai in quello di produzione.
