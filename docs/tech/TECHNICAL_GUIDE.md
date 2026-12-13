@@ -1068,6 +1068,10 @@ Escludere il corpo colpito e ripetere serve a contare **corpi** diversi: un muro
 | Selciato | ×1,00 | ovunque non ci sia altro |
 | Assi | ×1,25 | passerella fino alla porta (priorità 1) |
 | Ghiaia | ×1,60 | metà strada e cortile |
+| Assi che scricchiolano (`CreakingWood`) | ×1,60 | centro dei tre gradini consumati della scala del mercante (M2.4, S4) |
+| Assi lungo il muro (`WallWood`) | ×0,70 | lato del muro della scala del mercante (M2.4, S4) |
+
+I due valori di M2.4 stanno **in coda** a `SurfaceType`: le scene salvano la superficie come numero, e i valori esistenti non si spostano. Le chiavi del nome sull'HUD sono `SURFACE_CREAKINGWOOD` e `SURFACE_WALLWOOD`.
 
 Ogni `SurfaceZone` è un'`Area3D` sul layer 5 che guarda solo il giocatore. Quando il giocatore entra o esce, la zona lo avvisa (`EnterSurface`/`ExitSurface`); il giocatore tiene la lista delle zone in cui si trova. Se le zone si sovrappongono vince quella con la **priorità** più alta (proprietà `Priority` di `Area3D` nell'Inspector): così la passerella di assi copre la ghiaia del cortile.
 
