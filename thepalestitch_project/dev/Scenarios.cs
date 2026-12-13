@@ -75,12 +75,18 @@ public static partial class Scenarios
         new("kit_works_without_a_level_script", "CR-014", KitWorksWithoutALevelScript),
         new("prologue_is_wired_with_the_kit", "CR-014", PrologueIsWiredWithTheKit),
         // end M1.8
+        // M2.4
+        new("level_attempt_cycle", "CR-014, C-1, ADR-023", LevelAttemptCycle),
+        new("interior_zones_report_the_place", "CR-014, ADR-023", InteriorZonesReportThePlace),
+        // end M2.4
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).
     private static readonly Vector3 Start = new(-18.5f, 0f, 1.2f);
     private static readonly Rect2 PrologueBounds = new(-32f, -25f, 72f, 46f);
     private const float ExpectedArea = 382.5f;
+    /// <summary>Declared floor heights of the prologue (D-24 grid: storeys of 3 m), M2.4.</summary>
+    private static readonly float[] PrologueFloors = { 0f, 3f, 6f };
 
     private static async Task ScenesLoad(ScenarioContext c)
     {
@@ -101,7 +107,8 @@ public static partial class Scenarios
     {
         await c.Load(Routes.Prologue);
         var map = new ReachabilityMap();
-        await map.Build(c.Scene, c.Scene.GetNode<Node3D>("World"), Start, PrologueBounds);
+        // Three declared floors since M2.4 (ground, first floor, attic): the ground floor is judged as before.
+        await map.Build(c.Scene, c.Scene.GetNode<Node3D>("World"), Start, PrologueBounds, PrologueFloors);
 
         c.Check("walkable area as designed", Mathf.Abs(map.AreaSquareMetres - ExpectedArea) <= 15f,
             $"{map.AreaSquareMetres:0.#} m² (expected {ExpectedArea} ± 15)");
@@ -119,9 +126,10 @@ public static partial class Scenarios
                  })
             c.Check($"no way {name}", !map.CanReach(Start, point));
 
-        string png = c.ReportDir.PathJoin("prologue_reachability.png");
-        map.Picture.SavePng(png);
-        c.Note($"Map: {png}");
+        for (int f = 1; f < map.Floors.Count; f++)
+            c.Note($"piano a {map.Floors[f]:0.#} m: {map.Areas[f]:0.#} m² raggiungibili");
+        foreach (string png in map.SavePictures(c.ReportDir, "prologue_reachability"))
+            c.Note($"Map: {png}");
         map.Free();
     }
 
@@ -240,10 +248,8 @@ public static partial class Scenarios
     {
         await c.Load(Routes.Prologue);
         await c.Wait(0.3);
-        // Get caught (as the level does when a guard raises the alarm)...
-        var level = c.Scene;
-        typeof(PrologueLevel).GetMethod("OnAlarm", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-            .Invoke(level, new object[] { c.Guard });
+        // Get caught: the guard raises the alarm, as in a game (GameEvents, M2.4)...
+        GameEvents.Alarm(c.Guard);
         await c.Wait(0.5);
         // ...then leave to the menu before the level restarts by itself.
         SceneRouter.Instance.GoTo(Routes.MainMenu);
