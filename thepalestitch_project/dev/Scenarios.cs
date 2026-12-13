@@ -102,6 +102,7 @@ public static partial class Scenarios
         new("floor_bump_same_storey_only", "D-43, A3", FloorBumpSameStoreyOnly),
         new("floor_raised_gaze_sees_above", "D-43, A5", FloorRaisedGazeSeesAbove),
         new("floor_guard_climbs_to_a_noise", "S2, A6", FloorGuardClimbsToANoise),
+        new("hearing_is_unchanged", "G-2, A7", HearingIsUnchanged),
         // end M2.9
     };
 

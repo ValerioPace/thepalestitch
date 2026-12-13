@@ -17,10 +17,12 @@ namespace ThePaleStitch.Dev;
 ///
 /// shared/ is not touched, so the raycasts are counted from outside:
 /// <list type="bullet">
-///   <item>perception: one ray per body point inside the view zones, plus the presence and bump rays when in range
-///   (the same tests as <c>PerceptionComponent.Sense</c>), counted before the actor's step;</item>
-///   <item>hearing: for every noise, the rays <c>NoiseBus.AudibleRadius</c> casts towards each guard that can listen
-///   (walls crossed + 1, at most 3), recomputed here;</item>
+///   <item>perception: one ray per body point inside the view zones and the vertical band, plus the presence and
+///   bump rays when in range and in the band (the same tests as <c>PerceptionComponent.Sense</c>, M2.9), counted
+///   before the actor's step;</item>
+///   <item>hearing: for every noise, the rays <c>NoiseBus.CanHear</c> casts towards each guard that can listen:
+///   none beyond the radius of the noise (M2.9), otherwise walls crossed + 1, at most 3; recomputed here with
+///   the meter's own probe;</item>
 ///   <item>light sensor: the rays it records in <see cref="LightSensor.Rays"/> on the steps it measures.</item>
 /// </list>
 /// The milliseconds of perception come from one extra <c>Sense()</c> per actor and step, timed apart and
@@ -74,6 +76,8 @@ public partial class StepMeter : Node
     private long _hearingBytes;
     /// <summary>Main-thread allocation counter at the end of the previous step, and the meter's own bytes since then.</summary>
     private long _mark = -1, _ownSinceMark;
+    /// <summary>The meter's own probe for its replica of hearing, as a guard has his (M2.9).</summary>
+    private readonly HearingProbe _probe = new();
 
     /// <summary>The actors the meter runs, in the order of the per-actor arrays of <see cref="Sample"/>.</summary>
     public IReadOnlyList<Actor> Roster => _actors;
@@ -182,11 +186,11 @@ public partial class StepMeter : Node
             float angle = Mathf.RadToDeg(forward.AngleTo(Planar.Flat(to).Normalized()));
             ViewZone zone = PerceptionRules.Zone(angle, to.Length(), perception.ViewHalfAngleDegrees, sense.ViewRange,
                 sense.PeripheralHalfAngleDegrees, sense.PeripheralRange);
-            if (zone != ViewZone.Outside) rays++;
+            if (zone != ViewZone.Outside && perception.InBand(eyes + to)) rays++;
         }
         float flat = Planar.Flat(target.GlobalPosition - actor.GlobalPosition).Length();
-        if (flat <= PerceptionRules.PresenceRadius(target.Crouched)) rays++;
-        if (flat < sense.BumpDistance) rays++;
+        if (flat <= PerceptionRules.PresenceRadius(target.Crouched) && perception.InBand(target.BodyPointWorld(PerceptionRules.HeadIndex))) rays++;
+        if (flat < sense.BumpDistance && perception.InBand(target.BodyPointWorld(PerceptionRules.ChestIndex))) rays++;
         return rays;
     }
 
@@ -206,10 +210,12 @@ public partial class StepMeter : Node
             Actor actor = _actors[i];
             if (!IsInstanceValid(actor) || !actor.IsInsideTree() || actor.Perception == null) continue;
             if (noise.Source == actor || actor.Brain.Alarmed) continue;
-            PhysicsDirectSpaceState3D space = actor.GetWorld3D().DirectSpaceState;
+            PhysicsDirectSpaceState3D space = actor.Perception.Space;
             Vector3 ears = actor.Perception.Eyes;
+            // M2.9 (G-2): beyond the radius of the noise no ray is cast.
+            if (noise.Origin.DistanceTo(ears) > noise.Radius) continue;
             long before = GC.GetAllocatedBytesForCurrentThread();
-            float audible = NoiseBus.AudibleRadius(space, noise, ears);
+            float audible = NoiseBus.AudibleRadius(space, noise, ears, _probe);
             _hearingBytes += GC.GetAllocatedBytesForCurrentThread() - before;
             int walls = audible >= noise.Radius ? 0 : (int)Math.Round(Math.Log(audible / noise.Radius) / Math.Log(StealthRules.WallDamping));
             int rays = Math.Min(walls + 1, 3);
