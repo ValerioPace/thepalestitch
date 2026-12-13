@@ -5,7 +5,7 @@
 | Branch | `sub/m2.4/qualita-7` · ultimo commit: vedi `git log` del branch |
 | Base | `task/m2.4-casa-del-mercante` a `0d5b643` (passi 1–6) |
 | Passo dell'ordine | 7 · Scenari della casa, percorso di riferimento D–E, misure finali |
-| Build e test | 0 avvisi · 461 test verdi |
+| Build e test | 0 avvisi · 465 test verdi (461 + 4 di `MerchantHouseGridTests`) |
 | Verifica di `qualita` | controllo rapido nel worktree `m2.4-qualita`; `verify` completo sul task integrato (rapporto) |
 
 Eseguito dal Team Leader B nel ruolo di `qualita` (Agent non disponibile), nel worktree `/home/claude/wt/m2.4-qualita-7`.
@@ -21,6 +21,7 @@ Sette scenari della casa e il percorso di riferimento D–E, con le sue partite 
 | `dev/Scenarios.cs` | Righe nel blocco `// M2.4` |
 | `dev/ReachabilityMap.cs` | `AreaOf(piano, rettangolo, dentro)`: l'area della strada si misura fuori dal rettangolo della casa |
 | `dev/golden/linux/interior_reference.json` (nuovo, **commit separato**) | Partite di riferimento del percorso D–E su Linux (autorizzazione del PM per la sessione cloud): le Windows non si possono generare qui |
+| `tests/…/MerchantHouseGridTests.cs` (nuovo, commit successivo) | A7: nella scena di gioco la casa è fatta di moduli nei gruppi `Ground`, `First`, `Attic`, `Roof`; ogni modulo con l'origine sulla sotto-griglia e ruotato di 90°; collider dei moduli e arredi dentro il blocco di prima (x 17…27, y 0…7, z −16…−8). Spostando un muro di 0,25 m due test diventano rossi |
 | Guida §29.2 | Gli scenari nuovi |
 
 **Nome del percorso.** Lo scenario si chiama `interior_playability_reference`: contiene `playability_reference`, quindi entra da solo nel filtro dei controlli rapidi delle partite. Il file delle partite è `interior_reference.json`, come dice l'ordine.
