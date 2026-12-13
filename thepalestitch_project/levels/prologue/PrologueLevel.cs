@@ -1,5 +1,7 @@
 using System;
 using Godot;
+using ThePaleStitch.Actors;
+using ThePaleStitch.Character;
 using ThePaleStitch.Core;
 using ThePaleStitch.LevelKit;
 using ThePaleStitch.Player;
@@ -9,9 +11,11 @@ using ThePaleStitch.UI;
 namespace ThePaleStitch.Levels.Prologue;
 
 /// <summary>
-/// Prologue, graybox slice: the street, the watchman, the wool merchant's door.
-/// Teaches light, sound and the first-person cut, then stops at the lock.
-/// What happens behind the door is described in docs/design.
+/// Prologue, graybox slice: the street, the watchman, the wool merchant's door
+/// and, since M2.4, his house (Design n. 4, slice P1): the lock opens the door,
+/// the keyhole shows the study, the ledger bears the player's alias, the dead
+/// merchant turns his head and the candle dies (moment E), and the dormer of
+/// the bedchamber ends the prologue.
 ///
 /// Since M1.8 (CR-014) the level holds no mechanics of its own: the round, the
 /// hiding places, the bell, the tutorial lines, the objective and the lock are
@@ -34,9 +38,29 @@ public partial class PrologueLevel : Node3D
     [Export] public NodePath BellPath;
     [Export] public NodePath TutorialPath;
     [Export] public NodePath ObjectivePath;
+    [Export] public NodePath EntrancePath;
+    [Export] public NodePath StudyDoorPath;
+    [Export] public NodePath KeyholePath;
+    [Export] public NodePath LedgerPath;
+    [Export] public NodePath DormerPath;
+    [Export] public NodePath CandlePath;
+    [Export] public NodePath MerchantPath;
+    /// <summary>The merchant's head block, in the visual scene (it only turns).</summary>
+    [Export] public NodePath HeadPath;
+    /// <summary>The candle's flame, in the visual scene.</summary>
+    [Export] public NodePath FlamePath;
+    /// <summary>Seconds the ledger page stays on screen before the head turns (S3).</summary>
+    [Export] public float PageSeconds = 6f;
+    /// <summary>Seconds the head takes to turn (S3).</summary>
+    [Export] public float HeadTurnSeconds = 1.5f;
 
     private const string ObjectiveReach = "PROLOGUE_OBJ_REACH";
     private const string ObjectivePick = "PROLOGUE_OBJ_PICK";
+    private const string ObjectiveStudy = "PROLOGUE_OBJ_STUDY";
+    private const string ObjectiveLedger = "PROLOGUE_OBJ_LEDGER";
+    private const string ObjectiveDormer = "PROLOGUE_OBJ_DORMER";
+    private const string SectionHouse = "house";
+    private const string SectionTrap = "trap";
 
     private PlayerController _player;
     private CameraRig _rig;
@@ -46,8 +70,24 @@ public partial class PrologueLevel : Node3D
     private Node _tutorial;
     private ObjectiveTracker _objective;
     private LevelAttempt _attempt;
+    private DoorLeaf _entrance;
+    private DoorLeaf _studyDoor;
+    private PeepHole _keyhole;
+    private Interactable _ledger;
+    private LevelExit _dormer;
+    private Light3D _candle;
+    private Node3D _merchant;
+    private Node3D _head;
+    private Node3D _flame;
 
     private bool _over;
+    private bool _declaring;
+
+    /// <summary>True while moment E plays: guards and bell stand still, the controls are locked (S5).</summary>
+    public bool MomentPlaying { get; private set; }
+
+    /// <summary>True once the candle of the study is out (moment E done, or the "trap" section).</summary>
+    public bool CandleOut => _candle != null && !_candle.Visible;
 
     /// <summary>True once the merchant's lock has given (playability bench).</summary>
     public bool DoorOpened { get; private set; }
@@ -68,8 +108,23 @@ public partial class PrologueLevel : Node3D
         _bell = GetNode<AmbientNoiseSource>(BellPath);
         _tutorial = GetNode(TutorialPath);
         _objective = GetNode<ObjectiveTracker>(ObjectivePath);
+        _entrance = GetNode<DoorLeaf>(EntrancePath);
+        _studyDoor = GetNode<DoorLeaf>(StudyDoorPath);
+        _keyhole = GetNode<PeepHole>(KeyholePath);
+        _ledger = GetNode<Interactable>(LedgerPath);
+        _dormer = GetNode<LevelExit>(DormerPath);
+        _candle = GetNode<Light3D>(CandlePath);
+        _merchant = GetNode<Node3D>(MerchantPath);
+        _head = GetNodeOrNull<Node3D>(HeadPath);
+        _flame = GetNodeOrNull<Node3D>(FlamePath);
+        _dormer.Enabled = false;
 
         _attempt.Caught += OnCaught;
+        _attempt.SectionStarted += OnSectionStarted;
+        _keyhole.Started += OnKeyholeStarted;
+        _keyhole.Ended += OnKeyholeEnded;
+        _ledger.Interacted += OnLedgerTaken;
+        _dormer.Used += OnDormerUsed;
         _lock.Started += OnLockStarted;
         _lock.Progress += OnLockProgress;
         _lock.Cancelled += OnLockCancelled;
@@ -85,7 +140,18 @@ public partial class PrologueLevel : Node3D
 
     public override void _ExitTree()
     {
-        if (_attempt != null) _attempt.Caught -= OnCaught;
+        if (_attempt != null)
+        {
+            _attempt.Caught -= OnCaught;
+            _attempt.SectionStarted -= OnSectionStarted;
+        }
+        if (_keyhole != null)
+        {
+            _keyhole.Started -= OnKeyholeStarted;
+            _keyhole.Ended -= OnKeyholeEnded;
+        }
+        if (_ledger != null) _ledger.Interacted -= OnLedgerTaken;
+        if (_dormer != null) _dormer.Used -= OnDormerUsed;
         if (_lock != null)
         {
             _lock.Started -= OnLockStarted;
@@ -131,13 +197,150 @@ public partial class PrologueLevel : Node3D
         TutorialTrigger.SetPaused(_tutorial, false);
     }
 
+    /// <summary>The lock gives: the door opens and the house begins (M2.4). The bell goes on.</summary>
     private void OnLockOpened()
     {
+        _rig.ExitFirstPerson();
+        _hud.SetProgress(-1f);
+        _hud.SetContextHint("");
+        EnterHouse();
+        Declare(SectionHouse);
+    }
+
+    /// <summary>State of the "house" section: the entrance open, the street's tutorial over, objective the study.</summary>
+    private void EnterHouse()
+    {
         DoorOpened = true;
+        _lock.Stop();
+        _lock.Enabled = false;
+        _entrance.Open();
+        TutorialTrigger.SetPaused(_tutorial, true);
+        _objective.Set(ObjectiveStudy);
+    }
+
+    /// <summary>The level declares a section during play (no teleport: the player is already there).</summary>
+    private void Declare(string id)
+    {
+        _declaring = true;
+        _attempt.EnterSection(id);
+        _declaring = false;
+    }
+
+    /// <summary>
+    /// A section starts. During play the level has already applied its state;
+    /// at load (<see cref="LevelAttempt.RequestedSection"/>) the level puts the
+    /// player on the section's marker and applies the state of its start (G-3).
+    /// </summary>
+    private void OnSectionStarted(string id)
+    {
+        if (_declaring) return;
+        if (_attempt.FindSection(id) is { } marker)
+        {
+            _player.GlobalPosition = marker.GlobalPosition + Vector3.Up * 0.05f;
+            _player.Velocity = Vector3.Zero;
+        }
+        EnterHouse();
+        if (id == SectionTrap)
+        {
+            _studyDoor.Open();
+            _keyhole.Enabled = false;
+            _ledger.Enabled = false;
+            TurnHead(1f);
+            PutOutCandle();
+            _dormer.Enabled = true;
+            _objective.Set(ObjectiveDormer);
+        }
+    }
+
+    private void OnKeyholeStarted()
+    {
+        _player.InputLocked = true;
+        _hud.SetFirstPerson(true);
+        _hud.SetContextHint("HINT_KEYHOLE");
+    }
+
+    /// <summary>After the look the study door opens (one look is enough), and the ledger is the objective.</summary>
+    private void OnKeyholeEnded()
+    {
+        _player.InputLocked = false;
+        _hud.SetFirstPerson(false);
+        _hud.SetContextHint("");
+        _keyhole.Enabled = false;
+        _studyDoor.Open();
+        _objective.Set(ObjectiveLedger);
+    }
+
+    /// <summary>
+    /// Moment E in graybox (Design n. 4 §3 E): first person on the ledger, the
+    /// page with the alias, then the head turns towards the player and the candle
+    /// dies as it ends. The guards and the bell stand still meanwhile (S5: their
+    /// ProcessMode, not SceneTree.Paused); the sequence runs in the physics step.
+    /// </summary>
+    private void OnLedgerTaken(Node3D who)
+    {
+        if (MomentPlaying || !_ledger.Enabled) return;
+        MomentPlaying = true;
+        _ledger.Enabled = false;
+        Freeze(true);
+        _rig.EnterFirstPerson(_merchant.GetNode<Node3D>("Ledger").GlobalPosition, scripted: true);
+        _hud.Notify(LedgerPage(), PageSeconds);
+
+        float from = _head != null ? _head.Rotation.Y : 0f;
+        var tween = CreateTween().SetProcessMode(Tween.TweenProcessMode.Physics);
+        tween.TweenInterval(PageSeconds);
+        tween.TweenMethod(Callable.From<float>(TurnHead), 0f, 1f, HeadTurnSeconds);
+        tween.TweenCallback(Callable.From(EndMoment));
+    }
+
+    private void EndMoment()
+    {
+        PutOutCandle();
+        Freeze(false);
+        _rig.ExitFirstPerson();
+        MomentPlaying = false;
+        _dormer.Enabled = true;
+        _objective.Set(ObjectiveDormer);
+        Declare(SectionTrap);
+    }
+
+    /// <summary>The page of the ledger with the chosen alias, translated (CharacterCatalog.AliasKey).</summary>
+    public string LedgerPage()
+    {
+        string alias = GameState.Instance?.Profile?.Alias ?? CharacterCatalog.Aliases[0];
+        return Tr("LEDGER_PAGE").Replace("{nickname}", Tr(CharacterCatalog.AliasKey(alias)));
+    }
+
+    /// <summary>Turns the head block towards the player's collar, <paramref name="t"/> from 0 to 1.</summary>
+    private void TurnHead(float t)
+    {
+        if (_head == null) return;
+        Vector3 to = _player.GlobalPosition - _merchant.GetNode<Node3D>("Head").GlobalPosition;
+        float target = Mathf.Atan2(to.X, to.Z);
+        _head.Rotation = new Vector3(0f, Mathf.LerpAngle(0f, target, t), 0f);
+    }
+
+    private void PutOutCandle()
+    {
+        _candle.Visible = false;
+        if (_flame != null) _flame.Visible = false;
+    }
+
+    /// <summary>Stops or restarts the guards and the bell (S5).</summary>
+    private void Freeze(bool frozen)
+    {
+        var mode = frozen ? ProcessModeEnum.Disabled : ProcessModeEnum.Inherit;
+        foreach (Node guard in GetTree().GetNodesInGroup(Watchman.Group)) guard.ProcessMode = mode;
+        _bell.ProcessMode = mode;
+    }
+
+    /// <summary>The dormer: the prologue ends (cartel, then the menu after 7 s, as before M2.4).</summary>
+    private void OnDormerUsed(Node3D who)
+    {
+        if (_over) return;
         _attempt.End();
         EndMatch();
         NoiseBus.AmbientMask = 0f;
-        _hud.SetProgress(-1f);
+        _player.InputLocked = true;
         _hud.SetContextHint("");
         _hud.ShowBanner("PROLOGUE_END_TITLE", "PROLOGUE_END_BODY");
         After(7.0, () => SceneRouter.Instance.GoHome(1.2f));

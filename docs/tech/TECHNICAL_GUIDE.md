@@ -1582,7 +1582,11 @@ Chi scassina è un `ILockpicker` (il giocatore): la serratura non conosce né il
 
 | Evento | Che cosa succede |
 |---|---|
-| Serratura aperta (`Opened`) | `DoorOpened`, campana ferma, maschera azzerata, banner "La serratura cede", dopo 7 s ritorno al menu |
+| Serratura aperta (`Opened`) | Da M2.4 il prologo **non finisce**: uscita dalla prima persona, `DoorOpened`, serratura ferma, `World/Door` (`DoorLeaf`) aperta, suggerimenti della strada sospesi, obiettivo «sali allo studio», sezione `house`. La campana continua |
+| Buco della serratura (`House/Keyhole`, `PeepHole`) | `Started`: comandi bloccati, vignetta (`Hud.SetFirstPerson`), suggerimento `HINT_KEYHOLE`; `Ended` (V o S): comandi restituiti, buco disattivato, **porta dello studio aperta**, obiettivo «prendi il registro» |
+| Registro (`House/Ledger`) | Momento E: guardie (`Watchman.Group`) e campana con `ProcessMode` disabilitato (S5, niente `SceneTree.Paused`), prima persona scritta sul marcatore `Merchant/Ledger`, pagina `LEDGER_PAGE` con `{nickname}` sostituito dal soprannome tradotto per `PageSeconds` (6 s), poi la testa a blocco (`Visual/…/Study/MerchantHead`) gira verso il personaggio in `HeadTurnSeconds` (1,5 s) e alla fine la candela si spegne (`Visible = false`: fuori dal `LightSensor`). Una `Tween` nel passo fisico. Poi tutto riparte, abbaino attivo, obiettivo «esci dall'abbaino», sezione `trap` |
+| Abbaino (`House/Dormer`, `LevelExit`) | `Attempt.End()`, campana ferma, maschera azzerata, giocatore bloccato, banner di fine, dopo 7 s ritorno al menu |
+| Avvio da sezione (`SectionStarted` al caricamento) | Giocatore sul marcatore; `house`: lo stato di dopo la serratura; `trap`: in più porta dello studio aperta, buco e registro spenti, testa girata, candela spenta, abbaino attivo |
 | Allarme (`Attempt.Caught` → `OnCaught`) | `LockInteraction.Stop()` (nessun altro tentativo, nessun evento), uscita dalla prima persona, giocatore bloccato, campana ferma, maschera azzerata, banner "Visto"; dopo 4 s `LevelAttempt` fa ricominciare il livello da capo |
 
 Alla serratura aperta il livello chiama `Attempt.End()`: un allarme successivo non è più una cattura. In entrambi i casi il flag `_over` impedisce che i due eventi si sovrappongano; la campana si ferma (`SetPhysicsProcess(false)`) e i suggerimenti restano sospesi, come quando si fermava il vecchio `_Process` del livello.

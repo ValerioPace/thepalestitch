@@ -42,7 +42,8 @@ public class LocalizationTests
             var en = Placeholders(row[1]);
             var it = Placeholders(row[2]);
             if (!en.SetEquals(it)) problems.Add($"{row[0]}: en {{{string.Join(",", en)}}} it {{{string.Join(",", it)}}}");
-            problems.AddRange(en.Where(p => p != "move" && !input.ContainsKey(p)).Select(p => $"{row[0]}: unknown action {p}"));
+            // {nickname} is the chosen alias, filled in by the level (LEDGER_PAGE, M2.4), not an action.
+            problems.AddRange(en.Where(p => p != "move" && p != "nickname" && !input.ContainsKey(p)).Select(p => $"{row[0]}: unknown action {p}"));
         }
         Assert.Empty(problems);
     }
