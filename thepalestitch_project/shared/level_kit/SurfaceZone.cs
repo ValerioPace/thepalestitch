@@ -16,6 +16,10 @@ public enum SurfaceType
     Gravel,
     Wood,
     Mud,
+    /// <summary>Worn boards that creak (the middle of the worn steps, M2.4, S4).</summary>
+    CreakingWood,
+    /// <summary>Boards along the wall, where they do not give (M2.4, S4).</summary>
+    WallWood,
 }
 
 /// <summary>
@@ -36,6 +40,8 @@ public partial class SurfaceZone : Area3D
         SurfaceType.Cobble => 1.00f,
         SurfaceType.Wood => 1.25f,
         SurfaceType.Gravel => 1.60f,
+        SurfaceType.CreakingWood => 1.60f,
+        SurfaceType.WallWood => 0.70f,
         _ => 1.00f,
     };
 

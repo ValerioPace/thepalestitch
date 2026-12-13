@@ -407,6 +407,9 @@ Dal 28 novembre 2026 (M1.3, CR-030) la guardia è l'**attore a componenti** del 
 | `LevelSection` | `Marker3D` | Stato di inizio di una sezione (G-3): `Id`; ordine di gioco = ordine tra i figli di `Sections` |
 | `InteriorZone` | `Area3D` | Volume di una stanza: `Building`, `Floor`, `Room` (`InteriorPlace`); eventi `Entered`, `Exited`; gruppo `InteriorZone.Group` |
 | `InteriorOpening` | `Marker3D` | Varco tra due stanze o verso l'esterno: `Building`, `RoomA`, `RoomB`, `DoorPath` (una porta `IDoor`), `IsOpen`. Solo dati (CR-002) |
+| `DoorLeaf` | `StaticBody3D`, `IDoor` | Anta che chiude un varco: `Open()` spegne i collider (differito, sicuro nel passo fisico) e nasconde il nodo visivo `VisualPath`; `IsOpen`, evento `Opened`. Nessun rumore (M2.10) |
+| `PeepHole` | `Interactable` | Buco della serratura: con E passa a una `Camera3D` della scena di gioco (`ViewPath`), con V o S torna alla camera di prima; eventi `Started`, `Ended`. Solo uno sguardo; non tocca `CameraRig` |
+| `LevelExit` | `Interactable` | Uscita del livello: evento `Used`; che cosa succede lo decide il livello |
 | `SurfaceZone` | `Area3D` | Zona di pavimento con rumorosità propria; avvisa il giocatore quando entra ed esce |
 | `Interactable` | `Area3D` | Oggetto usabile; emette il segnale `Interacted` |
 | `LockInteraction` | `Interactable` | Serratura: progresso, rumore `Tool` a battito, annullamento; eventi C# `Started`, `Progress`, `Cancelled`, `Opened`; chi scassina è un `ILockpicker` |
@@ -1014,7 +1017,7 @@ GroupRules (shared/rules, puro)               Shouts, LevelAfterShout/Sight, Eve
 | `LockInteraction` | La serratura in `PrologueLevel` | Script del nodo `MerchantDoor` |
 | `LevelAttempt` | Seme, allarme, ripartenza, navigazione in `PrologueLevel` e `GroupYard` | Nodo `Attempt`, primo figlio della radice (M2.4, ADR-023); sezioni dichiarate per i punti di controllo (M2.6) |
 | `InteriorZone`, `InteriorOpening` | — | Stanze e varchi degli edifici (M2.4): per i tetti che si scoperchiano (M2.3) e il suono che gira gli angoli (CR-002) |
-| `LevelExit` | Fine livello in `PrologueLevel` | Non ancora: la fine resta nello script del livello |
+| `LevelExit` | Fine livello in `PrologueLevel` | Componente del kit (M2.4): l'abbaino del mercante; il livello ascolta `Used` |
 
 Restano nel prologo solo i fatti del prologo: quale porta, quale sequenza di suggerimenti, quale sceneggiatura, quando finisce. Le regole del collegamento:
 
