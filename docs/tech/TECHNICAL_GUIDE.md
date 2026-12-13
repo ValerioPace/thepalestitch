@@ -1163,7 +1163,22 @@ Fin qui «suono» voleva dire il **rumore di gioco**: il `NoiseBus` e i suoi rag
 
 **Come si cambia un volume.** Un bus: pannello *Audio* in basso nell'editor, si trascina il cursore del bus e si salva il layout (`default_bus_layout.tres`). Un suono: si apre `shared/audio/sound_bank.tres` nell'Inspector, si espande `Sounds`, si sceglie la voce e si cambia `VolumeDb` (mai sopra 0). Nessun codice da toccare; `SoundSynthTests` controlla che ogni chiave abbia un bus del layout e un volume ≤ 0 dB, e le partite non cambiano.
 
-Il nodo che suona (`SoundBoard`) arriva con il passo 2 di M2.10.
+**Chi suona: `SoundBoard`.** Un nodo `Audio` (`ThePaleStitch.Audio.SoundBoard`) **in fondo** alla scena di gioco del livello (S4), con la banca, il percorso della campana, della serratura e delle porte. Al `_Ready` sintetizza i flussi (`AudioStreamWav` posseduti dal nodo, nessuna cache statica, rilasciati in `_ExitTree`) e crea **una volta** i suoi player: quattro per i passi, usati a turno, e uno per ogni altra chiave; nessun nodo nuovo per suono, nessun pool (Architettura §13.11). Ha solo `_Process` (la campana); nessun `_PhysicsProcess`, corpo, gruppo; non emette rumori né eventi. L'ascoltatore è la camera attiva. I suoni posizionati (`Positional` nella banca: raschio e grido) usano `AudioStreamPlayer3D` portato all'origine del rumore, gli altri `AudioStreamPlayer`.
+
+| Evento (esistente) | Suono |
+|---|---|
+| `GameEvents.PlayerChanged` → `SurfaceKey` | ricorda la superficie (`SURFACE_GRAVEL` → `step_gravel`); nessun suono |
+| `NoiseBus.Emitted`, `Footstep` | passo della superficie ricordata, una delle 4 varianti a turno, a `VolumeDb + 20·log10(raggio / 9 m)`: furtivo più piano, corsa più forte, sotto la campana attenuato come l'anello |
+| `NoiseBus.Emitted`, `Tool` | `lock_scrape`, all'origine del rumore |
+| `NoiseBus.Emitted`, `Voice` | `guard_shout`, all'origine del rumore |
+| `AmbientNoiseSource.RingingChanged` + `NoiseBus.AmbientMask` (letta in `_Process`) | `bell_toll` in anello dal primo rintocco, a `VolumeDb + 20·log10(maschera)`: sale, tiene e si spegne con la copertura; finché la maschera è sopra zero suona (anche a martello) |
+| `LockInteraction.Opened` | `lock_open` |
+| `DoorLeaf.Opened` (porta del mercante, porta dello studio) | `door_open` |
+| `GameEvents.AlarmRaised` | `alarm_sting`, una volta per tentativo (la ripartenza ricarica la scena) |
+
+Per gli scenari: `Played` (quante volte per chiave), `LastVolumeDb` (ultimo volume per chiave), `StepKey`, `SynthesisMs` (tempo della sintesi al caricamento, budget 50 ms per S2).
+
+**Headless.** Nel cloud e nel `verify` Godot usa il driver audio fittizio: si prova il cablaggio (eventi → suoni, bus, volumi) e la sintesi come dati; l'ascolto si fa sul PC, in cuffia.
 
 ---
 
@@ -1939,6 +1954,18 @@ Da M2.4 gli edifici in cui si entra si costruiscono con i **moduli** di `shared/
 3. **I varchi.** Un `Marker3D` con script `InteriorOpening` per ogni passaggio: `Building`, `RoomA`, `RoomB` (vuoto = esterno), `Door Path` verso la porta (`DoorLeaf`) o vuoto se il varco è sempre aperto.
 4. **Le superfici.** Una `SurfaceZone` per pavimento con una rumorosità propria; dove si sovrappongono vince la `Priority` più alta (nella scala: lato del muro 3, gradini consumati 2, assi 1).
 5. **La prova.** Mappa di raggiungibilità per piani (`Build(…, 0f, 3f, 6f)`): ogni stanza raggiungibile, nient'altro; poi `interior_zones_report_the_place` come modello per controllare le zone.
+
+### 26.15 Agganciare un suono a un evento (M2.10)
+
+Il suono ascolta, non decide (Guida §21.8). Per un suono nuovo:
+
+1. **La voce della banca.** In `shared/audio/sound_bank.tres` (Inspector) si aggiunge un `SoundDef` a `Sounds`: `Key` (minuscolo, con trattino basso), `Generator` e i suoi numeri, `Bus` (uno di `default_bus_layout.tres`), `VolumeDb` ≤ 0, e `Positional` con `UnitSize`/`MaxDistance` se deve venire da un punto. Si aggiunge la chiave a `SoundSynthTests.The_bank_has_the_keys_of_S3`.
+2. **L'evento.** Deve già esistere: un evento C# di un componente (come `DoorLeaf.Opened`), di `GameEvents` o del `NoiseBus`. Se manca, **non** lo si aggiunge per il suono: è un cambio del gioco e lo decide il PM.
+3. **L'ascolto.** In `SoundBoard`: per un evento statico iscrizione in `_EnterTree` e disiscrizione in `_ExitTree`; per l'evento di un nodo, un `NodePath` esportato risolto in `_Ready` e disiscritto in `_ExitTree`. Il gestore chiama `Play(chiave)` (o `PlayAt` per un suono posizionato) e non fa altro: niente eccezioni, niente allocazioni, nessun evento in uscita.
+4. **La scena.** Si imposta il percorso sul nodo `Audio` del livello. Il player della chiave nasce da solo dalla banca.
+5. **La prova.** Uno scenario in `dev/SoundScenarios.cs` conta `Played[chiave]`; le partite di riferimento restano identiche.
+
+Per sostituire un generatore con un file (S1, solo CC0 con licenza verificata dal committente): il file va in `shared/audio/cc0/` con una riga nel Registro degli strumenti; il resto del gioco non cambia.
 
 ## 27. Diagnosi dei problemi
 

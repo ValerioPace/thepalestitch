@@ -170,11 +170,21 @@ public static class SoundSynth
             // Decay as a fraction of the loop: every partial is near silence at the end,
             // so the loop restarts as the next stroke without a click.
             float rate = 6.5f / Math.Max(0.05f, decay[k]);
-            float w = TwoPi * f / MixRate;
+            // A rotating phasor and a per-sample decay factor: no sine or
+            // exponential per sample (the bell is the longest sound of the bank).
+            double w = 2.0 * Math.PI * f / MixRate;
+            double cosW = Math.Cos(w), sinW = Math.Sin(w);
+            double re = 1.0, im = 0.0;
+            double env = amp, fade = Math.Exp(-rate / n);
+            int attack = (int)(0.003f * MixRate);
             for (int i = 0; i < n; i++)
             {
-                float t = (float)i / n;
-                b[i] += amp * MathF.Sin(w * i) * MathF.Exp(-rate * t) * Attack(i, 0.003f);
+                double v = env * im;
+                b[i] += (float)(i < attack ? v * i / attack : v);
+                double nextRe = re * cosW - im * sinW;
+                im = re * sinW + im * cosW;
+                re = nextRe;
+                env *= fade;
             }
         }
         // A short fade at the very end closes the loop exactly.
@@ -241,7 +251,7 @@ public static class SoundSynth
             float vibrato = 1f + 0.015f * MathF.Sin(TwoPi * 5.5f * i / MixRate);
             float f = (p.Pitch + (to - p.Pitch) * glide) * vibrato;
             phase += f / MixRate;
-            phase -= MathF.Floor(phase);
+            if (phase >= 1f) phase -= 1f;
             float saw = 2f * phase - 1f;
             float breath = Noise(random) * 0.15f * (0.3f + Clamp01(p.Grain));
             float src = saw + breath;
@@ -254,30 +264,34 @@ public static class SoundSynth
     {
         int n = b.Length;
         float root = Math.Max(30f, p.Pitch);
-        // Root, minor third, fifth and the octave below: a dark minor chord.
-        ReadOnlySpan<float> ratio = stackalloc float[] { 1f, 1.189f, 1.498f, 0.5f };
-        ReadOnlySpan<float> level = stackalloc float[] { 1f, 0.6f, 0.7f, 0.8f };
+        float hum = Clamp01(p.Body);
+        // Root, minor third, fifth and the octave below, two detuned saws per
+        // note (the beating makes it uneasy): a dark minor chord. The eight
+        // oscillators are plain locals, the longest loop of the bank but one.
+        float s0 = root / MixRate, s1 = s0 * 1.006f;
+        float s2 = s0 * 1.189f, s3 = s2 * 1.006f;
+        float s4 = s0 * 1.498f, s5 = s4 * 1.006f;
+        float s6 = s0 * 0.5f, s7 = s6 * 1.006f;
+        float p0 = 0f, p1 = 0.13f, p2 = 0.27f, p3 = 0.41f, p4 = 0.55f, p5 = 0.69f, p6 = 0.83f, p7 = 0.97f;
         var low = new OnePole(200f + 1800f * Clamp01(p.Tone));
-        float[] phase = new float[ratio.Length * 2];
+        int rise = Math.Max(1, (int)(0.08f * n)), hold = (int)(0.35f * n), end = (int)(0.9f * n);
+        float fade = MathF.Exp(-3.2f / (0.65f * n));
+        float env = 1f;
         for (int i = 0; i < n; i++)
         {
-            float t = (float)i / n;
-            float sum = 0f;
-            for (int k = 0; k < ratio.Length; k++)
-            {
-                float hum = k == 3 ? Clamp01(p.Body) : 1f;
-                // Two detuned saws per note: the beating makes it uneasy.
-                for (int d = 0; d < 2; d++)
-                {
-                    int j = 2 * k + d;
-                    phase[j] += root * ratio[k] * (d == 0 ? 1f : 1.006f) / MixRate;
-                    phase[j] -= MathF.Floor(phase[j]);
-                    sum += hum * level[k] * (2f * phase[j] - 1f);
-                }
-            }
-            float env = Smooth(Math.Min(1f, t / 0.08f)) * (t > 0.35f ? MathF.Exp(-3.2f * (t - 0.35f) / 0.65f) : 1f);
-            env *= 1f - Smooth(Math.Max(0f, (t - 0.9f) / 0.1f));
-            b[i] = env * low.Next(sum);
+            p0 += s0; if (p0 >= 1f) p0 -= 1f;
+            p1 += s1; if (p1 >= 1f) p1 -= 1f;
+            p2 += s2; if (p2 >= 1f) p2 -= 1f;
+            p3 += s3; if (p3 >= 1f) p3 -= 1f;
+            p4 += s4; if (p4 >= 1f) p4 -= 1f;
+            p5 += s5; if (p5 >= 1f) p5 -= 1f;
+            p6 += s6; if (p6 >= 1f) p6 -= 1f;
+            p7 += s7; if (p7 >= 1f) p7 -= 1f;
+            float sum = (p0 + p1 - 1f) * 2f + 0.6f * (p2 + p3 - 1f) * 2f + 0.7f * (p4 + p5 - 1f) * 2f + 0.8f * hum * (p6 + p7 - 1f) * 2f;
+            if (i > hold) env *= fade;
+            float shape = i < rise ? Smooth((float)i / rise) : 1f;
+            if (i > end) shape *= 1f - Smooth((float)(i - end) / (n - end));
+            b[i] = env * shape * low.Next(sum);
         }
     }
 
@@ -296,9 +310,9 @@ public static class SoundSynth
             float t = (float)(i - start) / length;
             if (random.NextDouble() < 0.01) jitter = (float)(random.NextDouble() - 0.5) * judder * 0.6f;
             float f = (from + (to - from) * t) * (1f + jitter);
-            float before = phase;
             phase += f / MixRate;
-            float pulse = MathF.Floor(phase) > MathF.Floor(before) ? 1f : 0f;
+            float pulse = 0f;
+            if (phase >= 1f) { phase -= 1f; pulse = 1f; }
             float env = Bump(t, 0.3f, 0.5f) * Smooth(Math.Min(1f, t / 0.05f));
             float src = pulse * 3f + Noise(random) * 0.05f;
             b[i] += env * (band.Next(src) + 0.6f * band2.Next(src));
