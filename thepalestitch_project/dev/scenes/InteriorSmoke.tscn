@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shared/level_kit/InteriorZone.cs" id="zone"]
+[ext_resource type="Script" path="res://shared/level_kit/InteriorOpening.cs" id="opening"]
+[ext_resource type="PackedScene" path="res://shared/player/Player.tscn" id="player"]
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(20, 1, 20)
+
+[sub_resource type="BoxShape3D" id="slab_shape"]
+size = Vector3(6, 0.5, 6)
+
+[sub_resource type="BoxShape3D" id="ground_floor_shape"]
+size = Vector3(6, 2.5, 6)
+
+[sub_resource type="BoxShape3D" id="first_floor_shape"]
+size = Vector3(6, 3, 6)
+
+[node name="InteriorSmoke" type="Node3D"]
+editor_description = "Smoke scene of the interiors (M2.4, ADR-023): two InteriorZone on two floors of one building, one above the other, a floor slab between them and an InteriorOpening (the stairwell). No level script. The scenario interior_zones_report_the_place plays it."
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="World/Ground"]
+shape = SubResource("ground_shape")
+
+[node name="Slab" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="World/Slab"]
+shape = SubResource("slab_shape")
+
+[node name="Interiors" type="Node3D" parent="."]
+
+[node name="Hall" type="Area3D" parent="Interiors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+script = ExtResource("zone")
+Building = "smoke_house"
+Room = "hall"
+
+[node name="Shape" type="CollisionShape3D" parent="Interiors/Hall"]
+shape = SubResource("ground_floor_shape")
+
+[node name="Chamber" type="Area3D" parent="Interiors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+script = ExtResource("zone")
+Building = "smoke_house"
+Floor = 1
+Room = "chamber"
+
+[node name="Shape" type="CollisionShape3D" parent="Interiors/Chamber"]
+shape = SubResource("first_floor_shape")
+
+[node name="Stairwell" type="Marker3D" parent="Interiors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3, 2)
+script = ExtResource("opening")
+Building = "smoke_house"
+RoomA = "hall"
+RoomB = "chamber"
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.05, 0)

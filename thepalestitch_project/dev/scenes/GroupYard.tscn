@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://c7gr0upy4rd2m"]
 
 [ext_resource type="Script" path="res://dev/GroupYard.cs" id="yard"]
+[ext_resource type="Script" path="res://shared/level_kit/LevelAttempt.cs" id="attempt"]
 [ext_resource type="Script" path="res://shared/level_kit/TorchFlicker.cs" id="flicker"]
 [ext_resource type="Script" path="res://shared/level_kit/SurfaceZone.cs" id="surface"]
 [ext_resource type="Script" path="res://shared/player/CameraRig.cs" id="rig"]
@@ -120,7 +121,11 @@ script = ExtResource("yard")
 PlayerPath = NodePath("Player")
 RigPath = NodePath("CameraRig")
 HudPath = NodePath("Hud")
-NavRegionPath = NodePath("World")
+AttemptPath = NodePath("Attempt")
+
+[node name="Attempt" type="Node" parent="."]
+script = ExtResource("attempt")
+NavRegionPath = NodePath("../World")
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("night")
