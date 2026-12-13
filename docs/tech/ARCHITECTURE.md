@@ -269,11 +269,12 @@ Per ogni componente: responsabilità, interfaccia verso gli altri, dati che poss
 | Classe | Tipo Godot | Responsabilità | Interfaccia pubblica |
 |---|---|---|---|
 | `GameState` | `Node`, autoload | Personaggio scelto, lingua, "video già visto". Legge e scrive `user://settings.cfg` | `Instance`, `Profile`, `IntroSeen`, `Locale`, `CommitProfile()`, `SetLocale()`, `MarkIntroSeen()` |
-| `SceneRouter` | `CanvasLayer` (layer 100), autoload | Cambi scena con dissolvenza; una richiesta in arrivo durante una transizione viene eseguita dopo; costanti dei percorsi | `Instance`, `GoTo(path, fadeSeconds)`, `Busy` |
+| `SceneRouter` | `CanvasLayer` (layer 100), autoload | Cambi scena con dissolvenza; una richiesta in arrivo durante una transizione viene eseguita dopo; costanti dei percorsi. `ChangeScene`, l'unica porta (ADR-022), avvisa `Checkpoints` prima di ogni cambio | `Instance`, `GoTo(path, fadeSeconds)`, `Restart()`, `GoHome()`, `ChangeScene(tree, path)`, `Busy` |
 | `InputActions` | classe statica | Nomi delle azioni della Input Map come `StringName` | campi statici `MoveLeft`, `Interact`, … |
 | `PhysicsLayers` | classe statica pura | Layer fisici e maschere come costanti nominate (CR-008) | `World`, `Player`, `Guards`, `PlayerMask`, `OccluderMask`, … |
 | `Mouse` | classe statica | Cambia la modalità del mouse solo se c'è un display (niente errori senza finestra) | `SetMode()` |
 | `RunSeed` | classe statica | Seme della partita (D-10): nuovo a ogni tentativo, stampato e mostrato in F3; forzabile per riprodurre una partita | `Begin()`, `Current`, `Forced`, `For(attore)` |
+| `Checkpoints` | classe statica pura (compilata anche dai test) | Memoria dei punti di controllo della partita corrente (D-12, D-41, ADR-024): un solo `SectionStart(ScenePath, SectionId, Order)` o nessuno; registra solo in avanti nella stessa scena; si svuota cambiando scena (lo chiama `SceneRouter.ChangeScene`), resta alla ripartenza della stessa scena. Solo stringhe e interi, nessun file | `Reach(scena, id, ordine)`, `For(scena)`, `SceneChanging(percorso)`, `Clear()`, `Current` |
 
 Persistenza (`user://settings.cfg`, formato INI di Godot):
 
@@ -411,6 +412,7 @@ Dal 28 novembre 2026 (M1.3, CR-030) la guardia è l'**attore a componenti** del 
 | `TutorialTrigger` | `Area3D` | Un suggerimento, una volta, col giocatore nell'area; evento `Triggered`; sospendibile |
 | `ObjectiveTracker` | `Node` | Chiave dell'obiettivo corrente, evento `Changed` |
 | `TorchFlicker` | `OmniLight3D` | Fa tremolare l'energia della luce con rumore di Perlin |
+| `Checkpoint` | `Node3D`, senza corpo fisico | Zona d'innesco di una sezione che non comincia con un fatto scritto (M2.6, ADR-024): quando il corpo del giocatore (`PlayerPath`) entra nella scatola `Size`, chiama una volta `LevelAttempt.EnterSection(SectionId)`; non sposta il giocatore e non applica stato. Arriva con il passo 3 di M2.6 |
 
 I componenti non conoscono HUD, camera né giocatore concreto (`ArchitectureTests`: `LevelKit` non usa `Player` né `Actors`): espongono eventi C#, e lo script del livello li collega. Le regole pure (`BellRules`, `LockRules`, `TutorialRules`, `PointSetRules`) stanno in `shared/level_kit/rules/`, compilate anche dai test.
 
@@ -719,6 +721,7 @@ Registro sintetico delle decisioni prese finora (formato ADR: contesto, decision
 | ADR-020 | Percezione per contratto (`IPerceivable`) e bus di eventi tipizzati (`GameEvents`) per HUD e livello | Le guardie potranno vedere cadaveri, porte, alleati; l'HUD non cresce con il numero di attori; nessun ciclo tra namespace | Eventi statici: ascoltatori in `_EnterTree`/`_ExitTree`; gli eventi portano valori, mai decisioni di gioco (G2). Fatto in M1.5 (CR-010) |
 | ADR-021 | Scena di gioco e scena visiva separate per ogni livello: la scena di gioco (corpi, collider, luci di gioco, aree, marcatori, componenti) istanzia in fondo una `<livello>_visual.tscn` come nodo `Visual` (mesh, CSG di resa, `WorldEnvironment`, particelle, decal) | Navmesh, sensore di luce e rumori leggono solo i collider (ADR-004, ADR-008): la resa può cambiare senza cambiare il gioco; le corsie Livelli e Resa lavorano su file diversi (M1.8, scelta S1) | Fatto in M1.8 per il prologo, a partite di riferimento invariate (A2). `SceneSeparationTests` lo controlla per ogni `.tscn` di `levels/`; spostare un muro vuol dire spostarlo in due scene (Guida §26.11). I nodi delle scene istanziate (giocatore, guardia) restano fuori fino a M3 (CR-043) |
 | ADR-022 | Due cicli di vita: **dati globali dell'applicazione** (archetipi, profili, modelli, difficoltà: caricati una volta, vivi per tutto il gioco, mai liberati né ricaricati) e **oggetti di scena** (attori, componenti, geometria: nascono e muoiono con la scena); **un'unica porta** per i cambi di scena, `SceneRouter`, che prima di caricare svuota la coda dei finalizzatori (§13.11) | Incidente del 12 dicembre 2026 in M1.7: crash fatale di Godot .NET (`gchandle.is_released()`, guardia senza archetipo) per una corsa tra il GC e la cache delle risorse su una risorsa C# ricaricata. Principio del committente, stesso giorno | Nessun `Dispose`/`using`/`Free` su ciò che non si possiede; nessun riferimento da un globale a un oggetto di scena; cambio di scena solo da `SceneRouter` (test d'architettura); scenario di regressione che apre la finestra del GC. Correzione nel router in M1.7 (passo 3b); residenza dei dati globali in `Core.ResidentResources` in M1.7 (passo 3d), approvata dal committente |
+| ADR-024 | Punti di controllo come **stato di sezione in memoria**: ogni `LevelSection` dichiarata del tentativo del livello (ADR-023) è un punto di controllo; `Core.Checkpoints` tiene la sezione raggiunta (scena, id, ordine) per la partita corrente; la ripartenza dopo una cattura riparte da lì, ogni altro cambio di scena la dimentica | D-12 (nessun salvataggio libero), D-41 (stato di inizio sezione in memoria, nessun file), G-3 (stato di inizio dichiarato, non un'istantanea), ADR-022 (nessun globale che tiene oggetti di scena); arbitrato del PM del 13 dicembre 2026 con M2.4: un solo contratto di sezione | La scena si ricarica intera e il giocatore parte dal marcatore: le guardie ripartono dal loro inizio; il seme resta nuovo per tentativo, la coppia (seme, sezione) riproduce il tentativo ed è l'inizio del banco per sezioni (M2.5). Il file di «Riprendi» (M6) salverà lo stesso `SectionStart`. Fatto in M2.6 |
 
 ---
 
@@ -1008,6 +1011,7 @@ GroupRules (shared/rules, puro)               Shouts, LevelAfterShout/Sight, Eve
 | `ObjectiveTracker` | Obiettivi in `PrologueLevel` | Nodo `ObjectiveTracker` |
 | `LockInteraction` | La serratura in `PrologueLevel` | Script del nodo `MerchantDoor` |
 | `LevelExit` | Fine livello in `PrologueLevel` | Non ancora: la fine resta nello script del livello |
+| `Checkpoint` | — | Da M2.6 (passo 3): zona d'innesco di una sezione dichiarata (ogni sezione è un punto di controllo, ADR-024); la memoria è `Core.Checkpoints` |
 
 Restano nel prologo solo i fatti del prologo: quale porta, quale sequenza di suggerimenti, quale sceneggiatura, quando finisce. Le regole del collegamento:
 
