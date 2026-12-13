@@ -5,5 +5,5 @@ M1.3,Attore a componenti,Chiuso,4,2026-11-28,La guardia diventa una composizione
 M1.4,Archetipi come dati,Chiuso,1.5,2026-11-28,I numeri della guardia modificabili nell'editor
 M1.5,Percezione per contratto ed eventi,Chiuso,2,2026-11-28,Moduli disaccoppiati · nessun ciclo
 M1.6,Allerta a livelli e difficoltà,Chiuso,4,2026-12-08,Il tempo diventa un avversario · difficoltà graduale · playtest accettato
-M1.7,Due guardie e sentinella solo-dati,Da avviare,2.5,,Guardie che si passano l'allarme · scenario con 12 guardie
-M1.8,Kit di livello e scena visiva separata,In corso,2.5,,Livelli componibili dall'editor · grafica separata dal gioco
+M1.7,Due guardie e sentinella solo-dati,Chiuso,2.5,2026-12-12,Guardie che si passano l'allarme · 12 attori entro il budget · memoria protetta (ADR-022)
+M1.8,Kit di livello e scena visiva separata,Chiuso,2.5,2026-12-12,Livelli componibili dall'editor · grafica separata dal gioco · tempo fisico (FIX-007)

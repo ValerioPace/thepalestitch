@@ -1,7 +1,6 @@
 id,decisione,stato,serve_per
-D-20,Chi produce modelli animazioni e suoni,Aperta,M3 · pre-produzione
-D-23,Linguaggio visivo dell'incisione,Aperta,Pre-produzione grafica
-D-24,Griglia del kit modulare,Aperta,M2
-D-28,Hardware e qualità di riferimento,Aperta,Pre-produzione grafica
-D-01,Edifici che coprono il personaggio,Aperta,M2
-D-14,Saltare il prologo per i giocatori esperti,Aperta,Prologo completo
+D-25,Fonte delle animazioni,Aperta,Inizio M3
+D-26,Luce indiretta precalcolata,Aperta,Inizio M3
+D-14,Saltare il prologo per i giocatori esperti,Aperta,A prologo completo
+—,Nomi dello strozzino e dell'intendente,Aperta,Capitolo 1 (M4)
+D-13,Il volto cambia le reazioni dei personaggi?,Aperta,M5

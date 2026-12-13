@@ -1,9 +1,9 @@
 fronte,stato,prossimo,voci
-Gameplay di furtività (prologo),M1.6 chiuso e accettato nel playtest,Due guardie che si passano l'allarme (M1.7) · poi iterazioni,CR-025 · CR-026 · CR-034 · D-22
-Architettura modulare,M1 a 6 task su 8 · due Team Leader in parallelo,M1.8 kit di livello · M1.7 due guardie e sentinella,CR-014 · CR-034 · CR-035
-Scene componibili e livelli,M1.8 in corso: componenti del kit pronti,Cablaggio nel prologo · scena visiva separata,CR-014 · FIX-007 · CR-038
-Storia e capitolo 1,Storyboard degli interni approvato (D-11),Interni del mercante in M2 (fette P1–P4),CR-003 · CR-050 · D-11
-Grafica e rendering,Fronte pianificato (Design n. 2),Decisioni D-20 · D-23 · D-24 · D-28 · bibbia visiva,CR-039…CR-049 · D-01
-Suono,Non iniziato,Bus audio e passi legati al rumore di gioco,CR-007
-Filmati di transizione,Pianificati nel fronte grafico,Transizioni e regia in-engine,CR-046
-Prodotto,In coda (M5) · salvataggi decisi (D-12),Punti di controllo già in M2 · menu · difficoltà da menu,CR-006 · NTH-001 · NTH-003
+Gameplay di furtività (prologo),M1 completa: allerta a livelli · due guardie che si passano l'allarme,Trappola con due guardie (M2.5) · serva che dorme (M2.8),CR-025 · CR-026 · CR-034 · D-22
+Architettura modulare,M1 mergiabile: 406 test · 12 attori entro il budget · memoria protetta,Ciclo del tentativo riusabile (LevelAttempt) · sensi su più piani,CR-014 · CR-035 · CR-059 · ADR-022
+Scene componibili e livelli,Kit di livello unito · scena visiva separata dal gioco,Casa del mercante a due piani (M2.4) · tetti (M2.7),CR-014 · CR-050 · FIX-007
+Storia e capitolo 1,Interni del prologo e capitolo 1 approvati (D-11 · D-31…D-34),Momento E della testa che si gira (M2.4) · poi capitolo 1 in M4,CR-003 · CR-051…CR-055
+Grafica e rendering,Stile e regole decisi (D-01 · D-20 · D-23 · D-24 · D-42) · ordini approvati,Lookdev «incisione notturna» appena la casa è unita (M2.1),CR-039…CR-049
+Suono,Pianificato (D-40),Suono minimo agganciato al rumore di gioco (M2.10),CR-007 · CR-002 in M4
+Filmati di transizione,Ordine approvato (M2.2),Cambi di scena con la cucitura · cartello dell'incarico,CR-046 · D-35 · D-36
+Prodotto,Punti di controllo decisi in memoria (D-41),Punti di controllo nel prologo (M2.6) · Riprendi in M6,CR-006 · NTH-001 · NTH-003

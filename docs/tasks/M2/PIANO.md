@@ -16,9 +16,9 @@ All'apertura di M2 questo piano passa nel Piano §3 e gli ordini approvati diven
 | **M2.1** | Lookdev procedurale | Resa | C | CR-039, CR-042 (generatore), CR-001 (prova) | Partite identiche | 3½ g | M2.4 nella milestone (D-39) | **Approvato** con le revisioni 2 e 3 |
 | **M2.2** | Regia di base: transizioni, prima persona in tre tempi, sequenze, cartello dell'incarico | Resa | C | CR-046 prima parte (fetta P4, sistemi) | Partite identiche | 3 g | M2.1 | **Bozza** completa |
 | **M2.3** | Prologo vestito e interni visibili | Resa | C | CR-001, CR-042 prima parte, CR-040 prima parte, CR-049 | Partite identiche | 4 g | M2.2 (quindi M2.1 e M2.4) nella milestone | **Bozza** completa |
-| **M2.4** | La casa del mercante in graybox (fetta P1, senza la trappola) | Livelli | B | Design n. 4 §2–§3 (D, E), CR-014 seconda parte | Livello nuovo con le sue partite | 4 g | M1 chiusa | Scheda (§2) |
+| **M2.4** | La casa del mercante in graybox (fetta P1, senza la trappola) | Livelli | B | Design n. 4 §2–§3 (D, E), CR-014 seconda parte | Livello nuovo con le sue partite | 4½ g | M1 mergiabile | **Approvato** il 13 dicembre 2026, *in esecuzione* |
 | **M2.5** | La trappola (momento F) e il banco per sezioni | Gameplay | A | Design n. 4 §3 F, CR-034 (resto), banco per sezione | **Cambio di gameplay** (sezione nuova; strada identica) | 3 g | M2.4 nella milestone, M2.6 | Scheda (§2) |
-| **M2.6** | Punti di controllo (D-12) | Piattaforma | A | CR-006 prima parte | Partite identiche | 2 g | M1 chiusa | Scheda (§2) |
+| **M2.6** | Punti di controllo (D-12) | Piattaforma | A | CR-006 prima parte | Partite identiche | 1½ g | M1 mergiabile | **Approvato** il 13 dicembre 2026, *in esecuzione* |
 | **M2.7** | Tetti e arrampicata (fetta P2) | Livelli (+ contratto Gameplay) | B | CR-050 | Livello esteso con le sue partite | 3 g | M2.4, M2.5 | Scheda (§2) |
 | **M2.8** | La serva che dorme (fetta P3) | Gameplay | A | Design n. 4 §3 D | **Cambio di gameplay** (interno D) | 2 g | M2.5 chiuso | Scheda (§2) |
 | **M2.9** | Sensi su più piani, `NoiseBus` senza raggi inutili, sotto-scene visive degli attori | Gameplay | A | D-43; rilievi G-1, G-2, C-3; CR-059 punti 1–2 | Partite identiche sulla strada; casa con la fascia verticale | 2 g | M2.6; prima di M2.5 | Da scrivere |

@@ -13,12 +13,14 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 
 **Aperta il 13 dicembre 2026** dalla punta di `milestone/m1-fondamenta-modulari` (`e74b9c4`), con M1 **mergiabile** e in chiusura ([ciclo di vita](../MILESTONES.md) §3). M1 resta aperta solo per la chiusura (playtest, partite Linux dei cortili, prospetto, tag) e per le correzioni che emergono dal playtest: il PM le porta qui con un ordine di sincronizzazione. [Piano dei task](M2/PIANO.md) approvato il 12 dicembre 2026: fase 1 con A e B (casa e trappola), fase 2 con C (resa).
 
-**Nessun task è ancora avviato**: i branch `task/m2.<k>-…` si creano solo con l'ordine approvato. Finché un task non compare qui come *In esecuzione*, nessun Team Leader lavora su M2.
+**Task avviati il 13 dicembre 2026** (ordini approvati dal committente lo stesso giorno): **M2.4** (Team Leader B) e **M2.6** (Team Leader A), in parallelo dalla stessa punta. Per decisione del committente i due Team Leader lavorano in **sessioni cloud** su Linux (D-38), con i subagenti di `.claude/agents/`; le regole di `CLAUDE.md` valgono identiche, salvo che il `verify` si esegue con `tools/verify.sh` e le partite Windows non si rigenerano nel cloud (le misure Windows si rifanno sul PC alla verifica del PM o al playtest). Gli altri task di M2 non si eseguono finché non compaiono qui come *In esecuzione*.
+
+**Ordine di avvio.** B: `git fetch origin && git switch task/m2.4-casa-del-mercante`, poi l'ordine `docs/tasks/M2.4/ORDINE.md` dal passo 1. A: `git switch task/m2.6-punti-di-controllo`, ordine `docs/tasks/M2.6/ORDINE.md` dal passo 1; prima del passo 3 attende l'ordine di sincronizzazione S-1 qui sotto (contratto `LevelAttempt` di M2.4 nella milestone). Arbitrato del PM tra i due ordini: un solo contratto di sezione, quello di M2.4 (M2.4 §4.1, M2.6 §4.3).
 
 | Task | Titolo | Corsia | TL | Fase | Ordine | Stato |
 |---|---|---|---|---|---|---|
-| M2.4 | Casa del mercante in graybox (P1) | Livelli | B | 1 | **Da scrivere** (scheda nel piano §2; rilievi C-1, M-02 della verifica: `LevelAttempt`, `InteriorZone` con stanze e varchi) | Pianificato |
-| M2.6 | Punti di controllo | Piattaforma | A | 1 | **Da scrivere** (scheda nel piano §2; passo 1 `verify -Quick`; rilievo `net10.0` e S-C della verifica) | Pianificato |
+| M2.4 | Casa del mercante in graybox (P1) | Livelli | B | 1 | **Approvato** il 13 dicembre 2026 (S1–S5), `task/m2.4-casa-del-mercante` | **In esecuzione** |
+| M2.6 | Punti di controllo | Piattaforma | A | 1 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.6-punti-di-controllo` | **In esecuzione** |
 | M2.5 | La trappola (F) e banco per sezioni | Gameplay | A | 1 | **Da scrivere** (dopo M2.4) | Pianificato |
 | M2.1 | Lookdev procedurale | Resa | C | 2, appena M2.4 è unito (D-39) | **Approvato** con le revisioni 2 e 3 | Pianificato |
 | M2.2 | Regia di base | Resa | C | 2 | **Approvato** con la revisione 1 (cartello come intermezzo, `GamePause`); il PM riscrive §4.3 e §4.5 prima di creare il task | Pianificato |
@@ -28,7 +30,7 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Da scrivere** (approvato nel piano, D-43; rilievi G-1, G-2, C-3; CR-059 punti 1–2) | Pianificato |
 | M2.10 | Suono minimo | Livelli | B | 1–2, dopo M2.4 | **Da scrivere** (approvato nel piano, D-40) | Pianificato |
 
-Decisioni prese il 13 dicembre 2026: S-A…S-F della [verifica complessiva](../VERIFICA-2026-12-12.md) tutte come raccomandate (**D-39…D-44** nel Piano §4), con le revisioni degli ordini della Resa. Nessuna decisione aperta blocca la scrittura degli ordini. Ordine di scrittura: **M2.4 e M2.6** (si avviano per primi, in parallelo), poi M2.9, M2.5, M2.10; gli ordini della Resa si riallineano alle revisioni prima del merge di M2.4.
+Decisioni prese il 13 dicembre 2026: S-A…S-F della [verifica complessiva](../VERIFICA-2026-12-12.md) tutte come raccomandate (**D-39…D-44** nel Piano §4), con le revisioni degli ordini della Resa. Nessuna decisione aperta blocca la scrittura degli ordini. Ordini M2.4 e M2.6 approvati e avviati; da scrivere M2.9, M2.5, M2.10, poi M2.7 e M2.8; gli ordini della Resa si riallineano alle revisioni prima del merge di M2.4.
 
 Regole che valgono per ogni ordine di M2: controllo rapido e banco in due tempi (D-37, `CLAUDE.md` §5); **ADR-022** (cambi di scena solo dal router; dati globali residenti con `ResidentResources.Keep`; nessun globale che tiene oggetti di scena); ADR-021 (scena di gioco e scena visiva separate); un cambio di partite alla volta (piano §3).
 
@@ -38,7 +40,7 @@ Ogni ordine ha un numero, un destinatario e un modo di confermarlo. Il Team Lead
 
 | # | Data | Per | Che cosa fare | Conferma |
 |---|---|---|---|---|
-| — | — | — | Nessuno: nessun task avviato | — |
+| S-1 | (da emettere) | M2.6 | Dopo il merge dei passi 1–2 di M2.4 nella milestone (S1 di M2.4): `git merge --no-ff origin/milestone/m2-prologo-completo` nel task, poi passo 3 | Hash nel rapporto |
 
 Il comando `git merge --no-ff origin/milestone/…` in Bash non è nella lista dei permessi di `.claude/settings.json`: Claude Code chiede conferma al committente. In PowerShell `git merge` è negato: si usa Bash.
 

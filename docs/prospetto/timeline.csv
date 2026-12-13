@@ -2,11 +2,17 @@ id,fase,traccia,inizio,fine,stato,tipo,nota
 P0,Avvio: design e prologo in graybox (0.0.1),Fondamenta,2026-11-14,2026-11-21,Chiusa,consuntivo,Documento di design e impianto Godot 4 .NET
 M0,M0 · Furtività credibile (iterazioni 1 e 2),Gameplay,2026-11-21,2026-11-28,Chiusa,consuntivo,Accettata nel playtest del 28 novembre
 M1A,M1.1–M1.5 · Rifacimenti dell'architettura,Architettura,2026-11-28,2026-11-29,Chiusa,consuntivo,Cinque task chiusi · gioco identico seme per seme
-TL,Impianto del Team Leader e dei subagenti,Processo,2026-11-28,2026-11-29,Chiusa,consuntivo,Ordini di lavoro nel repository · tre subagenti
-M16,M1.6 · Allerta a livelli e difficoltà (D-22),Gameplay,2026-12-05,2026-12-08,Chiusa,consuntivo,Verify verde · playtest accettato l'8 dicembre
-DEC,Pre-produzione e decisioni (D-11 e D-12 prese · D-20 · D-23 · D-24 · D-28),Progettazione,2026-12-08,2026-12-18,In corso,misto,Storyboard degli interni approvato · fronte grafico pianificato
-M18,M1.8 · Kit di livello e scena visiva separata,Architettura,2026-12-08,2026-12-12,In corso,misto,Team Leader B · componenti del kit già pronti
-M17,M1.7 · Due guardie e sentinella solo-dati,Gameplay,2026-12-09,2026-12-14,Da fare,stima,Team Leader A · in parallelo con M1.8
-R03,Rilascio 0.3.0 (fine M1),Rilascio,2026-12-16,2026-12-16,Da fare,stima,Quando tutti i task di M1 sono chiusi
-M2,M2 · Prologo completo (interni · audio · edifici),Contenuti,2026-12-16,2027-01-27,Da pianificare,indicativa,Interni del mercante già sceneggiati · dipende da D-01 e D-24
-M3,M3 · Corpi veri (modelli e animazioni),Grafica,2026-12-16,2027-01-27,Da pianificare,indicativa,In parallelo a M2 · parte solo con D-20 decisa
+M16,M1.6 · Allerta a livelli e difficoltà,Gameplay,2026-12-05,2026-12-08,Chiusa,consuntivo,Verify verde · playtest accettato l'8 dicembre
+M18,M1.8 · Kit di livello e scena visiva separata,Architettura,2026-12-08,2026-12-12,Chiusa,consuntivo,Team Leader B · unito il 12 dicembre
+M17,M1.7 · Due guardie e sentinella solo-dati,Gameplay,2026-12-09,2026-12-12,Chiusa,consuntivo,Team Leader A più sessione cloud · unito il 12 dicembre
+DEC,Pre-produzione e decisioni (grafica · capitolo 1 · verifica complessiva),Progettazione,2026-12-08,2026-12-13,Chiusa,consuntivo,D-01 · D-20 · D-23…D-44 prese · piano di M2 approvato
+R03,Chiusura di M1: playtest e rilascio 0.3.0,Rilascio,2026-12-16,2026-12-16,Da fare,stima,M1 mergiabile dal 12 dicembre
+M24,M2.4 · La casa del mercante,Contenuti,2026-12-14,2026-12-18,In corso,misto,Fase 1 · Team Leader B · ordine in scrittura
+M26,M2.6 · Punti di controllo,Piattaforma,2026-12-14,2026-12-15,In corso,misto,Fase 1 · Team Leader A · in parallelo
+M29,M2.9 · Sensi su più piani,Gameplay,2026-12-16,2026-12-17,Da fare,stima,Fase 1 · Team Leader A
+M25,M2.5 · La trappola e il banco per sezioni,Gameplay,2026-12-19,2026-12-21,Da fare,stima,Fase 1 · primo playtest del prologo completo in graybox
+M210,M2.10 · Suono minimo,Contenuti,2026-12-19,2026-12-20,Da fare,stima,Team Leader B
+M21,M2.1–M2.3 · Resa grafica del prologo,Grafica,2026-12-19,2026-12-28,Da fare,stima,Team Leader C · lookdev · regia · prologo vestito
+M27,M2.7–M2.8 · Tetti e serva,Contenuti,2026-12-21,2026-12-24,Da fare,stima,Fase 2 · fine di M2 a circa 15 giornate
+M3,M3 · Corpi veri (modelli e animazioni),Grafica,2026-12-29,2027-02-02,Da pianificare,indicativa,Parte dopo M2 · D-25 e D-26 da decidere
+M4,M4 · Capitolo 1 «Il debito»,Contenuti,2027-02-03,2027-03-16,Da pianificare,indicativa,Abbazia · villa · fogne (D-31…D-34)

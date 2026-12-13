@@ -1,12 +1,13 @@
 tipo,stato,voci
 FIX,Chiusa,14
-FIX,In verifica,1
-FIX,Aperta,2
+FIX,In verifica,3
+FIX,Sorvegliata,1
+FIX,Aperta,1
 CR,Chiusa,13
-CR,In verifica,3
-CR,In corso,1
+CR,In verifica,4
+CR,In corso,3
 CR,Decisione richiesta,9
-CR,Aperta,24
+CR,Aperta,30
 NTH,In corso,1
 NTH,Decisione richiesta,2
 NTH,Aperta,7
