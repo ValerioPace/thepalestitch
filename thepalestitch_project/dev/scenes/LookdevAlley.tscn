@@ -7,6 +7,17 @@
 [ext_resource type="PackedScene" path="res://shared/player/Player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://shared/actors/Watchman.tscn" id="watchman"]
 [ext_resource type="Script" path="res://shared/render/EngravingLook.cs" id="look"]
+[ext_resource type="PackedScene" path="res://shared/level_kit/modules/wall.tscn" id="col_wall"]
+[ext_resource type="PackedScene" path="res://shared/level_kit/modules/wall_door.tscn" id="col_wall_door"]
+[ext_resource type="PackedScene" path="res://shared/level_kit/modules/corner.tscn" id="col_corner"]
+[ext_resource type="PackedScene" path="res://shared/level_kit/modules/floor.tscn" id="col_floor"]
+[ext_resource type="PackedScene" path="res://shared/level_kit/modules/roof_pitch.tscn" id="col_roof_pitch"]
+[ext_resource type="PackedScene" path="res://shared/render/modules/wall_visual.tscn" id="vis_wall"]
+[ext_resource type="PackedScene" path="res://shared/render/modules/wall_door_visual.tscn" id="vis_wall_door"]
+[ext_resource type="PackedScene" path="res://shared/render/modules/corner_visual.tscn" id="vis_corner"]
+[ext_resource type="PackedScene" path="res://shared/render/modules/floor_visual.tscn" id="vis_floor"]
+[ext_resource type="PackedScene" path="res://shared/render/modules/roof_pitch_visual.tscn" id="vis_roof_pitch"]
+[ext_resource type="Script" path="res://shared/render/RoofReveal.cs" id="reveal"]
 
 [sub_resource type="StandardMaterial3D" id="stone"]
 albedo_color = Color(0.32, 0.3, 0.28, 1)
@@ -48,7 +59,7 @@ size = Vector3(1, 1, 1)
 size = Vector3(1, 1, 1)
 
 [node name="LookdevAlley" type="Node3D"]
-editor_description = "Lookdev scene of M2.1 (CR-039, Design n. 3 §7): a night alley with a torch, the moon, a guard with a lantern, a wall that hides the character and (from step 4) a house whose roof vanishes. Run it with F6 and judge the style. Not a level: no attempt, no HUD. Every light that lights the alley is in the stealth_light group (R1); the player's Presence light is off (revision 3)."
+editor_description = "Lookdev scene of M2.1 (CR-039, Design n. 3 §7): a night alley with a torch, the moon, a guard with a lantern, a wall that hides the character (silhouette) and a house of generated modules whose roof vanishes when you walk in. Run it with F6 and judge the style. Not a level: no attempt, no HUD. Every light that lights the alley is in the stealth_light group (R1); the player's Presence light is off (revision 3)."
 
 [node name="Moon" type="DirectionalLight3D" parent="." groups=["stealth_light"]]
 transform = Transform3D(-0.866025, -0.371572, 0.334565, 0, 0.669131, 0.743145, -0.5, 0.643582, -0.579484, 0, 25, 0)
@@ -141,6 +152,166 @@ surface_material_override/0 = SubResource("wood")
 
 [node name="Shape" type="CollisionShape3D" parent="World/Crate"]
 shape = SubResource("crate_shape")
+
+[node name="MerchantHouse" type="Node3D" parent="World"]
+
+[node name="Ground" type="Node3D" parent="World/MerchantHouse"]
+
+[node name="WallS1" parent="World/MerchantHouse/Ground" instance=ExtResource("col_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 3)
+
+[node name="DoorS2" parent="World/MerchantHouse/Ground" instance=ExtResource("col_wall_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 3)
+
+[node name="WallN1" parent="World/MerchantHouse/Ground" instance=ExtResource("col_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -1.5)
+
+[node name="WallN2" parent="World/MerchantHouse/Ground" instance=ExtResource("col_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -1.5)
+
+[node name="WallW1" parent="World/MerchantHouse/Ground" instance=ExtResource("col_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.5, 0, 0)
+
+[node name="WallW2" parent="World/MerchantHouse/Ground" instance=ExtResource("col_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.5, 0, 2)
+
+[node name="WallE1" parent="World/MerchantHouse/Ground" instance=ExtResource("col_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, 0)
+
+[node name="WallE2" parent="World/MerchantHouse/Ground" instance=ExtResource("col_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, 2)
+
+[node name="CornerSW" parent="World/MerchantHouse/Ground" instance=ExtResource("col_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 3)
+
+[node name="CornerSE" parent="World/MerchantHouse/Ground" instance=ExtResource("col_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 3)
+
+[node name="CornerNW" parent="World/MerchantHouse/Ground" instance=ExtResource("col_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -1.5)
+
+[node name="CornerNE" parent="World/MerchantHouse/Ground" instance=ExtResource("col_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -1.5)
+
+[node name="First" type="Node3D" parent="World/MerchantHouse"]
+
+[node name="Slab1" parent="World/MerchantHouse/First" instance=ExtResource("col_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.5, 0)
+
+[node name="Slab2" parent="World/MerchantHouse/First" instance=ExtResource("col_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3.5, 0)
+
+[node name="Slab3" parent="World/MerchantHouse/First" instance=ExtResource("col_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.5, 2)
+
+[node name="Slab4" parent="World/MerchantHouse/First" instance=ExtResource("col_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3.5, 2)
+
+[node name="Attic" type="Node3D" parent="World/MerchantHouse"]
+
+[node name="Roof" type="Node3D" parent="World/MerchantHouse"]
+
+[node name="PitchS1" parent="World/MerchantHouse/Roof" instance=ExtResource("col_roof_pitch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.5, 1)
+
+[node name="PitchS2" parent="World/MerchantHouse/Roof" instance=ExtResource("col_roof_pitch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3.5, 1)
+
+[node name="PitchN1" parent="World/MerchantHouse/Roof" instance=ExtResource("col_roof_pitch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 3.5, 1)
+
+[node name="PitchN2" parent="World/MerchantHouse/Roof" instance=ExtResource("col_roof_pitch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12, 3.5, 1)
+
+[node name="Visual" type="Node3D" parent="."]
+editor_description = "Visual meshes of the house (generated modules of shared/render/modules), same names and transforms as the colliders under World (ADR-021)."
+
+[node name="World" type="Node3D" parent="Visual"]
+
+[node name="MerchantHouse" type="Node3D" parent="Visual/World"]
+
+[node name="Ground" type="Node3D" parent="Visual/World/MerchantHouse"]
+
+[node name="WallS1" parent="Visual/World/MerchantHouse/Ground" instance=ExtResource("vis_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 3)
+
+[node name="DoorS2" parent="Visual/World/MerchantHouse/Ground" instance=ExtResource("vis_wall_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 3)
+
+[node name="WallN1" parent="Visual/World/MerchantHouse/Ground" instance=ExtResource("vis_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -1.5)
+
+[node name="WallN2" parent="Visual/World/MerchantHouse/Ground" instance=ExtResource("vis_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -1.5)
+
+[node name="WallW1" parent="Visual/World/MerchantHouse/Ground" instance=ExtResource("vis_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.5, 0, 0)
+
+[node name="WallW2" parent="Visual/World/MerchantHouse/Ground" instance=ExtResource("vis_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.5, 0, 2)
+
+[node name="WallE1" parent="Visual/World/MerchantHouse/Ground" instance=ExtResource("vis_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, 0)
+
+[node name="WallE2" parent="Visual/World/MerchantHouse/Ground" instance=ExtResource("vis_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, 2)
+
+[node name="CornerSW" parent="Visual/World/MerchantHouse/Ground" instance=ExtResource("vis_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 3)
+
+[node name="CornerSE" parent="Visual/World/MerchantHouse/Ground" instance=ExtResource("vis_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 3)
+
+[node name="CornerNW" parent="Visual/World/MerchantHouse/Ground" instance=ExtResource("vis_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -1.5)
+
+[node name="CornerNE" parent="Visual/World/MerchantHouse/Ground" instance=ExtResource("vis_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -1.5)
+
+[node name="First" type="Node3D" parent="Visual/World/MerchantHouse"]
+
+[node name="Slab1" parent="Visual/World/MerchantHouse/First" instance=ExtResource("vis_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.5, 0)
+
+[node name="Slab2" parent="Visual/World/MerchantHouse/First" instance=ExtResource("vis_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3.5, 0)
+
+[node name="Slab3" parent="Visual/World/MerchantHouse/First" instance=ExtResource("vis_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.5, 2)
+
+[node name="Slab4" parent="Visual/World/MerchantHouse/First" instance=ExtResource("vis_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3.5, 2)
+
+[node name="Attic" type="Node3D" parent="Visual/World/MerchantHouse"]
+
+[node name="Roof" type="Node3D" parent="Visual/World/MerchantHouse"]
+
+[node name="PitchS1" parent="Visual/World/MerchantHouse/Roof" instance=ExtResource("vis_roof_pitch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.5, 1)
+
+[node name="PitchS2" parent="Visual/World/MerchantHouse/Roof" instance=ExtResource("vis_roof_pitch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3.5, 1)
+
+[node name="PitchN1" parent="Visual/World/MerchantHouse/Roof" instance=ExtResource("vis_roof_pitch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 3.5, 1)
+
+[node name="PitchN2" parent="Visual/World/MerchantHouse/Roof" instance=ExtResource("vis_roof_pitch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12, 3.5, 1)
+
+[node name="Candle" type="OmniLight3D" parent="Torches" groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1.2, 0.2)
+light_color = Color(1, 0.76, 0.45, 1)
+light_energy = 0.9
+shadow_enabled = true
+omni_range = 3.0
+editor_description = "A candle inside the house: the only light pool under the roof."
+
+[node name="RoofReveal" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1.5, 1)
+script = ExtResource("reveal")
+Size = Vector3(4, 3, 4)
+Lifted = Array[NodePath]([NodePath("../Visual/World/MerchantHouse/First"), NodePath("../Visual/World/MerchantHouse/Attic"), NodePath("../Visual/World/MerchantHouse/Roof")])
+editor_description = "D-01: walk into the house and its upper floor and roof vanish in 0.25 s; their colliders and their shadow stay."
 
 [node name="Round" type="Node3D" parent="."]
 script = ExtResource("patrol")

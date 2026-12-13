@@ -2267,7 +2267,7 @@ Le soglie e i pesi sono **letti** dal codice di gioco (`HatchRules.DarkBelow`, `
 
 `EngravingLook` (nodo da mettere nella scena) fa tutto il resto: al primo frame dà ai `MeshInstance3D` e ai CSG il materiale del mondo (quello del personaggio sotto il gruppo `player`) con la voce di palette più vicina al vecchio colore (`EngravingPalette.Nearest`), spegne le ombre degli attori (il sensore si ferma solo sul layer del mondo), aggiunge il passaggio a schermo, la finitura e un ambiente senza luce ambientale; a ogni frame passa ai materiali le luci di gioco (al più 8 lampade e la luna). È solo resa: `_Process`, nessun corpo, nessuna luce, nessun numero di gioco toccato.
 
-**Vista di controllo.** `DebugView` di `EngravingLook`: `Bands` mostra le tre fasce piatte (bianco nessun tratto, grigio medio, nero fitto), `Light` la luce sommata in grigio. Si cambia dall'Inspector o dall'albero remoto mentre la scena gira.
+**Vista di controllo.** `DebugView` di `EngravingLook`: `Bands` mostra le tre fasce piatte (bianco nessun tratto, grigio scuro medio, nero fitto), `Light` la luce sommata in grigio; nelle viste di controllo la finitura è nascosta, così i pixel si leggono senza grana né vignettatura. Si cambia dall'Inspector o dall'albero remoto mentre la scena gira.
 
 ### 30.3 Palette (bibbia v0, proposta)
 
@@ -2298,6 +2298,12 @@ powershell -ExecutionPolicy Bypass -File tools\kitgen\kitgen.ps1 -Seed 7 -Varian
 ```
 
 Le mesh versionate sono quelle del seme 1 con 2 varianti: rigenerarle con un altro seme cambia i file di `shared/render/modules/` e va committato solo se lo si vuole. `ModuleMeshTests` controlla scatola, budget, determinismo, verso delle facce e convenzione delle scene visive; lo scenario `kitgen_meshes_match_definitions` confronta le mesh salvate con una nuova generazione.
+
+### 30.6 Sagoma, tetti che si scoperchiano, contorni (D-01)
+
+- **Sagoma attraverso i muri.** `EngravingLook` dà alle mesh del giocatore anche `silhouette.tres` come `material_overlay`: un passaggio senza test di profondità che disegna solo dove il personaggio è coperto da qualcosa di più vicino (confronto con la profondità della scena), come contorno osso tratteggiato al 40 %. Non legge nessuna luce: dice dove sei, non se sei visibile (R3).
+- **Tetti che si scoperchiano.** `RoofReveal` (nodo con una scatola `Size` centrata su di sé e la lista `Lifted` dei gruppi visivi): quando il giocatore è dentro la scatola, i gruppi svaniscono con una dissolvenza a punti di cucitura in `Seconds` (0,25 s), con il parametro d'istanza `fade` di `hatch.gdshader`. I collider restano; all'avvio ogni mesh dei gruppi riceve una copia «solo ombra» e smette di proiettare la propria, così la luna resta fuori dalla casa come dice il sensore (R1). Nella scena di prova: `Visual/World/MerchantHouse/{First,Attic,Roof}`, con i nomi speculari di ADR-021; nel prologo arriva con M2.3.
+- **Contorni incisi.** Il passaggio a schermo traccia a inchiostro i salti di profondità oltre `contour_depth` (0,12 m) lungo la vista: spigoli dei muri, gradini, conci. È inchiostro, mai luce, e non cambia le fasce.
 
 ## Glossario
 
