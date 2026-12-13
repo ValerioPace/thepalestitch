@@ -122,6 +122,13 @@ public static partial class Scenarios
         // end M2.10
         // M2.5
         new("house_guard_reachability", "FIX-020, M2.5 rev. 1", HouseGuardReachability),
+        new("trap_bell_hammers", "S2, A4", TrapBellHammers),
+        new("trap_guards_arrive_on_time", "S2, A5", TrapGuardsArriveOnTime),
+        new("trap_guards_hunt_without_knowing", "CR-034, CR-026, A6", TrapGuardsHuntWithoutKnowing),
+        new("trap_guards_shout_to_each_other", "CR-034, A6", TrapGuardsShoutToEachOther),
+        new("trap_lanterns_climb_the_stairs", "D-43, A6", TrapLanternsClimbTheStairs),
+        new("trap_section_start_is_complete", "G-3, D-41, A7", TrapSectionStartIsComplete),
+        new("trap_street_is_untouched", "D-21, A2", TrapStreetIsUntouched),
         // end M2.5
     };
 
