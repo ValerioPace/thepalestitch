@@ -776,17 +776,30 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 
 **Contesto** (rapporto M1.7 §8; Architettura §13.11, regola 5). Nei sensi si creano ancora oggetti a ogni raggio: `NoiseBus.AudibleRadius` crea per ogni rumore e ogni guardia un array di esclusione, una richiesta di raggio per ogni muro e il dizionario del risultato; `LightSensor` chiama `GetNodesInGroup` a ogni misura. Sono oggetti C# con una controparte nativa: alimentano il GC e la coda dei finalizzatori. Oggi non pesano (12 attori: 0,85 raggi per attore, circa 0,4 ms per passo), ma crescono con il numero di attori e di rumori.
 
-**Linea del committente (13 dicembre 2026).** È una questione di gestione della memoria. Se emergono problemi seri di prestazioni si valutano tecniche per gli oggetti transitori, come l'object pooling o altre mitigazioni del GC, **purché non alterino la stabilità della memoria e il rilascio delle risorse**; meglio ancora se semplificano la gestione degli oggetti di scena quando arriveranno (raggi, proiettili, effetti).
+**Linea approvata dal committente (13 dicembre 2026): prudenza e analisi.** Nessuna tecnica di gestione della memoria entra nel codice senza un problema misurato e una certificazione. L'object pooling, proposto dal committente, è un'**ipotesi da valutare in sede tecnica** (ordine di lavoro con misure e verifica di `qualita`), alla pari delle alternative, con i criteri qui sotto.
 
-**Proposta, in ordine di costo.**
-1. **Misurare prima.** Lo scenario di carico riporta, oltre a raggi e millisecondi, i byte allocati per passo e le raccolte del GC (`GC.GetAllocatedBytesForCurrentThread`, `GC.CollectionCount`). Nessuna tecnica senza un numero che la giustifichi.
-2. **Riuso, niente allocazioni nel ciclo.** Una richiesta di raggio, un array di esclusione e un risultato per servizio o componente, riusati a ogni chiamata (già fatto in `PerceptionComponent` e in parte in `LightSensor`); luci lette una volta per scena o con il registro di CR-017. È la mitigazione più semplice e non cambia il ciclo di vita di nulla.
-3. **Pool per gli oggetti di scena transitori**, quando esisteranno (proiettili e dardi, anelli di rumore, effetti, segni): nodi creati all'inizio del livello, attivati e disattivati invece di essere creati e liberati. Regole: il pool **appartiene alla scena** e muore con lei (nessun globale tiene oggetti di scena, ADR-022); ordine di prelievo deterministico (G8); un oggetto restituito al pool viene riportato allo stato iniziale.
-4. **Ultima risorsa:** impostazioni del GC (modalità di latenza, raccolte in momenti scelti come i cambi di scena, già fatti dal router). Solo con misure prima e dopo.
+**Che cosa costa davvero.** In .NET gli oggetti C# di vita brevissima costano poco: il GC li raccoglie nella generazione più giovane. Nel nostro motore il costo sta in due categorie: oggetti con una parte nativa di Godot e un finalizzatore (richieste di raggio, array e dizionari dei risultati), che caricano la coda dei finalizzatori (la stessa dell'incidente di M1.7); nodi di scena (proiettili, effetti), che costano anche inserimento nell'albero e registrazione nella fisica.
 
-**Vincoli.** Partite di riferimento identiche (il riuso non cambia i risultati dei raggi); nessun «leaked at exit»; nessun `Dispose` o `Free` su ciò che non si possiede; i dati globali restano residenti (`ResidentResources`), gli oggetti di scena muoiono con la scena.
+**Opzioni da confrontare.**
 
-**Quando.** Punti 1 e 2 con il task dei sensi di M2 (M2.9 proposto nella verifica del 12 dicembre) o con lo scenario di carico del capitolo 1; punto 3 con il primo oggetto di scena transitorio (combattimento, bestiario).
+| Opzione | Quando conviene | Rischi e costi |
+|---|---|---|
+| Nessun intervento | Le misure dicono che il costo è trascurabile (oggi, con 12 guardie) | — |
+| Riuso di una sola istanza per servizio o componente (richiesta di raggio, array di esclusione, risultato) | Sensi e raggi: è quasi certamente la risposta per `NoiseBus` e `LightSensor` | Minimi: non cambia il ciclo di vita di nulla |
+| Tipi valore (`struct`) e buffer riusati | Dati che vivono un istante (eventi di rumore, risultati intermedi) | Minimi; attenzione alle copie involontarie |
+| Pool di nodi di scena | Molti oggetti di scena con vita breve e frequenza alta (frecce, dardi, effetti) | Stato residuo dopo il riuso (difetti e perdita di determinismo); memoria sempre occupata; politica di esaurimento; perdite mascherate; ciclo di vita legato alla scena (ADR-022); un reset da mantenere per ogni tipo |
+| Proiettili come dati (elenco di posizioni, raggi per le collisioni, un solo nodo grafico `MultiMesh`) | Molti proiettili identici | Più lontano dagli strumenti dell'editor; codice dedicato |
+| Impostazioni del GC (latenza, raccolte nei cambi di scena) | Ultima risorsa | Effetti globali e difficili da prevedere |
+
+**Criteri di applicabilità del pooling** (devono valere tutti): problema misurato sul PC di riferimento (pause del GC o picchi del tempo per fotogramma), non solo previsto; oggetti di vita breve e frequenza alta; costo dominato da creazione e distruzione, non dall'uso; reset semplice e verificabile; numero massimo di oggetti contemporanei noto.
+
+**Certificazione di qualunque tecnica adottata.**
+1. Misure prima e dopo sul PC di riferimento: byte creati per passo (`GC.GetAllocatedBytesForCurrentThread`), numero e durata delle raccolte (`GC.CollectionCount`), tempo per fotogramma medio e nei picchi.
+2. Partite di riferimento identiche seme per seme.
+3. Per un pool: test che confronta un oggetto preso dal pool con uno appena creato, campo per campo; scenario di stress che esaurisce il pool; prelievo in ordine deterministico (G8); pool che appartiene alla scena e muore con lei.
+4. Nessun «leaked at exit» e nessun oggetto di scena trattenuto dopo il cambio di scena (ADR-022); nessun `Dispose` o `Free` su ciò che non si possiede; i dati globali restano residenti (`ResidentResources`).
+
+**Prossimo passo proposto.** Solo misura e riuso nei sensi (prime due righe della tabella), che non hanno controindicazioni; il resto si valuta quando un oggetto di scena transitorio entra nel gioco e le misure lo richiedono.
 
 ### CR-036 · Il bestiario: nuovi archetipi sugli stessi componenti
 
