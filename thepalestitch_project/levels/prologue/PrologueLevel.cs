@@ -53,6 +53,10 @@ public partial class PrologueLevel : Node3D
     [Export] public float PageSeconds = 6f;
     /// <summary>Seconds the head takes to turn (S3).</summary>
     [Export] public float HeadTurnSeconds = 1.5f;
+    /// <summary>The arrival of the guards of the trap (M2.5, moment F): a <see cref="TimedArrival"/>.</summary>
+    [Export] public NodePath TrapArrivalPath;
+    /// <summary>Seconds the subtitle of the shouts at the door stays on screen (M2.5, S4).</summary>
+    [Export] public float ShoutSeconds = 4f;
 
     private const string ObjectiveReach = "PROLOGUE_OBJ_REACH";
     private const string ObjectivePick = "PROLOGUE_OBJ_PICK";
@@ -61,6 +65,7 @@ public partial class PrologueLevel : Node3D
     private const string ObjectiveDormer = "PROLOGUE_OBJ_DORMER";
     private const string SectionHouse = "house";
     private const string SectionTrap = "trap";
+    private const string ShoutAtTheDoor = "TRAP_SHOUT_DOOR";
 
     private PlayerController _player;
     private CameraRig _rig;
@@ -79,6 +84,7 @@ public partial class PrologueLevel : Node3D
     private Node3D _merchant;
     private Node3D _head;
     private Node3D _flame;
+    private TimedArrival _arrival;
 
     private bool _over;
     private bool _declaring;
@@ -117,6 +123,7 @@ public partial class PrologueLevel : Node3D
         _merchant = GetNode<Node3D>(MerchantPath);
         _head = GetNodeOrNull<Node3D>(HeadPath);
         _flame = GetNodeOrNull<Node3D>(FlamePath);
+        _arrival = GetNode<TimedArrival>(TrapArrivalPath);
         _dormer.Enabled = false;
 
         _attempt.Caught += OnCaught;
@@ -132,6 +139,7 @@ public partial class PrologueLevel : Node3D
         _bell.RingingChanged += OnBellChanged;
         ForEachHint(t => t.Triggered += OnHint);
         _rig.ViewChanged += OnViewChanged;
+        _arrival.Warned += OnTrapWarned;
 
         // The tracker set its first objective in its own _Ready, before this one.
         _objective.Changed += OnObjectiveChanged;
@@ -163,6 +171,7 @@ public partial class PrologueLevel : Node3D
         if (_tutorial != null) ForEachHint(t => t.Triggered -= OnHint);
         if (_objective != null) _objective.Changed -= OnObjectiveChanged;
         if (_rig != null) _rig.ViewChanged -= OnViewChanged;
+        if (_arrival != null) _arrival.Warned -= OnTrapWarned;
     }
 
     private void ForEachHint(Action<TutorialTrigger> action)
@@ -233,7 +242,12 @@ public partial class PrologueLevel : Node3D
     /// </summary>
     private void OnSectionStarted(string id)
     {
-        if (_declaring) return;
+        if (_declaring)
+        {
+            // Live, at the end of moment E: the level has applied the rest already.
+            if (id == SectionTrap) SpringTheTrap();
+            return;
+        }
         if (_attempt.FindSection(id) is { } marker)
         {
             _player.GlobalPosition = marker.GlobalPosition + Vector3.Up * 0.05f;
@@ -249,8 +263,27 @@ public partial class PrologueLevel : Node3D
             PutOutCandle();
             _dormer.Enabled = true;
             _objective.Set(ObjectiveDormer);
+            SpringTheTrap();
         }
     }
+
+    /// <summary>
+    /// Moment F (M2.5, Design n. 4 §3 F): the abbey bell rings without pause
+    /// and the guards of the round are on their way, after the written time ×
+    /// the difficulty's <c>ScriptedGraceScale</c>. The same at the end of moment
+    /// E and at a restart from the "trap" checkpoint: the pair (seed, section)
+    /// replays the attempt (G-3, D-41).
+    /// </summary>
+    private void SpringTheTrap()
+    {
+        _bell.Hammer();
+        GameState state = GameState.Instance;
+        float scale = state?.Difficulty != null ? state.Difficulty.Resolve(state.Progression).ScriptedGraceScale : 1f;
+        _arrival.Arrive(scale);
+    }
+
+    /// <summary>A few seconds before they come in, the guards shout at the door (S4); the shouts inside are the actors' own.</summary>
+    private void OnTrapWarned() => _hud.Notify(ShoutAtTheDoor, ShoutSeconds);
 
     private void OnKeyholeStarted()
     {
@@ -371,6 +404,7 @@ public partial class PrologueLevel : Node3D
     {
         _over = true;
         _bell.SetPhysicsProcess(false);
+        _arrival.SetPhysicsProcess(false);
         TutorialTrigger.SetPaused(_tutorial, true);
     }
 

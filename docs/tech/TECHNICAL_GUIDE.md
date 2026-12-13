@@ -1573,6 +1573,19 @@ Fra più grida arrivate nello stesso passo conta la più vicina udibile.
 
 Da M1.8 (CR-014) il prologo è una **composizione** di componenti del kit di livello (Architettura §13.8): ronda, nascondigli, campana, suggerimenti, obiettivo e serratura sono nodi della scena con le loro proprietà nell'Inspector. `PrologueLevel` è solo il **collegamento**: gira gli eventi C# dei componenti all'HUD e alla camera, e decide quando il livello finisce. Non ha `_Process`. Da M2.4 il **ciclo del tentativo** (seme, azzeramento della maschera, cottura della navigazione, allarme e ripartenza, sezioni) è il componente `LevelAttempt` (nodo `Attempt`, §23.2, ADR-023), lo stesso del cortile `GroupYard`.
 
+**La trappola (momento F, M2.5).** Alla fine del momento E (dal vivo) e alla ripartenza dal punto di controllo `trap`, `PrologueLevel` applica lo stesso stato di inizio della sezione: candela spenta, testa girata, porta dello studio aperta, abbaino attivo e obiettivo «esci dall'abbaino» (M2.4); in più `SpringTheTrap()` mette la campana **a martello** (`Bell.Hammer()`, §21.4) e chiama `Trap/Arrival.Arrive(ScriptedGraceScale)` con il fattore della difficoltà risolto (§22.8). `Trap/Arrival` è un `TimedArrival` (§26.16) con `Seconds` 20 e `WarnBefore` 5 (S2), `process_physics_priority` 1: a 15 s (25 s a *principiante*) solleva `Warned` e il livello mostra il sottotitolo `TRAP_SHOUT_DOOR` per `ShoutSeconds` (4 s); a 20 s (30 s) istanzia `levels/prologue/trap_guards.tscn`, cioè `TrapGuardA` e `TrapGuardB` (archetipo `watchman.tres`, `StartsHunting`, ronda vuota) fuori dalla porta del mercante, a 1,5 m l'una dall'altra, che entrano in caccia sui nascondigli di `Trap/HuntPoints` e si gridano (§22.9). Prima della sezione la scena non contiene le guardie della trappola: la strada non può cambiare. Alla cattura o all'uscita dall'abbaino `EndMatch` ferma anche l'arrivo. La guardia della strada resta dov'è (dal vivo) o al suo inizio (ripartenza).
+
+| `Trap/HuntPoints` | Dove (mondo) |
+|---|---|
+| `StoreroomBales` | fondaco, tra le balle e la rampa (24,4; 0; −13,8) |
+| `StoreroomDoor` | fondaco, dietro la porta (22,5; 0; −10) |
+| `Kitchen` | cucina (19; 0; −13) |
+| `StairFoot` | piede della scala (25,5; 0; −9,8) |
+| `StairHead` | cima della scala (25,75; 3; −14,75) |
+| `Corridor` | corridoio (23; 3; −14,6) |
+| `StudyDesk` | studio, davanti allo scrittoio (23,6; 3; −10) |
+| `Chamber` | camera, verso il letto (19,5; 3; −11,6) |
+
 ### 23.1 I componenti nella scena
 
 | Nodo | Componente | Proprietà (valori del prologo) | Che cosa fa |
@@ -1822,8 +1835,9 @@ Per un **nuovo tipo** di superficie (ad esempio "foglie"):
 
 4. Per i nascondigli che deve perlustrare e verso cui si volta: un `Node3D` con dei `Marker3D` figli, collegato a `Search Path`. Lo scenario `search_points_are_reachable` controlla che siano su terreno calpestabile.
 5. Per una sentinella ferma: spunta `Sentry`.
+6. Per una guardia che entra **già in caccia** (M2.5): spunta `Starts Hunting` e lascia vuoto `Patrol Path`; cerca i nascondigli di `Search Path` dal più vicino (§22.7).
 
-Il livello e l'HUD la trovano da soli tramite il gruppo `guards`. Attenzione: il livello si collega all'allarme delle guardie in `_Ready`, quindi le guardie devono essere nella scena fin dall'inizio, non create dopo.
+Il livello e l'HUD la trovano da soli tramite il gruppo `guards`. L'allarme passa da `GameEvents.AlarmRaised`, che `LevelAttempt` ascolta: una guardia creata dopo l'avvio (per esempio da un `TimedArrival`, §26.16) cattura il giocatore come le altre. Per farla arrivare dopo un tempo: una scena a parte con le guardie e un `TimedArrival` (§26.16), come `levels/prologue/trap_guards.tscn`.
 
 Ricorda FIX-001: oggi il giocatore attraversa le guardie.
 

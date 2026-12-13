@@ -135,6 +135,7 @@ HINT_KEYHOLE,"Only a look. {toggle_view} or {move_back} to step back.","Solo uno
 LEDGER_PAGE,"Wool to the abbey, forty bales. Bleached linen thread, for the abbey. Tonight, the last line, in a steady hand: {nickname}.","Lana all'abbazia, quaranta balle. Filo di lino imbiancato, per l'abbazia. Stanotte, l'ultima riga, con mano ferma: {nickname}."
 SURFACE_CREAKINGWOOD,"Creaking boards","Assi che scricchiolano"
 SURFACE_WALLWOOD,"Boards by the wall","Assi lungo il muro"
+TRAP_SHOUT_DOOR,"Murder! The merchant!","All'assassino! Il mercante!"
 PAUSE_TITLE,"Paused","In pausa"
 PAUSE_RESUME,"Back to the Dark","Torna nel buio"
 PAUSE_MENU,"Leave the Night","Abbandona la notte"
