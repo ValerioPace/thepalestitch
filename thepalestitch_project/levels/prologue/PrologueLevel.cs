@@ -17,6 +17,9 @@ namespace ThePaleStitch.Levels.Prologue;
 /// hiding places, the bell, the tutorial lines, the objective and the lock are
 /// level-kit components configured in the scene. This class only wires their
 /// C# events to the HUD and the camera, and decides how the level ends.
+/// Since M2.4 the cycle of the attempt (seed, noise reset, navigation bake,
+/// alarm and restart, sections) is the <see cref="LevelAttempt"/> node
+/// <c>Attempt</c>, first child of the root (ADR-023).
 /// It has no _Process: the bell and the lock advance in the physics step, and
 /// their order (bell, lock, then the rest of the scene) is set by their
 /// process_physics_priority in the scene (Guide §23, FIX-007).
@@ -27,7 +30,7 @@ public partial class PrologueLevel : Node3D
     [Export] public NodePath RigPath;
     [Export] public NodePath HudPath;
     [Export] public NodePath DoorPath;
-    [Export] public NodePath NavRegionPath;
+    [Export] public NodePath AttemptPath;
     [Export] public NodePath BellPath;
     [Export] public NodePath TutorialPath;
     [Export] public NodePath ObjectivePath;
@@ -42,15 +45,9 @@ public partial class PrologueLevel : Node3D
     private AmbientNoiseSource _bell;
     private Node _tutorial;
     private ObjectiveTracker _objective;
+    private LevelAttempt _attempt;
 
     private bool _over;
-
-    /// <summary>A new seed for every attempt (D-10), before the guards are ready.</summary>
-    public override void _EnterTree()
-    {
-        RunSeed.Begin();
-        GameEvents.AlarmRaised += OnAlarm;
-    }
 
     /// <summary>True once the merchant's lock has given (playability bench).</summary>
     public bool DoorOpened { get; private set; }
@@ -63,8 +60,7 @@ public partial class PrologueLevel : Node3D
 
     public override void _Ready()
     {
-        NoiseBus.Reset();
-
+        _attempt = GetNode<LevelAttempt>(AttemptPath);
         _player = GetNode<PlayerController>(PlayerPath);
         _rig = GetNode<CameraRig>(RigPath);
         _hud = GetNode<Hud>(HudPath);
@@ -73,11 +69,7 @@ public partial class PrologueLevel : Node3D
         _tutorial = GetNode(TutorialPath);
         _objective = GetNode<ObjectiveTracker>(ObjectivePath);
 
-        // The navigation mesh is baked from the level's static bodies at load:
-        // move a wall in the editor and the watch walks round it, no manual bake.
-        if (GetNodeOrNull<NavigationRegion3D>(NavRegionPath) is { } region)
-            region.BakeNavigationMesh(false);
-
+        _attempt.Caught += OnCaught;
         _lock.Started += OnLockStarted;
         _lock.Progress += OnLockProgress;
         _lock.Cancelled += OnLockCancelled;
@@ -93,9 +85,7 @@ public partial class PrologueLevel : Node3D
 
     public override void _ExitTree()
     {
-        GameEvents.AlarmRaised -= OnAlarm;
-        NoiseBus.Reset();
-
+        if (_attempt != null) _attempt.Caught -= OnCaught;
         if (_lock != null)
         {
             _lock.Started -= OnLockStarted;
@@ -144,6 +134,7 @@ public partial class PrologueLevel : Node3D
     private void OnLockOpened()
     {
         DoorOpened = true;
+        _attempt.End();
         EndMatch();
         NoiseBus.AmbientMask = 0f;
         _hud.SetProgress(-1f);
@@ -152,8 +143,11 @@ public partial class PrologueLevel : Node3D
         After(7.0, () => SceneRouter.Instance.GoHome(1.2f));
     }
 
-    /// <summary>Any actor of the scene raised the alarm (GameEvents).</summary>
-    private void OnAlarm(Node actor)
+    /// <summary>
+    /// The attempt caught the player (an actor raised the alarm): the level stops
+    /// what it runs and shows the banner; <see cref="LevelAttempt"/> restarts it.
+    /// </summary>
+    private void OnCaught(Node actor)
     {
         if (_over) return;
         EndMatch();
@@ -164,7 +158,6 @@ public partial class PrologueLevel : Node3D
         _hud.SetProgress(-1f);
         _hud.SetContextHint("");
         _hud.ShowBanner("CAUGHT_TITLE", "CAUGHT_BODY");
-        After(4.0, () => SceneRouter.Instance.Restart());
     }
 
     /// <summary>
