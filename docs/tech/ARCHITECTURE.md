@@ -1060,7 +1060,7 @@ thepalestitch_project/
 ├── shared/                      tutto ciò che serve a più scene
 │   ├── actors/                  Actor, componenti, Brain e stati
 │   │   ├── archetypes/          watchman.tres, sentry.tres, …
-│   │   └── bodies/              scene dei corpi (graybox oggi, modelli in M3)
+│   │   └── bodies/              sotto-scene visive degli attori (watchman_visual.tscn; modelli in M3)
 │   ├── senses/                  LightSensor, NoiseBus, IPerceivable
 │   ├── level_kit/               PatrolRoute, SearchPointSet, trigger, …
 │   ├── player/                  PlayerController, CameraRig
@@ -1075,6 +1075,8 @@ thepalestitch_project/
 ```
 
 **Stato (28 novembre 2026, M1.2).** Le cartelle `shared/`, `frontend/`, `levels/prologue/` e `dev/` esistono e sono verificate. Mancano `shared/actors/archetypes/` (M1.4) e `shared/actors/bodies/` (M3); `GameEvents` arriva con M1.5. Lo spostamento è stato fatto con `git mv`, conservando i file `.uid`, così le scene non si sono rotte.
+
+**Stato (13 dicembre 2026, M2.9, ADR-021 per gli attori).** `shared/actors/bodies/` esiste: `watchman_visual.tscn` è la **sotto-scena visiva** della guardia (radice `Node3D` senza script; `Body`, `Helm`, `Nasal`), istanziata in `Watchman.tscn` come nodo `Visual`. La scena di gioco tiene solo ciò che il gioco legge: `Collision`, `Lantern` (luce di gioco, con il suo `Glass`, eccezione dichiarata finché M3 non aggancia la lanterna alla mano), `Eyes`, `NavAgent`, `Mark` (lettura del gioco, D-07b) e i componenti. **Contratto `Visual`:** un `Node3D` figlio diretto del corpo, all'origine, di cui il gioco non legge i figli; la corsia Resa lo veste (M2.3, M3) senza toccare cervelli e sensi. Il giocatore ha già il suo `Visual` (`Player.tscn` istanzia `shared/player/Mannequin.tscn`, che resta lì ed è assegnato alla corsia Resa per nome, S1). `SceneSeparationTests` controlla la separazione.
 
 ### 13.10 Come si verifica
 

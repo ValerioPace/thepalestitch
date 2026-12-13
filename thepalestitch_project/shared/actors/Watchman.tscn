@@ -12,36 +12,17 @@
 [ext_resource type="Script" path="res://shared/actors/brain/WatchBrain.cs" id="10_brain"]
 [ext_resource type="Resource" path="res://shared/actors/archetypes/watchman.tres" id="11_archetype"]
 [ext_resource type="Script" path="res://shared/actors/components/AlliesComponent.cs" id="12_allies"]
+[ext_resource type="PackedScene" path="res://shared/actors/bodies/watchman_visual.tscn" id="13_visual"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
 height = 1.8
-
-[sub_resource type="StandardMaterial3D" id="gambeson"]
-albedo_color = Color(0.25, 0.14, 0.12, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="iron"]
-albedo_color = Color(0.33, 0.345, 0.36, 1)
-metallic = 0.7
-roughness = 0.5
 
 [sub_resource type="StandardMaterial3D" id="flame"]
 albedo_color = Color(1, 0.78, 0.45, 1)
 emission_enabled = true
 emission = Color(1, 0.62, 0.25, 1)
 emission_energy_multiplier = 3.0
-
-[sub_resource type="CapsuleMesh" id="body_mesh"]
-radius = 0.33
-height = 1.5
-
-[sub_resource type="SphereMesh" id="helm_mesh"]
-radius = 0.2
-height = 0.4
-
-[sub_resource type="BoxMesh" id="nose_mesh"]
-size = Vector3(0.06, 0.2, 0.14)
 
 [sub_resource type="BoxMesh" id="lantern_mesh"]
 size = Vector3(0.14, 0.2, 0.14)
@@ -56,20 +37,7 @@ Archetype = ExtResource("11_archetype")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("body_shape")
 
-[node name="Body" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
-mesh = SubResource("body_mesh")
-surface_material_override/0 = SubResource("gambeson")
-
-[node name="Helm" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.66, 0)
-mesh = SubResource("helm_mesh")
-surface_material_override/0 = SubResource("iron")
-
-[node name="Nasal" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, -0.2)
-mesh = SubResource("nose_mesh")
-surface_material_override/0 = SubResource("iron")
+[node name="Visual" parent="." instance=ExtResource("13_visual")]
 
 [node name="Lantern" type="OmniLight3D" parent="." groups=["stealth_light"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.05, -0.5)
