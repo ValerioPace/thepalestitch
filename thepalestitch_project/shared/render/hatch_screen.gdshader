@@ -35,6 +35,10 @@ uniform float character_sparsity = 2.0;
 // Character outline opacity (constant: it never says how lit he is, R3).
 uniform float outline_strength = 0.85;
 
+// Engraved contours where the depth jumps (silhouettes of walls, steps, blocks): ink, never light.
+uniform float contour_depth = 0.12;
+uniform float contour_strength = 0.6;
+
 // Zone fog (not volumetric): boxes in world space, never brighter than the night.
 uniform int fog_count = 0;
 uniform vec4 fog_min[4];
@@ -127,6 +131,22 @@ void fragment() {
             float ink = max(strokes(p.x + p.y, stroke_width_px) * medium,
                             strokes(p.x - p.y, stroke_width_px) * dense);
             colour = mix(colour, ink_color, ink * 0.85);
+
+            // Contours: a jump in distance along the view towards the right or lower neighbour.
+            vec2 px = 1.0 / VIEWPORT_SIZE;
+            vec3 forward = -INV_VIEW_MATRIX[2].xyz;
+            float jump = 0.0;
+            for (int k = 0; k < 2; k++) {
+                vec2 nuv = uv + (k == 0 ? vec2(px.x, 0.0) : vec2(0.0, px.y));
+                float nd = raw_depth(nuv);
+                if (is_sky(nd)) {
+                    jump = 1.0;
+                } else {
+                    vec3 nw = world_at(nuv, nd, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
+                    jump = max(jump, abs(dot(nw - world, forward)));
+                }
+            }
+            colour = mix(colour, ink_color, step(contour_depth, jump) * contour_strength);
 
             // Zone fog: amount grows towards the ground of the box.
             for (int i = 0; i < 4; i++) {

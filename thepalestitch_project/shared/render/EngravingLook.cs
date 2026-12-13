@@ -18,6 +18,8 @@ namespace ThePaleStitch.Render;
 /// <see cref="LightSensor.LightGroup"/>) to the materials, with the weights
 /// and the floor read from the scene's <see cref="LightSensor"/> and the
 /// thresholds read from <see cref="HatchRules"/>: one source for the numbers (R1).
+/// The player's meshes also get the silhouette overlay (<c>silhouette.tres</c>,
+/// D-01): a dashed bone contour where a wall hides him.
 ///
 /// Rendering only: it runs in <c>_Process</c>, never touches a body, a light
 /// or a game number, and the game plays the same without it (R4, R5).
@@ -27,6 +29,7 @@ public partial class EngravingLook : Node3D
     private const int MaxLamps = 8;
     private const string WorldMaterialPath = "res://shared/render/hatch_world.tres";
     private const string CharacterMaterialPath = "res://shared/render/hatch_character.tres";
+    private const string SilhouetteMaterialPath = "res://shared/render/silhouette.tres";
     private const string ScreenShaderPath = "res://shared/render/hatch_screen.gdshader";
     private const string FinishShaderPath = "res://shared/render/finish.gdshader";
 
@@ -58,6 +61,7 @@ public partial class EngravingLook : Node3D
     public (float Floor, float Local, float Sky) SensorNumbers { get; private set; }
 
     private bool _applied;
+    private Material _silhouette;
     private Godot.Collections.Array<Node> _lights;
     private readonly Vector4[] _posRange = new Vector4[MaxLamps];
     private readonly Vector4[] _params = new Vector4[MaxLamps];
@@ -202,6 +206,8 @@ public partial class EngravingLook : Node3D
             {
                 if (!hatched) geometry.SetInstanceShaderParameter("palette_code", PaletteEntry(current));
                 geometry.MaterialOverride = character ? CharacterMaterial : WorldMaterial;
+                // The silhouette through walls (D-01): only for the player's meshes.
+                if (character) geometry.MaterialOverlay = _silhouette ??= GD.Load<Material>(SilhouetteMaterialPath);
                 Converted++;
             }
         }

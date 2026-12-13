@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shared/render/silhouette.gdshader" id="1_silhouette"]
+
+[resource]
+resource_name = "silhouette"
+render_priority = 10
+shader = ExtResource("1_silhouette")
