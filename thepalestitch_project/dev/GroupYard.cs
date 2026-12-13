@@ -1,4 +1,5 @@
 using Godot;
+using ThePaleStitch.Core;
 using ThePaleStitch.LevelKit;
 using ThePaleStitch.Player;
 using ThePaleStitch.UI;
@@ -36,11 +37,34 @@ public partial class GroupYard : Node3D
         _hud = GetNodeOrNull<Hud>(HudPath);
         _attempt = GetNode<LevelAttempt>(AttemptPath);
         _attempt.Caught += OnCaught;
+        _attempt.SectionStarted += OnSectionStarted;
+        _loading = true;
+        Callable.From(() => _loading = false).CallDeferred();
     }
 
     public override void _ExitTree()
     {
         if (_attempt != null) _attempt.Caught -= OnCaught;
+        if (_attempt != null) _attempt.SectionStarted -= OnSectionStarted;
+    }
+
+    /// <summary>True until the end of the frame the yard is loaded in: the sections started then are restarts.</summary>
+    private bool _loading;
+
+    /// <summary>
+    /// A section starts (M2.6, ADR-024). At load (a restart from a checkpoint)
+    /// the player goes to its marker and the camera with him; reached while
+    /// playing, the player stays where he is.
+    /// </summary>
+    private void OnSectionStarted(string id)
+    {
+        if (_loading && _player != null && _attempt.FindSection(id) is { } section)
+        {
+            _player.GlobalPosition = section.GlobalPosition;
+            _player.ResetPhysicsInterpolation();
+            if (_rig != null) _rig.GlobalPosition = section.GlobalPosition;
+        }
+        GD.Print($"[run] section {id} seed {RunSeed.Current}");
     }
 
     /// <summary>The attempt caught the player: the yard stops him and shows the banner; the attempt restarts it.</summary>
