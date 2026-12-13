@@ -11,19 +11,36 @@ namespace ThePaleStitch.Dev;
 ///
 /// Used to enforce the level design rule "no shortcut around the challenge"
 /// (design doc §5.1, CR-021): every level states the area it expects.
+///
+/// Since M2.4 the map can be drawn on several floors (declared heights, e.g.
+/// 0, 3 and 6 m): one picture and one area per floor. A ground point belongs to
+/// the floor whose height it is near (±0.8 m); on the ground floor the rule is
+/// the one of before (below 0.8 m), so its area and points do not change.
 /// </summary>
 public sealed class ReachabilityMap
 {
     public const float Cell = 0.5f;
 
-    public float AreaSquareMetres { get; private set; }
-    public Image Picture { get; private set; }
+    /// <summary>Reachable area of the ground floor (the first declared floor).</summary>
+    public float AreaSquareMetres => Areas.Count > 0 ? Areas[0] : 0f;
+    /// <summary>Picture of the ground floor.</summary>
+    public Image Picture => Pictures.Count > 0 ? Pictures[0] : null;
+
+    /// <summary>Declared floor heights, ground first.</summary>
+    public IReadOnlyList<float> Floors { get; private set; } = new[] { 0f };
+    /// <summary>Reachable area of each floor, in the order of <see cref="Floors"/>.</summary>
+    public List<float> Areas { get; } = new();
+    /// <summary>Picture of each floor, in the order of <see cref="Floors"/>.</summary>
+    public List<Image> Pictures { get; } = new();
+
+    private const float FloorTolerance = 0.8f;
 
     private Rid _map;
     private Rid _region;
 
-    public async Task Build(Node host, Node3D root, Vector3 start, Rect2 bounds)
+    public async Task Build(Node host, Node3D root, Vector3 start, Rect2 bounds, params float[] floors)
     {
+        if (floors != null && floors.Length > 0) Floors = floors;
         var mesh = new NavigationMesh
         {
             GeometryParsedGeometryType = NavigationMesh.ParsedGeometryType.StaticColliders,
@@ -51,26 +68,56 @@ public sealed class ReachabilityMap
             await host.ToSignal(host.GetTree(), SceneTree.SignalName.PhysicsFrame);
 
         int w = (int)(bounds.Size.X / Cell), h = (int)(bounds.Size.Y / Cell);
-        Picture = Image.CreateEmpty(w, h, false, Image.Format.Rgb8);
-        int reachable = 0;
-        for (int zi = 0; zi < h; zi++)
-        for (int xi = 0; xi < w; xi++)
+        for (int f = 0; f < Floors.Count; f++)
         {
-            var p = new Vector3(bounds.Position.X + (xi + 0.5f) * Cell, 0, bounds.Position.Y + (zi + 0.5f) * Cell);
-            Color colour = new(0.08f, 0.08f, 0.09f);
-            if (OnGround(p, out Vector3 q))
+            float y = Floors[f];
+            var picture = Image.CreateEmpty(w, h, false, Image.Format.Rgb8);
+            int reachable = 0;
+            for (int zi = 0; zi < h; zi++)
+            for (int xi = 0; xi < w; xi++)
             {
-                if (Reaches(start, q)) { colour = new Color(0.85f, 0.8f, 0.6f); reachable++; }
-                else colour = new Color(0.35f, 0.15f, 0.15f);
+                var p = new Vector3(bounds.Position.X + (xi + 0.5f) * Cell, y, bounds.Position.Y + (zi + 0.5f) * Cell);
+                Color colour = new(0.08f, 0.08f, 0.09f);
+                if (OnGround(p, out Vector3 q))
+                {
+                    if (Reaches(start, q)) { colour = new Color(0.85f, 0.8f, 0.6f); reachable++; }
+                    else colour = new Color(0.35f, 0.15f, 0.15f);
+                }
+                picture.SetPixel(xi, zi, colour);
             }
-            Picture.SetPixel(xi, zi, colour);
+            if (f == FloorOf(start.Y))
+            {
+                int sx = (int)((start.X - bounds.Position.X) / Cell), sz = (int)((start.Z - bounds.Position.Y) / Cell);
+                for (int dz = -2; dz <= 2; dz++)
+                for (int dx = -2; dx <= 2; dx++)
+                    picture.SetPixel(Mathf.Clamp(sx + dx, 0, w - 1), Mathf.Clamp(sz + dz, 0, h - 1), new Color(0.2f, 0.6f, 1f));
+            }
+            picture.Resize(w * 6, h * 6, Image.Interpolation.Nearest);
+            Pictures.Add(picture);
+            Areas.Add(reachable * Cell * Cell);
         }
-        int sx = (int)((start.X - bounds.Position.X) / Cell), sz = (int)((start.Z - bounds.Position.Y) / Cell);
-        for (int dz = -2; dz <= 2; dz++)
-        for (int dx = -2; dx <= 2; dx++)
-            Picture.SetPixel(Mathf.Clamp(sx + dx, 0, w - 1), Mathf.Clamp(sz + dz, 0, h - 1), new Color(0.2f, 0.6f, 1f));
-        Picture.Resize(w * 6, h * 6, Image.Interpolation.Nearest);
-        AreaSquareMetres = reachable * Cell * Cell;
+    }
+
+    /// <summary>Saves one PNG per floor: <c>&lt;stem&gt;.png</c> for the ground floor, <c>&lt;stem&gt;_floor&lt;n&gt;.png</c> above. Returns the paths.</summary>
+    public List<string> SavePictures(string dir, string stem)
+    {
+        var paths = new List<string>();
+        for (int f = 0; f < Pictures.Count; f++)
+        {
+            string path = dir.PathJoin(f == 0 ? $"{stem}.png" : $"{stem}_floor{f}.png");
+            Pictures[f].SavePng(path);
+            paths.Add(path);
+        }
+        return paths;
+    }
+
+    /// <summary>Index of the declared floor a height belongs to (the nearest one).</summary>
+    public int FloorOf(float y)
+    {
+        int best = 0;
+        for (int f = 1; f < Floors.Count; f++)
+            if (Mathf.Abs(y - Floors[f]) < Mathf.Abs(y - Floors[best])) best = f;
+        return best;
     }
 
     /// <summary>Is the ground point <paramref name="p"/> reachable from <paramref name="start"/>?</summary>
@@ -82,10 +129,18 @@ public sealed class ReachabilityMap
         if (_map.IsValid) NavigationServer3D.FreeRid(_map);
     }
 
+    /// <summary>
+    /// Is there walkable ground at <paramref name="p"/>, on the floor of <c>p.Y</c>?
+    /// On the ground floor: below 0.8 m (the rule before M2.4); above it: within
+    /// 0.8 m of the floor's height.
+    /// </summary>
     private bool OnGround(Vector3 p, out Vector3 q)
     {
         q = NavigationServer3D.MapGetClosestPoint(_map, p);
-        return new Vector2(q.X - p.X, q.Z - p.Z).Length() < 0.4f && q.Y < 0.8f;
+        if (new Vector2(q.X - p.X, q.Z - p.Z).Length() >= 0.4f) return false;
+        int f = FloorOf(p.Y);
+        float y = Floors[f];
+        return f == 0 ? q.Y < y + FloorTolerance : Mathf.Abs(q.Y - y) < FloorTolerance;
     }
 
     private bool Reaches(Vector3 start, Vector3 q)
