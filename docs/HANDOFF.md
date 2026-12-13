@@ -37,8 +37,8 @@ Resta da fare: Backlog con CR-014 e FIX-007 *In corso* (M1.8) e CR-034, CR-035 *
 ## Prossima azione
 
 **Agenda della prossima sessione PM (dal 13 dicembre 2026: M1 mergiabile, M2 aperta, nessun task di codice in corso).**
-- **Decisioni del committente da chiedere per prime:** S-A…S-F della [verifica complessiva](VERIFICA-2026-12-12.md) §6 (avvio della resa, suono in M2, punti di controllo in memoria, precisazione di D-23, vista verso l'alto, Godot 4.8 a M3); approvazioni ancora aperte: M2.2 S3–S4, M2.3 S2–S4, revisione 2 di M2.1.
-- **Ordini da scrivere o rivedere** (quadro in `docs/tasks/STATO.md` di M2 §1): M2.4 e M2.6 per primi (fase 1, percorso critico), poi M2.5; M2.9 e M2.10 se il committente approva S-A e S-B; revisione 3 di M2.1 e revisione di M2.2 e M2.3 con i rilievi della verifica (R-1…R-8, P-3, C-3); applicare D-37 (controllo rapido) e ADR-022 a ogni ordine.
+- **Decisioni prese il 13 dicembre 2026, tutte come raccomandate:** S-A…S-F (D-39 resa appena la casa è unita; D-40 M2.10 suono minimo, CR-002 a M4; D-41 punti di controllo in memoria; D-42 passaggio a schermo ammesso solo se la prova tecnica lo impone; D-43 fascia verticale dei sensi e M2.9; D-44 Godot 4.7.2 per M2); M2.1 revisioni 2 e 3, M2.2 e M2.3 approvati con le revisioni 1. **Nessuna decisione blocca gli ordini.**
+- **Ordini da scrivere** (quadro in `docs/tasks/STATO.md` di M2 §1): **M2.4 e M2.6 per primi** (si avviano in parallelo, A e B), poi M2.9, M2.5, M2.10, M2.7, M2.8; riscrivere i §4 di M2.2 e M2.3 secondo le revisioni 1 prima del merge di M2.4 (quando parte M2.1); applicare D-37 e ADR-022 a ogni ordine.
 - **Creare i branch dei task** solo con l'ordine approvato, dalla punta di M2, e scriverlo nello `STATO.md` di M2 con l'ordine di avvio per il Team Leader.
 - **Chiusura di M1, in parallelo:** playtest del committente, partite Linux dei cortili (`--update-golden` nel clone), prospetto, tag `m1-chiusa`.
 
