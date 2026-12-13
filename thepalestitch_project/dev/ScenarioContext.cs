@@ -47,7 +47,33 @@ public sealed class ScenarioContext
     /// <summary>Seconds of one physics step.</summary>
     public static double Step => 1.0 / Engine.PhysicsTicksPerSecond;
 
+    /// <summary>
+    /// Loads <paramref name="path"/> from its start: the checkpoint memory is
+    /// cleared first, so every game of the bench starts from the beginning even
+    /// if the one before reached a checkpoint (M2.6).
+    /// </summary>
     public async Task Load(string path, int seed = DefaultSeed)
+    {
+        Core.Checkpoints.Clear();
+        await LoadScene(path, seed);
+    }
+
+    /// <summary>
+    /// Loads <paramref name="path"/> at the start of section <paramref name="sectionId"/>
+    /// (the <paramref name="order"/>-th child of its <c>Sections</c>), with
+    /// <paramref name="seed"/>: the pair (seed, section) replays an attempt (M2.6,
+    /// G-3). The section is recorded as the checkpoint, so a restart after a
+    /// capture starts from it too. The start of the bench by sections (M2.5).
+    /// </summary>
+    public async Task LoadAtSection(string path, string sectionId, int order, int seed = DefaultSeed)
+    {
+        Core.Checkpoints.Clear();
+        Core.Checkpoints.Reach(path, sectionId, order);
+        LevelKit.LevelAttempt.RequestedSection = sectionId;
+        await LoadScene(path, seed);
+    }
+
+    private async Task LoadScene(string path, int seed)
     {
         Core.RunSeed.Forced = seed;
         Input.ActionRelease("sneak");
