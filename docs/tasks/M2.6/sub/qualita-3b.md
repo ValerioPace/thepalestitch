@@ -22,7 +22,7 @@ Il cortile ha due sezioni lungo il percorso di riferimento: `middle` al riposo a
 | `dev/Scenarios.cs` | Blocco `// M2.6` con le cinque righe |
 | `dev/DebugOverlay.cs` | Una riga: `· sezione <id>` (oppure `inizio`) accanto al seme |
 | `ArchitectureTests` | `shared/core/` non usa `ThePaleStitch.LevelKit` né `ThePaleStitch.Player` (due `InlineData`) |
-| Guida §29.2, §29.4, §9.6; Architettura §2 | Scenari nuovi; `LoadAtSection`; **piattaforme: Windows e Linux desktop, `net10.0`** (decisione del committente del 13 dicembre 2026) |
+| Guida §29.2, §29.4, §9.6; Architettura §2 | Scenari nuovi; `LoadAtSection`; **target Windows desktop, `net10.0`; Linux solo per la verifica cloud; tolta la riga Android `net9.0`** (decisione del committente del 13 dicembre 2026, corretta dal PM) |
 
 ## Numeri introdotti o cambiati
 

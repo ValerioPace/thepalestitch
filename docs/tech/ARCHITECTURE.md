@@ -32,7 +32,7 @@ The Pale Stitch è un gioco stealth in 3D con camera isometrica e passaggi in pr
 |---|---|---|
 | Motore | Godot 4.7.2, edizione .NET | `X:/Installations/Godot_v4.7.2-stable_mono_win64` |
 | Linguaggio | C# 14 | Nessuno script GDScript nel gioco; è il linguaggio predefinito di `net10.0`, nessun `LangVersion` esplicito |
-| Piattaforme | **Windows e Linux desktop, `net10.0`** | Decisione del committente del 13 dicembre 2026: .NET 10 è la piattaforma del PC di destinazione (Windows) e di una piattaforma desktop equivalente (Linux). Nessuna esportazione Android: la variante `net9.0` è stata tolta in M2.6 |
+| Piattaforme | **Target Windows desktop, `net10.0`; Linux solo per la verifica cloud; tolta la riga Android `net9.0`** | Decisione del committente del 13 dicembre 2026 (anche un secondo PC Windows con Godot 4.7.2 .NET e .NET 10). Linux serve solo alla verifica cloud del PM, non è un target |
 | Framework .NET compilato | `net10.0` (gioco e test) | Da M2.6 (13 dicembre 2026): .NET 8 è fuori supporto dal 10 novembre 2026. Godot avvia il runtime .NET con la propria configurazione (`GodotPlugins.runtimeconfig.json`, `rollForward: LatestMajor`) e vi carica la DLL del gioco: serve il runtime .NET 10, che l'SDK 10 installa. Nessuna variante per Android |
 | SDK necessario per compilare | .NET SDK 10 | Lo richiede l'editor di Godot 4.7.2 (vedi Technical Guide §9.6); `global.json` lo impone a tutta la soluzione |
 | Test | Progetto `tests/ThePaleStitch.Tests` (unitari) + banco di scenari in Godot | Technical Guide §29 |
