@@ -1832,6 +1832,18 @@ Un collider senza mesh è un muro invisibile; una mesh senza collider è un muro
 
 ---
 
+### 26.12 Mettere un punto di controllo in un livello
+
+Chi viene catturato riparte dall'ultimo punto di controllo raggiunto, non dall'inizio del livello (D-12); non ci sono salvataggi liberi. Un punto di controllo è lo **stato di inizio di una sezione dichiarata** (G-3): il `LevelSection` del tentativo del livello (`LevelAttempt`, M2.4). Non esiste un secondo contratto: **ogni sezione dichiarata è un punto di controllo** (arbitrato del PM del 13 dicembre 2026, ADR-024).
+
+1. **La sezione.** Sotto il nodo `Sections` del livello (quello di `LevelAttempt.SectionsPath`) un `LevelSection` (`Marker3D`) con il suo `Id`, nel punto in cui il giocatore ricomincia. L'**ordine dei figli** di `Sections` è l'ordine delle sezioni lungo il livello: disponili nell'ordine di gioco, perché il punto non torna mai indietro.
+2. **Quando si raggiunge.** Se la sezione comincia con un fatto scritto (la serratura aperta, la fine di un momento) lo script del livello chiama `LevelAttempt.EnterSection(id)` in quel momento: non servono altri nodi (nel prologo `house` e `trap`). Se comincia in un luogo, una zona **`Checkpoint`** (`Node3D` del kit) con `SectionId`, `Size`, `PlayerPath` e `AttemptPath` chiama `EnterSection` una volta quando il corpo del giocatore ci entra. Il `Checkpoint` non ha corpo fisico (la simulazione di Jolt non lo vede) e va nella **scena di gioco** (ADR-021). *Il componente `Checkpoint` e l'aggancio a `LevelAttempt` arrivano con il passo 3 di M2.6, dopo la sincronizzazione con M2.4.*
+3. **Che cosa succede alla cattura.** `EnterSection` registra la sezione in `Core.Checkpoints` (scena, id, ordine); la ripartenza (`SceneRouter.Restart`, stessa scena) la conserva e il nuovo tentativo parte con quella sezione richiesta: `LevelAttempt` emette `SectionStarted(id)` e il livello mette il giocatore sul marcatore (con `ResetPhysicsInterpolation()`) e applica lo stato della sezione. Le guardie ripartono dal loro inizio: la scena si ricarica intera, nessuna istantanea.
+4. **Quando si dimentica.** Ogni altro cambio di scena (menu, fine del livello, livello successivo) passa da `SceneRouter.ChangeScene`, che chiama `Checkpoints.SceneChanging(percorso)`: con un percorso diverso la memoria si svuota. Il punto vive solo in memoria (D-41): nessun file; il formato su disco arriverà con «Riprendi» (M6) e leggerà lo stesso valore `SectionStart`.
+5. **La prova.** Uno scenario che raggiunge il punto, provoca l'allarme e controlla che il giocatore riparta dal marcatore (modello: gli scenari `checkpoint_*` del cortile, §29.2).
+
+**Determinismo.** Il seme resta nuovo a ogni tentativo (D-10): la coppia **(seme, sezione)** riproduce il tentativo. Con `RunSeed.Forced` è l'inizio del banco per sezioni (M2.5).
+
 ## 27. Diagnosi dei problemi
 
 ### 27.1 Errori frequenti
@@ -1972,7 +1984,7 @@ Nel cloud nuget.org e i server di Microsoft sono bloccati: lo script prende .NET
 
 ### 29.1 Test unitari
 
-Coprono il codice **puro**, senza Godot: le cartelle `shared/rules/` e `shared/core/PhysicsLayers.cs` vengono compilate direttamente nel progetto di test. In più, i test leggono i file di testo del progetto e controllano che siano coerenti con il codice:
+Coprono il codice **puro**, senza Godot: le cartelle `shared/rules/` e `shared/level_kit/rules/` e i file `shared/core/PhysicsLayers.cs` e `shared/core/Checkpoints.cs` vengono compilati direttamente nel progetto di test. In più, i test leggono i file di testo del progetto e controllano che siano coerenti con il codice:
 
 | Classe | Che cosa garantisce |
 |---|---|
