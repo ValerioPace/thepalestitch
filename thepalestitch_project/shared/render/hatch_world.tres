@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shared/render/hatch.gdshader" id="1_hatch"]
+
+[resource]
+resource_name = "hatch_world"
+shader = ExtResource("1_hatch")
+shader_parameter/is_character = false

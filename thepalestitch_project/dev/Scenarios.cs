@@ -104,6 +104,15 @@ public static partial class Scenarios
         new("floor_guard_climbs_to_a_noise", "S2, A6", FloorGuardClimbsToANoise),
         new("hearing_is_unchanged", "G-2, A7", HearingIsUnchanged),
         // end M2.9
+        // M2.1
+        new("lookdev_alley_loads", "CR-039, R1", LookdevAlleyLoads),
+        new("lookdev_hatch_follows_sensor", "CR-039, A2, R1", LookdevHatchFollowsSensor),
+        new("lookdev_roof_lifts_inside", "CR-001, D-01, A4", LookdevRoofLiftsInside),
+        new("lookdev_silhouette_on_player", "CR-001, D-01, R3, A4", LookdevSilhouetteOnPlayer),
+        new("kitgen_meshes_match_definitions", "CR-042, D-24, A3", KitgenMeshesMatchDefinitions),
+        new("lookdev_hatch_pixels", "CR-039, A2 (window)", LookdevHatchPixels),
+        new("lookdev_frame_time", "CR-048, A5 (window)", LookdevFrameTime),
+        // end M2.1
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).

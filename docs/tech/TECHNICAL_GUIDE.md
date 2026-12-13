@@ -2274,6 +2274,94 @@ Dal 12 dicembre 2026 (M1.7) valgono due protezioni contro una corsa tra il GC di
 
 Lo scenario `scene_reload_survives_gc` apre di proposito la finestra del GC (thread dei finalizzatori fermo 1,5 s, scena scaricata, raccolta, ricarica) e controlla che la guardia abbia ancora il suo archetipo.
 
+## 30. Resa: il tratteggio guidato dalla luce
+
+**Codice:** `shared/render/` (M2.1, D-23, D-42, ADR-025). **Scena di prova:** `dev/scenes/LookdevAlley.tscn` (F6).
+
+### 30.1 L'idea
+
+Lo stile è un'incisione notturna e il tratteggio **è** l'ombra del gameplay: più tratto, più sei nascosto. Per non mentire al giocatore (R1) la densità del tratto non viene dal colore che il motore calcola, ma dallo stesso valore che misura il `LightSensor`:
+
+```
+luce = AmbientFloor + Σ luci del gruppo stealth_light, ciascuna energia × peso × (1 − d/r)² se non è in ombra
+tratto fitto  se luce < PerceptionRules.MinSalience (0,08)
+tratto medio  se luce < PerceptionRules.LitAt (0,30)
+nessun tratto altrimenti
+```
+
+Le soglie e i pesi sono **letti** dal codice di gioco (`HatchRules.DarkBelow`, `HatchRules.LitAt`, i campi `AmbientFloor`, `LocalLightWeight`, `SkyLightWeight` del `LightSensor` della scena): cambiarli nel gioco cambia anche il tratto.
+
+### 30.2 Due passaggi
+
+| Passaggio | File | Che cosa fa |
+|---|---|---|
+| Materiale | `hatch.gdshader` (`hatch_world.tres`, `hatch_character.tres`) | In `light()`, chiamata una volta per luce, riconosce la luce di gioco dalla sua direzione, calcola il suo contributo con la curva del sensore e legge l'ombra dal motore (`ATTENUATION` diviso l'attenuazione del motore, sì/no a 0,5). Scrive nel buffer: R la luce sommata, G la parte delle fiamme, B il codice di palette (+16 per il personaggio, `HatchRules.EncodeCode`). Le luci fuori dal gruppo non contano |
+| Schermo | `hatch_screen.gdshader` | Su un quadrato a tutto schermo (prima degli altri trasparenti) legge R, G, B e la profondità: tono dalla notte al colore del materiale tinto dalla luce (luna o fiamma), tratti incrociati stabili sul mondo e larghi un pixel, dissolvenza di ±0,02 ai bordi delle fasce (`HatchRules.EdgeBlend`, contro il tremolio delle torce); personaggio a tratto rado con contorno osso di 1 px sempre uguale (R3); nebbia di zona |
+| Finitura | `finish.gdshader` (`canvas_item`) | Grana di carta fissa, vignettatura debole, viraggio freddo |
+
+`EngravingLook` (nodo da mettere nella scena) fa tutto il resto: al primo frame dà ai `MeshInstance3D` e ai CSG il materiale del mondo (quello del personaggio sotto il gruppo `player`) con la voce di palette più vicina al vecchio colore (`EngravingPalette.Nearest`), spegne le ombre degli attori (il sensore si ferma solo sul layer del mondo), aggiunge il passaggio a schermo, la finitura e un ambiente senza luce ambientale; a ogni frame passa ai materiali le luci di gioco (al più 8 lampade e la luna). È solo resa: `_Process`, nessun corpo, nessuna luce, nessun numero di gioco toccato.
+
+**Vista di controllo.** `DebugView` di `EngravingLook`: `Bands` mostra le tre fasce piatte (bianco nessun tratto, grigio scuro medio, nero fitto), `Light` la luce sommata in grigio; nelle viste di controllo la finitura è nascosta, così i pixel si leggono senza grana né vignettatura. Si cambia dall'Inspector o dall'albero remoto mentre la scena gira.
+
+### 30.3 Palette (bibbia v0, proposta)
+
+`EngravingPalette`: quattro pietre, quattro legni, osso, sangue rappreso, ottone spento, verde malato, luna, notte, fiamma, fiamma scura (le ultime due disegnate come sorgenti, senza tratto). I toni si regolano nel materiale dello schermo (`dark_gain`, `lit_gain`, `tint_gain`, `stroke_spacing`, `stroke_width_px`, `character_sparsity`).
+
+### 30.4 Limiti noti
+
+- Il sensore misura ogni 3 passi fisici e liscia; lo schermo mostra la luce dell'istante: ai bordi delle fasce e con il tremolio delle torce lo scarto sta nella dissolvenza dichiarata.
+- L'ombra del motore (mappe d'ombra) e il raggio del sensore differiscono di qualche centimetro ai bordi delle ombre.
+- Nel cloud non c'è GPU: la scena si prova con il renderer Compatibility su llvmpipe (`xvfb-run godot --rendering-driver opengl3`), che dà un'indicazione; il riferimento è Forward+ sul PC del committente.
+
+### 30.5 I moduli generati (D-20, D-24)
+
+Le mesh visive del kit si generano da codice, senza programmi esterni. `ModuleMesher` (puro, in `shared/render/rules/`) costruisce per ogni modulo una mesh sfaccettata che riempie **esattamente** la scatola del suo `ModuleDef` e della sua scena di collider (stessa origine), con al più 600 triangoli: corsi di pietre irregolari sulle due facce dei muri (cinque corsi, giunti di 12 mm, rilievo fino a 3 cm), conci negli angoli, tavole nel pavimento, i 12 gradini di `ModuleRules` nella scala, file di tegole sul tetto. Lo stesso seme dà la stessa mesh (generatore SplitMix64 nostro, uguale su ogni piattaforma).
+
+Il generatore legge le definizioni in `shared/level_kit/modules/` (della corsia Livelli: **solo lettura**) e scrive **solo** in `shared/render/modules/`:
+
+| File | Che cosa |
+|---|---|
+| `<modulo>_v<k>.tres` | La mesh (`ArrayMesh`) della variante k, seme `seme + k` |
+| `<modulo>_visual.tscn` | La scena visiva: un `MeshInstance3D` con lo stesso nome del corpo della scena di collider (`Wall`, `WallDoor`, …), la variante 0, il materiale del mondo e la voce di palette (pietra per i muri, legno per pavimento, scala e tetto) |
+
+Comando (Godot senza finestra):
+
+```bash
+tools/kitgen/kitgen.sh --seed=7 --variants=3          # Linux
+powershell -ExecutionPolicy Bypass -File tools\kitgen\kitgen.ps1 -Seed 7 -Variants 3   # Windows
+```
+
+Le mesh versionate sono quelle del seme 1 con 2 varianti: rigenerarle con un altro seme cambia i file di `shared/render/modules/` e va committato solo se lo si vuole. `ModuleMeshTests` controlla scatola, budget, determinismo, verso delle facce e convenzione delle scene visive; lo scenario `kitgen_meshes_match_definitions` confronta le mesh salvate con una nuova generazione.
+
+### 30.6 Sagoma, tetti che si scoperchiano, contorni (D-01)
+
+- **Sagoma attraverso i muri.** `EngravingLook` dà alle mesh del giocatore anche `silhouette.tres` come `material_overlay`: un passaggio senza test di profondità che disegna solo dove il personaggio è coperto da qualcosa di più vicino (confronto con la profondità della scena), come contorno osso tratteggiato al 40 %. Non legge nessuna luce: dice dove sei, non se sei visibile (R3).
+- **Tetti che si scoperchiano.** `RoofReveal` (nodo con una scatola `Size` centrata su di sé e la lista `Lifted` dei gruppi visivi): quando il giocatore è dentro la scatola, i gruppi svaniscono con una dissolvenza a punti di cucitura in `Seconds` (0,25 s), con il parametro d'istanza `fade` di `hatch.gdshader`. I collider restano; all'avvio ogni mesh dei gruppi riceve una copia «solo ombra» e smette di proiettare la propria, così la luna resta fuori dalla casa come dice il sensore (R1). Nella scena di prova: `Visual/World/MerchantHouse/{First,Attic,Roof}`, con i nomi speculari di ADR-021; nel prologo arriva con M2.3.
+- **Contorni incisi.** Il passaggio a schermo traccia a inchiostro i salti di profondità oltre `contour_depth` (0,12 m) lungo la vista: spigoli dei muri, gradini, conci. È inchiostro, mai luce, e non cambia le fasce.
+
+### 30.7 Scenari e prove sul PC
+
+| Scenario | Criterio | Che cosa controlla |
+|---|---|---|
+| `lookdev_alley_loads` | R1, revisione 3 | Resa applicata; ogni luce visibile è di gioco; `Presence` spenta; tutte le lampade arrivano agli shader; numeri del sensore e soglie letti dal codice di gioco; gli attori non proiettano ombre |
+| `lookdev_hatch_follows_sensor` | A2 senza finestra | In 20 punti (`LookdevPoints`) la luce che lo shader calcola dalle uniform, con la stessa formula, coincide con quella del sensore a ogni punto del corpo (media su 60 passi, scarto ≤ 0,05, fasce uguali fuori da ±0,02 dai bordi); la scena mostra le tre fasce. Con `--negative` il modello ignora le ombre e il controllo deve fallire |
+| `lookdev_roof_lifts_inside` | A4 | Il tetto svanisce entrando (0,4 s), torna uscendo; collider e copie «solo ombra» restano; la luna non entra |
+| `lookdev_silhouette_on_player` | A4, R3 | Sagoma solo sul giocatore, materiale del personaggio, nessuna luce nello shader della sagoma |
+| `kitgen_meshes_match_definitions` | A3 | Le mesh salvate sono quelle che il generatore ricostruisce, nella scatola del `ModuleDef`, entro il budget; nodo visivo con il nome del corpo |
+| `lookdev_hatch_pixels` | A2 con finestra | Vista `Bands`: legge il pixel di ogni punto del corpo visibile nei 20 punti e lo confronta con la fascia del sensore (tolleranza ±0,02 ai bordi). Senza finestra lascia solo una nota |
+| `lookdev_frame_time` | A5 | Tempo medio di un frame della scena in 5 s. Senza finestra lascia solo una nota |
+
+**Sul PC del committente** (Forward+, RTX 3060), dalla radice:
+
+```powershell
+# A2 con finestra (lettura dei pixel nei 20 punti)
+& $env:GODOT --fixed-fps 144 --path thepalestitch_project res://dev/ScenarioRunner.tscn -- --scenario=lookdev_hatch_pixels --report=verify-report
+# A5: tempo di resa, senza --fixed-fps (vsync spento nel pannello del driver o con --disable-vsync)
+& $env:GODOT --disable-vsync --path thepalestitch_project res://dev/ScenarioRunner.tscn -- --scenario=lookdev_frame_time --report=verify-report
+```
+
+Nel cloud la lettura dei pixel si può lanciare come indicazione con `xvfb-run -a godot --rendering-driver opengl3 …` (renderer Compatibility su llvmpipe).
+
 ## Glossario
 
 | Termine | Significato |
