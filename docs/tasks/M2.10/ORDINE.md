@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Stato | **Bozza, da approvare** |
+| Stato | **Approvato il 13 dicembre 2026** dal committente, con le scelte S1–S4 del §10 come proposte dal PM |
 | Milestone | M2 · Il prologo completo — [piano dei task](../M2/PIANO.md) §1, riga M2.10 |
 | Voci del backlog | CR-007 prima parte (bus audio, passi per superficie, campana; voce narrante e musica restano fuori); rilievo **P-2** e modifica **M-05** della [verifica del 12 dicembre](../../VERIFICA-2026-12-12.md); CR-002 **resta a M4** — [Backlog](../../BACKLOG.md) |
 | Decisioni applicate | **D-40** (S-B), D-21, D-29, D-30, D-36 (il posto per la voce del cartello non è di questo task), D-37; **G11** (nessuno strumento, servizio o download), G4, G5, G8; ADR-021, ADR-022 |

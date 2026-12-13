@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Stato | **Bozza, da approvare** |
+| Stato | **Approvato il 13 dicembre 2026** dal committente, con le scelte S1–S4 del §10 come proposte dal PM |
 | Milestone | M2 · Il prologo completo — [piano dei task](../M2/PIANO.md) §2, scheda M2.5 |
 | Voci del backlog | CR-034 resto (grida tra compagni dentro un interno, caccia senza conoscere la posizione); banco per sezioni (criterio d'uscita di M2, Roadmap §4); [Design n. 4](../../design/04-prologo-interni.md) §3 F e §4 — [Backlog](../../BACKLOG.md) |
 | Decisioni applicate | D-05, D-06, D-09, D-10, D-11 (punti 1, 5, 8), D-12, D-21, D-22, D-29, D-30, D-37, **D-41**, **D-43**; G3, G4, G8; ADR-021, ADR-022; arbitrato del PM del 13 dicembre 2026 («ogni sezione dichiarata è un punto di controllo», M2.4 §4.1, M2.6 §4.3); regole 1 e 2 del piano §3 |

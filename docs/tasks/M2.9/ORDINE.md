@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Stato | **Bozza, da approvare** |
+| Stato | **Approvato il 13 dicembre 2026** dal committente, con le scelte S1–S4, compresa S2 (tappe per piano) del §10 come proposte dal PM |
 | Milestone | M2 · Il prologo completo — [piano dei task](../M2/PIANO.md) §1, riga M2.9 |
 | Voci del backlog | CR-059 punti 1–2 (misura e riuso di un'istanza nei sensi); rilievi **G-1**, **G-2**, **C-2**, **C-3** e modifica **M-04** della [verifica del 12 dicembre](../../VERIFICA-2026-12-12.md) — [Backlog](../../BACKLOG.md) |
 | Decisioni applicate | **D-43** (fascia verticale ±2 m nel profilo dei sensi; stato scritto che guarda in alto solo come contratto), D-21, D-29, D-30, D-37, D-38; G4, G8, G9; ADR-021, ADR-022 (Architettura §13.11, regole 2, 3 e 5). Nessuna decisione aperta |
