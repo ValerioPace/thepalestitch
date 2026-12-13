@@ -2240,6 +2240,45 @@ Dal 12 dicembre 2026 (M1.7) valgono due protezioni contro una corsa tra il GC di
 
 Lo scenario `scene_reload_survives_gc` apre di proposito la finestra del GC (thread dei finalizzatori fermo 1,5 s, scena scaricata, raccolta, ricarica) e controlla che la guardia abbia ancora il suo archetipo.
 
+## 30. Resa: il tratteggio guidato dalla luce
+
+**Codice:** `shared/render/` (M2.1, D-23, D-42, ADR-025). **Scena di prova:** `dev/scenes/LookdevAlley.tscn` (F6).
+
+### 30.1 L'idea
+
+Lo stile è un'incisione notturna e il tratteggio **è** l'ombra del gameplay: più tratto, più sei nascosto. Per non mentire al giocatore (R1) la densità del tratto non viene dal colore che il motore calcola, ma dallo stesso valore che misura il `LightSensor`:
+
+```
+luce = AmbientFloor + Σ luci del gruppo stealth_light, ciascuna energia × peso × (1 − d/r)² se non è in ombra
+tratto fitto  se luce < PerceptionRules.MinSalience (0,08)
+tratto medio  se luce < PerceptionRules.LitAt (0,30)
+nessun tratto altrimenti
+```
+
+Le soglie e i pesi sono **letti** dal codice di gioco (`HatchRules.DarkBelow`, `HatchRules.LitAt`, i campi `AmbientFloor`, `LocalLightWeight`, `SkyLightWeight` del `LightSensor` della scena): cambiarli nel gioco cambia anche il tratto.
+
+### 30.2 Due passaggi
+
+| Passaggio | File | Che cosa fa |
+|---|---|---|
+| Materiale | `hatch.gdshader` (`hatch_world.tres`, `hatch_character.tres`) | In `light()`, chiamata una volta per luce, riconosce la luce di gioco dalla sua direzione, calcola il suo contributo con la curva del sensore e legge l'ombra dal motore (`ATTENUATION` diviso l'attenuazione del motore, sì/no a 0,5). Scrive nel buffer: R la luce sommata, G la parte delle fiamme, B il codice di palette (+16 per il personaggio, `HatchRules.EncodeCode`). Le luci fuori dal gruppo non contano |
+| Schermo | `hatch_screen.gdshader` | Su un quadrato a tutto schermo (prima degli altri trasparenti) legge R, G, B e la profondità: tono dalla notte al colore del materiale tinto dalla luce (luna o fiamma), tratti incrociati stabili sul mondo e larghi un pixel, dissolvenza di ±0,02 ai bordi delle fasce (`HatchRules.EdgeBlend`, contro il tremolio delle torce); personaggio a tratto rado con contorno osso di 1 px sempre uguale (R3); nebbia di zona |
+| Finitura | `finish.gdshader` (`canvas_item`) | Grana di carta fissa, vignettatura debole, viraggio freddo |
+
+`EngravingLook` (nodo da mettere nella scena) fa tutto il resto: al primo frame dà ai `MeshInstance3D` e ai CSG il materiale del mondo (quello del personaggio sotto il gruppo `player`) con la voce di palette più vicina al vecchio colore (`EngravingPalette.Nearest`), spegne le ombre degli attori (il sensore si ferma solo sul layer del mondo), aggiunge il passaggio a schermo, la finitura e un ambiente senza luce ambientale; a ogni frame passa ai materiali le luci di gioco (al più 8 lampade e la luna). È solo resa: `_Process`, nessun corpo, nessuna luce, nessun numero di gioco toccato.
+
+**Vista di controllo.** `DebugView` di `EngravingLook`: `Bands` mostra le tre fasce piatte (bianco nessun tratto, grigio medio, nero fitto), `Light` la luce sommata in grigio. Si cambia dall'Inspector o dall'albero remoto mentre la scena gira.
+
+### 30.3 Palette (bibbia v0, proposta)
+
+`EngravingPalette`: quattro pietre, quattro legni, osso, sangue rappreso, ottone spento, verde malato, luna, notte, fiamma, fiamma scura (le ultime due disegnate come sorgenti, senza tratto). I toni si regolano nel materiale dello schermo (`dark_gain`, `lit_gain`, `tint_gain`, `stroke_spacing`, `stroke_width_px`, `character_sparsity`).
+
+### 30.4 Limiti noti
+
+- Il sensore misura ogni 3 passi fisici e liscia; lo schermo mostra la luce dell'istante: ai bordi delle fasce e con il tremolio delle torce lo scarto sta nella dissolvenza dichiarata.
+- L'ombra del motore (mappe d'ombra) e il raggio del sensore differiscono di qualche centimetro ai bordi delle ombre.
+- Nel cloud non c'è GPU: la scena si prova con il renderer Compatibility su llvmpipe (`xvfb-run godot --rendering-driver opengl3`), che dà un'indicazione; il riferimento è Forward+ sul PC del committente.
+
 ## Glossario
 
 | Termine | Significato |
