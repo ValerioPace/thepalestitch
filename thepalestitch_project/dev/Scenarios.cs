@@ -104,6 +104,13 @@ public static partial class Scenarios
         new("floor_guard_climbs_to_a_noise", "S2, A6", FloorGuardClimbsToANoise),
         new("hearing_is_unchanged", "G-2, A7", HearingIsUnchanged),
         // end M2.9
+        // M2.10
+        new("sound_steps_follow_surface", "CR-007, A4", SoundStepsFollowSurface),
+        new("sound_bell_follows_mask", "CR-007, A5", SoundBellFollowsMask),
+        new("sound_lock_and_door", "CR-007, A6", SoundLockAndDoor),
+        new("sound_shout_and_alarm", "CR-007, A6", SoundShoutAndAlarm),
+        new("sound_survives_scene_reload", "ADR-022, A8", SoundSurvivesSceneReload),
+        // end M2.10
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).
