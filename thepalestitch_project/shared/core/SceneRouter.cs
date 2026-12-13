@@ -49,6 +49,7 @@ public partial class SceneRouter : CanvasLayer
     {
         GC.Collect();
         GC.WaitForPendingFinalizers();
+        Checkpoints.SceneChanging(scenePath);
         return tree.ChangeSceneToFile(scenePath);
     }
 

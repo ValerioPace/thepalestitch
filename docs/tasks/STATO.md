@@ -20,7 +20,7 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | Task | Titolo | Corsia | TL | Fase | Ordine | Stato |
 |---|---|---|---|---|---|---|
 | M2.4 | Casa del mercante in graybox (P1) | Livelli | B | 1 | **Approvato** il 13 dicembre 2026 (S1–S5), `task/m2.4-casa-del-mercante` | **In esecuzione** |
-| M2.6 | Punti di controllo | Piattaforma | A | 1 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.6-punti-di-controllo` | **In esecuzione** |
+| M2.6 | Punti di controllo | Piattaforma | A | 1 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.6-punti-di-controllo` | **Chiuso** il 13 dicembre 2026 (`4a4e7d0`); playtest e `verify.ps1` sul PC da fare |
 | M2.5 | La trappola (F) e banco per sezioni | Gameplay | A | 1 | **Bozza** del 13 dicembre 2026, da approvare (S1–S4) | Pianificato |
 | M2.1 | Lookdev procedurale | Resa | C | 2, appena M2.4 è unito (D-39) | **Approvato** con le revisioni 2 e 3 | Pianificato |
 | M2.2 | Regia di base | Resa | C | 2 | **Approvato** con la revisione 1 (cartello come intermezzo, `GamePause`); il PM riscrive §4.3 e §4.5 prima di creare il task | Pianificato |
@@ -41,6 +41,7 @@ Ogni ordine ha un numero, un destinatario e un modo di confermarlo. Il Team Lead
 | # | Data | Per | Che cosa fare | Conferma |
 |---|---|---|---|---|
 | S-1 | 13 dic 2026 | M2.6 | Passi 1–2 di M2.4 nella milestone (`3eec9c3`, contratto `LevelAttempt`/`LevelSection`): `git merge --no-ff origin/milestone/m2-prologo-completo` nel task dopo i passi 1–2 di M2.6, poi passo 3 | Hash nel rapporto |
+| S-3 | 13 dic 2026 | M2.4 | Prima del passo successivo a quello in corso: `git merge --no-ff origin/milestone/m2-prologo-completo` (M2.6 unito: `net10.0`, `verify.sh --quick`/`verify.ps1 -Quick`, `Checkpoint`, sezioni del cortile). Nel cablaggio di `house` e `trap` il giocatore va sul marcatore **solo alla ripartenza** da un punto di controllo, non quando la sezione si raggiunge giocando (come nel cortile) | Hash nel rapporto |
 | S-2 | 13 dic 2026 | M2.4 | Prima del passo 3: `git merge --no-ff origin/milestone/m2-prologo-completo` nel task (porta lo stato e le bozze degli ordini; nessun codice nuovo) | Hash nel rapporto |
 
 Il comando `git merge --no-ff origin/milestone/…` in Bash non è nella lista dei permessi di `.claude/settings.json`: Claude Code chiede conferma al committente. In PowerShell `git merge` è negato: si usa Bash.
@@ -51,6 +52,7 @@ Un task si chiude quando il PM lo unisce nella milestone; da quel momento il suo
 
 | Task | Chiuso il | Merge nella milestone |
 |---|---|---|
+| M2.6 | 13 dicembre 2026 | `4a4e7d0` (verify Linux verde sul task integrato: 430 test, 303 controlli, partite identiche) |
 
 ## 4. Turni del PC
 

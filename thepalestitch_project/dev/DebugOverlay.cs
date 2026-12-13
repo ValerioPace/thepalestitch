@@ -159,7 +159,7 @@ public partial class DebugOverlay : Node
 
         _mesh.ClearSurfaces();
         var text = new StringBuilder();
-        text.AppendLine($"F3 debug · {Engine.GetFramesPerSecond()} fps · campana {NoiseBus.AmbientMask:0.00} · seme {RunSeed.Current}");
+        text.AppendLine($"F3 debug · {Engine.GetFramesPerSecond()} fps · campana {NoiseBus.AmbientMask:0.00} · seme {RunSeed.Current} · sezione {(GetTree().CurrentScene?.GetNodeOrNull<LevelKit.LevelAttempt>("Attempt")?.Section is { Length: > 0 } section ? section : "inizio")}");
         bool begun = false;
 
         void Line(Vector3 a, Vector3 b, Color color)

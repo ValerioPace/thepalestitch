@@ -79,6 +79,13 @@ public static partial class Scenarios
         new("level_attempt_cycle", "CR-014, C-1, ADR-023", LevelAttemptCycle),
         new("interior_zones_report_the_place", "CR-014, ADR-023", InteriorZonesReportThePlace),
         // end M2.4
+        // M2.6
+        new("checkpoint_restart_from_reached_point", "CR-006, D-12", CheckpointRestartFromReachedPoint),
+        new("checkpoint_unreached_restarts_from_start", "CR-006, D-12", CheckpointUnreachedRestartsFromStart),
+        new("checkpoint_does_not_regress", "CR-006, D-12", CheckpointDoesNotRegress),
+        new("checkpoint_cleared_when_leaving_level", "CR-006, D-41", CheckpointClearedWhenLeavingLevel),
+        new("section_start_is_deterministic", "G-3, D-10", SectionStartIsDeterministic),
+        // end M2.6
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).

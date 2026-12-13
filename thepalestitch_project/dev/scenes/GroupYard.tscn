@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://shared/actors/Watchman.tscn" id="watchman"]
 [ext_resource type="Resource" path="res://shared/actors/archetypes/sentry.tres" id="sentry_def"]
 [ext_resource type="PackedScene" path="res://shared/ui/Hud.tscn" id="hud"]
+[ext_resource type="Script" path="res://shared/level_kit/LevelSection.cs" id="section"]
+[ext_resource type="Script" path="res://shared/level_kit/Checkpoint.cs" id="checkpoint"]
 
 [sub_resource type="Environment" id="night"]
 background_mode = 1
@@ -126,6 +128,7 @@ AttemptPath = NodePath("Attempt")
 [node name="Attempt" type="Node" parent="."]
 script = ExtResource("attempt")
 NavRegionPath = NodePath("../World")
+SectionsPath = NodePath("../Sections")
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("night")
@@ -403,3 +406,31 @@ SearchPath = NodePath("../SearchPoints")
 script = ExtResource("rings")
 
 [node name="Hud" parent="." instance=ExtResource("hud")]
+
+[node name="Sections" type="Node3D" parent="."]
+
+[node name="Middle" type="Marker3D" parent="Sections"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.05, -9)
+script = ExtResource("section")
+Id = "middle"
+
+[node name="East" type="Marker3D" parent="Sections"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 0.05, -4)
+script = ExtResource("section")
+Id = "east"
+
+[node name="MiddleZone" type="Node3D" parent="Sections"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1, -9)
+script = ExtResource("checkpoint")
+SectionId = "middle"
+Size = Vector3(2, 2, 2)
+PlayerPath = NodePath("../../Player")
+AttemptPath = NodePath("../../Attempt")
+
+[node name="EastZone" type="Node3D" parent="Sections"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 1, -4)
+script = ExtResource("checkpoint")
+SectionId = "east"
+Size = Vector3(2, 2, 2)
+PlayerPath = NodePath("../../Player")
+AttemptPath = NodePath("../../Attempt")
