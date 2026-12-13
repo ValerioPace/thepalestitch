@@ -42,7 +42,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | FIX-016 | Partite non ripetibili con lo stesso seme | FIX | P1 | S | Chiusa |
 | FIX-017 | Avviso del motore tollerato nel `verify` (Jolt, Godot #110724) | FIX | P4 | XS | Aperta |
 | FIX-018 | Crash del GC sui cambi di scena (`gchandle.is_released()`) | FIX | P1 | M | In verifica (M1.7) |
-| FIX-019 | Divergenza non spiegata di `load_twelve_actors` dopo il banco del cortile | FIX | P3 | S | Aperta |
+| FIX-019 | Divergenza non spiegata di `load_twelve_actors` dopo il banco del cortile | FIX | P4 | S | Sorvegliata (anomalia del motore) |
 | CR-001 | Edifici che coprono il personaggio | CR | P1 | M | Decisione richiesta |
 | CR-002 | Suono che gira gli angoli e passa dalle porte | CR | P2 | L | Aperta |
 | CR-003 | Interno della casa del mercante (prologo D–G) | CR | P1 | L | Aperta |
@@ -101,7 +101,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-056 | Mesh di navigazione cotta dal kit (`NavigationBaker`) | CR | P3 | S | Aperta |
 | CR-057 | Controllo della forma dell'area raggiungibile | CR | P3 | S | Aperta |
 | CR-058 | Portata di `SceneSeparationTests` (mesh a runtime, `GridMap`, scene di `dev/`) | CR | P3 | S | Aperta |
-| CR-059 | Meno pressione sul GC nei sensi (`NoiseBus`, `LightSensor`) | CR | P3 | S | Aperta |
+| CR-059 | Gestione della memoria degli oggetti transitori (sensi, raggi, oggetti di scena) | CR | P3 | M | Aperta |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | In corso (dati e profili fatti in M1.6; resta il menu) |
@@ -758,20 +758,35 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 
 ### FIX-019 · Divergenza non spiegata di `load_twelve_actors`
 
-| Tipo | Priorità | Stima |
-|---|---|---|
-| FIX | P3 | S |
+| Tipo | Priorità | Stima | Stato |
+|---|---|---|---|
+| FIX | P4 | S | **Sorvegliata**: anomalia del motore, non difetto del progetto (committente, 13 dicembre 2026) |
 
-**Problema** (passo `qualita-3c` di M1.7). Eseguito subito dopo `group_playability_reference`, lo scenario di carico divergeva nella prima delle due corse interne: una sola guardia al passo 1026, 27 passi su 3600, con stato globale, seme e fase dei fotogrammi identici. Un caricamento di rodaggio dello stesso cortile prima della misura la elimina; il meccanismo nel motore (navigazione, cache, primo caricamento) non è spiegato. **Proposta.** Indagare quando si tocca la navigazione (M2.4 o CR-016), con la riproduzione del briefing `qualita-3c`; togliere il rodaggio solo con la causa trovata.
+**Problema** (passo `qualita-3c` di M1.7). Eseguito subito dopo `group_playability_reference`, lo scenario di carico divergeva nella prima delle due corse interne: una sola guardia, al passo 1026, lancia un raggio di percezione in più; il resto (27 passi su 3600) è cascata. Stato globale del gioco, seme, fase dei fotogrammi e percorso del giocatore identici. Un caricamento di rodaggio dello stesso cortile la elimina: il meccanismo è nello stato interno del motore (probabilmente il server di navigazione o un'altra cache), non nel codice del gioco.
 
-### CR-059 · Meno pressione sul GC nei sensi
+**Valutazione.** Nessun effetto sul gameplay: il giocatore non può percepire un raggio in più, e la guardia non diventa più forte né più stupida. Il rischio riguarda solo gli strumenti che si reggono sul determinismo (D-10): falsi rossi nel `verify` e partite segnalate non ripetibili. Finora non è mai comparsa nelle partite di riferimento né nel banco, su Windows e su Linux.
 
-| Tipo | Priorità | Stima |
-|---|---|---|
-| CR | P3 | S |
+**Sorveglianza.** Il rodaggio resta in `dev/LoadScenario.cs`; le note diagnostiche (stato globale, fase, prima differenza, guardia) restano nel log. **Si riapre solo se** la divergenza compare in una partita di riferimento, nel banco o nella riproduzione di una partita segnalata. Riproduzione: briefing `docs/tasks/M1.7/sub/qualita-3c.md`, §c.
 
-**Contesto** (rapporto M1.7 §8, regola 5 di §13.11). `NoiseBus` crea query e array a ogni raggio; `LightSensor` chiama `GetNodesInGroup` a ogni misura. **Proposta** (corsia Gameplay): query e array riusati, gruppi letti una volta per scena o registro delle luci (CR-017). Partite identiche.
+### CR-059 · Gestione della memoria degli oggetti transitori
 
+| Tipo | Priorità | Stima | Corsia |
+|---|---|---|---|
+| CR | P3 | M | Gameplay (sensi); Livelli e Resa per gli oggetti di scena |
+
+**Contesto** (rapporto M1.7 §8; Architettura §13.11, regola 5). Nei sensi si creano ancora oggetti a ogni raggio: `NoiseBus.AudibleRadius` crea per ogni rumore e ogni guardia un array di esclusione, una richiesta di raggio per ogni muro e il dizionario del risultato; `LightSensor` chiama `GetNodesInGroup` a ogni misura. Sono oggetti C# con una controparte nativa: alimentano il GC e la coda dei finalizzatori. Oggi non pesano (12 attori: 0,85 raggi per attore, circa 0,4 ms per passo), ma crescono con il numero di attori e di rumori.
+
+**Linea del committente (13 dicembre 2026).** È una questione di gestione della memoria. Se emergono problemi seri di prestazioni si valutano tecniche per gli oggetti transitori, come l'object pooling o altre mitigazioni del GC, **purché non alterino la stabilità della memoria e il rilascio delle risorse**; meglio ancora se semplificano la gestione degli oggetti di scena quando arriveranno (raggi, proiettili, effetti).
+
+**Proposta, in ordine di costo.**
+1. **Misurare prima.** Lo scenario di carico riporta, oltre a raggi e millisecondi, i byte allocati per passo e le raccolte del GC (`GC.GetAllocatedBytesForCurrentThread`, `GC.CollectionCount`). Nessuna tecnica senza un numero che la giustifichi.
+2. **Riuso, niente allocazioni nel ciclo.** Una richiesta di raggio, un array di esclusione e un risultato per servizio o componente, riusati a ogni chiamata (già fatto in `PerceptionComponent` e in parte in `LightSensor`); luci lette una volta per scena o con il registro di CR-017. È la mitigazione più semplice e non cambia il ciclo di vita di nulla.
+3. **Pool per gli oggetti di scena transitori**, quando esisteranno (proiettili e dardi, anelli di rumore, effetti, segni): nodi creati all'inizio del livello, attivati e disattivati invece di essere creati e liberati. Regole: il pool **appartiene alla scena** e muore con lei (nessun globale tiene oggetti di scena, ADR-022); ordine di prelievo deterministico (G8); un oggetto restituito al pool viene riportato allo stato iniziale.
+4. **Ultima risorsa:** impostazioni del GC (modalità di latenza, raccolte in momenti scelti come i cambi di scena, già fatti dal router). Solo con misure prima e dopo.
+
+**Vincoli.** Partite di riferimento identiche (il riuso non cambia i risultati dei raggi); nessun «leaked at exit»; nessun `Dispose` o `Free` su ciò che non si possiede; i dati globali restano residenti (`ResidentResources`), gli oggetti di scena muoiono con la scena.
+
+**Quando.** Punti 1 e 2 con il task dei sensi di M2 (M2.9 proposto nella verifica del 12 dicembre) o con lo scenario di carico del capitolo 1; punto 3 con il primo oggetto di scena transitorio (combattimento, bestiario).
 ### CR-036 · Il bestiario: nuovi archetipi sugli stessi componenti
 
 | Tipo | Priorità | Stima |
