@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Stato | **Approvato** dal committente il 12 dicembre 2026 con le scelte del §6 (S1 nell'alternativa: prima casa e trappola, poi la resa; S3 in parte). M2 è *Pianificata* ([ciclo di vita](../../MILESTONES.md)): nessun branch finché M1 non è chiusa o mergiabile |
+| Stato | **Approvato** dal committente il 12 dicembre 2026 con le scelte del §6 (S1 nell'alternativa: prima casa e trappola, poi la resa; S3 in parte). M2 è **aperta** dal 13 dicembre 2026 (`milestone/m2-prologo-completo`, da M1 mergiabile); i task partono con il loro ordine approvato (`docs/tasks/STATO.md` di M2) |
 | Criterio di uscita (Roadmap §4) | Banco di giocabilità con un percorso di riferimento **per ogni sezione** (strada, interno D–E, trappola F, tetti G), ciascuna con almeno un percorso negligente; sorprese della sceneggiatura funzionanti |
 | Fonti | [Design n. 2](../../design/02-resa-grafica-animazione-regia.md) §10.2 · [Design n. 3](../../design/03-bibbia-visiva.md) · [Design n. 4](../../design/04-prologo-interni.md) §4 (fette P1–P4) · [Roadmap §6.1](../../ROADMAP.md#61-corsie-e-team-leader-in-parallelo-d-30) |
 | Team Leader | Tre, come in D-30: **A** Gameplay (e Piattaforma), **B** Livelli e contenuti, **C** Resa |
