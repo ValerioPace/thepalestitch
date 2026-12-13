@@ -78,6 +78,14 @@ public static partial class Scenarios
         // M2.4
         new("level_attempt_cycle", "CR-014, C-1, ADR-023", LevelAttemptCycle),
         new("interior_zones_report_the_place", "CR-014, ADR-023", InteriorZonesReportThePlace),
+        new("house_reachability", "CR-021, A6", HouseReachability),
+        new("worn_steps_creak", "S4, A8", WornStepsCreak),
+        new("keyhole_is_only_a_look", "A9", KeyholeIsOnlyALook),
+        new("ledger_names_the_alias", "A10", LedgerNamesTheAlias),
+        new("merchant_turns_his_head", "S5, A11", MerchantTurnsHisHead),
+        new("dormer_ends_the_prologue", "CR-014, A12", DormerEndsThePrologue),
+        new("house_section_starts_declared", "G-3, A5", HouseSectionStartsDeclared),
+        new("interior_playability_reference", "S2, A14", InteriorPlayabilityReference),
         // end M2.4
     };
 
