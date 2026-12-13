@@ -1842,6 +1842,22 @@ Un collider senza mesh è un muro invisibile; una mesh senza collider è un muro
 
 ---
 
+### 26.12 I moduli del kit (griglia di D-24)
+
+Da M2.4 gli edifici in cui si entra si costruiscono con i **moduli** di `shared/level_kit/modules/` (corsia Livelli; le mesh dei moduli sono della Resa, in `shared/render/modules/`, piano di M2 §3 regola 5). Ogni modulo ha una **definizione** (`<nome>.tres`, risorsa `ModuleDef`: tipo, misure, apertura) e una **scena di soli collider** (`<nome>.tscn`, `StaticBody3D` sul layer 1). La scena non richiama la definizione: un livello non carica risorse C# per ogni modulo (ADR-022); `LevelKitModuleTests` controlla che i collider di ogni scena abbiano le misure della sua definizione e quelle del §4.3 dell'ordine M2.4.
+
+| Modulo | Misure | Origine |
+|---|---|---|
+| `wall` | 2 × 3 × 0,5 m | centro dello spigolo in basso della faccia posteriore: il muro sta sulla linea di griglia e occupa lo spessore verso +Z (così un muro perimetrale ha la faccia esterna sul bordo dell'involucro) |
+| `corner` | 0,5 × 3 × 0,5 m (pilastro dove i muri si incontrano) | uno spigolo in basso: occupa il quadrato di 0,5 m verso +X e +Z |
+| `wall_door` | 2 × 3 × 0,5 m, apertura 1,0 × 2,0 m al centro, da terra | come `wall` |
+| `wall_window` | 2 × 3 × 0,5 m, finestra 1,0 × 1,0 m al centro, davanzale a 1,0 m | come `wall` |
+| `floor` | solaio 2 × 2 m, spesso 0,5 m | centro della faccia superiore (il piano di calpestio) |
+| `stair_ramp` | rampa 2 m × 3,6 m in pianta, 12 alzate da 0,25 m (≈ 40°, sotto i 45° che il giocatore sale); cuneo pieno, gradini solo disegnati (R6) | sul piano di sotto, sotto il centro del bordo alto; scende verso +Z |
+| `roof_pitch` | falda 2 × 2 m in pianta, alta 1 m (cuneo pieno) | alla base, sotto il centro del colmo; scende verso +Z |
+
+**La griglia.** 2 m in pianta, 3 m per piano, sotto-griglia di 0,5 m (D-24). Un modulo si istanzia con l'origine sulla sotto-griglia in x, y e z e ruotato di multipli di 90°; i solai di un piano hanno l'origine alla quota del piano (3 m, 6 m). Le regole pure stanno in `shared/level_kit/rules/ModuleRules.cs` (compilata nei test): misure, `OnGrid`, `RightAngle`, `OpeningFits`, `Inside` (dentro l'involucro) e `MaxHeightUnderLight` (quanto un punto può salire sopra un blocco senza cambiarne l'ombra sotto la luna).
+
 ## 27. Diagnosi dei problemi
 
 ### 27.1 Errori frequenti

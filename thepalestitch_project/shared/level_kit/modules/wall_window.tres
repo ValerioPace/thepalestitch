@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ModuleDef" format=3]
+
+[ext_resource type="Script" path="res://shared/level_kit/modules/ModuleDef.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+Kind = 3
+Size = Vector3(2, 3, 0.5)
+Opening = Vector2(1, 1)
+OpeningSill = 1.0

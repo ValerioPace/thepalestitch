@@ -415,6 +415,7 @@ Dal 28 novembre 2026 (M1.3, CR-030) la guardia è l'**attore a componenti** del 
 | `TutorialTrigger` | `Area3D` | Un suggerimento, una volta, col giocatore nell'area; evento `Triggered`; sospendibile |
 | `ObjectiveTracker` | `Node` | Chiave dell'obiettivo corrente, evento `Changed` |
 | `TorchFlicker` | `OmniLight3D` | Fa tremolare l'energia della luce con rumore di Perlin |
+| `ModuleDef` e moduli | `Resource` + scene di soli collider in `shared/level_kit/modules/` | Il kit modulare sulla griglia di D-24 (M2.4): muro, angolo, muro con porta, muro con finestra, solaio, rampa, falda; regole pure in `ModuleRules`. Le mesh dei moduli sono della Resa (`shared/render/modules/`) |
 
 I componenti non conoscono HUD, camera né giocatore concreto (`ArchitectureTests`: `LevelKit` non usa `Player` né `Actors`): espongono eventi C#, e lo script del livello li collega. Le regole pure (`BellRules`, `LockRules`, `TutorialRules`, `PointSetRules`) stanno in `shared/level_kit/rules/`, compilate anche dai test.
 
