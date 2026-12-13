@@ -1,0 +1,182 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shared/level_kit/PatrolRoute.cs" id="patrol"]
+[ext_resource type="Script" path="res://shared/level_kit/SearchPointSet.cs" id="searchpoints"]
+[ext_resource type="Script" path="res://shared/level_kit/TorchFlicker.cs" id="flicker"]
+[ext_resource type="Script" path="res://shared/player/CameraRig.cs" id="rig"]
+[ext_resource type="PackedScene" path="res://shared/player/Player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://shared/actors/Watchman.tscn" id="watchman"]
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.32, 0.3, 0.28, 1)
+
+[sub_resource type="StandardMaterial3D" id="cobble"]
+albedo_color = Color(0.24, 0.23, 0.22, 1)
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.36, 0.27, 0.18, 1)
+
+[sub_resource type="BoxMesh" id="ground_mesh"]
+size = Vector3(32, 1, 16)
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(32, 1, 16)
+
+[sub_resource type="BoxMesh" id="long_wall_mesh"]
+size = Vector3(32, 4, 0.5)
+
+[sub_resource type="BoxShape3D" id="long_wall_shape"]
+size = Vector3(32, 4, 0.5)
+
+[sub_resource type="BoxMesh" id="end_wall_mesh"]
+size = Vector3(0.5, 4, 15)
+
+[sub_resource type="BoxShape3D" id="end_wall_shape"]
+size = Vector3(0.5, 4, 15)
+
+[sub_resource type="BoxMesh" id="cover_mesh"]
+size = Vector3(2, 3, 0.5)
+
+[sub_resource type="BoxShape3D" id="cover_shape"]
+size = Vector3(2, 3, 0.5)
+
+[sub_resource type="BoxMesh" id="crate_mesh"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxShape3D" id="crate_shape"]
+size = Vector3(1, 1, 1)
+
+[node name="LookdevAlley" type="Node3D"]
+editor_description = "Lookdev scene of M2.1 (CR-039, Design n. 3 §7): a night alley with a torch, the moon, a guard with a lantern, a wall that hides the character and (from step 4) a house whose roof vanishes. Run it with F6 and judge the style. Not a level: no attempt, no HUD. Every light that lights the alley is in the stealth_light group (R1); the player's Presence light is off (revision 3)."
+
+[node name="Moon" type="DirectionalLight3D" parent="." groups=["stealth_light"]]
+transform = Transform3D(-0.866025, -0.371572, 0.334565, 0, 0.669131, 0.743145, -0.5, 0.643582, -0.579484, 0, 25, 0)
+light_color = Color(0.56, 0.67, 0.92, 1)
+light_energy = 0.6
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+editor_description = "Same moon as the prologue (direction, colour, energy)."
+
+[node name="Torches" type="Node3D" parent="."]
+
+[node name="TorchAlley" type="OmniLight3D" parent="Torches" groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.7, -4.6)
+light_color = Color(1, 0.722, 0.4, 1)
+light_energy = 2.2
+shadow_enabled = true
+omni_range = 7.0
+script = ExtResource("flicker")
+Depth = 0.25
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/Ground"]
+mesh = SubResource("ground_mesh")
+surface_material_override/0 = SubResource("cobble")
+
+[node name="Shape" type="CollisionShape3D" parent="World/Ground"]
+shape = SubResource("ground_shape")
+
+[node name="WallNorth" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -5.25)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/WallNorth"]
+mesh = SubResource("long_wall_mesh")
+surface_material_override/0 = SubResource("stone")
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallNorth"]
+shape = SubResource("long_wall_shape")
+
+[node name="WallSouth" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 7.75)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/WallSouth"]
+mesh = SubResource("long_wall_mesh")
+surface_material_override/0 = SubResource("stone")
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallSouth"]
+shape = SubResource("long_wall_shape")
+
+[node name="WallWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.75, 2, 1.25)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/WallWest"]
+mesh = SubResource("end_wall_mesh")
+surface_material_override/0 = SubResource("stone")
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallWest"]
+shape = SubResource("end_wall_shape")
+
+[node name="WallEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.75, 2, 1.25)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/WallEast"]
+mesh = SubResource("end_wall_mesh")
+surface_material_override/0 = SubResource("stone")
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallEast"]
+shape = SubResource("end_wall_shape")
+
+[node name="Cover" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.5, 1.5)
+editor_description = "The wall that hides the character from the isometric camera: walk north of it to see the silhouette (step 4)."
+
+[node name="Mesh" type="MeshInstance3D" parent="World/Cover"]
+mesh = SubResource("cover_mesh")
+surface_material_override/0 = SubResource("stone")
+
+[node name="Shape" type="CollisionShape3D" parent="World/Cover"]
+shape = SubResource("cover_shape")
+
+[node name="Crate" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.5, -3.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/Crate"]
+mesh = SubResource("crate_mesh")
+surface_material_override/0 = SubResource("wood")
+
+[node name="Shape" type="CollisionShape3D" parent="World/Crate"]
+shape = SubResource("crate_shape")
+
+[node name="Round" type="Node3D" parent="."]
+script = ExtResource("patrol")
+
+[node name="Point1" type="Marker3D" parent="Round"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 4.5)
+
+[node name="Point2" type="Marker3D" parent="Round"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 4.5)
+
+[node name="HidingPlaces" type="Node3D" parent="."]
+script = ExtResource("searchpoints")
+
+[node name="Yard" type="Marker3D" parent="HidingPlaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 6)
+
+[node name="Watchman" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.05, 4.5)
+PatrolPath = NodePath("../Round")
+SearchPath = NodePath("../HidingPlaces")
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.05, 0)
+
+[node name="Presence" parent="Player"]
+visible = false
+editor_description = "Off in the lookdev scene (M2.1, revision 3): it is not a game light, so it would light what the sensor calls dark (R1)."
+
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("rig")
+TargetPath = NodePath("../Player")
+
+[node name="IsoCamera" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, 33)
+projection = 1
+current = true
+size = 17.0
+far = 200.0
+
+[editable path="Player"]
