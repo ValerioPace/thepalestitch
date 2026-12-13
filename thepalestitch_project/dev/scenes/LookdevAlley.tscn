@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://shared/player/CameraRig.cs" id="rig"]
 [ext_resource type="PackedScene" path="res://shared/player/Player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://shared/actors/Watchman.tscn" id="watchman"]
+[ext_resource type="Script" path="res://shared/render/EngravingLook.cs" id="look"]
 
 [sub_resource type="StandardMaterial3D" id="stone"]
 albedo_color = Color(0.32, 0.3, 0.28, 1)
@@ -178,5 +179,10 @@ projection = 1
 current = true
 size = 17.0
 far = 200.0
+
+[node name="EngravingLook" type="Node3D" parent="."]
+script = ExtResource("look")
+FogZones = Array[AABB]([AABB(-15.5, 0, -5, 13, 1.6, 12.75)])
+editor_description = "The engraving look (M2.1, shared/render): light-driven hatching, screen finish, zone fog over the west half of the alley. Set Debug View to Bands to see the three bands flat, or Light to see the summed light."
 
 [editable path="Player"]

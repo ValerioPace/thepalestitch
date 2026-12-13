@@ -35,6 +35,7 @@ public class ArchitectureTests
         ("shared/rules", "ThePaleStitch.Rules"),
         ("shared/level_kit", "ThePaleStitch.LevelKit"),
         ("shared/ui", "ThePaleStitch.UI"),
+        ("shared/render", "ThePaleStitch.Render"),
         ("frontend", "ThePaleStitch.Frontend"),
         ("dev", "ThePaleStitch.Dev"),
     };
@@ -179,6 +180,12 @@ public class ArchitectureTests
     [InlineData("shared/ui/", "ThePaleStitch.Actors")]
     [InlineData("shared/ui/", "ThePaleStitch.LevelKit")]
     [InlineData("shared/ui/", "ThePaleStitch.Senses")]
+    // R5 (Design n. 2): the game never depends on the rendering.
+    [InlineData("shared/actors/", "ThePaleStitch.Render")]
+    [InlineData("shared/senses/", "ThePaleStitch.Render")]
+    [InlineData("shared/rules/", "ThePaleStitch.Render")]
+    [InlineData("shared/player/", "ThePaleStitch.Render")]
+    [InlineData("shared/level_kit/", "ThePaleStitch.Render")]
     public void Shared_modules_keep_their_boundaries(string folder, string forbidden)
     {
         var bad = Files("*.cs").Where(f => Rel(f).StartsWith(folder))
