@@ -1495,7 +1495,7 @@ Fra più grida arrivate nello stesso passo conta la più vicina udibile.
 
 **Codice:** `levels/prologue/PrologueLevel.cs`, componenti in `shared/level_kit/`. **Scene:** `levels/prologue/thepalestitch_prologue.tscn` (il gioco) e `levels/prologue/prologue_visual.tscn` (la resa, istanziata come `Visual`: §23.5).
 
-Da M1.8 (CR-014) il prologo è una **composizione** di componenti del kit di livello (Architettura §13.8): ronda, nascondigli, campana, suggerimenti, obiettivo e serratura sono nodi della scena con le loro proprietà nell'Inspector. `PrologueLevel` è solo il **collegamento**: gira gli eventi C# dei componenti all'HUD e alla camera, e decide quando il livello finisce. Non ha `_Process`.
+Da M1.8 (CR-014) il prologo è una **composizione** di componenti del kit di livello (Architettura §13.8): ronda, nascondigli, campana, suggerimenti, obiettivo e serratura sono nodi della scena con le loro proprietà nell'Inspector. `PrologueLevel` è solo il **collegamento**: gira gli eventi C# dei componenti all'HUD e alla camera, e decide quando il livello finisce. Non ha `_Process`. Da M2.4 il **ciclo del tentativo** (seme, azzeramento della maschera, cottura della navigazione, allarme e ripartenza, sezioni) è il componente `LevelAttempt` (nodo `Attempt`, §23.2, ADR-023), lo stesso del cortile `GroupYard`.
 
 ### 23.1 I componenti nella scena
 
@@ -1506,6 +1506,8 @@ Da M1.8 (CR-014) il prologo è una **composizione** di componenti del kit di liv
 | `Bell` | `AmbientNoiseSource` | `Every` 32 s, `Seconds` 7 s, `FirstAt` 0,5, `Rise` 4, `Fall` 3; `process_physics_priority` −2 | La campana dell'abbazia (§21.4): scrive `NoiseBus.AmbientMask`, evento `RingingChanged` |
 | `Tutorial/Hint*` | `TutorialTrigger` (sei) | `Key`, `Seconds` 8, `NotBefore` 1 s | Un suggerimento, una volta, quando il giocatore è nell'area |
 | `ObjectiveTracker` | `ObjectiveTracker` | `InitialKey` = `PROLOGUE_OBJ_REACH` | L'obiettivo corrente, evento `Changed` |
+| `Attempt` (primo figlio della radice) | `LevelAttempt` | `NavRegionPath` = `../World`, `SectionsPath` = `../Sections`, `RestartSeconds` 4 | Il ciclo del tentativo: seme, navigazione, allarme → `Caught` e ripartenza, sezioni (§23.2) |
+| `Sections` | `Node3D` con figli `LevelSection` | vuoto fino al passo 5 di M2.4 (`house`, `trap`) | Le sezioni dichiarate, in ordine di gioco |
 | `MerchantDoor` | `LockInteraction` (è un `Interactable`) | `PromptKey`, `LookTargetPath` = `Lock`, `NoiseRadius` 2,2 m, `NoiseEvery` 0,6 s; `process_physics_priority` −1 | La serratura: eventi `Started`, `Progress`, `Cancelled`, `Opened` |
 
 Nell'editor `PatrolRoute` disegna la linea della ronda (gialla) e `SearchPointSet` una croce su ogni nascondiglio (azzurra); in gioco segnalano con un errore un insieme senza punti.
@@ -1523,13 +1525,21 @@ Nell'editor `PatrolRoute` disegna la linea della ronda (gialla) e `SearchPointSe
 
 Il trigger controlla la presenza a ogni passo fisico (non solo all'ingresso) e il ritardo `NotBefore` corre nel passo fisico. Le aree non toccano il gioco: non sono corpi statici (la mesh di navigazione legge solo i collider statici), i raycast di luce, vista e suono non guardano le aree, la sonda d'interazione non le vede. Stanno in fondo alla scena, dopo i nodi di prima, così i corpi fisici esistenti vengono creati nello stesso ordine di prima.
 
-### 23.2 Avvio (`_Ready`)
+### 23.2 Avvio e tentativo (`LevelAttempt`)
 
-1. Azzera il mascheramento del suono (`NoiseBus.Reset()`), che è statico e potrebbe essere rimasto da una partita precedente. La campana parte da sola: il primo rintocco è a `Every × FirstAt` = 16 s.
-2. Recupera giocatore, rig, HUD, serratura, campana, suggerimenti e obiettivo dai `NodePath` esportati.
-3. Calcola la mesh di navigazione (§22.6).
-4. Si iscrive agli eventi dei componenti, al segnale `ViewChanged` del rig e (in `_EnterTree`) a `GameEvents.AlarmRaised`.
-5. Mostra l'obiettivo: l'`ObjectiveTracker` ha già impostato il suo nel proprio `_Ready`, che viene prima di quello del livello; il livello lo legge (`Current`) dopo essersi iscritto.
+Il ciclo di un tentativo vive nel componente `LevelAttempt` (`shared/level_kit/`, M2.4, rilievo C-1, ADR-023), nodo `Attempt`, **primo figlio della radice**: così il suo `_EnterTree` viene prima di quello di ogni attore, come quello del livello prima di M2.4. Non conosce giocatore, HUD né attori.
+
+| Momento | `LevelAttempt` | Il livello (`PrologueLevel`) |
+|---|---|---|
+| `_EnterTree` | `RunSeed.Begin()` (un seme per tentativo, D-10); iscrizione a `GameEvents.AlarmRaised`; legge e azzera `RequestedSection` | — |
+| `_Ready` della radice | — | recupera i nodi dai `NodePath`, si iscrive agli eventi dei componenti, a `ViewChanged` del rig e a `Attempt.Caught`; mostra l'obiettivo (l'`ObjectiveTracker` l'ha impostato nel proprio `_Ready`, che viene prima) |
+| segnale `ready` della radice (dopo ogni `_Ready`) | `NoiseBus.Reset()` (la maschera statica non resta dalla partita prima); cottura della mesh di navigazione (§22.6, CR-056); se c'era una sezione richiesta, `SectionStarted(id)` | su `SectionStarted`: mette il giocatore sul marcatore e applica lo stato della sezione (dal passo 6 di M2.4) |
+| allarme | `Over`, evento `Caught(attore)` una volta per tentativo, poi `SceneRouter.Restart()` dopo `RestartSeconds` (4 s) con un `Timer` figlio (FIX-014) | su `Caught`: §23.4 |
+| `_ExitTree` | disiscrizione, `NoiseBus.Reset()` | disiscrizioni |
+
+La campana parte da sola: il primo rintocco è a `Every × FirstAt` = 16 s.
+
+**Sezioni (G-3).** Una sezione è uno **stato di inizio dichiarato**: un `LevelSection` (`Marker3D` con `Id`) figlio del nodo `SectionsPath`, nell'ordine di gioco. Il livello dichiara l'inizio di una sezione con `EnterSection(id)` (proprietà `Section`, evento `SectionStarted`); per far partire il prossimo tentativo da una sezione si imposta `LevelAttempt.RequestedSection` (solo una stringa, ADR-022) prima di caricare il livello: `LevelAttempt` la legge e la azzera in `_EnterTree` ed emette `SectionStarted(id)` dopo il `_Ready`. Una sezione richiesta che non esiste è un errore nel log. Quando impostare `RequestedSection` (punti di controllo) lo decide M2.6. `End()` chiude il tentativo senza ripartenza: le catture non contano più (serratura aperta, abbaino).
 
 ### 23.3 L'ordine nel passo fisico e la serratura
 
@@ -1571,13 +1581,13 @@ Chi scassina è un `ILockpicker` (il giocatore): la serratura non conosce né il
 | Evento | Che cosa succede |
 |---|---|
 | Serratura aperta (`Opened`) | `DoorOpened`, campana ferma, maschera azzerata, banner "La serratura cede", dopo 7 s ritorno al menu |
-| Allarme (`OnAlarm`) | `LockInteraction.Stop()` (nessun altro tentativo, nessun evento), uscita dalla prima persona, giocatore bloccato, campana ferma, maschera azzerata, banner "Visto", dopo 4 s il livello ricomincia da capo |
+| Allarme (`Attempt.Caught` → `OnCaught`) | `LockInteraction.Stop()` (nessun altro tentativo, nessun evento), uscita dalla prima persona, giocatore bloccato, campana ferma, maschera azzerata, banner "Visto"; dopo 4 s `LevelAttempt` fa ricominciare il livello da capo |
 
-In entrambi i casi il flag `_over` impedisce che i due eventi si sovrappongano; la campana si ferma (`SetPhysicsProcess(false)`) e i suggerimenti restano sospesi, come quando si fermava il vecchio `_Process` del livello.
+Alla serratura aperta il livello chiama `Attempt.End()`: un allarme successivo non è più una cattura. In entrambi i casi il flag `_over` impedisce che i due eventi si sovrappongano; la campana si ferma (`SetPhysicsProcess(false)`) e i suggerimenti restano sospesi, come quando si fermava il vecchio `_Process` del livello.
 
-I ritardi di 4 e 7 secondi usano un `Timer` **figlio del livello** (metodo `After`), non un timer dell'albero: se nel frattempo il giocatore esce al menu, il timer muore con il livello. Prima (FIX-014, trovato dal banco di scenari) il prologo si ricaricava da solo sopra il menu.
+I ritardi di 4 e 7 secondi usano un `Timer` **figlio della scena** (metodo `After` del livello per i 7 s, di `LevelAttempt` per i 4 s), non un timer dell'albero: se nel frattempo il giocatore esce al menu, il timer muore con il livello. Prima (FIX-014, trovato dal banco di scenari) il prologo si ricaricava da solo sopra il menu.
 
-**Contratto con `dev/`.** Banco e scenari usano `DoorOpened`, `BellRinging`, `SecondsToBell` (delegati alla campana), il metodo privato `OnAlarm(Node)` (per riflessione) e i nodi `World`, `World/AlleyEnd/Shape`, `Surfaces/AlleyMud/Shape`, `SearchPoints/AlleyDeep`, `MerchantDoor` (come `Interactable`), `Hud`: non si rinominano.
+**Contratto con `dev/`.** Banco e scenari usano `DoorOpened`, `BellRinging`, `SecondsToBell` (delegati alla campana) e i nodi `World`, `World/AlleyEnd/Shape`, `Surfaces/AlleyMud/Shape`, `SearchPoints/AlleyDeep`, `MerchantDoor` (come `Interactable`), `Attempt` (come `LevelAttempt`), `Hud`: non si rinominano. Gli scenari provocano la cattura con `GameEvents.Alarm(guardia)`, come una guardia vera.
 
 **La prova del riuso.** `dev/scenes/KitSmoke.tscn` è fatta solo di componenti del kit, senza script di livello: pavimento, due muri, una `PatrolRoute` con una guardia, una campana, una serratura, il giocatore. Lo scenario `kit_works_without_a_level_script` controlla che la campana suoni, la serratura si apra e la guardia giri. Senza mesh di navigazione cotta la guardia va dritta verso la meta (ripiego di `LocomotionComponent`).
 
@@ -1809,8 +1819,10 @@ Il livello si **compone** con i nodi di `shared/level_kit/` (§23.1); lo script 
 4. **La serratura.** Un'`Area3D` sul layer 4 (maschera 0, `monitoring` spento) con script `LockInteraction`, una `CollisionShape3D` per la portata e un `Marker3D` figlio a cui puntare `Look Target Path`. Si avvia da sola quando il giocatore la usa.
 5. **L'ordine nel passo fisico.** Se il livello ha un suono d'ambiente e una sorgente di rumore che lo deve sentire nello stesso passo (la serratura), dai al suono d'ambiente una `Process › Physics Priority` più bassa di quella della serratura, ed entrambe negative, prima di giocatore e guardia (nel prologo −2 e −1; §23.3).
 6. **Tutorial e obiettivo** (facoltativi). Un nodo `Node3D` `Tutorial` con dei `TutorialTrigger` figli (`Area3D` con una forma a scatola, `Key` dal CSV) e un `ObjectiveTracker` con `Initial Key`. Questi componenti non parlano con l'HUD: lo script del livello collega `Triggered` a `Hud.Notify` e `Changed` a `Hud.SetObjective`, come `PrologueLevel`.
-7. **Lo script del livello** (se serve): ottiene i nodi dai `NodePath` esportati, si iscrive agli eventi C# in `_Ready`, si disiscrive in `_ExitTree`, chiama `NoiseBus.Reset()` in `_Ready` e `_ExitTree`, cuoce la mesh di navigazione (`BakeNavigationMesh`) e decide la fine (`GameEvents.AlarmRaised`, `Opened`). Nessuna logica di gioco nel suo `_Process`.
-8. **La prova.** Uno scenario che carica la scena e ne controlla i componenti (modello: `prologue_is_wired_with_the_kit`), poi `verify`.
+7. **Il tentativo.** Un nodo `LevelAttempt` come **primo figlio** della radice (*Add Child Node*, cerca il nome), con `Nav Region Path` verso `World` e, se il livello ha sezioni, `Sections Path` verso un `Node3D` con dei `LevelSection` figli in ordine di gioco (`Id` unico). Fa lui seme, azzeramento del `NoiseBus`, cottura della navigazione, allarme e ripartenza (§23.2): lo script del livello non chiama mai `RunSeed.Begin`, `NoiseBus.Reset`, `BakeNavigationMesh` né `Restart`.
+8. **Lo script del livello** (se serve): ottiene i nodi dai `NodePath` esportati, si iscrive agli eventi C# in `_Ready` (compresi `Caught` e `SectionStarted` del tentativo), si disiscrive in `_ExitTree`, decide che cosa mostrare alla cattura e quando il livello è finito (`End()`). Nessuna logica di gioco nel suo `_Process`.
+9. **La prova.** Uno scenario che carica la scena e ne controlla i componenti (modello: `prologue_is_wired_with_the_kit`), poi `verify`.
+10. **Gli interni** (se il livello ha edifici in cui si entra). Un'`Area3D` con script `InteriorZone` per ogni stanza (`Building`, `Floor` 0/1/2, `Room`; le zone di una stanza non si sovrappongono) e un `Marker3D` con script `InteriorOpening` per ogni varco (`Building`, `RoomA`, `RoomB` vuoto = esterno, `Door Path` vuoto = sempre aperto). Layer e maschera li imposta il componente (interagibili, maschera del giocatore). Esempio minimo: `dev/scenes/InteriorSmoke.tscn`.
 
 ### 26.11 Spostare o aggiungere un muro
 
@@ -1992,6 +2004,7 @@ Coprono il codice **puro**, senza Godot: le cartelle `shared/rules/` e `shared/l
 | `CharacterRulesTests` | La tabella del bilanciamento del §17.2 |
 | `ProjectConfigTests` | Nomi dei layer, azioni di input, layer e maschere nelle scene, interpolazione fisica attiva |
 | `LocalizationTests` | CSV completo, chiavi uniche, segnaposto coerenti, nessuna chiave usata nel codice e mancante nel CSV |
+| `LevelAttemptContractTests` | M2.4, A3: `PrologueLevel` e `GroupYard` non chiamano `RunSeed.Begin`, `NoiseBus.Reset`, `BakeNavigationMesh`, `Restart` né `AlarmRaised`; nel kit e nei livelli solo `LevelAttempt` chiama `RunSeed.Begin`; nelle loro scene `Attempt` è il primo figlio della radice |
 
 Si eseguono da soli con `dotnet run --project tests/ThePaleStitch.Tests`, eventualmente con un filtro (`-- Hearing`). Il progetto usa un esecutore minimo con la stessa sintassi di xUnit (`[Fact]`, `[Theory]`, `Assert`), perché l'ambiente di sviluppo di Claude non può scaricare pacchetti NuGet. Passare a xUnit vero, con la CI, significa cancellare la cartella `Framework/` e aggiungere tre pacchetti.
 
@@ -2036,8 +2049,10 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `calm_guard_never_enters_alley` | CR-026 | 300 s con il livello forzato a *calmo*, nessuno stimolo: la guardia non entra mai nel rettangolo del vicolo (ricavato da `World/AlleyEnd` e `Surfaces/AlleyMud`) |
 | `hunting_guard_walks_alley_to_the_end` | CR-026 | Livello forzato a *in caccia* (a *principiante*, *normale* e *difficile*, prologo): caccia al primo passo; entro un ciclo la guardia arriva a meno di 0,85 m da `AlleyDeep` (la guardia si ferma appena entra nei 0,8 m del nascondiglio, quindi poco sotto: 0,78 m; la soglia lascia 0,07 m di margine) e la lanterna illumina il fondo del vicolo (luce misurata lì da un `LightSensor` > 0,08; senza di lei ≤ 0,08) |
 | `suspicious_round_has_extra_stops` | CR-026, D-22 | Livello forzato a *sospettoso*, due giri: a *normale* almeno una tappa per giro, tutte entro il raggio; a *principiante* nel prologo nessuna; a *difficile* a fine gioco fino a due per punto, e due fatte |
+| `level_attempt_cycle` | CR-014, C-1, ADR-023 | Nel prologo e nel cortile `Attempt` è il primo figlio della radice; un allarme (`GameEvents.Alarm`, come una guardia) è una cattura sola anche se ripetuto, chiude il tentativo e blocca il giocatore; il livello ricarica **una volta**, non prima di `RestartSeconds` (4 s; misurato 4,68 s con la dissolvenza), con un seme nuovo. Con `--negative` il tentativo è chiuso prima (`End`): nessuna cattura, nessuna ripartenza |
+| `interior_zones_report_the_place` | CR-014, ADR-023 | In `dev/scenes/InteriorSmoke.tscn` il giocatore passa dall'atrio (piano 0), fuori, alla camera (piano 1, sul solaio) e fuori: le `InteriorZone` riportano entrate e uscite in quest'ordine, con edificio, piano e stanza; ogni `InteriorOpening` nomina stanze esistenti del suo edificio, e un varco senza porta è aperto. Con `--negative` l'atrio perde la stanza |
 
-La **mappa di raggiungibilità** (`dev/ReachabilityMap.cs`) è lo strumento del principio di level design "il perimetro si verifica, non si presume": calcola una mesh di navigazione grande quanto il giocatore e conta l'area raggiungibile dal punto di partenza. Ogni livello futuro avrà il suo scenario con l'area attesa.
+La **mappa di raggiungibilità** (`dev/ReachabilityMap.cs`) è lo strumento del principio di level design "il perimetro si verifica, non si presume": calcola una mesh di navigazione grande quanto il giocatore e conta l'area raggiungibile dal punto di partenza. Ogni livello futuro avrà il suo scenario con l'area attesa. Da M2.4 la mappa si disegna **per piani**: `Build(…, 0f, 3f, 6f)` dichiara le quote (piano terra, primo piano, sottotetto, griglia di D-24) e produce un'area (`Areas`) e un'immagine (`Pictures`, `SavePictures`) per piano. Un punto appartiene al piano della quota più vicina: al piano terra vale la regola di prima (terreno sotto 0,8 m), quindi area e punti del piano terra non cambiano (prologo: 385 m² su Linux prima e dopo); sopra, il terreno entro ±0,8 m dalla quota. `prologue_reachability` salva `prologue_reachability.png`, `…_floor1.png` e `…_floor2.png`.
 
 Per aggiungere uno scenario: un metodo `async Task Nome(ScenarioContext c)` in `Scenarios.cs` (o in un altro file della stessa classe `partial`: gli scenari dell'allerta e della ricognizione stanno in `AlertScenarios.cs`) e una riga nella lista `All`. Gli scenari usano un seme fisso (`ScenarioContext.DefaultSeed`), quindi sono ripetibili. Il filtro `--scenario=` sceglie tutti gli scenari il cui nome **contiene** il testo: `--scenario=playability` prende anche `playability_dawdling` e `playability_by_difficulty`, quindi per una misura si lancia lo scenario per nome intero. Accetta anche un **elenco separato da virgole** (M2.6): ogni elemento è un «contiene» e uno scenario che corrisponde a più elementi gira una volta sola, nell'ordine della lista `All` (`--scenario=playability_reference,group_yard_loads`).
 
