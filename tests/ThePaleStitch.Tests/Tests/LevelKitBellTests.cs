@@ -45,4 +45,36 @@ public class LevelKitBellTests
             Assert.Equal(Legacy(t), BellRules.Envelope(t, 4f, 3f));
         }
     }
+
+    // M2.5: the bell rung without pause (the trap).
+
+    [Fact]
+    public void Hammer_swells_at_the_rate_of_a_toll_then_holds_full()
+    {
+        // Toll of 7 s, Rise 4: full cover after 7 / 4 = 1.75 s.
+        Assert.Equal(0f, BellRules.HammerEnvelope(0f, 0f, 7f, 4f));
+        Assert.Equal(0.5, BellRules.HammerEnvelope(0f, 0.875f, 7f, 4f), 5);
+        Assert.Equal(1f, BellRules.HammerEnvelope(0f, 1.75f, 7f, 4f));
+        Assert.Equal(1f, BellRules.HammerEnvelope(0f, 60f, 7f, 4f));
+        Assert.Equal(1f, BellRules.HammerEnvelope(0f, 3600f, 7f, 4f));
+    }
+
+    [Fact]
+    public void Hammer_starts_from_the_cover_of_a_toll_under_way_and_never_drops()
+    {
+        float previous = 0.6f;
+        for (int i = 0; i <= 600; i++)
+        {
+            float cover = BellRules.HammerEnvelope(0.6f, i / 60f, 7f, 4f);
+            Assert.True(cover >= previous - 1e-6f, $"step {i}: {cover} < {previous}");
+            previous = cover;
+        }
+        Assert.Equal(0.6, BellRules.HammerEnvelope(0.6f, 0f, 7f, 4f), 5);
+        Assert.Equal(1f, previous);
+    }
+
+    [Fact]
+    public void Hammer_full_cover_is_the_toll_peak() =>
+        // S2: full mask 1, the same peak as a periodic toll (footsteps lose StealthRules.MaxMaskCut).
+        Assert.Equal(BellRules.Envelope(0.5f, 4f, 3f), BellRules.HammerEnvelope(0f, 10f, 7f, 4f));
 }

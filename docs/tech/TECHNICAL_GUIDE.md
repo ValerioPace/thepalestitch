@@ -1108,6 +1108,8 @@ AmbientMask = clamp(min(4t, 3(1 − t)), 0, 1)
 
 La campana avanza nel passo fisico (60 volte al secondo, §21.7): la maschera cambia solo tra un passo e l'altro, e nello stesso passo tutti i rumori la vedono uguale.
 
+**A martello (M2.5, la trappola).** `AmbientNoiseSource.Hammer()` fa suonare la campana senza pause: dal passo fisico successivo la copertura sale dal valore che ha (0 se la campana tace, quello del rintocco in corso altrimenti) con la pendenza di un rintocco (`Rise` per `Seconds`: piena dopo 7/4 = 1,75 s) e **resta a 1** finché `StopHammer()` (`BellRules.HammerEnvelope`, regola pura). `RingingChanged(true)` all'inizio (se non suonava già), `(false)` all'arresto; `Ringing` è vero e `SecondsToNext` 0 per tutto il tempo; `Hammering` dice il modo. Dopo `StopHammer` torna il ciclo periodico da un `Every` intero. Maschera piena 1 (S2): i passi perdono il 60 % del raggio (`StealthRules.MaxMaskCut`), come al culmine di un rintocco. Fino alla chiamata il comportamento periodico è quello di sempre: la strada non cambia. Le guardie non emettono passi: «copre i passi delle guardie» vale solo per il suono (M2.10).
+
 ### 21.5 Gli anelli a terra
 
 `NoiseRingSpawner` è iscritto al bus. Per ogni rumore di almeno 0,8 m crea un toro piatto (una "ciambella" di mesh) al livello del suolo, lo allarga da 0,2 al raggio del rumore in 0,7 s mentre lo rende trasparente, poi lo distrugge. Il raggio disegnato è quello **emesso**, prima dei muri: mostra fin dove arriverebbe all'aperto.
@@ -1907,6 +1909,13 @@ Da M2.4 gli edifici in cui si entra si costruiscono con i **moduli** di `shared/
 4. **Le superfici.** Una `SurfaceZone` per pavimento con una rumorosità propria; dove si sovrappongono vince la `Priority` più alta (nella scala: lato del muro 3, gradini consumati 2, assi 1).
 5. **I collegamenti per le guardie (FIX-020, M2.5).** La mesh di navigazione si cuoce una volta sola, all'avvio, con le porte chiuse e `agent_radius` 0,5: l'erosione chiude ogni varco largo 1 m. Per ogni varco un `NavigationLink3D` bidirezionale sotto `World/<edificio>/NavLinks`, con gli estremi a 0,5 m sopra il pavimento (dove sta la mesh) sulle due regioni già cotte, lungo l'asse del varco (la capsula della guardia, 0,35 m, deve passare dal centro). Il link di una porta nasce con `enabled = false` e va nel `LinkPath` del suo `DoorLeaf`, che lo accende in `Open()`; i varchi senza porta hanno il link sempre acceso. Dove la mesh fa tagliare un angolo contro un gradino che la capsula non sale (cima di una rampa che sbuca di fianco a un solaio), un `NavigationObstacle3D` con `affect_navigation_mesh` e senza evitamento toglie quel tratto **solo dalla mesh**: nessun collider, il giocatore non se ne accorge. Nella casa del mercante: `Entrance` (porta, link della strada), `KitchenDoor`, `Bales` (tra le balle e la rampa), `StudyDoor` (porta), `ChamberDoor`, e l'ostacolo `StairHeadKeepOff` sul solaio a ovest della cima della rampa (x 24…25, z −14…−13,5). Prova: `house_guard_reachability`.
 6. **La prova.** Mappa di raggiungibilità per piani (`Build(…, 0f, 3f, 6f)`): ogni stanza raggiungibile, nient'altro; poi `interior_zones_report_the_place` come modello per controllare le zone e `house_guard_reachability` per le guardie (la mappa di raggiungibilità usa una mesh di prova propria, non quella delle guardie).
+
+### 26.15 Far arrivare attori dopo un tempo (`TimedArrival`, M2.5)
+
+1. **La scena degli arrivi.** Una scena a parte (per esempio `levels/prologue/trap_guards.tscn`) con gli attori sotto un nodo radice, con **nomi fissi**: i loro generatori sono `RunSeed.For(Name)` (G8). Prima dell'arrivo la scena di gioco non li contiene: niente cambia prima.
+2. **Il nodo.** Un `Node3D` con script `TimedArrival` nella scena di gioco, dove gli attori devono comparire: `Arrivals` (la scena), `Seconds` (tempo scritto), `WarnBefore` (anticipo dell'avviso). I numeri stanno nella scena, nessuno nel C#. Dichiarare la sua `process_physics_priority` (l'ordine nel passo fisico, §23.3).
+3. **La chiamata.** Lo script del livello chiama `Arrive(scale)` con il `ScriptedGraceScale` della difficoltà (§22.8): da quel passo il conto avanza nel passo fisico; a `Seconds × scale − WarnBefore` arriva `Warned`, a `Seconds × scale` gli attori diventano figli del nodo e arriva `Arrived(istanza)` (tempi in `ArrivalRules`). Una volta per tentativo; una seconda chiamata non fa nulla. Il kit non conosce gli attori: istanzia e basta.
+4. **Niente pool** (Architettura §13.11, regola 6): pochi attori, una volta.
 
 ## 27. Diagnosi dei problemi
 
