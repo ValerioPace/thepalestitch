@@ -41,6 +41,7 @@ Ogni ordine ha un numero, un destinatario e un modo di confermarlo. Il Team Lead
 | # | Data | Per | Che cosa fare | Conferma |
 |---|---|---|---|---|
 | S-1 | 13 dic 2026 | M2.6 | Passi 1–2 di M2.4 nella milestone (`3eec9c3`, contratto `LevelAttempt`/`LevelSection`): `git merge --no-ff origin/milestone/m2-prologo-completo` nel task dopo i passi 1–2 di M2.6, poi passo 3 | Hash nel rapporto |
+| S-4 | 13 dic 2026 | M2.5 | Leggere `docs/tasks/M2.5/REVISIONI.md` (revisione 1, FIX-020: casa percorribile dalle guardie) dalla milestone ed eseguire il passo 0 prima del passo 1 | Hash nel rapporto |
 | S-3 | 13 dic 2026 | M2.4 | Prima del passo successivo a quello in corso: `git merge --no-ff origin/milestone/m2-prologo-completo` (M2.6 unito: `net10.0`, `verify.sh --quick`/`verify.ps1 -Quick`, `Checkpoint`, sezioni del cortile). Nel cablaggio di `house` e `trap` il giocatore va sul marcatore **solo alla ripartenza** da un punto di controllo, non quando la sezione si raggiunge giocando (come nel cortile) | Hash nel rapporto |
 | S-2 | 13 dic 2026 | M2.4 | Prima del passo 3: `git merge --no-ff origin/milestone/m2-prologo-completo` nel task (porta lo stato e le bozze degli ordini; nessun codice nuovo) | Hash nel rapporto |
 
