@@ -22,7 +22,7 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.4 | Casa del mercante in graybox (P1) | Livelli | B | 1 | **Approvato** il 13 dicembre 2026 (S1–S5), `task/m2.4-casa-del-mercante` | **Chiuso** il 13 dicembre 2026 (`5e559b8`); playtest, partite Windows di `interior_playability_reference` e `verify.ps1` sul PC da fare |
 | M2.6 | Punti di controllo | Piattaforma | A | 1 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.6-punti-di-controllo` | **Chiuso** il 13 dicembre 2026 (`4a4e7d0`); playtest e `verify.ps1` sul PC da fare |
 | M2.5 | La trappola (F) e banco per sezioni | Gameplay | A | 1 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.5-la-trappola` | **In esecuzione** |
-| M2.1 | Lookdev procedurale | Resa | C | 2 (D-39) | **Approvato** con le revisioni 2, 3 e 4, `task/m2.1-lookdev-procedurale` | **Chiuso** il 13 dicembre 2026 (`af873c3`); **stile da approvare** sul PC (scena `LookdevAlley`, A2 con finestra, A5) prima di M2.3 |
+| M2.1 | Lookdev procedurale | Resa | C | 2 (D-39) | **Approvato** con le revisioni 2, 3 e 4, `task/m2.1-lookdev-procedurale` | **Chiuso** il 13 dicembre 2026 (`113d452`); **stile da approvare** sul PC (scena `LookdevAlley`, A2 con finestra, A5) prima di M2.3 |
 | M2.2 | Regia di base | Resa | C | 2 | **Approvato** con la revisione 1 (cartello come intermezzo, `GamePause`); il PM riscrive §4.3 e §4.5 prima di creare il task | Pianificato |
 | M2.3 | Prologo vestito e interni visibili | Resa | C | 2 | **Approvato** con la revisione 1 (copie solo ombra, luci di `shared/`, sagoma dal gruppo `player`); il PM riscrive §4.2–§4.4 prima di creare il task | Pianificato |
 | M2.7 | Tetti e arrampicata (P2) | Livelli | B | 2 | **Da scrivere** | Pianificato |
@@ -53,7 +53,7 @@ Un task si chiude quando il PM lo unisce nella milestone; da quel momento il suo
 
 | Task | Chiuso il | Merge nella milestone |
 |---|---|---|
-| M2.1 | 13 dicembre 2026 | `af873c3` (verify Linux verde del Team Leader su `91158b8`: 529 test, 461 controlli; controllo rapido del PM verde su `d922bb1` con gli scenari `lookdev_*`; nessun file di gioco toccato; partite identiche) |
+| M2.1 | 13 dicembre 2026 | `113d452` (verify Linux verde del Team Leader su `91158b8`: 529 test, 461 controlli; controllo rapido del PM verde su `d922bb1` con gli scenari `lookdev_*`; nessun file di gioco toccato; partite identiche) |
 | M2.9 | 13 dicembre 2026 | `0f239fc` (verify Linux verde del Team Leader su `c17589c`: 509 test, 412 controlli; controllo rapido del PM verde su `189fe68` con `floor_*` e `hearing_is_unchanged`; partite identiche; revisione del PM di `NoiseBus.Damped` e `WatchStates.OnMyStorey`) |
 | M2.4 | 13 dicembre 2026 | `5e559b8` (verify Linux verde del Team Leader su `76023b0`: 478 test, 391 controlli; controllo rapido del PM sulla punta `c022bb0` verde; partite di strada e cortile identiche; `dev/golden/linux/interior_reference.json` esaminato dal PM) |
 | M2.6 | 13 dicembre 2026 | `4a4e7d0` (verify Linux verde sul task integrato: 430 test, 303 controlli, partite identiche) |
