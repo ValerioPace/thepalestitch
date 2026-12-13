@@ -479,10 +479,16 @@ Watchman (CharacterBody3D, Watchman : Actor)  layer 3 "guards", mask 3 "world" +
 
 ```
 Prologue (Node3D, PrologueLevel)
+├── Attempt (Node, LevelAttempt)             primo figlio: seme, navigazione, cattura, sezioni (M2.4)
 ├── Moon (DirectionalLight3D)                gruppo "stealth_light"
 ├── World (NavigationRegion3D)               tutto ciò che è solido; sorgente del navmesh
 │   └── Ground, case, muri, ripari, porta,   StaticBody3D su layer 1, solo Shape (CollisionShape3D)
 │       chiusure del perimetro (CR-021)
+│   ├── MerchantHouse (Node3D, M2.4)         la casa in moduli di shared/level_kit/modules/
+│   │   ├── Ground, First                    muri e solai istanziati; stanze (Kitchen, Storeroom,
+│   │   │                                    Study, Chamber) con gli arredi come StaticBody3D
+│   │   └── Attic, Roof                      solai pieni fino a 7 m (sottotetto non calpestabile)
+│   └── Door (StaticBody3D, DoorLeaf)        l'anta d'ingresso, si apre con la serratura
 ├── Surfaces (Node3D)
 │   └── Straw, GravelStreet, GravelYard,     SurfaceZone su layer 5, mask 2, solo Shape
 │       YardPlanks (priority 1), AlleyMud
@@ -503,17 +509,30 @@ Prologue (Node3D, PrologueLevel)
 ├── Tutorial (Node3D)
 │   └── HintMove … HintDoor                  TutorialTrigger su layer 4, mask 2
 ├── ObjectiveTracker (ObjectiveTracker)
+├── House (Node3D, M2.4)
+│   ├── Rooms → InteriorZone                 cucina, fondaco, scala (piano 0); corridoio, studio, camera (1)
+│   ├── Openings → InteriorOpening           ingresso, varchi, porta dello studio, abbaino
+│   ├── Surfaces → SurfaceZone               paglia del fondaco, assi, gradini consumati, lato del muro
+│   ├── Lights → Candle, Embers              OmniLight3D, gruppo "stealth_light"
+│   ├── Keyhole (PeepHole) → KeyholeView     Camera3D dietro la serratura dello studio
+│   ├── Ledger (Interactable)                il registro
+│   ├── Merchant → Chair, Ledger, Head       marcatori del momento E
+│   └── Dormer (LevelExit)                   l'abbaino
+├── Sections → House, Trap (LevelSection)    "house", "trap"
 └── Visual (istanza di prologue_visual.tscn) la resa, senza gioco (ADR-021)
 
 levels/prologue/prologue_visual.tscn
 PrologueVisual (Node3D)
 ├── Environment (WorldEnvironment)           notte, nebbia, glow
 ├── World (Node3D)
-│   └── Ground … Door (MeshInstance3D)       una mesh per corpo di World, stessa posizione globale
+│   ├── Ground … Door (MeshInstance3D)       una mesh per corpo di World, stessa posizione globale
+│   └── MerchantHouse/<piano>/<modulo|stanza/arredo>  blocchi grigi con gli stessi nomi (M2.4),
+│                                            compresa First/Study/MerchantHead (la testa a blocco)
 ├── Surfaces (Node3D)
 │   └── Straw … AlleyMud (CSGBox3D)          l'aspetto delle superfici, senza collisione
-└── Torches (Node3D)
-    └── TorchAlley … TorchGate (CSGBox3D)    le fiamme, senza ombra
+├── Torches (Node3D)
+│   └── TorchAlley … TorchGate (CSGBox3D)    le fiamme, senza ombra
+└── House (Node3D)                           M2.4: Surfaces (paglia, assi), Lights (fiamme di Candle, Embers)
 ```
 
 I nodi aggiunti in M1.8 (`Bell`, `Tutorial`, `ObjectiveTracker`, `Visual`) stanno in fondo: i corpi fisici di prima vengono creati nello stesso ordine. Le priorità del passo fisico (`process_physics_priority`) di `Bell` e `MerchantDoor` riproducono l'ordine del vecchio `_Process` del livello (campana, poi serratura, prima di ogni altro nodo), ora che i due componenti avanzano nel passo fisico (FIX-007): Guida §23.3.
