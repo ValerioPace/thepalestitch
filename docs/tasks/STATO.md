@@ -40,7 +40,8 @@ Ogni ordine ha un numero, un destinatario e un modo di confermarlo. Il Team Lead
 
 | # | Data | Per | Che cosa fare | Conferma |
 |---|---|---|---|---|
-| S-1 | (da emettere) | M2.6 | Dopo il merge dei passi 1–2 di M2.4 nella milestone (S1 di M2.4): `git merge --no-ff origin/milestone/m2-prologo-completo` nel task, poi passo 3 | Hash nel rapporto |
+| S-1 | 13 dic 2026 | M2.6 | Passi 1–2 di M2.4 nella milestone (`3eec9c3`, contratto `LevelAttempt`/`LevelSection`): `git merge --no-ff origin/milestone/m2-prologo-completo` nel task dopo i passi 1–2 di M2.6, poi passo 3 | Hash nel rapporto |
+| S-2 | 13 dic 2026 | M2.4 | Prima del passo 3: `git merge --no-ff origin/milestone/m2-prologo-completo` nel task (porta lo stato e le bozze degli ordini; nessun codice nuovo) | Hash nel rapporto |
 
 Il comando `git merge --no-ff origin/milestone/…` in Bash non è nella lista dei permessi di `.claude/settings.json`: Claude Code chiede conferma al committente. In PowerShell `git merge` è negato: si usa Bash.
 
