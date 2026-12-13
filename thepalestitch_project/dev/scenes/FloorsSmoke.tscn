@@ -1,0 +1,242 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shared/level_kit/LevelAttempt.cs" id="attempt"]
+[ext_resource type="Script" path="res://shared/player/CameraRig.cs" id="rig"]
+[ext_resource type="Script" path="res://shared/senses/NoiseRingSpawner.cs" id="rings"]
+[ext_resource type="PackedScene" path="res://shared/player/Player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://shared/actors/Watchman.tscn" id="watchman"]
+
+[sub_resource type="Environment" id="night"]
+background_mode = 1
+background_color = Color(0.008, 0.01, 0.014, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.3, 0.38, 0.56, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+
+[sub_resource type="NavigationMesh" id="navmesh"]
+geometry_parsed_geometry_type = 1
+agent_radius = 0.5
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.106, 0.11, 0.118, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="timber"]
+albedo_color = Color(0.169, 0.129, 0.098, 1)
+roughness = 0.95
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(20, 1, 12)
+
+[sub_resource type="BoxMesh" id="ground_mesh"]
+size = Vector3(20, 1, 12)
+
+[sub_resource type="BoxShape3D" id="slab_8_6_shape"]
+size = Vector3(8, 0.5, 6)
+
+[sub_resource type="BoxMesh" id="slab_8_6_mesh"]
+size = Vector3(8, 0.5, 6)
+
+[sub_resource type="BoxShape3D" id="slab_4_2_shape"]
+size = Vector3(4, 0.5, 2)
+
+[sub_resource type="BoxMesh" id="slab_4_2_mesh"]
+size = Vector3(4, 0.5, 2)
+
+[sub_resource type="ConvexPolygonShape3D" id="ramp_shape"]
+points = PackedVector3Array(-1, 0, 0, 1, 0, 0, -1, 3, 0, 1, 3, 0, -1, 0, 3.6, 1, 0, 3.6)
+
+[sub_resource type="BoxShape3D" id="kerb_shape"]
+size = Vector3(0.2, 1, 3.6)
+
+[sub_resource type="BoxMesh" id="kerb_mesh"]
+size = Vector3(0.2, 1, 3.6)
+
+[sub_resource type="BoxMesh" id="step_mesh"]
+size = Vector3(2, 1, 0.3)
+
+[node name="FloorsSmoke" type="Node3D"]
+editor_description = "Smoke scene of the senses on two floors (M2.9, D-43, S2). Ground 20 x 12 m at height 0; a gallery over the north half (slab 0.5 m thick, walking surface at 3.0 m) with an open well 4 x 2 m (x -2..2, z -4..-2) over the guard; a stair ramp 2 x 3.6 m in 12 risers (own bodies, the measures of the M2.4 module: a solid wedge, steps only drawn) from the ground at z 3.6 up to the gallery edge at x 6..8, between two kerbs 1 m high (the ramp is climbed from its foot, never stepped onto from the side). A lamp with shadows over the gallery, one over the ramp. LevelAttempt bakes the navigation of World. The watchman keeps a post under the well facing south; the scenarios floor_* move him with PostAt. No restart after the alarm (600 s): the scenarios read the guard after it."
+
+[node name="Attempt" type="Node" parent="."]
+script = ExtResource("attempt")
+NavRegionPath = NodePath("../World")
+RestartSeconds = 600.0
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("night")
+
+[node name="LampGallery" type="OmniLight3D" parent="." groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, -0.9)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 2.0
+shadow_enabled = true
+omni_range = 6.0
+
+[node name="LampStairs" type="OmniLight3D" parent="." groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 4.5, 2.4)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 2.0
+shadow_enabled = true
+omni_range = 5.0
+
+[node name="World" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("navmesh")
+
+[node name="Ground" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/Ground"]
+mesh = SubResource("ground_mesh")
+surface_material_override/0 = SubResource("stone")
+
+[node name="Shape" type="CollisionShape3D" parent="World/Ground"]
+shape = SubResource("ground_shape")
+
+[node name="SlabWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.75, -3)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/SlabWest"]
+mesh = SubResource("slab_8_6_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Shape" type="CollisionShape3D" parent="World/SlabWest"]
+shape = SubResource("slab_8_6_shape")
+
+[node name="SlabEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.75, -3)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/SlabEast"]
+mesh = SubResource("slab_8_6_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Shape" type="CollisionShape3D" parent="World/SlabEast"]
+shape = SubResource("slab_8_6_shape")
+
+[node name="SlabNorth" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, -5)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/SlabNorth"]
+mesh = SubResource("slab_4_2_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Shape" type="CollisionShape3D" parent="World/SlabNorth"]
+shape = SubResource("slab_4_2_shape")
+
+[node name="SlabSouth" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, -1)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/SlabSouth"]
+mesh = SubResource("slab_4_2_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Shape" type="CollisionShape3D" parent="World/SlabSouth"]
+shape = SubResource("slab_4_2_shape")
+
+[node name="Ramp" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="World/Ramp"]
+shape = SubResource("ramp_shape")
+
+[node name="Step01" type="MeshInstance3D" parent="World/Ramp"]
+transform = Transform3D(1, 0, 0, 0, 0.25, 0, 0, 0, 1, 0, 0.125, 3.45)
+mesh = SubResource("step_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Step02" type="MeshInstance3D" parent="World/Ramp"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0, 0, 0, 1, 0, 0.25, 3.15)
+mesh = SubResource("step_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Step03" type="MeshInstance3D" parent="World/Ramp"]
+transform = Transform3D(1, 0, 0, 0, 0.75, 0, 0, 0, 1, 0, 0.375, 2.85)
+mesh = SubResource("step_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Step04" type="MeshInstance3D" parent="World/Ramp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 2.55)
+mesh = SubResource("step_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Step05" type="MeshInstance3D" parent="World/Ramp"]
+transform = Transform3D(1, 0, 0, 0, 1.25, 0, 0, 0, 1, 0, 0.625, 2.25)
+mesh = SubResource("step_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Step06" type="MeshInstance3D" parent="World/Ramp"]
+transform = Transform3D(1, 0, 0, 0, 1.5, 0, 0, 0, 1, 0, 0.75, 1.95)
+mesh = SubResource("step_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Step07" type="MeshInstance3D" parent="World/Ramp"]
+transform = Transform3D(1, 0, 0, 0, 1.75, 0, 0, 0, 1, 0, 0.875, 1.65)
+mesh = SubResource("step_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Step08" type="MeshInstance3D" parent="World/Ramp"]
+transform = Transform3D(1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 1, 1.35)
+mesh = SubResource("step_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Step09" type="MeshInstance3D" parent="World/Ramp"]
+transform = Transform3D(1, 0, 0, 0, 2.25, 0, 0, 0, 1, 0, 1.125, 1.05)
+mesh = SubResource("step_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Step10" type="MeshInstance3D" parent="World/Ramp"]
+transform = Transform3D(1, 0, 0, 0, 2.5, 0, 0, 0, 1, 0, 1.25, 0.75)
+mesh = SubResource("step_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Step11" type="MeshInstance3D" parent="World/Ramp"]
+transform = Transform3D(1, 0, 0, 0, 2.75, 0, 0, 0, 1, 0, 1.375, 0.45)
+mesh = SubResource("step_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Step12" type="MeshInstance3D" parent="World/Ramp"]
+transform = Transform3D(1, 0, 0, 0, 3, 0, 0, 0, 1, 0, 1.5, 0.15)
+mesh = SubResource("step_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="KerbWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 0.5, 1.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/KerbWest"]
+mesh = SubResource("kerb_mesh")
+surface_material_override/0 = SubResource("stone")
+
+[node name="Shape" type="CollisionShape3D" parent="World/KerbWest"]
+shape = SubResource("kerb_shape")
+
+[node name="KerbEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 0.5, 1.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="World/KerbEast"]
+mesh = SubResource("kerb_mesh")
+surface_material_override/0 = SubResource("stone")
+
+[node name="Shape" type="CollisionShape3D" parent="World/KerbEast"]
+shape = SubResource("kerb_shape")
+
+[node name="Watchman" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.05, -3)
+Sentry = true
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.05, 4)
+
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("rig")
+TargetPath = NodePath("../Player")
+
+[node name="IsoCamera" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, 33)
+projection = 1
+current = true
+size = 17.0
+far = 200.0
+
+[node name="NoiseRings" type="Node3D" parent="."]
+script = ExtResource("rings")

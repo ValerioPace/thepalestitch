@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="gambeson"]
+albedo_color = Color(0.25, 0.14, 0.12, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.33, 0.345, 0.36, 1)
+metallic = 0.7
+roughness = 0.5
+
+[sub_resource type="CapsuleMesh" id="body_mesh"]
+radius = 0.33
+height = 1.5
+
+[sub_resource type="SphereMesh" id="helm_mesh"]
+radius = 0.2
+height = 0.4
+
+[sub_resource type="BoxMesh" id="nose_mesh"]
+size = Vector3(0.06, 0.2, 0.14)
+
+[node name="WatchmanVisual" type="Node3D"]
+editor_description = "Visual sub-scene of the watchman (M2.9, ADR-021, Architecture 13.9): what he looks like, nothing the game reads. Instanced as the node Visual of Watchman.tscn, at its origin. The render lane dresses it (M2.3, M3: models and skeletons); no body, collider, marker or game light here (SceneSeparationTests)."
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+mesh = SubResource("body_mesh")
+surface_material_override/0 = SubResource("gambeson")
+
+[node name="Helm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.66, 0)
+mesh = SubResource("helm_mesh")
+surface_material_override/0 = SubResource("iron")
+
+[node name="Nasal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, -0.2)
+mesh = SubResource("nose_mesh")
+surface_material_override/0 = SubResource("iron")

@@ -36,6 +36,7 @@ public class ArchetypeTests
     [InlineData("PeripheralHalfAngleDegrees", 90.0)]
     [InlineData("MovementCatchesEye", 0.6)]
     [InlineData("BumpDistance", 1.3)]
+    [InlineData("VerticalBand", 2.0)]
     public void Watch_senses_are_the_documented_ones(string key, double expected) =>
         Assert.Equal(expected, Number(Resource("watch_senses.tres"), key));
 
@@ -106,6 +107,7 @@ public class ArchetypeTests
     [InlineData("SearchSweep", 2.0)]
     [InlineData("SearchForgetRate", 0.3)]
     [InlineData("ExtraStopRadius", 6.0)]
+    [InlineData("StoreyTolerance", 1.5)]
     [InlineData("TurnSmoothing", 6.0)]
     [InlineData("RetargetDistance", 0.5)]
     [InlineData("LanternRaise", 0.35)]
@@ -149,6 +151,7 @@ public class ArchetypeTests
     [InlineData("PeripheralHalfAngleDegrees", 70.0)]
     [InlineData("MovementCatchesEye", 0.6)]
     [InlineData("BumpDistance", 1.3)]
+    [InlineData("VerticalBand", 2.0)]
     public void Sentry_senses_are_the_documented_ones(string key, double expected) =>
         Assert.Equal(expected, Number(Resource("sentry_senses.tres"), key));
 
@@ -177,6 +180,7 @@ public class ArchetypeTests
     [InlineData("SearchSweep", 2.0)]
     [InlineData("SearchForgetRate", 0.3)]
     [InlineData("ExtraStopRadius", 6.0)]
+    [InlineData("StoreyTolerance", 1.5)]
     [InlineData("TurnSmoothing", 6.0)]
     [InlineData("RetargetDistance", 0.5)]
     [InlineData("LanternSmoothing", 14.0)]
@@ -235,5 +239,19 @@ public class ArchetypeTests
             foreach (Match m in Regex.Matches(File.ReadAllText(file), @"\[Export\][^\n]*\{ get; set; \}\s*=\s*[^;]+;"))
                 defaults.Add($"{Path.GetFileName(file)}: {m.Value.Trim()}");
         Assert.True(defaults.Count == 0, string.Join("; ", defaults));
+    }
+
+    /// <summary>
+    /// The band of the senses and the storey tolerance (ORDINE M2.9, D-43, S2)
+    /// must be positive: the validation of the archetype refuses a 0, which is
+    /// what a resource without the field would hold.
+    /// </summary>
+    [Theory]
+    [InlineData("SenseProfile.cs", "VerticalBand")]
+    [InlineData("ArchetypeDef.cs", "StoreyTolerance")]
+    public void The_validation_requires_the_storey_numbers(string file, string field)
+    {
+        string code = File.ReadAllText(Path.Combine(Folder, file));
+        Assert.Contains($"Archetypes.Positive(errors, owner, nameof({field}), {field});", code);
     }
 }

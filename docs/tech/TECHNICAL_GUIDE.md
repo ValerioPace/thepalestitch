@@ -1061,6 +1061,8 @@ sente = raggio ≥ distanza(origine, ascoltatore)
 
 Escludere il corpo colpito e ripetere serve a contare **corpi** diversi: un muro spesso conta una volta sola, due case in fila contano due volte.
 
+**Uscita anticipata e sonda riusata** (M2.9, G-2, C-2). I muri possono solo ridurre il raggio (0,45 < 1): se l'ascoltatore sta oltre il raggio emesso, `CanHear` risponde «no» **prima di ogni raggio**. A distanza uguale al raggio il raggio si lancia come prima (confronto stretto), e senza muri `AudibleRadius` restituisce proprio il raggio emesso: il risultato è identico per costruzione, e lo scenario `hearing_is_unchanged` lo prova su oltre mille coppie. Ogni ascoltatore ha la sua **sonda** (`HearingProbe`, in `shared/senses/`): la query del raggio e l'elenco dei muri esclusi, creati una volta da `PerceptionComponent.Attach` e riusati per ogni rumore e per le grida dei compagni (`AlliesComponent.TakeShout`). L'elenco si svuota a ogni rumore e si riassegna alla query dopo ogni muro (in C# la proprietà `Exclude` restituisce una copia); il dizionario del risultato si rilascia subito (`using`). Senza sonda (`dev/`) `AudibleRadius` crea una query per muro, come prima. Nessun oggetto di Godot statico nel bus (ADR-022, regola 3).
+
 ### 21.2 Le superfici
 
 | Superficie | Moltiplicatore | Nel prologo |
@@ -1113,7 +1115,7 @@ La campana avanza nel passo fisico (60 volte al secondo, §21.7): la maschera ca
 ### 21.6 Limiti del modello
 
 - Il suono viaggia in linea retta: non gira gli angoli e non passa meglio da una porta aperta che da un muro (CR-002).
-- La quota conta poco: il raggio parte da 1 m sopra l'origine.
+- La quota conta poco: il raggio parte da 1 m sopra l'origine. L'udito resta **in 3D**: la fascia verticale della vista (§22.2, D-43) non lo riguarda; un solaio fra i piani attenua come un muro.
 - Tutti i corpi del layer 1 attenuano allo stesso modo, che sia un muro di pietra o una cassa di legno.
 
 ### 21.7 Il tempo fisico dei rumori (FIX-007)
@@ -1144,7 +1146,7 @@ Dal 28 novembre 2026 (CR-030, D-16) la guardia non è più una classe sola. È u
 
 | Nodo figlio | Classe | Che cosa fa | Paragrafo |
 |---|---|---|---|
-| `Perception` | `PerceptionComponent` | Vista per parti del corpo, periferia, presenza, contatto; ascolta il `NoiseBus`. Produce i **percetti** (`Percepts`): solo fatti, nessuna decisione | §22.2, §22.5 |
+| `Perception` | `PerceptionComponent` | Vista per parti del corpo, periferia, presenza, contatto, dentro la **fascia verticale** attorno agli occhi (M2.9, D-43); ascolta il `NoiseBus`. Produce i **percetti** (`Percepts`): solo fatti, nessuna decisione. Espone `RaiseGaze`/`LowerGaze`, il contratto dello sguardo alzato | §22.2, §22.5 |
 | `Awareness` | `AwarenessComponent` | Il sospetto (0–1) e il picco dell'indagine; ogni senso lo alimenta con una formula di `Rules`. L'**allerta a quattro livelli** (inquietudine e livello) | §22.3, §22.7 |
 | `Gaze` | `GazeComponent` | Preavviso, scatto, fissa; sguardi spontanei con il generatore del seme | §22.1, §22.4 |
 | `Locomotion` | `LocomotionComponent` | Navigazione, rotazione, gravità | §22.6 |
@@ -1157,12 +1159,12 @@ Dal 28 novembre 2026 (CR-030, D-16) la guardia non è più una classe sola. È u
 
 | File | Classe | Contenuto |
 |---|---|---|
-| `watch_senses.tres` | `SenseProfile` | Cono focale (20 m, 38°), riconoscimento (10 m), periferia (6 m, 90°), occhio per il movimento (0,6 m/s), contatto (1,3 m) |
+| `watch_senses.tres` | `SenseProfile` | Cono focale (20 m, 38°), riconoscimento (10 m), periferia (6 m, 90°), occhio per il movimento (0,6 m/s), contatto (1,3 m), fascia verticale ±2 m (`VerticalBand`, M2.9, D-43) |
 | `watch_awareness.tres` | `AwarenessProfile` | Guadagni della vista (1,6) e della presenza (0,8), sospetto dalla periferia (0,3), oblio (0,22/s), inquietudine (0,25), soglia d'indagine (0,4); allerta (§22.7): grazia (60 s), ritmo del tempo (1/60 al s), peso di indagini (0,35) e scatti di testa (0,10), soglia della caccia (0,8), ritorno alla calma (1/120 al s), i tre gradini sopra il calmo |
 | `watch_alert_restless.tres`, `watch_alert_suspicious.tres`, `watch_alert_hunting.tres` | `AlertLevelProfile` | Effetti dei gradini *inquieto*, *sospettoso*, *in caccia*: soste, passo, cono, vista (§22.7) |
 | `watch_gaze.tres` | `GazeProfile` | Preavviso (0,6 s), scatto (9 rad/s), fissa (1,5 s; metà per i rumori), sguardi (media 10 s, fissa 1,2 s, quota verso i nascondigli 0,5) |
-| `watchman.tres` | `ArchetypeDef` | I tre profili; modo di presidiare `Patrol` (M1.7); velocità (1,5 e 2,4 m/s), soste (1,5 s), sguardo attorno (3,5 s), perlustrazione (soglia 0,5, 12 m, 3 nascondigli, 2 s, oblio ×0,3), raggio delle tappe della ronda estesa (6 m), rotazione (k = 6), ricalcolo del percorso (FIX-013), lanterna portata (`CarriesLantern`), +0,35 m, k = 14; fazione `Watch` e grido a 14 m (M1.7, §22.9) |
-| `sentry_senses.tres`, `sentry_gaze.tres`, `sentry.tres` | `SenseProfile`, `GazeProfile`, `ArchetypeDef` | **La sentinella, solo dati** (M1.7, S1): modo `Post`; cono focale 24 m e 60° (semiapertura 30°), periferia 5 m e ±70°; sguardi in media ogni 7 s da calma, il 70 % verso i nascondigli; perlustrazione entro 8 m (`SearchRadius`); nessuna lanterna (`CarriesLantern = false`, `LanternRaise` 0). Riusa `watch_awareness.tres`; gli altri numeri sono quelli della guardia, compresi fazione `Watch` e grido a 14 m |
+| `watchman.tres` | `ArchetypeDef` | I tre profili; modo di presidiare `Patrol` (M1.7); velocità (1,5 e 2,4 m/s), soste (1,5 s), sguardo attorno (3,5 s), perlustrazione (soglia 0,5, 12 m, 3 nascondigli, 2 s, oblio ×0,3), raggio delle tappe della ronda estesa (6 m), tolleranza di piano 1,5 m (`StoreyTolerance`, M2.9, S2), rotazione (k = 6), ricalcolo del percorso (FIX-013), lanterna portata (`CarriesLantern`), +0,35 m, k = 14; fazione `Watch` e grido a 14 m (M1.7, §22.9) |
+| `sentry_senses.tres`, `sentry_gaze.tres`, `sentry.tres` | `SenseProfile`, `GazeProfile`, `ArchetypeDef` | **La sentinella, solo dati** (M1.7, S1): modo `Post`; cono focale 24 m e 60° (semiapertura 30°), periferia 5 m e ±70°; fascia ±2 m e tolleranza di piano 1,5 m come la guardia; sguardi in media ogni 7 s da calma, il 70 % verso i nascondigli; perlustrazione entro 8 m (`SearchRadius`); nessuna lanterna (`CarriesLantern = false`, `LanternRaise` 0). Riusa `watch_awareness.tres`; gli altri numeri sono quelli della guardia, compresi fazione `Watch` e grido a 14 m |
 
 Le classi delle risorse non hanno valori predefiniti nel codice: i numeri esistono solo nei `.tres` (G4). Una risorsa nuova parte vuota; all'avvio l'attore la valida (`ArchetypeDef.Validate`) e scrive nel pannello Output un errore per ogni valore mancante o fuori intervallo. Lo stesso controllo lo fa lo scenario `archetypes_are_valid`. I test unitari `ArchetypeTests` sono la tabella ufficiale dei valori della guardia: cambiare un numero è un cambio di gameplay, da accompagnare con nuove partite di riferimento (§29.4). I componenti leggono i valori dal vivo: con il gioco avviato dall'editor puoi cambiarli nell'albero remoto (§10.3) e vederne subito l'effetto.
 
@@ -1184,6 +1186,8 @@ Tick(dt):
 ```
 
 Gli **stati** sono classi (`PatrolState`, `InvestigateState`, `SearchState`, `AlarmState`, in `brain/WatchStates.cs`), ciascuno con i propri dati (il timer della sosta, la coda dei nascondigli). `WatchBrain` li crea e decide le transizioni. La **sentinella** (M1.7) non è una sottoclasse: è un archetipo, `sentry.tres`, con `Duty = Post`; lo stesso `WatchBrain` la tiene al posto, senza caccia, e lei si volta, indaga e perlustra vicino. Una sottoclasse di `WatchBrain` serve solo a un modo di decidere davvero diverso.
+
+**Il corpo che si vede** (M2.9, ADR-021). L'aspetto della guardia non sta in `Watchman.tscn`: il nodo `Visual` istanzia `shared/actors/bodies/watchman_visual.tscn` (tunica, elmo, nasale). Il contratto, per la corsia Resa (M2.3) e per i modelli con scheletro (M3): `Visual` è un `Node3D` figlio diretto del corpo, all'origine, e **il gioco non legge i suoi figli**; si può vestire, sostituire o animare senza toccare sensi e cervello. Restano nella scena di gioco `Collision`, `Lantern` (luce di gioco, con il vetro `Glass` come figlio finché M3 non aggancia la lanterna alla mano, S3), `Eyes`, `NavAgent`, `Mark` e i componenti. Il **giocatore** ha già il suo `Visual`: `Player.tscn` istanzia `shared/player/Mannequin.tscn`; `PlayerController` lo ruota e lo scala (andatura) e ne legge la rotazione per i punti del corpo (mai i figli), `CameraRig` lo nasconde in prima persona, `Mannequin.Apply(DyeDef)` applica le tinte del costume; il giocatore si trova con il gruppo `player` (`PlayerController.Group`). `Mannequin.tscn` e `Mannequin.cs` restano dove sono e passano alla corsia Resa (S1).
 
 Due regole tengono le partite identiche (G2, G8). I componenti non hanno un `_PhysicsProcess` proprio: è l'attore che, a ogni passo fisico, chiama nell'ordine il cervello, il movimento e infine la lanterna e il segno. E ogni casualità passa da `Actor.Random`, il generatore del seme. La classe `Watchman` resta come **facciata**: tiene i dati dell'istanza (ronda, nascondigli, posto di guardia) ed espone in sola lettura lo stato (`Suspicion`, `Current`, `Look`…) che usano HUD, livello e banco.
 
@@ -1247,9 +1251,21 @@ angolo = angolo orizzontale tra lo sguardo e il punto
 zona = Focale se angolo ≤ 38° e distanza ≤ 20 m
        Periferia se angolo ≤ 90° e distanza ≤ 6 m
        altrimenti Fuori
+se il punto è fuori dalla fascia verticale: Fuori     (prima del raggio, M2.9)
 se un muro sta tra gli occhi e il punto: Fuori
 salienza = luce del punto × fattore del personaggio × fattore dell'andatura     (0..1)
 ```
+
+**La fascia verticale** (M2.9, D-43). Vista, presenza e contatto arrivano solo entro `VerticalBand` (**2 m**, in `watch_senses.tres` e `sentry_senses.tres`) sopra e sotto gli occhi: `PerceptionRules.InBand(dy, sotto, sopra)`, con `dy = quota del punto − quota degli occhi`, bordi compresi. Un punto del corpo fuori fascia è `Fuori` **prima** del raggio (un raggio in meno, mai uno in più); la presenza vuole la testa in fascia, il contatto il petto; anche `SeesInFocus` (il compagno visto perlustrare, §22.9) la rispetta. Le distanze restano in pianta (`FlatDistance`) e le formule non cambiano. L'udito non c'entra: resta in 3D (§22.5).
+
+| Esempio (occhi a 1,62 m dal piano della guardia) | `dy` | Esito |
+|---|---|---|
+| Stesso piano: testa a 1,60 m, ginocchio accucciato a 0,37 m | da −1,25 a −0,02 | dentro: sul piano la fascia non taglia mai (scarto massimo 1,52 m) |
+| A metà rampa, piedi a 1,5 m: testa a 3,10 m | +1,48 | dentro: visto |
+| Sul ballatoio, calpestio a 3,0 m: testa a 4,60 m, ginocchio a 3,45 m | da +1,83 a +2,98 | testa, spalle, petto e anca fuori; presenza (testa) fuori. Le **ginocchia** (+1,83) restano in fascia: si vedono solo se la linea passa dal vano, cioè con il giocatore sul bordo |
+| Guardia sul ballatoio, giocatore al piano terra sotto il vano | da −4,6 a −3,2 | fuori |
+
+**Lo sguardo alzato** (D-43, contratto per M2.7). `PerceptionComponent.RaiseGaze(sopra)` porta il bordo superiore della fascia a `sopra` metri; quello inferiore resta `VerticalBand`; `LowerGaze()` torna al profilo. Il numero lo passa lo stato che alza la lanterna verso i tetti, dalla sua risorsa: in M2.9 **nessuno stato lo chiama**, solo lo scenario `floor_raised_gaze_sees_above`.
 
 La **salienza** è "quanto spicca" quella parte: la luce che la colpisce (§20), il costume e l'Ombra del personaggio (§17.2), l'andatura (0,75 in furtivo, 1 al passo, 1,15 di corsa, 1 durante un'azione).
 
@@ -1326,6 +1342,7 @@ Un rumore porta il sospetto almeno a 0,4 (indagine), fino a 0,7 se è molto vici
   - *sospettoso*, **ronda estesa**: dopo la sosta a un punto di ronda la guardia visita gli `ExtraStopsPerPoint` nascondigli più vicini a quel punto entro `ExtraStopRadius` (base **6 m** in `watchman.tres`, × `ExtraStopRadiusScale`), al passo di ronda, e spazza la lanterna a ciascuno per `SearchSweep`; poi va al punto successivo. A ogni giro, da quel punto, comincia dai nascondigli che non ha spazzato la volta prima (rotazione, memoria per punto); una tappa interrotta da un'indagine non conta come fatta. Se il livello scende sotto *sospettoso* lascia le tappe rimaste. Con `ExtraStopsPerPoint` = 0 (*principiante* nel prologo) non ci sono tappe. Nel prologo, a 6 m: Point1 → carro est o casse ovest; Point2 e Point3 → barili est o ovest; Point4 → casse ovest o **imbocco del vicolo**: 4 tappe a giro a *normale*. A *difficile* a fine gioco (9 m, 2 tappe per punto) entrano anche il fondo del vicolo e il cortile: 8 tappe a giro.
   - *in caccia*, **stato `Hunt`**: al posto della ronda la guardia visita **tutti** i nascondigli a ciclo, al passo del gradino (`PatrolSpeed × SpeedScale`, 1,8 m/s), spazzando a ciascuno per `SearchSweep`. Il ciclo comincia dal nascondiglio più vicino e prosegue ogni volta verso il più vicino non ancora visitato; finito il ciclo, ricomincia nello stesso ordine. Comprende sempre `AlleyMouth` e `AlleyDeep`, a ogni difficoltà: *in caccia* la lanterna arriva in fondo al vicolo. Gli sguardi spontanei continuano (§22.4).
   - Il livello si segue **al primo passo**: salendo a *in caccia* durante la ronda la guardia passa subito alla caccia; scendendo riprende la ronda dal punto di ronda più vicino. Una guardia arriva a un nascondiglio quando è entro 0,8 m (come nella perlustrazione).
+- **Tappe per piano** (M2.9, S2). Le distanze di arrivo (0,4 m al punto di ronda e al posto, 1,2 m al punto d'interesse, 0,8 m al nascondiglio) e il raggio della perlustrazione sono misurati in pianta; ognuno vale solo se la meta è anche **sul piano della guardia**: `ReconRules.SameStorey(dy, StoreyTolerance)`, `|dy| ≤ 1,5 m` (metà del piano di D-24, in `watchman.tres` e `sentry.tres`). Così una guardia al piano terra non «arriva» a un nascondiglio del ballatoio stando sotto di lui: continua a camminare lungo il percorso, che passa dalla scala. La perlustrazione prende solo i nascondigli sul piano del punto dell'indizio. Sul piano `dy` è nullo e nulla cambia. Restano in pianta l'ordine del ciclo di caccia (`ReconRules.HuntCycle`) e la scelta delle tappe della ronda estesa (`WatchBrain`, calcolata una volta).
 - **Percorso ricalcolato solo quando serve** (FIX-013): l'agente di Godot ricalcola il percorso a ogni assegnazione della meta, anche se è la stessa. `LocomotionComponent` la riassegna solo quando cambia (`RetargetDistance` = 0,5 m, deciso in M1.6 insieme agli altri cambi di gameplay): durante ronda e perlustrazione il percorso si calcola una volta per tratto invece che 60 volte al secondo.
 - **Percorso:** il nodo `World` del livello è una `NavigationRegion3D`. All'avvio `PrologueLevel` calcola (*bake*) la **mesh di navigazione**. Il `NavigationAgent3D` della guardia, data una meta, restituisce il prossimo punto del percorso (`GetNextPathPosition()`), che aggira gli ostacoli. Il percorso calcolato sta circa 0,5 m sopra il pavimento: l'agente ha `path_height_offset = 0,5`, altrimenti misura le distanze dagli angoli in diagonale e non li considera mai raggiunti (FIX-015: la guardia restava incastrata contro la pila di casse).
 - **Orientamento:** si gira verso la direzione di marcia con smorzamento k = 6; negli sguardi ruota invece a velocità fissa, di scatto. In allarme si volta verso il giocatore.
@@ -2197,7 +2214,9 @@ Il codice di `dev/` (pannello F3 e banco di scenari) è compilato nel gioco ma s
 
 Dall'iterazione M1.7 (CR-035) il costo dei sensi e degli attori ha un budget misurato, non solo sentito. Lo scenario `load_twelve_actors` carica `dev/scenes/LoadYard.tscn` (60 × 40 m, chiuso da muri): **dodici attori**, nove guardie in ronda (`watchman.tres`, una ronda di quattro punti per ciascuna, in una griglia 3 × 3) e tre sentinelle (`sentry.tres`, solo dati), e il giocatore che segue per 60 secondi un percorso scritto: striscia al buio lungo lo spazio tra le prime due file di ronde (z = −6) da ovest verso est fino a x = 10 e ritorno. La luna è spenta quasi del tutto (energia 0,05) e le torce stanno lontano dal percorso, così nessuno dà l'allarme: lo script del cortile (`dev/LoadYard.cs`) comunque **non chiude la misura** all'allarme (lo conta soltanto), e lo scenario controlla che non ce ne siano stati, perché una guardia allarmata smette di percepire e la misura varrebbe meno. Ogni attore ha il suo percorso e i nascondigli noti, come nel cortile di gruppo.
 
-**Il metodo.** `dev/StepMeter.cs` si mette sotto la radice, spegne il `_PhysicsProcess` di ogni `Actor` e del sensore di luce del giocatore ed esegue lui i loro passi, uno per passo fisico, tra due cronometri. `shared/` non si tocca, quindi i **raycast sono contati da fuori, ricalcolandoli**: per la percezione i raggi che `PerceptionComponent.Sense` lancerebbe (un raggio per punto del corpo dentro una zona di vista, più quelli di presenza e di urto), per l'udito quelli che `NoiseBus.AudibleRadius` lancia verso ogni guardia in ascolto (muri attraversati più uno, al massimo tre), per il sensore di luce quelli che `LightSensor.Rays` registra. Il **limite**: se `Sense`, `AudibleRadius` o il sensore cambiano, il conteggio va riallineato a mano; l'alternativa solida è un contatore dentro `shared/`, da decidere. Altri limiti: la navigazione dentro il cervello non si separa dal cervello (il monitor del motore misura solo il server); i millisecondi di percezione vengono da una chiamata in più a `Sense()`, cronometrata a parte; i picchi in millisecondi (1–16 ms) sono compilazione JIT, collezione di memoria o il PC, non il gioco. Misurare disturba la partita (raggi in più, un altro ordine): mai in una partita di riferimento.
+**Il metodo.** `dev/StepMeter.cs` si mette sotto la radice, spegne il `_PhysicsProcess` di ogni `Actor` e del sensore di luce del giocatore ed esegue lui i loro passi, uno per passo fisico, tra due cronometri. `shared/` non si tocca, quindi i **raycast sono contati da fuori, ricalcolandoli**: per la percezione i raggi che `PerceptionComponent.Sense` lancerebbe (un raggio per punto del corpo dentro una zona di vista **e dentro la fascia verticale**, più quelli di presenza e di urto se testa e petto sono in fascia: M2.9), per l'udito quelli che `NoiseBus.CanHear` lancia verso ogni guardia in ascolto (**nessuno oltre il raggio del rumore**, M2.9; altrimenti muri attraversati più uno, al massimo tre), per il sensore di luce quelli che `LightSensor.Rays` registra. Il **limite**: se `Sense`, `AudibleRadius` o il sensore cambiano, il conteggio va riallineato a mano; l'alternativa solida è un contatore dentro `shared/`, da decidere. Altri limiti: la navigazione dentro il cervello non si separa dal cervello (il monitor del motore misura solo il server); i millisecondi di percezione vengono da una chiamata in più a `Sense()`, cronometrata a parte; i picchi in millisecondi (1–16 ms) sono compilazione JIT, collezione di memoria o il PC, non il gioco. Misurare disturba la partita (raggi in più, un altro ordine): mai in una partita di riferimento.
+
+**Byte e raccolte** (M2.9, C-2, CR-059 punti 1–2). Il misuratore legge anche `GC.GetAllocatedBytesForCurrentThread` attorno al passo degli attori, al sensore di luce e alla sua replica dell'udito, e per il resto del thread principale fra due passi (giocatore, udito delle guardie, richiami del motore, lo scenario stesso), lasciando fuori i propri byte; `load_twelve_actors` riporta le medie per passo e le raccolte per generazione (`GC.CollectionCount(0..2)`) nei 60 s misurati. **Solo riportati, mai controllati** (verifica del 12 dicembre, M-01): i byte dipendono dal runtime, i raggi no.
 
 **I budget in raycast** sono deterministici, uguali su ogni piattaforma e **controllati dal `verify`**. Il valore definitivo è la misura × 1,5 (se sta sotto la proposta dell'ordine: 12 raycast per attore per passo in media, 200 di picco):
 
@@ -2224,6 +2243,21 @@ La misura è molto sotto la proposta (14 volte sulla media), quindi il budget de
 | · server di navigazione (monitor), ms | 0,028 | 0,063 | 0,063 |
 
 Per attore, nella stessa corsa, una guardia che vede il giocatore costa fino a 7 raycast per passo (massimo di ciascuna) e in media tra 0 e 1,9, a seconda di quanto il giocatore le passa vicino; l'udito conta circa 90–120 raggi in tutto per attore in 60 s.
+
+**Prima e dopo M2.9** (Linux cloud, stesso seme, 60 s; il «prima» sulla punta `b9870ae` con il misuratore di allora):
+
+| Per passo fisico | Prima | Dopo |
+|---|---|---|
+| Raycast per attore, media · massimo | 0,850 · 4 | 0,823 · 3 |
+| Raycast in un passo, media · picco | 10,2 · 48 | 9,9 · 36 |
+| · di udito, media · massimo | 0,33 · 15 | 0 · 0 (tutti oltre il raggio: il giocatore striscia) |
+| Byte, attori (media) | 1868 | 1868 |
+| Byte, sensore di luce (media) | 461 | 461 |
+| Byte, replica dell'udito (media · massimo) | 258 · 186 496 | 0 · 0 |
+| Byte, resto del thread (media · massimo) | 753 · 90 976 | 523 · 2848 |
+| Raccolte gen0 · gen1 · gen2 | 0 · 0 · 0 | 0 · 0 · 0 |
+
+I `using` sui temporanei del motore non riducono i byte gestiti (il wrapper si crea comunque), li rilasciano subito invece di lasciarli al finalizzatore. Nel cortile di gruppo, su 5385 coppie rumore–ascoltatore (`hearing_is_unchanged`), l'uscita anticipata risparmia il **77 %** dei raggi dell'udito (7064 → 1611) con risultato identico.
 
 **Il budget in tempo** (attori e sensi ≤ 2,0 ms per passo fisico con 12 attori) vale solo sul PC del committente ed è **solo riportato**: lo scenario lo scrive nelle note e non fallisce mai (S4). Su questo PC, headless, la media è 0,195 ms, **un decimo del budget**, e anche il massimo (1,3 ms) lo rispetta; il rapporto riporta il confronto a ogni task.
 

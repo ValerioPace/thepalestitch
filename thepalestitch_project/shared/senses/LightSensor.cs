@@ -96,7 +96,10 @@ public partial class LightSensor : Node3D
         Vector3 origin = GetParent<Node3D>().GlobalPosition;
         if (RecordRays) Rays.Clear();
 
-        var lights = GetTree().GetNodesInGroup(LightGroup);
+        // Read again at every measure (lights may join the level halfway, M2.5). The array is owned
+        // here and released now: the typed array is not disposable, its untyped core is.
+        Godot.Collections.Array<Node> lights = GetTree().GetNodesInGroup(LightGroup);
+        using var owned = (Godot.Collections.Array)lights;
         for (int i = 0; i < _target.Length; i++)
         {
             Vector3 point = _body != null ? _body.BodyPointWorld(i) : origin + Vector3.Up * SampleHeights[i];
@@ -163,6 +166,7 @@ public partial class LightSensor : Node3D
         _ray ??= PhysicsRayQueryParameters3D.Create(from, to, PhysicsLayers.OccluderMask, _exclude);
         _ray.From = from;
         _ray.To = to;
-        return space.IntersectRay(_ray).Count > 0;
+        using Godot.Collections.Dictionary hit = space.IntersectRay(_ray);
+        return hit.Count > 0;
     }
 }

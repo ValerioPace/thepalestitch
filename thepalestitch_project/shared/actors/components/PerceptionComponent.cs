@@ -75,6 +75,26 @@ public partial class PerceptionComponent : Node, IActorComponent
     /// <summary>What the senses look for (CR-010): anything perceivable, never a class of the game.</summary>
     public IPerceivable Target { get; private set; }
 
+    /// <summary>
+    /// The gaze is raised (D-43): the upper edge of the vertical band is
+    /// <see cref="RaisedAbove"/> instead of <c>VerticalBand</c>. Only the state
+    /// that raises the lantern towards the roofs sets it (M2.7), with the number
+    /// of its own resource; no state does in M2.9.
+    /// </summary>
+    public bool GazeRaised { get; private set; }
+
+    /// <summary>Metres above the eyes the raised gaze reaches (valid while <see cref="GazeRaised"/>).</summary>
+    public float RaisedAbove { get; private set; }
+
+    /// <summary>Metres below the eyes within the band now.</summary>
+    public float BandBelow => Profile.VerticalBand;
+
+    /// <summary>Metres above the eyes within the band now: the profile's band, or the raised gaze.</summary>
+    public float BandAbove => GazeRaised ? RaisedAbove : Profile.VerticalBand;
+
+    /// <summary>The reusable query of his ears (M2.9): made once here, used for every noise and every shout he hears.</summary>
+    internal HearingProbe Ears { get; private set; }
+
     /// <summary>A noise reached the ears: origin and distance from them.</summary>
     public event Action<NoiseEvent, float> Heard;
 
@@ -92,10 +112,34 @@ public partial class PerceptionComponent : Node, IActorComponent
         _allies = actor.Get<AlliesComponent>();
         _eyes = actor.GetNode<Node3D>("Eyes");
         _space = actor.GetWorld3D().DirectSpaceState;
+        Ears = new HearingProbe();
     }
 
     public override void _EnterTree() => NoiseBus.Emitted += OnNoise;
     public override void _ExitTree() => NoiseBus.Emitted -= OnNoise;
+
+    /// <summary>
+    /// Raise the gaze (D-43): sight, presence and bump reach up to
+    /// <paramref name="above"/> metres over the eyes; the lower edge stays
+    /// <c>VerticalBand</c>. The number comes from the caller's resource.
+    /// </summary>
+    public void RaiseGaze(float above)
+    {
+        GazeRaised = true;
+        RaisedAbove = above;
+    }
+
+    /// <summary>Back to the band of the profile.</summary>
+    public void LowerGaze()
+    {
+        GazeRaised = false;
+        RaisedAbove = 0f;
+    }
+
+    /// <summary><paramref name="point"/> is within the vertical band around the eyes now (D-43).</summary>
+    public bool InBand(Vector3 point) => InBand(point.Y - _eyes.GlobalPosition.Y);
+
+    private bool InBand(float dy) => PerceptionRules.InBand(dy, BandBelow, BandAbove);
 
     /// <summary>Find what to perceive, once (today the one intruder of the scene).</summary>
     public void Acquire() =>
@@ -118,6 +162,7 @@ public partial class PerceptionComponent : Node, IActorComponent
         SenseProfile sense = Profile;
         bool moving = target.GroundSpeed > sense.MovementCatchesEye;
         float focalHalfAngle = ViewHalfAngleDegrees;
+        float below = BandBelow, above = BandAbove;
 
         int points = Mathf.Min(target.BodyPointCount, PartZones.Length);
         for (int i = 0; i < points; i++)
@@ -129,7 +174,8 @@ public partial class PerceptionComponent : Node, IActorComponent
             float angle = Mathf.RadToDeg(forward.AngleTo(Planar.Flat(to).Normalized()));
             ViewZone zone = PerceptionRules.Zone(angle, distance, focalHalfAngle, sense.ViewRange,
                 sense.PeripheralHalfAngleDegrees, sense.PeripheralRange);
-            if (zone == ViewZone.Outside || Blocked(space, eyes, point)) continue;
+            // D-43: out of the band is out of sight, before the ray (one ray less, never one more).
+            if (zone == ViewZone.Outside || !PerceptionRules.InBand(to.Y, below, above) || Blocked(space, eyes, point)) continue;
             PartZones[i] = zone;
 
             float salience = target.PointSalience(i);
@@ -168,14 +214,17 @@ public partial class PerceptionComponent : Node, IActorComponent
 
         p.FlatDistance = Planar.Flat(target.GlobalPosition - _actor.GlobalPosition).Length();
         p.PresenceRadius = PerceptionRules.PresenceRadius(target.Crouched);
-        p.Felt = p.FlatDistance <= p.PresenceRadius && !Blocked(space, eyes, target.BodyPointWorld(PerceptionRules.HeadIndex));
-        p.Bumped = p.FlatDistance < sense.BumpDistance && !Blocked(space, eyes, target.BodyPointWorld(PerceptionRules.ChestIndex));
+        // D-43: presence needs the head in the band, the bump the chest; both before the ray.
+        Vector3 head = target.BodyPointWorld(PerceptionRules.HeadIndex);
+        p.Felt = p.FlatDistance <= p.PresenceRadius && PerceptionRules.InBand(head.Y - eyes.Y, below, above) && !Blocked(space, eyes, head);
+        p.Bumped = p.FlatDistance < sense.BumpDistance && PerceptionRules.InBand(p.TargetChest.Y - eyes.Y, below, above) && !Blocked(space, eyes, p.TargetChest);
         return p;
     }
 
     /// <summary>
     /// <paramref name="point"/> is in the focal cone now (angle and range of the
-    /// current level) and no wall stands between it and the eyes: one ray, with
+    /// current level), within the vertical band (D-43: a companion on another
+    /// floor is not seen searching) and no wall stands between it and the eyes: one ray, with
     /// the reusable query (CR-034: a companion seen searching).
     /// </summary>
     public bool SeesInFocus(Vector3 point)
@@ -187,7 +236,7 @@ public partial class PerceptionComponent : Node, IActorComponent
         SenseProfile sense = Profile;
         ViewZone zone = PerceptionRules.Zone(angle, to.Length(), ViewHalfAngleDegrees, sense.ViewRange,
             sense.PeripheralHalfAngleDegrees, sense.PeripheralRange);
-        return zone == ViewZone.Focal && !Blocked(_space, eyes, point);
+        return zone == ViewZone.Focal && InBand(to.Y) && !Blocked(_space, eyes, point);
     }
 
     private bool Blocked(PhysicsDirectSpaceState3D space, Vector3 from, Vector3 to)
@@ -219,7 +268,7 @@ public partial class PerceptionComponent : Node, IActorComponent
             }
         }
         Vector3 ears = _eyes.GlobalPosition;
-        if (!NoiseBus.CanHear(_space, noise, ears)) return;
+        if (!NoiseBus.CanHear(_space, noise, ears, Ears)) return;
         Heard?.Invoke(noise, noise.Origin.DistanceTo(ears));
     }
 }

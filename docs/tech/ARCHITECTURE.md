@@ -878,7 +878,7 @@ classDiagram
 
 | Componente | Responsabilità | Oggi in |
 |---|---|---|
-| `PerceptionComponent` | Vista per parti (focale, periferia), presenza, udito; produce dei **percetti** (`Percept`: chi, dove, quale parte, salienza, quale senso) | `Watchman.Sense`, `OnNoise` |
+| `PerceptionComponent` | Vista per parti (focale, periferia), presenza, udito; produce dei **percetti** (`Percept`: chi, dove, quale parte, salienza, quale senso). Vista, presenza e contatto dentro la fascia verticale del profilo (M2.9, D-43), con `RaiseGaze`/`LowerGaze` per lo sguardo alzato | `Watchman.Sense`, `OnNoise` |
 | `AwarenessComponent` | Sospetto e **livello di allerta** (CR-025, D-07: calmo, inquieto, sospettoso, in caccia); regole in `Rules/AwarenessRules` | `Watchman.Suspicion` |
 | `GazeComponent` | Preavviso, scatto, sguardi spontanei con il seme; frequenza governata dall'allerta | `Watchman.React`, `Glance` |
 | `LocomotionComponent` | Navigazione, velocità, rotazione; percorso aggiornato solo quando la meta cambia (FIX-013) | `Watchman.StepTowards`, `Face` |
@@ -988,6 +988,8 @@ public interface IPerceivable
 - Un cadavere (CR-005) la implementa senza movimento; una guardia alleata in allarme la implementa con `Kind = Ally` e uno stato visibile.
 - Lo stesso vale per l'udito: i rumori restano sul `NoiseBus`, a cui si aggiungono richiami e grida delle guardie (CR-034).
 
+**La fascia verticale (13 dicembre 2026, M2.9, D-43).** Il contratto fra sensi e percepibili è in 3D per l'altezza: vista, presenza e contatto considerano un punto solo se `PerceptionRules.InBand(dy, sotto, sopra)`, con `dy` misurato dagli occhi e i bordi da `SenseProfile.VerticalBand` (±2 m); il controllo viene prima del raggio. Le distanze e i coni restano in pianta. L'udito no: resta in 3D, attenuato dai muri. Lo **sguardo alzato** è un contratto del componente, `RaiseGaze(sopra)`/`LowerGaze()`: lo usa uno stato (M2.7, la lanterna alzata verso i tetti) con il numero della propria risorsa; il componente non sa perché. Le **tappe per piano** (S2) sono il gemello nel cervello: `ReconRules.SameStorey(dy, StoreyTolerance)` accompagna ogni arrivo e ogni raggio di perlustrazione. Dettagli: [Guida §22.2](TECHNICAL_GUIDE.md#222-il-campo-visivo-cono-focale-e-periferia) e §22.6.
+
 ### 13.7 Dinamiche di gruppo
 
 Un servizio di scena, `AlertNetwork`, collega gli attori di una fazione:
@@ -1058,7 +1060,7 @@ thepalestitch_project/
 ├── shared/                      tutto ciò che serve a più scene
 │   ├── actors/                  Actor, componenti, Brain e stati
 │   │   ├── archetypes/          watchman.tres, sentry.tres, …
-│   │   └── bodies/              scene dei corpi (graybox oggi, modelli in M3)
+│   │   └── bodies/              sotto-scene visive degli attori (watchman_visual.tscn; modelli in M3)
 │   ├── senses/                  LightSensor, NoiseBus, IPerceivable
 │   ├── level_kit/               PatrolRoute, SearchPointSet, trigger, …
 │   ├── player/                  PlayerController, CameraRig
@@ -1073,6 +1075,8 @@ thepalestitch_project/
 ```
 
 **Stato (28 novembre 2026, M1.2).** Le cartelle `shared/`, `frontend/`, `levels/prologue/` e `dev/` esistono e sono verificate. Mancano `shared/actors/archetypes/` (M1.4) e `shared/actors/bodies/` (M3); `GameEvents` arriva con M1.5. Lo spostamento è stato fatto con `git mv`, conservando i file `.uid`, così le scene non si sono rotte.
+
+**Stato (13 dicembre 2026, M2.9, ADR-021 per gli attori).** `shared/actors/bodies/` esiste: `watchman_visual.tscn` è la **sotto-scena visiva** della guardia (radice `Node3D` senza script; `Body`, `Helm`, `Nasal`), istanziata in `Watchman.tscn` come nodo `Visual`. La scena di gioco tiene solo ciò che il gioco legge: `Collision`, `Lantern` (luce di gioco, con il suo `Glass`, eccezione dichiarata finché M3 non aggancia la lanterna alla mano), `Eyes`, `NavAgent`, `Mark` (lettura del gioco, D-07b) e i componenti. **Contratto `Visual`:** un `Node3D` figlio diretto del corpo, all'origine, di cui il gioco non legge i figli; la corsia Resa lo veste (M2.3, M3) senza toccare cervelli e sensi. Il giocatore ha già il suo `Visual` (`Player.tscn` istanzia `shared/player/Mannequin.tscn`, che resta lì ed è assegnato alla corsia Resa per nome, S1). `SceneSeparationTests` controlla la separazione.
 
 ### 13.10 Come si verifica
 
@@ -1105,7 +1109,7 @@ Principio del committente (12 dicembre 2026, ADR-022), dopo il crash della verif
 2. **`Dispose` solo dei temporanei creati e posseduti**: una query fisica creata al volo, l'`Array` restituito da `GetChildren()`.
 3. **Un globale non tiene oggetti di scena.** Autoload (`GameState`, `SceneRouter`, `DebugOverlay`) e classi statiche (`GameEvents`, `NoiseBus`, `AlertNetwork`): ci si iscrive e si entra in `_EnterTree`, si esce in `_ExitTree`; liste di nodi tenute da un autoload si svuotano al cambio di scena.
 4. **Un'unica porta per i cambi di scena: `SceneRouter`.** Prima di caricare svuota la coda dei finalizzatori (`GC.Collect`, `GC.WaitForPendingFinalizers`), durante la dissolvenza al nero. Nessun `ChangeSceneToFile`/`ChangeSceneToPacked` fuori dal router: lo controlla un test d'architettura.
-5. **Niente wrapper nuovi a ogni passo.** `GetWorld3D()`, query, array creati per tick riempiono la coda dei finalizzatori: si riusano, come le query di raycast (G8).
+5. **Niente wrapper nuovi a ogni passo.** `GetWorld3D()`, query, array creati per tick riempiono la coda dei finalizzatori: si riusano, come le query di raycast (G8). Esempio (M2.9): la `HearingProbe` di ogni ascoltatore tiene la query dell'udito e l'elenco dei muri esclusi, creati una volta in `PerceptionComponent.Attach`; i temporanei che il motore restituisce (dizionario di `IntersectRay`, array di `GetNodesInGroup` nel sensore di luce) si rilasciano subito con `using`.
 6. **Niente object pooling**: gli attori sono pochi e fissi e il riciclo metterebbe a rischio il determinismo.
 7. **`GC.Collect` altrove solo come sonda di diagnosi**, mai come rimedio.
 
