@@ -21,16 +21,16 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 |---|---|---|---|---|---|---|
 | M2.4 | Casa del mercante in graybox (P1) | Livelli | B | 1 | **Approvato** il 13 dicembre 2026 (S1–S5), `task/m2.4-casa-del-mercante` | **In esecuzione** |
 | M2.6 | Punti di controllo | Piattaforma | A | 1 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.6-punti-di-controllo` | **In esecuzione** |
-| M2.5 | La trappola (F) e banco per sezioni | Gameplay | A | 1 | **Da scrivere** (dopo M2.4) | Pianificato |
+| M2.5 | La trappola (F) e banco per sezioni | Gameplay | A | 1 | **Bozza** del 13 dicembre 2026, da approvare (S1–S4) | Pianificato |
 | M2.1 | Lookdev procedurale | Resa | C | 2, appena M2.4 è unito (D-39) | **Approvato** con le revisioni 2 e 3 | Pianificato |
 | M2.2 | Regia di base | Resa | C | 2 | **Approvato** con la revisione 1 (cartello come intermezzo, `GamePause`); il PM riscrive §4.3 e §4.5 prima di creare il task | Pianificato |
 | M2.3 | Prologo vestito e interni visibili | Resa | C | 2 | **Approvato** con la revisione 1 (copie solo ombra, luci di `shared/`, sagoma dal gruppo `player`); il PM riscrive §4.2–§4.4 prima di creare il task | Pianificato |
 | M2.7 | Tetti e arrampicata (P2) | Livelli | B | 2 | **Da scrivere** | Pianificato |
 | M2.8 | La serva (P3) | Gameplay | A | 2 | **Da scrivere** | Pianificato |
-| M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Da scrivere** (approvato nel piano, D-43; rilievi G-1, G-2, C-3; CR-059 punti 1–2) | Pianificato |
-| M2.10 | Suono minimo | Livelli | B | 1–2, dopo M2.4 | **Da scrivere** (approvato nel piano, D-40) | Pianificato |
+| M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Bozza** del 13 dicembre 2026, da approvare (S1–S4) | Pianificato |
+| M2.10 | Suono minimo | Livelli | B | 1–2, dopo M2.4 | **Bozza** del 13 dicembre 2026, da approvare (S1–S4) | Pianificato |
 
-Decisioni prese il 13 dicembre 2026: S-A…S-F della [verifica complessiva](../VERIFICA-2026-12-12.md) tutte come raccomandate (**D-39…D-44** nel Piano §4), con le revisioni degli ordini della Resa. Nessuna decisione aperta blocca la scrittura degli ordini. Ordini M2.4 e M2.6 approvati e avviati; da scrivere M2.9, M2.5, M2.10, poi M2.7 e M2.8; gli ordini della Resa si riallineano alle revisioni prima del merge di M2.4.
+Decisioni prese il 13 dicembre 2026: S-A…S-F della [verifica complessiva](../VERIFICA-2026-12-12.md) tutte come raccomandate (**D-39…D-44** nel Piano §4), con le revisioni degli ordini della Resa. Nessuna decisione aperta blocca la scrittura degli ordini. Ordini M2.4 e M2.6 approvati e avviati; M2.9, M2.5, M2.10 in bozza da approvare; da scrivere M2.7 e M2.8; gli ordini della Resa si riallineano alle revisioni prima del merge di M2.4.
 
 Regole che valgono per ogni ordine di M2: controllo rapido e banco in due tempi (D-37, `CLAUDE.md` §5); **ADR-022** (cambi di scena solo dal router; dati globali residenti con `ResidentResources.Keep`; nessun globale che tiene oggetti di scena); ADR-021 (scena di gioco e scena visiva separate); un cambio di partite alla volta (piano §3).
 
