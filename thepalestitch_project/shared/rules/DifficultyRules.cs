@@ -25,6 +25,7 @@ namespace ThePaleStitch.Rules;
 /// <param name="SearchPointsScale">Reconnaissance: × the hiding places checked by a search.</param>
 /// <param name="HidingGlanceScale">Reconnaissance: × the share of glances aimed at hiding places.</param>
 /// <param name="SweepScale">Reconnaissance: × the length of a lantern sweep.</param>
+/// <param name="HeldWorkScale">Scripted moments: × the fixed seconds of a held work of the level (the dormer shutter to force, M2.5).</param>
 /// <param name="ScriptedGraceScale">Scripted moments: × the written times of a level's scripted moments (the arrival of the guards in the trap, M2.5).</param>
 public readonly record struct DifficultyFactors(
     float ReactionTimeScale,
@@ -41,7 +42,8 @@ public readonly record struct DifficultyFactors(
     float SearchPointsScale,
     float HidingGlanceScale,
     float SweepScale,
-    float ScriptedGraceScale);
+    float ScriptedGraceScale,
+    float HeldWorkScale);
 
 /// <summary>
 /// Pure arithmetic of the difficulty profile (D-22): the effective factors of
@@ -88,6 +90,7 @@ public static class DifficultyRules
             Lerp(start.SearchPointsScale, end.SearchPointsScale, t),
             Lerp(start.HidingGlanceScale, end.HidingGlanceScale, t),
             Lerp(start.SweepScale, end.SweepScale, t),
-            Lerp(start.ScriptedGraceScale, end.ScriptedGraceScale, t));
+            Lerp(start.ScriptedGraceScale, end.ScriptedGraceScale, t),
+            Lerp(start.HeldWorkScale, end.HeldWorkScale, t));
     }
 }

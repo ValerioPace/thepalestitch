@@ -136,6 +136,8 @@ LEDGER_PAGE,"Wool to the abbey, forty bales. Bleached linen thread, for the abbe
 SURFACE_CREAKINGWOOD,"Creaking boards","Assi che scricchiolano"
 SURFACE_WALLWOOD,"Boards by the wall","Assi lungo il muro"
 TRAP_SHOUT_DOOR,"Murder! The merchant!","All'assassino! Il mercante!"
+PROMPT_FORCE_SHUTTER,"Force the shutter","Forza l'imposta"
+HINT_FORCE_SHUTTER,"Hold {interact} to force the shutter. The bar grinds on the wood: they can hear it. {move_back} to let go.","Tieni premuto {interact} per forzare l'imposta. La sbarra stride sul legno: possono sentirla. {move_back} per lasciare."
 PAUSE_TITLE,"Paused","In pausa"
 PAUSE_RESUME,"Back to the Dark","Torna nel buio"
 PAUSE_MENU,"Leave the Night","Abbandona la notte"

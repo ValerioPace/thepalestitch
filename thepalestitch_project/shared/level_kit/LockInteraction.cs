@@ -31,6 +31,15 @@ public partial class LockInteraction : Interactable
     /// <summary>Seconds between two scrapes while the picks are working.</summary>
     [Export] public float NoiseEvery = 0.6f;
 
+    /// <summary>
+    /// Fixed seconds of held work to open, before <see cref="WorkScale"/> (M2.5,
+    /// the dormer shutter); 0 = the picker's own <c>LockpickSeconds</c> (a lock).
+    /// </summary>
+    [Export] public float WorkSeconds;
+
+    /// <summary>× <see cref="WorkSeconds"/>, set by the level from the difficulty (<c>HeldWorkScale</c>); unused when <see cref="WorkSeconds"/> is 0.</summary>
+    public float WorkScale { get; set; } = 1f;
+
     /// <summary>Raised when an attempt starts (the level enters first person).</summary>
     public event Action Started;
 
@@ -107,7 +116,7 @@ public partial class LockInteraction : Interactable
 
         if (!Input.IsActionPressed(InputActions.Interact)) return;
 
-        Fraction = LockRules.Advance(Fraction, dt, _picker.LockpickSeconds);
+        Fraction = LockRules.Advance(Fraction, dt, LockRules.WorkSeconds(WorkSeconds, WorkScale, _picker.LockpickSeconds));
         Progress?.Invoke(Fraction);
 
         if (LockRules.ScrapeDue(ref _scrapeTimer, dt, NoiseEvery))

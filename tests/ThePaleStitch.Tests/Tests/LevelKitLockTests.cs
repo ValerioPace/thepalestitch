@@ -89,4 +89,27 @@ public class LevelKitLockTests
     [InlineData(2.2f, 1.3f, 2.86f)]
     public void Scrape_radius_scales_with_the_noise_factor(float radius, float factor, float expected) =>
         Assert.Equal(expected, LockRules.ScrapeRadius(radius, factor), 4);
+
+    // M2.5, revision 2: the dormer shutter is forced for a fixed time of the scene × the difficulty.
+
+    [Theory]
+    [InlineData(5f, 1f, 2.5f, 5f)]
+    [InlineData(5f, 1.2f, 2.5f, 6f)]
+    [InlineData(5f, 0.8f, 2.5f, 4f)]
+    [InlineData(0f, 1.2f, 2.5f, 2.5f)]
+    public void Work_seconds_are_fixed_when_set_else_the_pickers(float work, float scale, float pick, float expected) =>
+        Assert.Equal(expected, LockRules.WorkSeconds(work, scale, pick), 4);
+
+    [Fact]
+    public void A_lock_without_fixed_seconds_advances_exactly_as_before()
+    {
+        // The merchant's lock: the same float operations bit for bit (reference games).
+        float before = 0f, after = 0f;
+        for (int i = 0; i < 300; i++)
+        {
+            before = LockRules.Advance(before, 1f / 60f, 2.75f);
+            after = LockRules.Advance(after, 1f / 60f, LockRules.WorkSeconds(0f, 1.2f, 2.75f));
+        }
+        Assert.Equal(before, after);
+    }
 }

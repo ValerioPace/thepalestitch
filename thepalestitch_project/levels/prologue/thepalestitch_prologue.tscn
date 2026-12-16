@@ -247,6 +247,8 @@ PageSeconds = 6.0
 HeadTurnSeconds = 1.5
 TrapArrivalPath = NodePath("Trap/Arrival")
 ShoutSeconds = 4.0
+ShutterForcePath = NodePath("House/DormerForce")
+ShutterPath = NodePath("World/MerchantHouse/First/Chamber/DormerShutter")
 
 [node name="Attempt" type="Node" parent="."]
 script = ExtResource("attempt")
@@ -1409,6 +1411,21 @@ script = ExtResource("levelexit")
 PromptKey = "PROMPT_DORMER"
 
 [node name="Shape" type="CollisionShape3D" parent="House/Dormer"]
+shape = SubResource("dormer_reach")
+
+[node name="DormerForce" type="Area3D" parent="House"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.9, 4.2, -15)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("lock")
+PromptKey = "PROMPT_FORCE_SHUTTER"
+NoiseRadius = 20.0
+NoiseEvery = 1.0
+WorkSeconds = 5.0
+
+[node name="Shape" type="CollisionShape3D" parent="House/DormerForce"]
 shape = SubResource("dormer_reach")
 [node name="Sections" type="Node3D" parent="."]
 
