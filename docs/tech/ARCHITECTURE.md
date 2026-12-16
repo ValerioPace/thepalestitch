@@ -546,7 +546,8 @@ PrologueVisual (Node3D)
 │                                            compresa First/Study/MerchantHead (la testa a blocco);
 │                                            RevealGround, RevealFirst (RoofReveal, M2.11): scatola delle
 │                                            stanze di un piano; dentro, i piani sopra svaniscono (trasparenza
-│                                            del nodo sui blocchi grigi, `fade` sul tratteggio), collider e ombre restano
+│                                            del nodo sui blocchi grigi, `fade` sul tratteggio), collider e ombre restano;
+│                                            i muri perimetrali del piano rivolti alla camera tagliati a 1 m (S1)
 ├── Surfaces (Node3D)
 │   └── Straw … AlleyMud (CSGBox3D)          l'aspetto delle superfici, senza collisione
 ├── Torches (Node3D)
