@@ -96,7 +96,7 @@ public partial class LevelAttempt : Node
     }
 
     /// <summary>The attempt ends without a restart (the level is won): from now on an alarm does nothing.</summary>
-    public void End() => Over = true;
+    public void End() { Over = true; SaveStore.LevelFinished(GetParent()?.SceneFilePath); }
 
     /// <summary>The section with this id among the children of <see cref="SectionsPath"/>, or null.</summary>
     public LevelSection FindSection(string id)

@@ -111,4 +111,86 @@ public class CheckpointsTests
         Checkpoints.Reach(scene, section, 0);
         Assert.True(Checkpoints.Current is null);
     }
+
+    // D-46: the event that makes the save store write the slot.
+
+    private static System.Collections.Generic.List<SectionStart> Listen(out System.Action<SectionStart> handler)
+    {
+        var raised = new System.Collections.Generic.List<SectionStart>();
+        handler = raised.Add;
+        Checkpoints.Reached += handler;
+        return raised;
+    }
+
+    [Fact]
+    public void Reached_is_raised_once_for_each_new_start()
+    {
+        var raised = Listen(out var handler);
+        try
+        {
+            Checkpoints.Reach(Prologue, "house", 0);
+            Checkpoints.Reach(Prologue, "trap", 1);
+            Assert.Equal(2, raised.Count);
+            Assert.Equal(new SectionStart(Prologue, "house", 0), raised[0]);
+            Assert.Equal(new SectionStart(Prologue, "trap", 1), raised[1]);
+        }
+        finally { Checkpoints.Reached -= handler; }
+    }
+
+    [Fact]
+    public void Reached_is_not_raised_for_the_same_start_nor_an_earlier_one()
+    {
+        Checkpoints.Reach(Prologue, "trap", 1);
+        var raised = Listen(out var handler);
+        try
+        {
+            Checkpoints.SceneChanging(Prologue);       // a restart after a capture...
+            Checkpoints.Reach(Prologue, "trap", 1);    // ...declares the same section again
+            Checkpoints.Reach(Prologue, "house", 0);
+            Assert.Empty(raised);
+        }
+        finally { Checkpoints.Reached -= handler; }
+    }
+
+    [Fact]
+    public void Reached_is_raised_for_another_scene()
+    {
+        Checkpoints.Reach(Yard, "exit", 1);
+        var raised = Listen(out var handler);
+        try
+        {
+            Checkpoints.Reach(Prologue, "house", 0);
+            Assert.Equal(1, raised.Count);
+        }
+        finally { Checkpoints.Reached -= handler; }
+    }
+
+    [Fact]
+    public void Restore_does_not_raise_Reached()
+    {
+        var raised = Listen(out var handler);
+        try
+        {
+            Checkpoints.Restore(new SectionStart(Prologue, "house", 0));
+            Assert.Equal("house", Checkpoints.For(Prologue));
+            Checkpoints.Reach(Prologue, "house", 0);   // the level declares the restored section on load
+            Assert.Empty(raised);
+            Checkpoints.Reach(Prologue, "trap", 1);    // a later one is new
+            Assert.Equal(1, raised.Count);
+        }
+        finally { Checkpoints.Reached -= handler; }
+    }
+
+    [Fact]
+    public void Ignored_starts_do_not_raise_Reached()
+    {
+        var raised = Listen(out var handler);
+        try
+        {
+            Checkpoints.Reach(null, "house", 0);
+            Checkpoints.Reach(Prologue, "", 0);
+            Assert.Empty(raised);
+        }
+        finally { Checkpoints.Reached -= handler; }
+    }
 }
