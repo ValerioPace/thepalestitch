@@ -1,0 +1,317 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using ThePaleStitch.Actors;
+using ThePaleStitch.Core;
+using ThePaleStitch.Frontend;
+using ThePaleStitch.LevelKit;
+using ThePaleStitch.Levels.Prologue;
+
+namespace ThePaleStitch.Dev;
+
+/// <summary>
+/// The bench by sections (M2.5, exit criterion of M2, Roadmap §4): a route is a
+/// pair (section, bot). The street starts from the normal load and keeps the
+/// routes of <c>PlayabilityBench.cs</c> as they are; the house D–E starts
+/// from <c>LoadAtSection("house", 0)</c> and ends at the start of the "trap"
+/// section (end of moment E, S3); the trap F starts from
+/// <c>LoadAtSection("trap", 1)</c> and ends at the dormer. The sections do not
+/// overlap. <c>playability_sections</c> prints one table per section, with D-09
+/// judged for F; each route of D–E and F has its own scenario and reference games.
+/// Seeds 1000 + i × 7919, <c>--runs</c> and <c>--difficulty</c> as the bench of the street.
+/// </summary>
+public static partial class Scenarios
+{
+    /// <summary>Seconds a route of the trap may last (S3: the careless one that stays is caught within it).</summary>
+    private const double TrapLimit = 150;
+
+    /// <summary>Seconds the reference waits after the guards are in before it moves (S3).</summary>
+    private const double TrapAfterArrival = 3;
+
+    // Landmarks of the house (plan of M2.4, Guide §23).
+    private static readonly Vector3 TrapStudyCorner = new(24.4f, 3f, -12.4f);   // dark corner of the study, away from the door and the desk
+    private static readonly Vector3 TrapStudyDoorIn = new(22.0f, 3f, -12.4f);
+    private static readonly Vector3 TrapCorridorWall = new(22.0f, 3f, -15.0f);  // along the north wall of the corridor
+    private static readonly Vector3 TrapChamberDoor = new(20.0f, 3f, -15.0f);
+    private static readonly Vector3 TrapDormer = new(18.2f, 3f, -15.0f);
+
+    // ------------------------------------------------------------ routes, by section
+
+    private sealed record SectionRoute(string Section, string Key, string Label, Func<ScenarioContext, int, Task<Attempt>> Play, bool Reference);
+
+    /// <summary>Every route of the bench, section by section, in the order of play.</summary>
+    private static readonly SectionRoute[] SectionRoutes =
+    {
+        new("street", "reference", "reference route", ReferenceRoute, true),
+        new("street", "careless_standing", "careless: standing in the street near the round", StandInTheStreet, false),
+        new("street", "careless_walking", "careless: walking straight to the door", WalkStraight, false),
+        new("street", "careless_torch", "careless: crouched under the street torch", CrouchUnderTorch, false),
+        new("house", "interior_reference", "house reference route (D–E)", InteriorReferenceRoute, true),
+        new("trap", "trap_reference", "trap reference route (F)", TrapReferenceRoute, true),
+        new("trap", "trap_careless_stays", "trap careless: stays crouched in the study", TrapCarelessStays, false),
+        new("trap", "trap_careless_runs", "trap careless: runs straight down the corridor", TrapCarelessRuns, false),
+    };
+
+    // ------------------------------------------------------------ scenarios
+
+    private static Task TrapReference(ScenarioContext c) =>
+        Measure(c, "trap_reference", "trap reference route (F)", TrapReferenceRoute, expectSuccess: true);
+
+    private static Task TrapCarelessStaysScenario(ScenarioContext c) =>
+        Measure(c, "trap_careless_stays", "trap careless: stays crouched in the study", TrapCarelessStays, expectSuccess: false);
+
+    private static Task TrapCarelessRunsScenario(ScenarioContext c) =>
+        Measure(c, "trap_careless_runs", "trap careless: runs straight down the corridor", TrapCarelessRuns, expectSuccess: false);
+
+    /// <summary>
+    /// S2 of M2.4, A14; S3 of M2.5: the reference route of the house, from the
+    /// "house" section to the start of the "trap" section (end of moment E).
+    /// Measured and compared with its reference games, not judged against D-09
+    /// (no careless route can fail before the maid, M2.8).
+    /// </summary>
+    private static async Task InteriorPlayabilityReference(ScenarioContext c)
+    {
+        int runs = Runs();
+        var attempts = await Play(c, InteriorReferenceRoute, runs);
+        Report(c, "house reference route (D–E)", attempts);
+        c.Check("house reference route: every game reaches the end of moment E (S2, not D-09)", attempts.TrueForAll(a => a.Succeeded),
+            $"{attempts.FindAll(a => a.Succeeded).Count}/{runs}");
+        GoldenRuns.Verify(c, "interior_reference", attempts.ConvertAll(a => new GoldenRuns.Game(a.Seed, a.Succeeded, a.Seconds, a.Story)));
+    }
+
+    /// <summary>
+    /// The bench by sections: every route of every section at the asked
+    /// configuration, a table per section (successes, mean time, causes), and
+    /// D-09 judged on the trap (reference ≥ 80 % at normal in the prologue, every
+    /// careless ≤ 10 % at every grade). The reference games are compared by the
+    /// scenarios of the single routes, not here.
+    /// </summary>
+    private static async Task PlayabilitySections(ScenarioContext c)
+    {
+        if (AskedConfig(c) is not { } config) return;
+        int runs = Runs();
+        var results = new List<(SectionRoute Route, List<Attempt> Attempts)>();
+        await At(config, async () =>
+        {
+            foreach (SectionRoute route in SectionRoutes)
+                results.Add((route, await Play(c, route.Play, runs)));
+        });
+
+        foreach (string section in new[] { "street", "house", "trap" })
+        {
+            c.Note($"| sezione {section} ({config}, {runs} semi) | riusciti | tempo medio | cause |");
+            c.Note("|---|---|---|---|");
+            foreach (var (route, attempts) in results.Where(r => r.Route.Section == section))
+            {
+                int ok = attempts.FindAll(a => a.Succeeded).Count;
+                double mean = ok > 0 ? attempts.Where(a => a.Succeeded).Average(a => a.Seconds) : 0;
+                string causes = string.Join("; ", Causes(attempts).Select(kv => $"{kv.Value} × {kv.Key}"));
+                c.Note($"| {route.Key} | {ok}/{attempts.Count} ({Rate(attempts):P0}) | {mean:0.0} s | {causes} |");
+            }
+        }
+        foreach (var (route, attempts) in results.Where(r => r.Route.Section == "trap"))
+        {
+            int ok = attempts.FindAll(a => a.Succeeded).Count;
+            if (route.Reference && config.IsDefault)
+                c.Check($"F {route.Key}: succeeds in ≥ {ReferenceTarget:P0} of attempts (D-09)", Rate(attempts) >= ReferenceTarget, $"{ok}/{runs}");
+            if (!route.Reference)
+                c.Check($"F {route.Key}: succeeds in ≤ {CarelessCeiling:P0} of attempts (D-09){config.Suffix}", Rate(attempts) <= CarelessCeiling, $"{ok}/{runs}");
+        }
+    }
+
+    // ------------------------------------------------------------ the house, D–E
+
+    /// <summary>
+    /// From the "house" section (inside the door, after the lock) to the end of
+    /// moment E: creep to the foot of the stairs and up along the wall (×0.7),
+    /// look through the keyhole, take the ledger and watch the head turn. It
+    /// ends when the "trap" section starts (S3): the trap is the next section.
+    /// The guard in the street goes on with his round the whole time.
+    /// </summary>
+    private static async Task<Attempt> InteriorReferenceRoute(ScenarioContext c, int seed)
+    {
+        LevelAttempt.RequestedSection = "house";
+        Bot b = await Begin(c, seed);
+        double limit = 120;
+        var level = b.Level;
+        var attempt = level.GetNode<LevelAttempt>("Attempt");
+        bool trap = false;
+        attempt.SectionStarted += id => trap |= id == "trap";
+        Attempt Result() => new(seed, trap && !b.Caught, b.Time,
+            trap ? b.Story : $"{b.Story} ✗ {(b.Caught ? "preso" : "tempo scaduto")} in {b.Phase} a ({b.Player.GlobalPosition.X:0.0}, {b.Player.GlobalPosition.Y:0.0}, {b.Player.GlobalPosition.Z:0.0})");
+
+        await b.SetCreeping(true);
+        b.Phase = "to the stairs";
+        if (!await b.Walk(new[] { new Vector3(22.8f, 0, -10.3f), new Vector3(25.3f, 0, -10.1f), new Vector3(26.15f, 0, -10.0f) }, limit)) return Result();
+        b.Log("al piede della scala");
+        b.Phase = "up along the wall";
+        if (!await b.Walk(new[] { new Vector3(26.15f, 0, -14.9f), new Vector3(23.0f, 0, -14.6f), new Vector3(22.0f, 0, -14.5f) }, limit)) return Result();
+        b.Log("al buco della serratura");
+        b.Phase = "keyhole";
+        await c.Tap(InputActions.Interact);
+        await b.WaitUntil(() => b.Time > 0 && false, b.Time + 1.5);
+        await c.Tap(InputActions.ToggleView);
+        b.Phase = "into the study";
+        if (!await b.Walk(new[] { new Vector3(22.0f, 0, -12.4f), new Vector3(23.7f, 0, -11.2f), new Vector3(23.7f, 0, -9.8f) }, limit)) return Result();
+        b.Log("al registro");
+        b.Phase = "ledger";
+        await c.Tap(InputActions.Interact);
+        await b.WaitUntil(() => !level.MomentPlaying && level.CandleOut, limit);
+        if (trap) b.Log("la testa si gira, la candela si spegne: comincia la trappola");
+        ReleaseMovement();
+        return Result();
+    }
+
+    // ------------------------------------------------------------ the trap, F
+
+    /// <summary>A bot of the trap: caught by any guard (the attempt is over), out through the dormer.</summary>
+    private sealed class TrapBot
+    {
+        public readonly Bot B;
+        public readonly LevelAttempt Attempt;
+        public readonly TimedArrival Arrival;
+        public readonly SceneTree Tree;
+        public bool Out;
+        public double ArrivedAt = -1;
+
+        public TrapBot(Bot b)
+        {
+            B = b;
+            Attempt = b.Level.GetNode<LevelAttempt>("Attempt");
+            Arrival = b.Level.GetNode<TimedArrival>("Trap/Arrival");
+            Tree = b.C.Tree;
+            b.Level.GetNode<LevelExit>("House/Dormer").Used += _ => Out = true;
+        }
+
+        public bool Caught => Attempt.Over && !Out;
+
+        public IEnumerable<Watchman> Guards =>
+            Tree.GetNodesInGroup(Watchman.Group).OfType<Watchman>().Where(g => g.Name.ToString().StartsWith("TrapGuard"));
+
+        /// <summary>A lantern of the trap in the stairwell (x 24.5…27, z −14.5…−10, any height) or on the landing by it.</summary>
+        public bool LanternInTheStairwell => Guards.Any(g =>
+        {
+            Vector3 p = g.GlobalPosition;
+            return p.X > 24.5f && p.X < 27f && p.Z > -14.5f && p.Z < -10f;
+        });
+
+        public async Task Tick()
+        {
+            await B.Tick();
+            if (ArrivedAt < 0 && Arrival.HasArrived) ArrivedAt = B.Time;
+        }
+
+        public async Task<bool> Walk(IEnumerable<Vector3> points, double limit)
+        {
+            foreach (Vector3 point in points)
+            {
+                while (!B.Near(point))
+                {
+                    if (Caught || B.Time > limit) return false;
+                    B.Steer(point);
+                    await Tick();
+                }
+            }
+            ReleaseMovement();
+            return !Caught;
+        }
+
+        public async Task<bool> WaitUntil(Func<bool> condition, double limit)
+        {
+            ReleaseMovement();
+            while (!condition())
+            {
+                if (Caught || B.Time > limit) return false;
+                await Tick();
+            }
+            return !Caught;
+        }
+
+        public async Task<bool> Leave(double limit)
+        {
+            B.Phase = "dormer";
+            await B.C.Tap(InputActions.Interact);
+            await B.C.Frames(2);
+            if (Out) B.Log("fuori dall'abbaino");
+            ReleaseMovement();
+            return Out;
+        }
+
+        public Attempt Result(int seed)
+        {
+            string guards = string.Join(", ", Guards.Select(g => $"{g.Name} ({g.GlobalPosition.X:0.0}, {g.GlobalPosition.Y:0.0}, {g.GlobalPosition.Z:0.0}) {g.Current}"));
+            Watchman by = Guards.FirstOrDefault(g => g.Current == StateKind.Alert) ?? (B.Guard.Current == StateKind.Alert ? B.Guard : null);
+            return new(seed, Out, B.Time,
+                Out ? B.Story : $"{B.Story} ✗ {(Caught ? $"preso: {by?.Name} {by?.LastVerdict}" : "tempo scaduto")} in {B.Phase} " +
+                                $"a ({B.Player.GlobalPosition.X:0.0}, {B.Player.GlobalPosition.Y:0.0}, {B.Player.GlobalPosition.Z:0.0}); {guards}");
+        }
+    }
+
+    /// <summary>Loads the prologue at the "trap" section with <paramref name="seed"/>, as a restart from its checkpoint.</summary>
+    private static async Task<TrapBot> BeginTrap(ScenarioContext c, int seed)
+    {
+        await c.LoadAtSection(Routes.Prologue, "trap", 1, seed);
+        await c.Frames(12);
+        return new TrapBot(new Bot(c));
+    }
+
+    /// <summary>
+    /// S3, the reference of F («late»): crouched in the dark corner of the study
+    /// until both guards are in (arrival + 3 s), then, as soon as no lantern is
+    /// in the stairwell, along the north wall of the corridor to the chamber and
+    /// out of the dormer.
+    /// </summary>
+    private static async Task<Attempt> TrapReferenceRoute(ScenarioContext c, int seed)
+    {
+        TrapBot t = await BeginTrap(c, seed);
+        Bot b = t.B;
+        await b.SetCreeping(true);
+        b.Phase = "into the dark corner";
+        if (!await t.Walk(new[] { TrapStudyCorner }, TrapLimit)) return t.Result(seed);
+        b.Phase = "waiting for the guards";
+        if (!await t.WaitUntil(() => t.ArrivedAt >= 0 && b.Time >= t.ArrivedAt + TrapAfterArrival, TrapLimit)) return t.Result(seed);
+        b.Log("le guardie sono entrate");
+        b.Phase = "waiting for the stairwell";
+        if (!await t.WaitUntil(() => !t.LanternInTheStairwell, TrapLimit)) return t.Result(seed);
+        b.Log("nessuna lanterna nel vano");
+        b.Phase = "along the corridor";
+        if (!await t.Walk(new[] { TrapStudyDoorIn, new Vector3(22.0f, 3f, -14.0f), TrapCorridorWall, TrapChamberDoor, TrapDormer }, TrapLimit)) return t.Result(seed);
+        await t.Leave(TrapLimit);
+        return t.Result(seed);
+    }
+
+    /// <summary>S3, careless: stays crouched in the study, where the hunt comes; succeeds only if still free at 150 s.</summary>
+    private static async Task<Attempt> TrapCarelessStays(ScenarioContext c, int seed)
+    {
+        TrapBot t = await BeginTrap(c, seed);
+        Bot b = t.B;
+        await b.SetCreeping(true);
+        b.Phase = "crouched in the study";
+        await t.WaitUntil(() => false, TrapLimit);
+        if (!t.Caught)
+        {
+            // Free at the limit: the careless route got away with it.
+            t.Out = true;
+            b.Log("ancora libero a 150 s");
+        }
+        return t.Result(seed);
+    }
+
+    /// <summary>S3, careless: as the guards come in, runs upright straight down the corridor to the dormer.</summary>
+    private static async Task<Attempt> TrapCarelessRuns(ScenarioContext c, int seed)
+    {
+        TrapBot t = await BeginTrap(c, seed);
+        Bot b = t.B;
+        b.Phase = "waiting in the study";
+        if (!await t.WaitUntil(() => t.ArrivedAt >= 0, TrapLimit)) return t.Result(seed);
+        b.Log("le guardie entrano: corre");
+        b.Phase = "running down the corridor";
+        Input.ActionPress(InputActions.Run);
+        bool ok = await t.Walk(new[] { TrapStudyDoorIn, new Vector3(22.0f, 3f, -14.0f), TrapCorridorWall, TrapChamberDoor, TrapDormer }, TrapLimit);
+        Input.ActionRelease(InputActions.Run);
+        if (ok) await t.Leave(TrapLimit);
+        return t.Result(seed);
+    }
+}

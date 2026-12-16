@@ -2271,6 +2271,29 @@ godot … -- --scenario=playability_careless --runs=50 --difficulty=novice
 
 Con `--difficulty` o `--progression` gira i quattro ritardi a quella configurazione e scrive solo note, compreso il numero di tentativi finiti per tempo scaduto (a *difficile* la guardia arriva alla caccia a 240 s e il percorso aspetta in `Den` una ronda diretta a est, che in caccia non viene). In ogni caso riporta il gioco a *normale* e 0. Non ha partite di riferimento.
 
+**Banco per sezioni (M2.5, criterio d'uscita di M2).** `dev/SectionBench.cs`. Un percorso è una coppia (sezione, giocatore automatico); le sezioni non si sovrappongono (S3):
+
+| Sezione | Partenza | Fine | Percorsi | D-09 |
+|---|---|---|---|---|
+| Strada | caricamento normale (`Load`) | la serratura cede | i quattro di sopra, invariati | come sopra |
+| Interno D–E | `LoadAtSection("house", 0)` | inizio della sezione `trap` (fine del momento E) | `interior_reference` (scenario `interior_playability_reference`) | nessuno: senza la serva non c'è un negligente che possa fallire (arriva con M2.8) |
+| Trappola F | `LoadAtSection("trap", 1)` | uso dell'abbaino | `trap_reference`, `trap_careless_stays`, `trap_careless_runs` | riferimento ≥ 80 % a *normale*; ogni negligente ≤ 10 % a ogni grado |
+
+- `trap_reference` (S3, il riferimento «tardo»): accucciato nell'angolo buio dello studio finché le due guardie sono entrate (`Arrived` + 3 s), poi, appena nessuna guardia è nel vano della scala (x 24,5…27, z −14,5…−10), lungo il muro nord del corridoio, camera, abbaino.
+- `trap_careless_stays`: resta accucciato nello studio; «riesce» solo se a 150 s è ancora libero.
+- `trap_careless_runs`: all'ingresso delle guardie corre in piedi dritto per il corridoio fino all'abbaino.
+- Un tentativo di F finisce preso quando l'**attempt** è finito per un allarme di qualunque guardia (non solo quella della strada).
+
+`playability_sections` gioca tutti i percorsi di tutte le sezioni alla configurazione chiesta e stampa una tabella per sezione (riusciti, tempo medio, cause), con i controlli D-09 della trappola; le partite di riferimento le confrontano gli scenari dei singoli percorsi. Comandi:
+
+```
+godot … -- --scenario=playability_sections --runs=30
+godot … -- --scenario=trap_reference --runs=50
+godot … -- --scenario=trap_careless --runs=30 --difficulty=novice
+```
+
+(`trap_careless` prende i due negligenti.) Partite di riferimento: `interior_reference` e `trap_*` (§29.4); nel cloud si registrano le Linux, le Windows sul PC.
+
 ### 29.4 Partite di riferimento e determinismo
 
 Il banco salva, per ogni percorso e seme, esito, durata e storia del tentativo in `dev/golden/<piattaforma>/<percorso>.json` (CR-028). Il `verify` li confronta:

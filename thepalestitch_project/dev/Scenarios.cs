@@ -129,6 +129,10 @@ public static partial class Scenarios
         new("trap_lanterns_climb_the_stairs", "D-43, A6", TrapLanternsClimbTheStairs),
         new("trap_section_start_is_complete", "G-3, D-41, A7", TrapSectionStartIsComplete),
         new("trap_street_is_untouched", "D-21, A2", TrapStreetIsUntouched),
+        new("playability_sections", "M2 exit, D-09, S3", PlayabilitySections),
+        new("trap_reference", "D-09, S3, A3", TrapReference),
+        new("trap_careless_stays", "D-09, S3, A3", TrapCarelessStaysScenario),
+        new("trap_careless_runs", "D-09, S3, A3", TrapCarelessRunsScenario),
         // end M2.5
     };
 
