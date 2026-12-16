@@ -1967,6 +1967,13 @@ Il suono ascolta, non decide (Guida §21.8). Per un suono nuovo:
 
 Per sostituire un generatore con un file (S1, solo CC0 con licenza verificata dal committente): il file va in `shared/audio/cc0/` con una riga nel Registro degli strumenti; il resto del gioco non cambia.
 
+### 26.16 Interni visibili: piani che si scoperchiano (M2.11)
+
+1. **La scatola.** Nella scena visiva, sotto `World/<edificio>`, un nodo `Node3D` con script `RoofReveal` per piano: posizione al centro delle stanze del piano, `Size` dalle facce interne dei muri perimetrali (le misure si copiano una volta dalle `InteriorZone` della scena di gioco: `RoofReveal` non legge il gioco). In altezza la scatola va dal pavimento del piano a poco sotto quello di sopra (nel prologo 0–2,9 m e 2,9–6 m): le due scatole non si toccano, così sul pavimento del primo piano (3 m) è attiva solo la seconda. La scatola **non** copre il marciapiede davanti alla porta: in strada la casa resta intera.
+2. **I gruppi.** `Lifted` elenca i gruppi visivi dei piani sopra (`../First`, `../Attic`, `../Roof`) ed eventuali oggetti visivi di quei piani fuori dall'albero dell'edificio (nel prologo la fiamma `House/Lights/Candle`). Ogni mesh riceve una copia solo ombra: luna e luci restano fuori come dice il sensore (R1).
+3. **La sagoma.** Un `SilhouetteApplier` nella scena visiva, se il livello non ha ancora `EngravingLook`.
+4. **La prova.** Uno scenario come `prologue_house_reveal`: il giocatore portato in ogni stanza, i gruppi sfumati attesi, nessuno in strada, il sensore uguale con il tetto al suo posto e tolto; con `--negative` fallisce.
+
 ## 27. Diagnosi dei problemi
 
 ### 27.1 Errori frequenti
@@ -2403,7 +2410,8 @@ Le mesh versionate sono quelle del seme 1 con 2 varianti: rigenerarle con un alt
 ### 30.6 Sagoma, tetti che si scoperchiano, contorni (D-01)
 
 - **Sagoma attraverso i muri.** `EngravingLook` dà alle mesh del giocatore anche `silhouette.tres` come `material_overlay`: un passaggio senza test di profondità che disegna solo dove il personaggio è coperto da qualcosa di più vicino (confronto con la profondità della scena), come contorno osso tratteggiato al 40 %. Non legge nessuna luce: dice dove sei, non se sei visibile (R3).
-- **Tetti che si scoperchiano.** `RoofReveal` (nodo con una scatola `Size` centrata su di sé e la lista `Lifted` dei gruppi visivi): quando il giocatore è dentro la scatola, i gruppi svaniscono con una dissolvenza a punti di cucitura in `Seconds` (0,25 s), con il parametro d'istanza `fade` di `hatch.gdshader`. I collider restano; all'avvio ogni mesh dei gruppi riceve una copia «solo ombra» e smette di proiettare la propria, così la luna resta fuori dalla casa come dice il sensore (R1). Nella scena di prova: `Visual/World/MerchantHouse/{First,Attic,Roof}`, con i nomi speculari di ADR-021; nel prologo arriva con M2.3.
+- **Tetti che si scoperchiano.** `RoofReveal` (nodo con una scatola `Size` centrata su di sé e la lista `Lifted` dei gruppi visivi): quando il giocatore è dentro la scatola, i gruppi svaniscono con una dissolvenza a punti di cucitura in `Seconds` (0,25 s), con il parametro d'istanza `fade` di `hatch.gdshader`. I collider restano; all'avvio ogni mesh dei gruppi riceve una copia «solo ombra» e smette di proiettare la propria, così la luna resta fuori dalla casa come dice il sensore (R1). Le mesh che non usano `hatch.gdshader` (i blocchi grigi `StandardMaterial3D` del graybox) svaniscono invece con `GeometryInstance3D.Transparency = Fade` (M2.11); quelle tratteggiate tengono la trasparenza a 0, perché scrivono la luce codificata nel buffer opaco e la fusione alfa la rovinerebbe. Nella scena di prova: `Visual/World/MerchantHouse/{First,Attic,Roof}`, con i nomi speculari di ADR-021; nel prologo `RevealGround` e `RevealFirst` sotto `World/MerchantHouse` della scena visiva (M2.11, ricetta §26.16).
+- **Sagoma senza il tratteggio.** Nelle scene ancora in graybox la sagoma la mette `SilhouetteApplier` (nodo della scena visiva): trova il giocatore con il gruppo `player` e dà a ogni sua mesh `silhouette.tres` come `material_overlay`; lo rifà quando il giocatore cambia (nuovo tentativo).
 - **Contorni incisi.** Il passaggio a schermo traccia a inchiostro i salti di profondità oltre `contour_depth` (0,12 m) lungo la vista: spigoli dei muri, gradini, conci. È inchiostro, mai luce, e non cambia le fasce.
 
 ### 30.7 Scenari e prove sul PC
@@ -2413,6 +2421,8 @@ Le mesh versionate sono quelle del seme 1 con 2 varianti: rigenerarle con un alt
 | `lookdev_alley_loads` | R1, revisione 3 | Resa applicata; ogni luce visibile è di gioco; `Presence` spenta; tutte le lampade arrivano agli shader; numeri del sensore e soglie letti dal codice di gioco; gli attori non proiettano ombre |
 | `lookdev_hatch_follows_sensor` | A2 senza finestra | In 20 punti (`LookdevPoints`) la luce che lo shader calcola dalle uniform, con la stessa formula, coincide con quella del sensore a ogni punto del corpo (media su 60 passi, scarto ≤ 0,05, fasce uguali fuori da ±0,02 dai bordi); la scena mostra le tre fasce. Con `--negative` il modello ignora le ombre e il controllo deve fallire |
 | `lookdev_roof_lifts_inside` | A4 | Il tetto svanisce entrando (0,4 s), torna uscendo; collider e copie «solo ombra» restano; la luna non entra |
+| `roof_reveal_fades_grey_blocks` | M2.11 A5 | Un blocco grigio `StandardMaterial3D` arriva a trasparenza 1 dentro la scatola e torna a 0 fuori; il tratteggio resta a trasparenza 0 e sfuma con `fade` |
+| `prologue_house_reveal` | M2.11 A2–A4 | Nel prologo: fondaco, scala, corridoio, camera, strada; gruppi sfumati per piano in 0,25 s, collider e copie solo ombra, sensore uguale con il tetto e senza in tre punti, sagoma sulle mesh del giocatore |
 | `lookdev_silhouette_on_player` | A4, R3 | Sagoma solo sul giocatore, materiale del personaggio, nessuna luce nello shader della sagoma |
 | `kitgen_meshes_match_definitions` | A3 | Le mesh salvate sono quelle che il generatore ricostruisce, nella scatola del `ModuleDef`, entro il budget; nodo visivo con il nome del corpo |
 | `lookdev_hatch_pixels` | A2 con finestra | Vista `Bands`: legge il pixel di ogni punto del corpo visibile nei 20 punti e lo confronta con la fascia del sensore (tolleranza ±0,02 ai bordi). Senza finestra lascia solo una nota |

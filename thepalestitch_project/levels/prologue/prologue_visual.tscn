@@ -1,5 +1,8 @@
 [gd_scene format=3 uid="uid://c8ld86rclzqbb"]
 
+[ext_resource type="Script" uid="uid://dsybnpawmjhr6" path="res://shared/render/RoofReveal.cs" id="reveal"]
+[ext_resource type="Script" uid="uid://cvegwf1ifcr2s" path="res://shared/render/SilhouetteApplier.cs" id="silhouette"]
+
 [sub_resource type="Environment" id="night"]
 background_mode = 1
 background_color = Color(0.008, 0.01, 0.014, 1)
@@ -1389,6 +1392,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7, 3)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
 mesh = SubResource("house_mesh_10")
 surface_material_override/0 = SubResource("merchant")
+[node name="RevealGround" type="Node3D" parent="World/MerchantHouse"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+script = ExtResource("reveal")
+Size = Vector3(9, 3.1, 7)
+Lifted = Array[NodePath]([NodePath("../First"), NodePath("../Attic"), NodePath("../Roof"), NodePath("../../../House/Lights/Candle")])
+editor_description = "M2.11, D-01: the ground floor's rooms (inner faces of the walls, 0-2.9 m; not the pavement at the door). Inside, the first floor, attic, roof and the study candle vanish in 0.25 s; colliders and shadows stay."
+
+[node name="RevealFirst" type="Node3D" parent="World/MerchantHouse"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.45, 0)
+script = ExtResource("reveal")
+Size = Vector3(9, 3.1, 7)
+Lifted = Array[NodePath]([NodePath("../Attic"), NodePath("../Roof")])
+editor_description = "M2.11, D-01: the first floor's rooms (2.9-6 m). Inside, the attic and the roof vanish in 0.25 s; colliders and shadows stay."
+
 [node name="WestOutbuilding" type="MeshInstance3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 2, -7)
 mesh = SubResource("westoutbuilding_mesh")
@@ -1533,3 +1550,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1, 1.02, -12)
 cast_shadow = 0
 size = Vector3(0.5, 0.04, 1.0)
 material = SubResource("flame")
+
+[node name="SilhouetteApplier" type="Node" parent="."]
+script = ExtResource("silhouette")
+editor_description = "M2.11, D-01: the player's silhouette through walls (silhouette.tres as material overlay on his meshes)."
