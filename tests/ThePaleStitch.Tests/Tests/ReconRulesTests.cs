@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Numerics;
 using ThePaleStitch.Rules;
 using Xunit;
@@ -220,4 +221,62 @@ public class ReconRulesTests
     [InlineData(-3f, false)]
     public void Same_storey_within_the_tolerance(float dy, bool same) =>
         Assert.Equal(same, ReconRules.SameStorey(dy, 1.5f));
+
+    // M2.5, revision 3: ties of the hunt broken by the guard's generator.
+
+    private static readonly Vector2[] HuntPlaces = { new(0f, 0f), new(1f, 0f), new(0f, 1.2f), new(5f, 5f), new(-4f, 0f) };
+
+    [Fact]
+    public void Random_hunt_visits_every_place_once()
+    {
+        var order = new int[HuntPlaces.Length];
+        var used = new bool[HuntPlaces.Length];
+        for (int seed = 0; seed < 20; seed++)
+        {
+            ReconRules.HuntCycle(HuntPlaces, new Vector2(0.4f, 0.4f), order, used, 1.5f, new System.Random(seed));
+            Assert.Equal("0,1,2,3,4", string.Join(",", order.OrderBy(i => i)));
+        }
+    }
+
+    [Fact]
+    public void Random_hunt_is_the_same_for_the_same_seed_and_differs_across_seeds()
+    {
+        var order = new int[HuntPlaces.Length];
+        var used = new bool[HuntPlaces.Length];
+        var seen = new System.Collections.Generic.HashSet<string>();
+        for (int seed = 0; seed < 30; seed++)
+        {
+            ReconRules.HuntCycle(HuntPlaces, new Vector2(0.4f, 0.4f), order, used, 1.5f, new System.Random(seed));
+            string a = string.Join(",", order);
+            ReconRules.HuntCycle(HuntPlaces, new Vector2(0.4f, 0.4f), order, used, 1.5f, new System.Random(seed));
+            Assert.Equal(a, string.Join(",", order));
+            seen.Add(a);
+        }
+        Assert.True(seen.Count >= 3, $"{seen.Count} distinct cycles");
+    }
+
+    [Fact]
+    public void Random_hunt_never_picks_beyond_the_tie()
+    {
+        // The far place (5, 5) is never first: it is well beyond 1.5 m of the nearest.
+        var order = new int[HuntPlaces.Length];
+        var used = new bool[HuntPlaces.Length];
+        for (int seed = 0; seed < 50; seed++)
+        {
+            ReconRules.HuntCycle(HuntPlaces, new Vector2(0.4f, 0.4f), order, used, 1.5f, new System.Random(seed));
+            Assert.True(order[0] != 3, $"seed {seed}: {order[0]}");
+            Assert.True(order[0] != 4, $"seed {seed}: {order[0]}");
+        }
+    }
+
+    [Fact]
+    public void Without_a_tie_the_fixed_cycle_is_kept()
+    {
+        var fixedOrder = new int[HuntPlaces.Length];
+        var randomOrder = new int[HuntPlaces.Length];
+        var used = new bool[HuntPlaces.Length];
+        ReconRules.HuntCycle(HuntPlaces, new Vector2(0.4f, 0.4f), fixedOrder, used);
+        ReconRules.HuntCycle(HuntPlaces, new Vector2(0.4f, 0.4f), randomOrder, used, 0f, new System.Random(7));
+        Assert.Equal(string.Join(",", fixedOrder), string.Join(",", randomOrder));
+    }
 }

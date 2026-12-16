@@ -51,6 +51,13 @@ public partial class ArchetypeDef : Resource
     /// </summary>
     [Export] public float ExtraStopRadius { get; set; }
     /// <summary>
+    /// Metres within which two hiding places count as equally near in the cycle
+    /// of the hunt, the choice then left to his own generator (M2.5, revision 3:
+    /// the guards of the trap, <c>trap_watchman.tres</c>, differ from seed to
+    /// seed). 0, left out of every other archetype, keeps the fixed order.
+    /// </summary>
+    [Export] public float HuntTieMetres { get; set; }
+    /// <summary>
     /// Metres of height within which a place is on his storey (ORDINE M2.9, S2):
     /// he has reached a stop, a point of the round or the point of interest only
     /// when he stands within this height of it, and a search takes only the hiding
@@ -116,6 +123,7 @@ public partial class ArchetypeDef : Resource
         Archetypes.Positive(errors, owner, nameof(TurnSmoothing), TurnSmoothing);
         Archetypes.Between(errors, owner, nameof(RetargetDistance), RetargetDistance, 0f, 5f);
         Archetypes.Between(errors, owner, nameof(LanternRaise), LanternRaise, 0f, 1f);
+        Archetypes.Between(errors, owner, nameof(HuntTieMetres), HuntTieMetres, 0f, 5f);
         if (!CarriesLantern && LanternRaise != 0f) errors.Add($"{owner}: {nameof(LanternRaise)} must be 0 without a lantern (is {LanternRaise})");
         Archetypes.Positive(errors, owner, nameof(LanternSmoothing), LanternSmoothing);
         if (Faction == Faction.Unset) errors.Add($"{owner}: {nameof(Faction)} must be set (is {Faction})");
