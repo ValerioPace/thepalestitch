@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Stato | **Approvato il 16 dicembre 2026** dal committente («dobbiamo rendere il gioco giocabile»), S1 da confermare prima del passo 3 |
+| Stato | **Approvato il 16 dicembre 2026** dal committente («dobbiamo rendere il gioco giocabile»), **S1 approvata** lo stesso giorno |
 | Milestone | M2 · Il prologo completo |
 | Corsia · Team Leader | Resa · C |
 | Branch | `task/m2.11-interni-visibili`, creato dal PM da `milestone/m2-prologo-completo` |
@@ -74,3 +74,4 @@ Rapporto `docs/tasks/M2.11/RAPPORTO.md` su `sub/m2.11/team-leader`. Checklist su
 
 | Data | Revisione | Approvata |
 |---|---|---|
+| 16 dicembre 2026 | S1 approvata: il passo 3 si esegue (facciate della stanza rivolte alla camera tagliate a 1 m mentre il giocatore è dentro, collider intatti) | Committente, 16 dicembre 2026 |
