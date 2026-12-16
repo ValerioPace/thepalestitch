@@ -132,9 +132,9 @@ public static partial class Scenarios
         new("trap_shutter_is_forced", "M2.5 rev. 2", TrapShutterIsForced),
         new("trap_varies_with_the_seed", "M2.5 rev. 3", TrapVariesWithTheSeed),
         new("playability_sections", "M2 exit, D-09, S3", PlayabilitySections),
-        new("trap_reference", "D-09, S3, A3", TrapReference),
+        new("trap_reference", "D-09, M2.5 rev. 4, A3", TrapReference),
         new("trap_careless_stays", "D-09, S3, A3", TrapCarelessStaysScenario),
-        new("trap_careless_runs", "D-09, S3, A3", TrapCarelessRunsScenario),
+        new("trap_careless_in_sight", "D-09, M2.5 rev. 4, A3", TrapCarelessInSightScenario),
         // end M2.5
     };
 
