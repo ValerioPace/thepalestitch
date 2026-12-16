@@ -41,3 +41,16 @@ Prevalgono sull'ordine (`CLAUDE.md` §1).
 **Deviazione del passo 0 approvata dal PM:** in cima alla rampa l'ostacolo di sola navigazione al posto del pianerottolo o del link, perché la rampa sbuca già sul solaio.
 
 **Fuori da M2.5:** l'instabilità di `section_start_is_deterministic` (M2.6) sotto carico va nel Backlog come difetto; non si tocca qui.
+
+## Revisione 3 · 16 dicembre 2026 · scelta del committente sul blocco B-3 (negligente che corre ancora 50/50, semi senza varietà)
+
+**Scelta del committente: guardie vicine e varietà dal seme.** Restano l'imposta da forzare (5 · 6 · 4 s per grado) e il raggio del rumore a **20 m** (approvato: 251 m avrebbero portato il rumore in strada).
+
+**Passo 8 · Guardie vicine** (`kit-di-livello`, `sub/m2.5/kit-di-livello-8`, dopo il passo 7): solo dati di scena. Le guardie della trappola entrano dal **piede della scala** (o dal fondaco a ridosso della scala) e la loro **prima meta di caccia è al primo piano** (corridoio o pianerottolo), così arrivano di sopra in 5–8 s dall'ingresso; poi cercano con il comportamento esistente. Il tempo d'ingresso scritto (20 s a *normale*, ×`ScriptedGraceScale`) resta.
+
+**Passo 9 · Varietà dal seme** (`gameplay-ia` per la parte del cervello, `kit-di-livello` per l'ingresso; branch `sub/m2.5/<agente>-9`): solo per le guardie della trappola, mai per la ronda della strada (le partite della strada restano identiche):
+- ritardo d'ingresso per guardia, da 0 a 3 s, estratto da `RunSeed`/`Actor.Random` della guardia (numero nei dati della scena o della difficoltà, G4);
+- a parità tra nascondigli candidati nella caccia, scelta dal generatore della guardia invece che dall'ordine fisso; se questo tocca il cervello comune, un'opzione dell'archetipo o della scena accesa solo nella trappola, spenta per default.
+Prova: sui 50 semi di F almeno 10 storie distinte (tempi d'arrivo al primo piano o ordine delle stanze), riportate nel rapporto.
+
+**Banco** (passo 7 riallineato): riferimento ≥ 80 % e negligenti ≤ 10 % su F a 50 semi; se il riferimento scende sotto l'80 % il Team Leader lo riscrive (attesa nascosto finché le guardie non scendono o passano oltre, poi forzare); se D-09 non rientra con questi soli dati, ci si ferma e si riporta la misura, senza cambiare altri numeri.
