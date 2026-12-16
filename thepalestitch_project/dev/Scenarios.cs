@@ -130,6 +130,7 @@ public static partial class Scenarios
         new("trap_section_start_is_complete", "G-3, D-41, A7", TrapSectionStartIsComplete),
         new("trap_street_is_untouched", "D-21, A2", TrapStreetIsUntouched),
         new("trap_shutter_is_forced", "M2.5 rev. 2", TrapShutterIsForced),
+        new("trap_varies_with_the_seed", "M2.5 rev. 3", TrapVariesWithTheSeed),
         new("playability_sections", "M2 exit, D-09, S3", PlayabilitySections),
         new("trap_reference", "D-09, S3, A3", TrapReference),
         new("trap_careless_stays", "D-09, S3, A3", TrapCarelessStaysScenario),

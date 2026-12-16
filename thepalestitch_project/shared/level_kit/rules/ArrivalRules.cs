@@ -20,4 +20,7 @@ public static class ArrivalRules
     /// step at or past the moment (the caller raises it once).
     /// </summary>
     public static bool Due(float elapsed, float at) => elapsed >= at;
+
+    /// <summary>Delay of one arrival after the others, seconds: <paramref name="unit"/> (0..1, from the seeded generator) × <paramref name="max"/>, never below 0.</summary>
+    public static float Stagger(double unit, float max) => (float)Math.Clamp(unit, 0.0, 1.0) * Math.Max(0f, max);
 }

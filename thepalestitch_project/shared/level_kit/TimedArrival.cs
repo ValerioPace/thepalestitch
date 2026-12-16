@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using Godot;
+using ThePaleStitch.Core;
 
 namespace ThePaleStitch.LevelKit;
 
@@ -18,6 +20,11 @@ namespace ThePaleStitch.LevelKit;
 /// (<c>RunSeed.For(Name)</c>) are stable (G8). It knows no actor (G5): whatever
 /// the scene holds, it only adds it. Declare its <c>process_physics_priority</c>
 /// in the level scene. No pool (Architecture §13.11, rule 6).
+///
+/// With <see cref="StaggerMax"/> above 0 (M2.5, revision 3) each direct child
+/// of the arrivals comes in on its own, 0 to <see cref="StaggerMax"/> seconds
+/// after the arrival, the delay drawn from <c>RunSeed.For(name + ".Entry")</c>:
+/// it changes with the seed of the attempt and is the same for the same seed (G8).
 /// </summary>
 [GlobalClass]
 public partial class TimedArrival : Node3D
@@ -31,11 +38,19 @@ public partial class TimedArrival : Node3D
     /// <summary>Seconds before the arrival at which <see cref="Warned"/> is raised.</summary>
     [Export] public float WarnBefore;
 
+    /// <summary>Most seconds a child of the arrivals may come in after the arrival; 0 = all together.</summary>
+    [Export] public float StaggerMax;
+
     /// <summary>Raised once, <see cref="WarnBefore"/> seconds before the arrival.</summary>
     public event Action Warned;
 
     /// <summary>Raised once, in the step the arrivals are added to the scene.</summary>
     public event Action<Node> Arrived;
+
+    /// <summary>Raised for each child of the arrivals as it comes into the scene (at the arrival or after its delay).</summary>
+    public event Action<Node> Entered;
+
+    private readonly List<(float At, Node Child)> _pending = new();
 
     /// <summary>True once <see cref="Arrive"/> has been called in this attempt.</summary>
     public bool Called { get; private set; }
@@ -82,15 +97,55 @@ public partial class TimedArrival : Node3D
             HasWarned = true;
             Warned?.Invoke();
         }
-        if (HasArrived || !ArrivalRules.Due(Elapsed, ArriveAt)) return;
+        if (HasArrived)
+        {
+            EnterDue();
+            return;
+        }
+        if (!ArrivalRules.Due(Elapsed, ArriveAt)) return;
         HasArrived = true;
-        SetPhysicsProcess(false);
+        var now = new List<Node>();
         if (Arrivals != null)
         {
             Instance = Arrivals.Instantiate();
+            foreach (Node child in Instance.GetChildren())
+            {
+                float delay = StaggerMax > 0f ? ArrivalRules.Stagger(RunSeed.For($"{child.Name}.Entry").NextDouble(), StaggerMax) : 0f;
+                if (delay <= 0f) now.Add(child);
+                else _pending.Add((ArriveAt + delay, child));
+            }
+            foreach (var (_, child) in _pending)
+            {
+                // Its owner is the arrivals' root: unset it, or re-adding it later leaves the owner inconsistent.
+                child.Owner = null;
+                Instance.RemoveChild(child);
+            }
             AddChild(Instance);
         }
         else GD.PushError($"{Name}: no Arrivals scene");
         Arrived?.Invoke(Instance);
+        foreach (Node child in now) Entered?.Invoke(child);
+        if (_pending.Count == 0) SetPhysicsProcess(false);
+    }
+
+    /// <summary>Adds the delayed children whose time has come, in their order in the arrivals scene.</summary>
+    private void EnterDue()
+    {
+        for (int i = 0; i < _pending.Count; i++)
+        {
+            if (!ArrivalRules.Due(Elapsed, _pending[i].At)) continue;
+            Node child = _pending[i].Child;
+            _pending.RemoveAt(i--);
+            Instance.AddChild(child);
+            Entered?.Invoke(child);
+        }
+        if (_pending.Count == 0) SetPhysicsProcess(false);
+    }
+
+    public override void _ExitTree()
+    {
+        // Children never added are not in the tree: free them with the arrival.
+        foreach (var (_, child) in _pending) child.Free();
+        _pending.Clear();
     }
 }
