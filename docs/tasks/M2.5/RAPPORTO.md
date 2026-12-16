@@ -2,190 +2,172 @@
 
 | | |
 |---|---|
-| Stato | **Bloccato** prima del passo 1 (controllo preliminare della rampa chiesto dal PM) |
-| Ordine | [ORDINE.md](ORDINE.md), approvato il 13 dicembre 2026 (S1–S4 come proposte) |
+| Stato | **Bloccato** al passo 5: D-09 di F mancato (un negligente riesce 50/50), ordine §8 |
+| Ordine | [ORDINE.md](ORDINE.md), approvato il 13 dicembre 2026 (S1–S4 come proposte), con la [revisione 1](REVISIONI.md) (passo 0, FIX-020) dalla milestone |
 | Branch del rapporto | `sub/m2.5/team-leader` |
-| Base | `task/m2.5-la-trappola` a `dd3ecae` (M2.4, M2.6, M2.9 nella milestone) |
-| Postazione | `cloud` (D-38), Team Leader A, senza lo strumento Agent: i controlli sono del Team Leader nel ruolo di `qualita`, nel worktree `/home/claude/wt/m2.5-qualita` |
-| Inizio · fine | 13 dicembre 2026, 18:35 · 19:25 UTC circa |
-| Esito del verify | Non eseguito (nessun passo prodotto) |
+| Base | `task/m2.5-la-trappola` a `dd3ecae`; S-4 `d71a64c`, S-5 `4c075cf` |
+| Postazione | `cloud` (D-38), Team Leader A, **senza lo strumento Agent**: ogni passo l'ha prodotto il Team Leader nel ruolo dell'agente, in un worktree per passo; ogni controllo l'ha fatto il Team Leader nel ruolo di `qualita`, in worktree separati (`m2.5-qualita`, `m2.5-qualita-4`, `m2.5-qualita-5`) |
+| Inizio · fine | 13 dicembre 2026, 18:35 · 21:06 UTC (primo blocco B-1 alle 19:15, ripresa alle 19:19); ripresa il 16 dicembre per la riprova del banco di F, fine alle 12:00 UTC |
+| Esito del verify | **VERIFY GREEN** su `54a7a37` (passi 0–4): 600 test, 542 controlli, 0 avvisi; un avviso Jolt tollerato; 9 min 51 s |
 
 ## 1. In breve
 
-Prima del passo 1 il PM ha chiesto di controllare che nella casa di M2.4 una guardia salga la rampa senza incastrarsi. **Non è così**, e il controllo ha trovato un secondo problema più grave: con la mesh di navigazione di oggi (`agent_radius` 0,5, cotta al caricamento con le porte chiuse) **nessun varco da 1,0 m della casa è percorribile**: né la porta del mercante dalla strada, né la cucina, né lo studio, né la camera. Le guardie della trappola non potrebbero entrare né cercare «stanza per stanza». La correzione è della corsia Livelli (casa, mesh) e tocca `LevelAttempt` (cottura), che l'ordine §8 vieta di toccare: **mi fermo**. Nessun file del gioco è cambiato; nessun branch di passo è stato creato.
+I passi 0–4 sono fatti, verificati e uniti nel task: la casa ora è percorribile dalle guardie (FIX-020), una guardia può entrare in scena già in caccia, la campana va a martello, `TimedArrival` fa arrivare le due guardie dopo 20 s (30 s a *principiante*) con il sottotitolo 5 s prima, e i sette scenari della trappola sono verdi e falliscono con `--negative`. Strada e cortile sono rimasti identici seme per seme dopo ogni passo.
 
-## 2. Branch da unire, nell'ordine
+Il **passo 5 si è fermato sul banco**. Dalla sezione `trap`, il negligente che all'ingresso delle guardie corre dritto all'abbaino riesce **50 semi su 50**: le guardie sono ancora al piano terra. Per la stessa ragione anche il riferimento «tardo» (50/50) non incontra mai una lanterna. La sezione F, così com'è, non mette alla prova chi esce subito. Serve una decisione del PM o del committente sulle leve del §8 (§7 B-2). Le partite di F e di `interior_reference` non le ho registrate e il passo 5 non è unito.
 
-| # | Branch | Ultimo commit | Briefing | Verifica di `qualita` |
-|---|---|---|---|---|
-| 1 | `sub/m2.5/team-leader` (solo questo rapporto) | vedi `git log` | — | — |
+## 2. Branch uniti nel task, nell'ordine
+
+| # | Branch | Ultimo commit | Merge nel task | Briefing | Controllo rapido |
+|---|---|---|---|---|---|
+| — | milestone (S-4: revisione 1) | `af873c3` | `d71a64c` | — | — |
+| 0 | `sub/m2.5/kit-di-livello-0` | `2599b3a` | `35d76f6` | [sub/kit-di-livello-0.md](sub/kit-di-livello-0.md) | GREEN (104 controlli; vedi §6 punto 3) |
+| — | milestone (S-5: M2.1 e M2.10) | `5778972` | `4c075cf` | — | GREEN, salvo `section_start_is_deterministic` instabile anche sulla milestone (§6 punto 3) |
+| 1 | `sub/m2.5/gameplay-ia-1` | `9e641e5` | `4041100` | [sub/gameplay-ia-1.md](sub/gameplay-ia-1.md) | GREEN (521 test, 65 controlli) |
+| 2 | `sub/m2.5/kit-di-livello-2` | `92218ce` | `38db585` | [sub/kit-di-livello-2.md](sub/kit-di-livello-2.md) | GREEN (521 test, 41 controlli) |
+| 3 | `sub/m2.5/kit-di-livello-3` | `3a40f64` | `e26f823` | [sub/kit-di-livello-3.md](sub/kit-di-livello-3.md) | GREEN (600 test, 87 controlli, con `sound_*`) |
+| 4 | `sub/m2.5/qualita-4` | `a79a734` | `54a7a37` | [sub/qualita-4.md](sub/qualita-4.md) | GREEN (600 test, 46 controlli); i sette `trap_*`: 34/34 verdi, 12 rossi con `--negative` |
+| 5 | `sub/m2.5/qualita-5` | `588a926` | **non unito** (fermo) | [sub/qualita-5.md](sub/qualita-5.md) sul branch | build verde; banco di F sotto |
+
+Punta del task prima di questo rapporto: `1544271` (passi 0–4 e i registri dei turni).
 
 ## 3. Criteri di accettazione
 
-A1–A9: **non verificati**, nessun passo eseguito.
+| # | Criterio | Esito | Prova |
+|---|---|---|---|
+| A1 | `verify` verde | **Verificato** (passi 0–4; il passo 5 non è unito) | `verify.sh` completo su `54a7a37` (passi 0–4) |
+| A2 | Strada e cortile identici seme per seme dopo ogni passo | **Verificato** (passi 0–4) | i controlli rapidi di ogni passo (`playability_reference`, `playability_careless`, `group_playability`, 10 semi); `trap_street_is_untouched` verde |
+| A3 | D-09 di F su 50 semi | **Non verificato: mancato** | `trap_reference` 50/50; `trap_careless_runs` **50/50**; `trap_careless_stays` 0/50 (§4). *Principiante* non misurato |
+| A4 | Campana a martello dalla sezione `trap`, periodica prima | **Verificato** | `trap_bell_hammers`, `trap_street_is_untouched`, `LevelKitBellTests` (3 nuovi) |
+| A5 | Guardie dopo il tempo scritto per difficoltà, con l'avviso; numeri nella scena e nella difficoltà | **Verificato** | `trap_guards_arrive_on_time` (15/20 s, 25/30 s), `DifficultyTests`, `LevelKitArrivalTests`; `Seconds` e `WarnBefore` nella scena, `ScriptedGraceScale` nei `.tres` |
+| A6 | Caccia senza conoscere la posizione; grida; lanterne che salgono | **Verificato** | `trap_guards_hunt_without_knowing`, `trap_guards_shout_to_each_other`, `trap_lanterns_climb_the_stairs` (lanterna oltre 2,5 m a 38,0 s) |
+| A7 | Stato di inizio di `trap` uguale dal vivo e dal punto di controllo | **Verificato** | `trap_section_start_is_complete` (9 confronti uguali), `house_section_starts_declared` verde |
+| A8 | Banco per sezioni da `LoadAtSection`; partite solo per D–E e F | **Parziale** | `SectionBench.cs` sul passo 5 (non unito); partite **non** registrate per il blocco |
+| A9 | `ArchitectureTests`, `SceneSeparationTests` verdi; nessun file fuori dal §5 | **Verificato** per i passi 0–4, con le eccezioni dichiarate (§6) | test unitari verdi (600) |
 
-## 4. Il controllo preliminare: che cosa ho misurato
+## 4. Numeri prima e dopo
 
-Scenari **temporanei**, non committati (testo in appendice), nella scena del prologo caricata con `LoadAtSection` (`house` per la rampa, `trap` per la mesh), seme `DefaultSeed`, Linux, Godot 4.7.2 headless, `--fixed-fps 144`.
-
-### 4.1 La guardia sulla rampa (locomozione vera, cervello spento)
-
-La guardia della strada viene messa nel fondaco e guidata con i suoi `LocomotionComponent.StepTowards` + `Apply` (stesso `NavigationAgent3D` e stessa capsula, raggio 0,35 m, del gioco) verso un punto del primo piano, 30 s al massimo:
-
-| # | Partenza | Meta | Velocità | Esito |
-|---|---|---|---|---|
-| 0 | fondaco (22; 0; −9,5) | corridoio, sopra la cima della rampa (26; 3; −14,8) | 2,4 | **arriva** (y 3,00): la rampa si sale dal piede, nessun incastro sul fianco |
-| 1 | idem | davanti alla porta dello studio (22; 3; −14,6) | 2,4 | **ferma** a (25,32; 2,80; −13,63) per 26 s |
-| 2 | idem | davanti alla porta della camera (21; 3; −14,8) | 2,4 | **ferma** a (25,32; 2,79; −13,62) per 26 s |
-| 3 | idem | studio (22; 3; −14,6) | 1,5 | **ferma** a (25,26; 2,88; −13,73) per 24 s |
-| 4 | idem | corridoio (23,5; 3; −14,5) | 1,5 | **ferma** a (25,26; 2,88; −13,73) per 20 s |
-| 5 | idem | camera (19; 3; −13) | 2,4 | il percorso finisce in **cucina al piano terra** (19,0; 0; −13,0): la camera non è sulla mesh raggiungibile |
-
-**Il problema della rampa non è sul fianco (M2.9 §7 punto 2) ma in cima.** Quando la meta è a ovest nel corridoio, il percorso piega verso ovest dal punto (25,75; 3,25; −13,75), prima che la guardia sia uscita dalla rampa (il bordo alto è a z −14): la capsula, ancora a y 2,8, urta lo spigolo est del solaio e del muro `First/StudyWall2` (x 23…25, z −13,5…−13,0, base a y 3) e resta lì. Con la meta dritta a nord (riga 0) non succede. Tutte le mete delle guardie di F (corridoio, studio, camera, abbaino) stanno a ovest della rampa.
-
-Prima versione del controllo, con il cervello acceso e un rumore nel corridoio: da (24,3; 0; −10,8) la guardia sale a y 2,93 in 4,2 s (meta a nord, come la riga 0); dalle altre partenze non sente il rumore attraverso il solaio o non ha percorso: dati non conclusivi, sostituiti dalla tabella sopra.
-
-### 4.2 La mesh di navigazione della casa (sezione `trap`, porta d'ingresso e porta dello studio aperte)
-
-`NavigationServer3D.MapGetPath` sulla mappa della guardia, dopo la cottura di `LevelAttempt`:
-
-| Da → a | Esito | Il percorso finisce a |
+| Misura | Prima | Dopo |
 |---|---|---|
-| strada (22; 0; −6,5) → fondaco (22; 0; −9,8) | **no** | (22; 0,5; −7,25), fuori dalla porta |
-| fondaco → cucina (18,5; 0; −13) | **no** | (21,5; 0,5; −11,25), davanti al varco |
-| fondaco → corridoio, cima della rampa (25,75; 3; −14,8) | sì | (25,75; 3,48; −14,68) |
-| corridoio (24; 3; −14,6) → studio (22; 3; −11), porta aperta | **no** | (22; 0,5; −11), **al piano terra** sotto lo studio |
-| corridoio → camera (19; 3; −13) | **no** | (21,75; 3,5; −14), davanti alla porta |
-| fondaco → tra le balle (23; 0; −12,5) | **no** | (23; 0,5; −11,25) |
+| Strada, riferimento e negligenti | `STATO.md` §5: 92 %, 0 % (50 semi, M1.8) | non rimisurata: partite identiche a ogni passo (ordine §3) |
+| Interno D–E | `interior_reference` 30/30 (M2.4) | non rimisurato (passo 5 fermo) |
+| **F, `trap_reference`** | — | **50/50 (100 %)**, 27,5 s in ogni seme · Linux cloud · *normale*, prologo · `af56f29` |
+| **F, `trap_careless_stays`** | — | **0/50 (0 %)**, presi a 46,8–47,3 s · idem |
+| **F, `trap_careless_runs`** | — | **50/50 (100 %)**, 21,7 s in ogni seme · idem; **confermato il 16 dicembre** sugli stessi semi e commit |
+| Partite di riferimento | — | strada e cortile identiche a ogni passo; F e `interior_reference` non registrate |
 
-Cause probabili (da confermare dalla corsia Livelli):
-1. **Varchi da 1,0 m con `agent_radius` 0,5** (`navmesh` nella scena del prologo): l'erosione chiude ogni varco largo 1 m (porta d'ingresso, porta della cucina, porta dello studio, porta della camera); M2.4 ha provato la raggiungibilità con la mappa di `ReachabilityMap`, che usa una mesh di prova propria, non quella delle guardie.
-2. **Cottura una volta sola, con le porte chiuse** (`LevelAttempt.OnLevelReady`): `DoorLeaf.Open()` toglie il collider ma la mesh non si ricuoce; anche con varchi più larghi la porta d'ingresso e quella dello studio resterebbero chiuse per le guardie.
-3. **Cima della rampa senza pianerottolo**: la mesh lascia piegare verso ovest mentre la capsula è ancora sotto il solaio.
+Numeri nuovi introdotti:
 
-Effetto su M2.5: le guardie di `trap_guards.tscn` nascono fuori dalla porta (x 22) e non hanno un percorso per entrare; dentro, non raggiungono studio, camera, cucina né i ripari tra le balle (i nascondigli del §4.3). La sezione F come scritta non si può costruire né misurare (D-09) senza correggere prima la casa o la navigazione.
+| Risorsa | Campo | Valore | Origine |
+|---|---|---|---|
+| `difficulty_*.tres` | `ScriptedGraceScaleStart` / `End` | 1,5 (*principiante*), 1,0, 1,0 | S2 |
+| `Trap/Arrival` | `Seconds`, `WarnBefore`, priorità | 20 s, 5 s, 1 | S2; priorità mia |
+| `Prologue` | `ShoutSeconds` | 4 s | mia (durata del sottotitolo) |
+| `trap_guards.tscn` | posizioni | (21,25; 0; −6,3) e (22,75; 0; −6,3) | §4.3 |
+| `Trap/HuntPoints` | 8 nascondigli | Guida §23 | §4.3, posizioni mie sulla mesh |
+| `World/MerchantHouse/NavLinks` | 5 link, 1 ostacolo solo per la mesh | briefing del passo 0 | revisione 1 |
 
 ## 5. Che cosa è cambiato
 
-Niente nel gioco. Solo questo rapporto.
+| Passo | File principali | Modifica |
+|---|---|---|
+| 0 | scena del prologo (`World/MerchantHouse/NavLinks`, `LinkPath` delle due porte), `DoorLeaf.cs`, `HouseGuardScenarios.cs`, Guida §26.14 | La casa è percorribile dalle guardie: un link per varco (quelli delle porte si accendono con `Open()`) e un ostacolo solo per la mesh accanto alla cima della rampa; scenario `house_guard_reachability` |
+| 1 | `AwarenessRules`, `AwarenessComponent`, `Watchman`, `DifficultyRules`, `DifficultyDef`, tre `.tres`, test, Guida §22.7–§22.9 | `Rouse`, `StartsHunting`, `ScriptedGraceScale` |
+| 2 | `AmbientNoiseSource`, `BellRules`, `TimedArrival`, `ArrivalRules`, test, Guida §21.4 e §26.16, Architettura §13.8 | Campana a martello; arrivo a tempo |
+| 3 | `PrologueLevel.cs`, scena del prologo (nodo `Trap`), `trap_guards.tscn`, `strings.csv`, Guida §23 e §26.3 | La trappola cablata sulla sezione `trap`, dal vivo e alla ripartenza |
+| 4 | `TrapScenarios.cs`, blocco `// M2.5` di `Scenarios.cs` | Sette scenari |
+| 5 (non unito) | `SectionBench.cs`, `PlayabilityBench.cs`, Guida §29.3 | Banco per sezioni; `interior_reference` finisce alla fine di E |
 
 ## 6. Deviazioni dall'ordine
 
-Nessuna: il controllo preliminare l'ha chiesto il PM; ordine §8 e `CLAUDE.md` §3 dicono di fermarsi.
+1. **Passo 0, punto 3 della revisione.** Al posto del pianerottolo o di un link ho messo un `NavigationObstacle3D` che agisce **solo sulla mesh** (nessun collider). La rampa sbuca già su un solaio di 2 m, quindi il pianerottolo c'è. L'incastro era sul fianco della cima, contro il tratto di solaio a ovest (x 23…25, z −14…−13,5), e un link non impedisce che il percorso tagli quell'angolo. Da approvare.
+2. **Passo 0, `LinkPath` di `World/Door`**: è una riga fuori da `World/MerchantHouse`, ma la stessa revisione chiede il `LinkPath` sul `DoorLeaf` della porta d'ingresso.
+3. **`section_start_is_deterministic` (M2.6) è instabile su questa macchina**, già sulla milestone `5778972` senza il mio lavoro: con le partite e `sound_` prima di lui fallisce una volta su due («40 of 40 samples differ»), da solo passa. La prima traccia ha la guardia spostata di pochi millimetri: sembra dipendere dal tempo reale (probabilmente la sincronizzazione della mappa di navigazione con la macchina carica). Non l'ho toccato, è fuori perimetro. Lo segnalo perché può far fallire un `verify`.
+4. **Passo 1, `AwarenessRules.Rouse(eventUnrest, timeUnrest, level)`** invece di `Rouse(eventUnrest, threshold)`: porta la parte degli eventi alla cima del livello (`ToTopOf`), come uno spavento serio. Effetto identico a quello dell'ordine; motivo nel briefing.
+5. **Passo 3, `SearchPath` `../../../HuntPoints`**: tre livelli, non i due scritti nell'ordine, perché le guardie sono figlie della radice `TrapGuards`.
+6. **Passo 5, nome dello scenario dell'interno**: resta `interior_playability_reference`, così continua a entrare nel filtro delle partite del controllo rapido; la chiave delle partite resta `interior_reference`.
+7. **Identità git**: il merge `b48b850` (primo rapporto) porta l'identità predefinita; il PM ha detto di lasciarlo così. Tutti gli altri commit e merge hanno l'identità indicata.
 
 ## 7. Domande e blocchi
 
-**B-1 (per il PM, arbitrato con la corsia Livelli).** Come rendere la casa percorribile dalle guardie prima di M2.5? Opzioni viste, nessuna scelta da me:
+**B-1 (chiuso).** Casa non percorribile dalle guardie: arbitrato del PM nella revisione 1, eseguito nel passo 0. Il primo rapporto è in `3b4b3ec`.
 
-| # | Opzione | Chi | Effetti |
+**B-2 (aperto, per il PM e il committente). D-09 di F mancato: `trap_careless_runs` riesce 50/50.**
+
+**Misura confermata** il 16 dicembre 2026: stesso commit `af56f29`, stessi 50 semi (1000 + i × 7919), Linux cloud, *normale*, prologo. Di nuovo **50/50, 21,7 s in ogni seme**, identico alla misura del 13 dicembre. Non è un errore del banco.
+
+**Perché riesce** (diagnosi a un seme, 1000, posizioni delle guardie nel passo in cui il giocatore usa l'abbaino):
+
+| Percorso | Esce a | Dove sono le guardie | Stato |
 |---|---|---|---|
-| a | Varchi delle porte a 1,5 m (o più) nei moduli della casa, più un pianerottolo o un parapetto in cima alla rampa | Livelli (casa di M2.4) | Cambia la pianta; la strada resta identica solo se le facce esterne e la porta non cambiano (va riprovato con le partite) |
-| b | `agent_radius` della mesh a 0,35–0,4 (la capsula è 0,35) | Livelli / PM (scena del prologo) | Cambia la mesh anche in strada: probabile cambio delle partite di strada, quindi è un cambio di gameplay della strada (vietato da questo ordine) |
-| c | Ricottura della mesh all'apertura di una porta (`DoorLeaf.Opened`) o porte escluse dalla cottura | Piattaforma (`LevelAttempt`, `DoorLeaf`) | Tocca `LevelAttempt`, vietato in M2.5 §5 e §8; costo della ricottura da misurare |
-| d | `NavigationLink3D` attraverso le porte e in cima alla rampa | Livelli | Non corregge da solo l'erosione dentro le stanze piccole; aggiunge nodi |
+| negligente che corre | 21,7 s | `TrapGuardA` (21,7; 0; −6,3), `TrapGuardB` (22,3; 0; −6,3): **ancora in strada**, davanti alla porta | `Hunt`, sospetto 0, dirette l'una verso il punto del grido dell'altra |
+| riferimento «tardo» | 27,5 s | (22,2; 0; −9,3) e (22,3; 0; −9,3): appena dentro il fondaco, al piano terra | `Hunt`, sospetto 0, dirette al fondaco dietro la porta (22,5; 0; −10) |
 
-Servono probabilmente (a o b) **e** (c o d). Il passo 1 di M2.5 (`Rouse`, `ScriptedGraceScale`) e il passo 2 (`Hammer`, `TimedArrival`) non dipendono dalla casa e potrebbero partire subito, se il PM lo ritiene utile: lo decide il PM; io non li ho avviati perché l'istruzione era di fermarsi prima del passo 1.
+- Il negligente parte **all'ingresso** (`Arrived`), che oggi vuol dire «le guardie compaiono in strada». Da lì le guardie impiegano circa 18 s per arrivare al primo piano (lanterna oltre 2,5 m a 38,0 s, 18 s dopo l'ingresso a 20 s). Lui attraversa studio, corridoio e camera in circa 1,7 s. La via d'uscita è libera, e lo resta qualunque sia il tempo d'ingresso, perché il negligente è definito **rispetto all'ingresso**.
+- È il caso che S3 descrive come voluto: «chi esce subito, dopo E, passa sempre: è il tempo generoso del design, non la prova». Il negligente del §4.5 («all'ingresso corre dritto nel corridoio») cade proprio in quella finestra: **l'ordine contraddice se stesso**. Anche il riferimento «tardo» esce prima che le guardie salgano: non incontra mai una lanterna.
+- Chi resta nello studio è preso a circa 47 s (0/50): la caccia funziona e lo raggiunge.
 
-**B-2 (osservazione).** Lo scenario `floor_guard_climbs_to_a_noise` di M2.9 sale la rampa dritto verso la meta, nella scena di prova: non copre una meta a lato della cima. Proposta: uno scenario della casa «la guardia va dal fondaco allo studio, alla camera, alla cucina» con la mesh vera, nella correzione della corsia Livelli (l'appendice è un punto di partenza).
+**Opzioni** (nessuna scelta da me, nessuna applicata). Gli effetti sul banco sono stime dai tempi misurati sopra, non misure:
+
+| # | Opzione | Che cosa cambia nel gioco | Effetto atteso sul banco | Costo e rischi |
+|---|---|---|---|---|
+| 1 | **Abbaino chiuso fino a un evento**: l'imposta si sblocca solo dopo un'azione o un tempo (per esempio forzarla per N s, con rumore, o dopo che le guardie sono salite) | La fuga immediata non esiste più: dopo E bisogna nascondersi e aspettare il momento | `trap_careless_runs` arriva all'abbaino chiuso mentre le guardie salgono: atteso **preso** (≤ 10 %). Il riferimento deve aspettare nello studio buio e passare tra le lanterne, come S3 voleva: da rimisurare, rischio di scendere sotto l'80 % | Un `LevelExit` con condizione o un'interazione nuova (kit, livello); numero dell'evento nella scena; scenario nuovo. Cambia il ritmo voluto da S3 («chi esce subito passa») |
+| 2 | **Guardie che compaiono più vicine o prima al primo piano**: nascita dentro la casa (per esempio al piede della scala), oppure prima meta della caccia in cima alla scala o nel corridoio (ordine dei nascondigli) | Il corridoio diventa pericoloso da subito; la caccia comincia al piano dello studio | Con la nascita al piede della scala le guardie sarebbero al primo piano in circa 5–8 s invece di 18: il negligente che corre all'ingresso le incrocia in cima alla scala, atteso **preso** in gran parte. Il riferimento «tardo» (ingresso + 3 s, vano libero) avrebbe una finestra stretta: da rimisurare | Solo dati di scena (posizioni in `trap_guards.tscn`, ordine e posizione di `HuntPoints`). Meno coerente con il design «entrano dalla porta del mercante» |
+| 3 | **Ridefinire S3 e i negligenti di F**: si accetta che «uscire subito» passi (il tempo generoso del design) e il negligente diventa uno che sbaglia **dopo** che le guardie sono salite (per esempio corre in piedi nel corridoio mentre una lanterna è nel vano) | Il gioco non cambia | D-09 di F probabilmente rispettata: il negligente nuovo incrocia le lanterne. Il riferimento resta 100 %, perché esce prima delle guardie: **la sezione continua a non mettere alla prova nulla** (§8, terzo caso, nello spirito) | Solo `dev/SectionBench.cs`. Va deciso se F debba essere una prova o no |
+
+La «porta d'ingresso che si richiude» proposta dal PM, da sola, non cambia l'esito: quando il negligente corre è già al primo piano e le guardie sono fuori. Avrebbe effetto solo insieme all'opzione 1 o 2, per esempio per tenere chiuse le guardie fuori fino a un evento, cioè come variante dell'opzione 2.
+
+**Un'osservazione per qualunque opzione:** tutti i semi danno la stessa partita al decimo di secondo. Il banco a 50 semi di F misura in pratica una partita sola. Un po' di variabilità dal seme (ordine della caccia, ritardo d'ingresso di ciascuna guardia) renderebbe D-09 una misura vera. È una scelta di design.
+
+**Non fatti per il blocco:** negligenti di F a *principiante* (30 semi); `playability_sections` a 30 semi; `interior_reference` sulla punta (30 semi); partite Linux di F e di `interior_reference` (commit separato previsto sul passo 5).
 
 ## 8. Proposte per i documenti del Project Manager
 
-- **Backlog**: voce nuova, tipo difetto, priorità alta, blocca M2.5: «Casa del mercante non percorribile dalle guardie: varchi da 1 m chiusi dall'erosione della mesh (`agent_radius` 0,5), mesh cotta a porte chiuse, cima della rampa che incastra chi gira a ovest» (prove: §4 di questo rapporto).
-- **STATO.md**: M2.5 *Bloccato* in attesa di B-1.
+- **Backlog**: FIX-020 *In verifica* (passo 0). CR-034 (resto) ridotta: grida tra compagni dentro la casa e caccia senza posizione fatte e provate (A6). Voce nuova: «D-09 di F: la caccia arriva al primo piano dopo chi esce subito» (B-2). Voce nuova, di tipo difetto: «`section_start_is_deterministic` instabile con la macchina carica» (§6 punto 3).
+- **`tools/verify.sh` / `verify.ps1`**: aggiungere `trap_reference,trap_careless` alla lista delle partite del controllo rapido quando esisteranno le partite di F (`tools/` è fuori dal mio perimetro).
+- **Guida §29.2**: le righe dei sette scenari della trappola e di `house_guard_reachability` (il perimetro ammetteva §29.3).
+- **`STATO.md` §5**: le righe di F sopra (non sono ancora una punta di gameplay della milestone).
+- **Changelog**: le righe sono nei briefing.
 
 ## 9. Checklist di playtest proposta
 
-Nessuna (nessun cambiamento). Per il playtest di M2.4 sul PC: con F3, guardare se una guardia può comunque entrare nella casa.
+Già giocabile sul task (passi 0–4):
+1. Dal vicolo all'abbaino a *normale*: la strada è come prima; dopo il momento E la campana suona senza pause (HUD acceso) e gli anelli dei passi restano stretti.
+2. Momento E, poi aspettare nello studio: a 15 s il sottotitolo «Murder! The merchant!» / «All'assassino! Il mercante!» (in due lingue), a 20 s due guardie alla porta, che gridano.
+3. Restare nello studio: le lanterne salgono la scala verso 38 s e la caccia trova il giocatore verso 47 s; si riparte dallo studio buio, campana a martello, guardie di nuovo fuori.
+4. A *principiante*: sottotitolo a 25 s, ingresso a 30 s.
+5. Uscire subito dopo E, o all'ingresso delle guardie: si passa senza incontrarle (è B-2: da giudicare al playtest).
+6. Con F3: livello «caccia» e mete delle due guardie (nascondigli, mai il giocatore); le guardie passano dalle porte e salgono la rampa senza fermarsi sullo spigolo in cima (FIX-020).
+7. Ginocchia sul bordo del vano (M2.9 §7): dal ballatoio, guardare se una guardia sotto ha un sospetto.
 
 ## 10. Tempi e costi
 
-| Agente | Passi | Tipo | Durata | Token |
-|---|---|---|---|---|
-| Team Leader (lettura dell'ordine e dei documenti, rapporto) | — | — | circa 15 min | dal comando `/cost` |
-| Team Leader come `qualita` (controllo preliminare, 4 esecuzioni dello scenario temporaneo) | — | qualità | circa 20 min (di cui 10 persi per un errore di compilazione dello scenario temporaneo, che ha fatto partire Godot senza le classi) | — |
-| **Totale produzione** | | | 0 | |
-| **Totale qualità** | | | circa 20 min | |
+Lo strumento Agent non c'era: le durate sono quelle del Team Leader nel ruolo di ciascun agente, stimate dai registri e dagli orari dei commit.
 
-Banchi eseguiti: nessuno. Turni del PC: nessuno (solo esecuzioni brevi di uno scenario).
+| Agente (ruolo) | Passi | Tipo | Durata |
+|---|---|---|---|
+| Team Leader | lettura, primo blocco, merge, rapporti | coordinamento | circa 45 min |
+| `kit-di-livello` | 0, 2, 3 | produzione | circa 65 min (0: 20, 2: 25, 3: 20) |
+| `gameplay-ia` | 1 | produzione | circa 15 min |
+| `qualita` | 4, 5 (scenari e banco) | produzione | circa 45 min |
+| `qualita` | controlli rapidi, prove dei negativi, banco di F, controllo preliminare B-1, `verify` | qualità | circa 70 min |
+| **Totale produzione** | | | circa 125 min |
+| **Totale qualità** | | | circa 70 min |
+| **Quota qualità** | | | circa 36 % del tempo |
 
-## Appendice · Scenario temporaneo usato (non committato)
+La quota supera di poco il 35 %. I motivi:
+- il primo controllo preliminare (B-1);
+- due riprove dell'instabilità di `section_start_is_deterministic` (§6 punto 3);
+- un processo Godot dimenticato da me, uno scenario temporaneo del controllo B-1 lanciato con una build rotta, che ha girato per 35 minuti togliendo CPU a tutte le corsie. L'ho trovato e fermato verso le 19:50. Me ne scuso con le corsie B e C.
 
-Da aggiungere a `dev/` con una riga in `Scenarios.All` (`tmp_ramp_check`, `tmp_nav_check`); seme `DefaultSeed`.
+Token: dal comando `/cost` a fine sessione.
 
-```csharp
-using System.Threading.Tasks;
-using Godot;
-using ThePaleStitch.Actors;
-using ThePaleStitch.Core;
-using ThePaleStitch.Senses;
-using ThePaleStitch.Rules;
-using ThePaleStitch.Frontend;
+Banchi completi eseguiti, per il registro di `STATO.md` §5: F su `af56f29`, Linux cloud, *normale*, prologo, 50 semi; `trap_reference` 100 % (27,5 s), `trap_careless_stays` 0 %, `trap_careless_runs` 100 %. Riprova del 16 dicembre, stesso commit e stessi semi: `trap_careless_runs` 50/50 (21,7 s), identica.
 
-namespace ThePaleStitch.Dev;
+Turni del PC: registro `docs/tasks/turni/m2.5.md` (postazione `cloud`). Prima di ogni lavoro pesante ho letto i registri di M2.1 e M2.10 (il 16 dicembre anche quello di M2.11, che non esisteva ancora): erano chiusi.
 
-public static partial class Scenarios
-{
-    private static async Task TmpRampCheck(ScenarioContext c)
-    {
-        var starts = new[] { new Vector3(22f, 0f, -9.5f), new Vector3(22f, 0f, -9.5f), new Vector3(22f, 0f, -9.5f), new Vector3(22f, 0f, -9.5f), new Vector3(22f, 0f, -9.5f), new Vector3(22f, 0f, -9.5f) };
-        var targets = new[] { new Vector3(26f, 3f, -14.8f), new Vector3(22f, 3f, -14.6f), new Vector3(21f, 3f, -14.8f), new Vector3(22f, 3f, -14.6f), new Vector3(23.5f, 3f, -14.5f), new Vector3(19f, 3f, -13f) };
-        var speeds = new[] { 2.4f, 2.4f, 2.4f, 1.5f, 1.5f, 2.4f };
-        int k = -1;
-        var noise = new Vector3(25.75f, 3f, -15f);
-        foreach (var s in starts)
-        {
-            k++;
-            await c.LoadAtSection(Routes.Prologue, "house", 0);
-            await c.Wait(0.3);
-            var p = c.Player; var g = c.Guard;
-            p.GlobalPosition = new Vector3(18.5f, 3.05f, -13f); p.Velocity = Vector3.Zero; p.ResetPhysicsInterpolation();
-            await c.Tap(InputActions.Sneak);
-            g.PostAt(s + Vector3.Up * 0.05f, 0f);
-            await c.Frames(6);
-            g.SetPhysicsProcess(false);
-            var target = targets[k];
-            float highest = 0f; double reached = -1; double maxStuck = 0, stuck = 0; Vector3 last = g.GlobalPosition;
-            for (int f = 0; f < 60 * 30; f++)
-            {
-                float dt = (float)ScenarioContext.Step;
-                Vector3 mv = g.Locomotion.StepTowards(target, speeds[k], dt);
-                g.Locomotion.Apply(mv, dt);
-                await c.Frames(1);
-                highest = Mathf.Max(highest, g.GlobalPosition.Y);
-                if (reached < 0 && g.GlobalPosition.Y >= 2.5f && ScenarioContext.Flat(g.GlobalPosition, target) < 0.8f) { reached = f / 60.0; break; }
-                if (g.GlobalPosition.DistanceTo(last) < 0.003f) { stuck += dt; maxStuck = System.Math.Max(maxStuck, stuck); } else stuck = 0;
-                last = g.GlobalPosition;
-            }
-            var agent = g.GetNode<NavigationAgent3D>("NavAgent");
-            c.Note($"start {s}: state {g.Current}, pos {g.GlobalPosition}, highest {highest:0.00}, reached2.5 at {reached:0.0}, path {string.Join(" ", agent.GetCurrentNavigationPath())}");
-            c.Check($"#{k} to {target} at {speeds[k]} m/s within 30 s", reached >= 0, $"highest {highest:0.00} at {g.GlobalPosition}, state {g.Current}, longest still {maxStuck:0.0}s");
-        }
-    }
-}
-public static partial class Scenarios
-{
-    private static async Task TmpNavCheck(ScenarioContext c)
-    {
-        await c.LoadAtSection(Routes.Prologue, "trap", 1);
-        await c.Wait(0.5);
-        var g = c.Guard;
-        Rid map = g.GetNode<NavigationAgent3D>("NavAgent").GetNavigationMap();
-        var pairs = new (string, Vector3, Vector3)[]
-        {
-            ("street -> storeroom", new Vector3(22f, 0f, -6.5f), new Vector3(22f, 0f, -9.8f)),
-            ("storeroom -> kitchen", new Vector3(22f, 0f, -9.8f), new Vector3(18.5f, 0f, -13f)),
-            ("storeroom -> ramp head corridor", new Vector3(22f, 0f, -9.8f), new Vector3(25.75f, 3f, -14.8f)),
-            ("corridor -> study (door open)", new Vector3(24f, 3f, -14.6f), new Vector3(22f, 3f, -11f)),
-            ("corridor -> chamber", new Vector3(24f, 3f, -14.6f), new Vector3(19f, 3f, -13f)),
-            ("storeroom -> between bales", new Vector3(22f, 0f, -9.8f), new Vector3(23f, 0f, -12.5f)),
-        };
-        foreach (var (name, a, b) in pairs)
-        {
-            Vector3[] path = NavigationServer3D.MapGetPath(map, a, b, true);
-            Vector3 end = path.Length > 0 ? path[^1] : Vector3.Inf;
-            bool ok = path.Length > 0 && end.DistanceTo(b) < 0.8f;
-            c.Check($"nav {name}", ok, $"ends at {end}, {path.Length} points, from {(path.Length > 0 ? path[0] : Vector3.Inf)}");
-        }
-    }
-}
-```
+Note sul lavoro: senza Agent, «nessuno verifica il proprio lavoro» vale solo come separazione di worktree e di ruoli, non di persona. I controlli del PM sul task restano la verifica indipendente.
+
+## Appendice · Primo blocco B-1 (prima del passo 1)
+
+Rapporto originale in `3b4b3ec`. In sintesi: la mesh di navigazione (`agent_radius` 0,5, cotta a porte chiuse) chiudeva ogni varco da 1 m della casa, e in cima alla rampa una guardia diretta a ovest si incastrava contro lo spigolo del solaio. Il PM l'ha risolto con la revisione 1 (passo 0, FIX-020).
