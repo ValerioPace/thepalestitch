@@ -57,7 +57,7 @@ public static partial class Scenarios
         c.Check("inside, the grey block reaches transparency 1 within 0.4 s", reveal.Inside && block.Transparency == 1f,
             $"transparency {block.Transparency:0.00}");
         c.Check("the grey block casts no shadow itself (shadow-only twin)", block.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off
-            && group.GetChildren().OfType<MeshInstance3D>().Any(m => m.CastShadow == GeometryInstance3D.ShadowCastingSetting.ShadowsOnly));
+            && block.GetChildren().OfType<MeshInstance3D>().Any(m => m.CastShadow == GeometryInstance3D.ShadowCastingSetting.ShadowsOnly));
         var hatched = hatchedReveal.Faded.ToList();
         c.Check("the hatched roof fades through its parameter, not through transparency", hatchedReveal.Fade == 1f
             && hatched.Count > 0 && hatched.All(g => g.Transparency == 0f && (float)g.GetInstanceShaderParameter("fade") == 1f),
@@ -159,7 +159,7 @@ public static partial class Scenarios
         c.Check("the house's colliders stay", bodies.Count > 0 && bodies.All(b => b.IsInsideTree() && b.CollisionLayer != 0), $"{bodies.Count} bodies");
         var twins = faded.OfType<MeshInstance3D>().ToList();
         int withTwin = twins.Count(m => m.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off
-            && m.GetParent().GetChildren().OfType<MeshInstance3D>().Any(t => t != m && t.Mesh == m.Mesh && t.CastShadow == GeometryInstance3D.ShadowCastingSetting.ShadowsOnly));
+            && m.GetChildren().OfType<MeshInstance3D>().Any(t => t.Mesh == m.Mesh && t.CastShadow == GeometryInstance3D.ShadowCastingSetting.ShadowsOnly));
         c.Check("every faded mesh keeps its shadow (shadow-only twin)", twins.Count > 0 && withTwin == twins.Count, $"{withTwin}/{twins.Count}");
 
         // A3: the sensor reads the same with the roof in place and with it gone (the moon stays out).
@@ -309,8 +309,9 @@ public static partial class Scenarios
         await c.Frames(6);
         var camera = c.Scene.GetNode<Camera3D>("CameraRig/IsoCamera");
         var bodies = c.Scene.GetNode("World/MerchantHouse").FindChildren("*", nameof(StaticBody3D), true, false).Cast<StaticBody3D>().ToList();
-        c.Check("each floor has its outer walls to cut", ground.CutWalls.Count == 18 && first.CutWalls.Count == 18,
-            $"ground {ground.CutWalls.Count}, first {first.CutWalls.Count}");
+        int OuterWalls(RoofReveal r) => r.CutWalls.Count(w => !r.IsInner(w));
+        c.Check("each floor has its outer walls to cut", OuterWalls(ground) == 18 && OuterWalls(first) == 18,
+            $"ground {OuterWalls(ground)}, first {OuterWalls(first)}");
 
         // The state of one reveal's walls: facing walls cut (upper faded, low shown), the others whole.
         (int Facing, int Whole, bool Ok) Walls(RoofReveal r)

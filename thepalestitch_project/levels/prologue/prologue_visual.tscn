@@ -1398,7 +1398,10 @@ script = ExtResource("reveal")
 Size = Vector3(9, 3.1, 7)
 Lifted = Array[NodePath]([NodePath("../First"), NodePath("../Attic"), NodePath("../Roof"), NodePath("../../../House/Lights/Candle")])
 Cut = Array[NodePath]([NodePath("../Ground/WallSouth1"), NodePath("../Ground/WallSouth2"), NodePath("../Ground/WallSouth3"), NodePath("../Ground/WallSouth4"), NodePath("../Ground/WallSouth5"), NodePath("../Ground/WallNorth1"), NodePath("../Ground/WallNorth2"), NodePath("../Ground/WallNorth3"), NodePath("../Ground/WallNorth4"), NodePath("../Ground/WallNorth5"), NodePath("../Ground/WallWest1"), NodePath("../Ground/WallWest2"), NodePath("../Ground/WallWest3"), NodePath("../Ground/WallWest4"), NodePath("../Ground/WallEast1"), NodePath("../Ground/WallEast2"), NodePath("../Ground/WallEast3"), NodePath("../Ground/WallEast4")])
-editor_description = "M2.11, D-01: the ground floor's rooms (inner faces of the walls, 0-2.9 m; not the pavement at the door). Inside, the first floor, attic, roof and the study candle vanish in 0.25 s; colliders and shadows stay. S1: the outer walls of the ground floor facing the camera are cut to 1 m."
+CutHeight = 0.3
+CutInner = Array[NodePath]([NodePath("../Ground/KitchenWall1"), NodePath("../Ground/KitchenWall2"), NodePath("../Ground/KitchenWall3"), NodePath("../Ground/KitchenWall4")])
+CutAttached = Array[NodePath]([NodePath("../../Door")])
+editor_description = "M2.11, D-01: the ground floor's rooms (inner faces of the walls, 0-2.9 m; not the pavement at the door). Inside, the first floor, attic, roof and the study candle vanish in 0.25 s; colliders and shadows stay. S1: the outer walls of the ground floor facing the camera are cut. M2.13: the cut is a 0.3 m plinth and takes the kitchen's inner walls too (either face to the camera); the street door follows its wall."
 
 [node name="RevealFirst" type="Node3D" parent="World/MerchantHouse"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.45, 0)
@@ -1406,7 +1409,10 @@ script = ExtResource("reveal")
 Size = Vector3(9, 3.1, 7)
 Lifted = Array[NodePath]([NodePath("../Attic"), NodePath("../Roof")])
 Cut = Array[NodePath]([NodePath("../First/WallSouth1"), NodePath("../First/WallSouth2"), NodePath("../First/WallSouth3"), NodePath("../First/WallSouth4"), NodePath("../First/WallSouth5"), NodePath("../First/WallNorth1"), NodePath("../First/WallNorth2"), NodePath("../First/WallNorth3"), NodePath("../First/WallNorth4"), NodePath("../First/WallNorth5"), NodePath("../First/WallWest1"), NodePath("../First/WallWest2"), NodePath("../First/WallWest3"), NodePath("../First/WallWest4"), NodePath("../First/WallEast1"), NodePath("../First/WallEast2"), NodePath("../First/WallEast3"), NodePath("../First/WallEast4")])
-editor_description = "M2.11, D-01: the first floor's rooms (2.9-6 m). Inside, the attic and the roof vanish in 0.25 s; colliders and shadows stay. S1: the outer walls of the first floor facing the camera are cut to 1 m."
+CutHeight = 0.3
+CutInner = Array[NodePath]([NodePath("../First/StudyWall1"), NodePath("../First/StudyWall2"), NodePath("../First/ChamberWall1"), NodePath("../First/ChamberWall2"), NodePath("../First/ChamberWall3"), NodePath("../First/ChamberWall4"), NodePath("../First/StairWall1"), NodePath("../First/StairWall2"), NodePath("../First/StairCorner")])
+CutAttached = Array[NodePath]([NodePath("../First/Study/StudyDoor"), NodePath("../First/Study/Bars"), NodePath("../First/Chamber/DormerShutter")])
+editor_description = "M2.11, D-01: the first floor's rooms (2.9-6 m). Inside, the attic and the roof vanish in 0.25 s; colliders and shadows stay. S1: the outer walls of the first floor facing the camera are cut. M2.13: the cut is a 0.3 m plinth and takes the inner walls of study, chamber and stairwell too (either face to the camera); the study door, the bars and the dormer shutter follow their wall."
 
 [node name="WestOutbuilding" type="MeshInstance3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 2, -7)
