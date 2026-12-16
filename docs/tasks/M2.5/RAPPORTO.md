@@ -2,15 +2,22 @@
 
 | | |
 |---|---|
-| Stato | **Bloccato** dopo la revisione 2: con l'imposta da forzare il negligente che corre riesce ancora 50/50 e i semi di F danno la stessa partita (B-3) |
+| Stato | **Bloccato** dopo la revisione 3: la varietà tra i semi c'è (50 storie distinte su 50), ma il negligente che corre e forza subito riesce ancora 50/50 e il riferimento crolla a 1/50 (B-4) |
 | Ordine | [ORDINE.md](ORDINE.md), approvato il 13 dicembre 2026 (S1–S4 come proposte), con la [revisione 1](REVISIONI.md) (passo 0, FIX-020) dalla milestone |
 | Branch del rapporto | `sub/m2.5/team-leader` |
 | Base | `task/m2.5-la-trappola` a `dd3ecae`; S-4 `d71a64c`, S-5 `4c075cf` |
 | Postazione | `cloud` (D-38), Team Leader A, **senza lo strumento Agent**: ogni passo l'ha prodotto il Team Leader nel ruolo dell'agente, in un worktree per passo; ogni controllo l'ha fatto il Team Leader nel ruolo di `qualita`, in worktree separati (`m2.5-qualita`, `m2.5-qualita-4`, `m2.5-qualita-5`) |
-| Inizio · fine | 13 dicembre 2026, 18:35 · 21:06 UTC (primo blocco B-1 alle 19:15, ripresa alle 19:19); il 16 dicembre riprova del banco di F, poi la revisione 2 (passi 6 e 7) fino alle 12:15 UTC; prima ripresa del 16 dicembre fino alle 12:00 UTC |
+| Inizio · fine | 13 dicembre 2026, 18:35 · 21:06 UTC (primo blocco B-1 alle 19:15, ripresa alle 19:19); il 16 dicembre riprova del banco di F, revisione 2 (passi 6 e 7) e revisione 3 (passi 8 e 9); fine della revisione 2 alle 12:15 UTC; prima ripresa del 16 dicembre fino alle 12:00 UTC |
 | Esito del verify | **VERIFY GREEN** su `54a7a37` (passi 0–4): 600 test, 542 controlli, 0 avvisi; un avviso Jolt tollerato; 9 min 51 s |
 
 ## 1. In breve
+
+**Aggiornamento del 16 dicembre, revisione 3 (B-4).** Ho unito nel task, nell'ordine, i passi 5, 6, 7 (`ced7cde`, `e9edaf3`, `e036a56`), 8 (`61da649`) e 9 (`1d8e6b4`); punta del task `bd6ef1c`.
+- **Passo 8:** guardie al piede della scala; tolto il nascondiglio del piede della scala, così la prima meta è lo studio, al primo piano.
+- **Passo 9:** ritardo d'ingresso 0–3 s per guardia, dal seme; parità della caccia entro 1,5 m sciolte dal generatore della guardia, solo con l'archetipo nuovo `trap_watchman.tres`. La ronda della strada è identica.
+- **Varietà raggiunta:** 50 storie distinte su 50 semi.
+- **D-09 di F non rientra:** il negligente che corre e forza subito riesce **50/50**; il riferimento «nascosto nello studio» scende a **1/50**. Mi fermo, come vuole la revisione 3. Dettagli in §7 B-4.
+
 
 **Aggiornamento del 16 dicembre (revisione 2, B-3).** Ho eseguito il passo 6: l'imposta dell'abbaino si forza con un'azione tenuta e rumorosa (5 s a *normale*), nei dati. Ho riallineato il passo 5 (passo 7). D-09 di F **non rientra**: il negligente che all'ingresso delle guardie corre all'abbaino e forza subito esce a 26,7 s in 50 semi su 50; le guardie sono ancora al piano terra. La **varietà tra i semi manca**: riferimento e negligente che corre danno lo stesso tempo al decimo in tutti i 50 semi. La revisione 2 dice di fermarsi in entrambi i casi: mi fermo. Dettagli e opzioni in §7 B-3. I passi 5, 6 e 7 sono pushati e **non uniti**.
 
@@ -171,6 +178,54 @@ Non l'ho inventata (revisione 2).
 | 1 | **Forzatura più lunga e più forte**: per esempio 15–20 s a *normale* con un raggio grande (oltre 100 m, la campana lo riduce al 40 %) | Il negligente che corre verrebbe trovato all'imposta dalle guardie che salgono (il raggiungimento verso 37 s a 300 m è misurato). Il riferimento deve forzare a più riprese e nascondersi: oggi, con il criterio «tranquillo» del bot, a 10 s e più non riparte più. Va riscritto e rimisurato, rischio sotto l'80 % | Numeri nuovi (scena e difficoltà); un'imposta da 15–20 s diventa lunga anche per chi gioca bene |
 | 2 | **Guardie che partono più vicine o salgono prima**: nascita al piede della scala o nel fondaco, prima meta in cima alla scala o nel corridoio | Con le guardie al primo piano in circa 5–8 s, il negligente che forza 5 s all'ingresso le avrebbe in cima alla scala e a portata di rumore (20 m arriva alla cima): atteso preso. Il riferimento aspetta che scendano o si allontanino: da misurare | Solo dati di scena (`trap_guards.tscn`, `HuntPoints`); meno fedele a «entrano dalla porta del mercante» |
 | 3 | **Varietà dal seme** (insieme alla 1 o alla 2): ritardo d'ingresso di ciascuna guardia (per esempio 0–6 s, dai dati, con `RunSeed`), ordine della caccia con le parità sciolte da `Actor.Random`, o due ordini di nascondigli scelti dal seme | Il banco a 50 semi misurerebbe davvero una distribuzione; oggi misura una partita | Un numero nuovo (ampiezza del ritardo) e una regola pura con test; nessun cambio della strada |
+
+**B-4 (aperto, 16 dicembre; per il PM e il committente). Revisione 3 eseguita: varietà sì, D-09 di F no.**
+
+| Branch unito | Commit | Merge | Controllo rapido |
+|---|---|---|---|
+| `sub/m2.5/qualita-5` | `588a926` | `ced7cde` | — |
+| `sub/m2.5/kit-di-livello-6` | `3cf0512` | `e9edaf3` | verde, salvo `interior_reference` (S3) |
+| `sub/m2.5/qualita-7` | `a10ca19` | `e036a56` | — |
+| `sub/m2.5/kit-di-livello-8` | `122ddc6` | `61da649` | verde, salvo `interior_reference` |
+| `sub/m2.5/gameplay-ia-9` | `946920e` | `1d8e6b4`¹ | (con il 9 del kit) |
+| `sub/m2.5/kit-di-livello-9` | `d60e300` | `1d8e6b4` | verde (617 test), salvo `interior_reference` |
+
+¹ I due merge del passo 9 sono consecutivi; `1d8e6b4` è quello del kit.
+
+In ogni controllo rapido l'unico rosso è `interior_reference`, che cambia come voluto da S3 (finisce alla fine di E). Le sue partite Linux non le ho registrate, come quelle di F, perché il banco è fermo. Strada e cortile identici.
+
+**Varietà** (`trap_varies_with_the_seed --runs=50`, Linux, *normale*): **50 storie distinte su 50**, contando l'ingresso di ciascuna guardia, il momento in cui una lanterna sale oltre 2,5 m e i primi tre nascondigli di ciascuna. Lanterna di sopra tra 2,0 e 13,5 s dopo l'arrivo:
+
+| s dopo l'arrivo | 2,0 | 2,5 | 3,0 | 4,0 | 4,5 | 5,0 | 6,0 | 6,5 | 7,0 | 7,5 | 8,5 | 9,5 | 10,0 | 10,5 | 11,0 | 11,5 | 12,0 | 12,5 | 13,0 | 13,5 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| semi | 1 | 2 | 3 | 4 | 5 | 5 | 1 | 2 | 1 | 2 | 2 | 3 | 1 | 1 | 3 | 3 | 2 | 3 | 5 | 1 |
+
+Con `--negative` (ingressi e parità spenti) restano 2 storie su 10, dovute agli sguardi casuali che esistevano già: lo scenario fallisce, come deve.
+
+**Banco di F** (Linux cloud, *normale*, prologo, 50 semi, `1d8e6b4`):
+
+| Percorso | Riusciti | Cause |
+|---|---|---|
+| `trap_reference` (forza a piano tranquillo, si nasconde se una guardia sale) | **1/50** (106 s) | 26 × tempo scaduto nascosto in camera; 6 × tempo scaduto in attesa del piano tranquillo; 17 × preso nello studio (le guardie ci vanno per prime) |
+| `trap_careless_stays` | 0/50 | preso nello studio |
+| `trap_careless_runs` | **50/50** | esce a 26,7 s in ogni seme |
+
+**Perché.**
+- Le guardie salgono presto (2–13,5 s), ma la loro prima meta è lo **studio**: è il nascondiglio del primo piano più vicino in pianta al piede della scala, perché sta proprio sopra il fondaco, e il giro della caccia va in pianta. Il negligente forza in camera dall'arrivo + 1,7 s per 5 s. Il rumore, 20 m mascherato al 40 %, arriva al corridoio e alla cima della scala ma non dentro lo studio (servirebbero circa 91 m). Nessuna guardia va verso la camera in tempo.
+- Il riferimento che si nasconde nello studio viene trovato, perché la caccia comincia lì. Quello che si nasconde in camera aspetta il «piano tranquillo» e non riparte: quando la caccia si spegne, a fine allerta, le guardie restano ferme nel vano o al primo piano, perché la loro ronda è vuota.
+- **Prova esplorativa** a 10 semi, guardie che nascono sul pianerottolo in cima alla scala (scena modificata e ripristinata, non committata): il negligente esce lo stesso 10/10 a 26,7 s; nessuna guardia è andata al rumore in tempo.
+
+La revisione indicava come prima meta «corridoio o pianerottolo». Con il giro della caccia in pianta e la nascita al piede della scala, il più vicino al primo piano è sempre lo studio. Per avere corridoio o pianerottolo come prima meta serve qualcosa che i soli dati di scena non danno.
+
+**Opzioni** (nessuna scelta da me, nessuna applicata):
+
+| # | Opzione | Effetto atteso | Costo |
+|---|---|---|---|
+| 1 | **Prima meta scelta dalla scena**: un nascondiglio marcato «primo» (per esempio la cima della scala o il corridoio davanti alla camera) da cui parte il giro della caccia | Le guardie sono sul pianerottolo o nel corridoio quando il negligente forza, a portata del rumore (12–19 m bastano): atteso preso. Il riferimento va riscritto: nascosto nello studio finché le guardie passano oltre, poi forza | Una regola pura e un dato dell'archetipo o della scena (solo `trap_watchman`), come la tolleranza delle parità; la strada non cambia |
+| 2 | **Il rumore della forzatura chiama le guardie anche lontane**: per esempio ogni colpo è un'«indicazione» che arriva a tutta la casa (come le grida tra compagni), invece di un rumore smorzato dai muri | Le guardie vanno all'imposta da dovunque: atteso negligente preso. Il riferimento forza solo quando le guardie sono lontane, a colpi brevi | Comportamento nuovo (rete d'allarme o una regola dell'imposta); va deciso se è credibile |
+| 3 | **Forzatura più lunga** (per esempio 10–12 s a *normale*), con le guardie già di sopra | Con le guardie al primo piano entro 13,5 s, chi forza a lungo viene sentito dal corridoio: probabile preso. Il riferimento deve forzare a riprese | Numeri nuovi nella scena e nella difficoltà |
+
+In ogni caso il riferimento va riscritto. In più, a fine caccia le guardie della trappola restano dove sono, perché non hanno ronda: serve sapere che cosa devono fare dopo, ronda dei nascondigli o caccia che non si spegne.
 
 **Non fatti per il blocco:** negligenti di F a *principiante* (30 semi); `playability_sections` a 30 semi; `interior_reference` sulla punta (30 semi); partite Linux di F e di `interior_reference` (commit separato previsto sul passo 5).
 
