@@ -19,3 +19,25 @@ Prevalgono sull'ordine (`CLAUDE.md` §1).
 **File ammessi nel passo 0:** `levels/prologue/thepalestitch_prologue.tscn` (solo nodi sotto `World/MerchantHouse`), `levels/prologue/prologue_visual.tscn` solo se serve il blocco grigio del pianerottolo, `shared/level_kit/DoorLeaf.cs`, `dev/` (scenario e registrazione nel blocco M2.5 di `dev/Scenarios.cs`), test, Guida §26.14 (ricetta della stanza: links e pianerottolo). `LevelAttempt.cs` resta intoccato.
 
 **Coordinamento:** M2.10 (Team Leader B) aggiunge nodi `Audio` in fondo alla stessa scena: nessuna sovrapposizione di righe attesa; il PM risolve i conflitti al merge. Il resto dell'ordine M2.5 non cambia; la stima sale di ½ giornata.
+
+## Revisione 2 · 16 dicembre 2026 · scelta del committente sul blocco B-2 (D-09 di F: il negligente che corre riesce 50/50)
+
+**Problema** (rapporto Bloccato `5982316`): le guardie impiegano circa 18 s a salire, la fuga dall'abbaino circa 2 s; chi esce subito passa sempre e F non mette alla prova nulla. Inoltre i 50 semi di F danno la stessa partita: il banco misura una partita sola.
+
+**Scelta del committente (16 dicembre 2026): l'imposta dell'abbaino si forza.** Aprire l'imposta non è più istantaneo: è un'**azione tenuta e rumorosa**, come la serratura della strada. Le guardie che entrano la sentono e salgono a cercare da dove viene il rumore.
+
+**Passo 6 · Imposta da forzare** (dopo il passo 5 già pushato; produzione `kit-di-livello`, verifica `qualita`; branch `sub/m2.5/kit-di-livello-6`):
+1. l'imposta dell'abbaino (`DoorLeaf` della camera) si apre con un'interazione tenuta (riusare il meccanismo di `LockInteraction` o un componente gemello nel kit, senza duplicare la logica: decide il Team Leader e lo dichiara); durata proposta **5 s a *normale*, 6 s a *principiante*, 4 s a *difficile*** come numeri di dati (difficoltà o export della scena, G4, nessun default nel C#); interromperla non azzera il progresso oltre il 50 %;
+2. durante la forzatura, un rumore `Tool` sul `NoiseBus` a intervalli regolari (proposta: ogni 1 s, raggio che arriva alla scala dal piano terra), avanzato nel passo fisico (FIX-007), mascherato dalla campana come ogni altro rumore;
+3. le guardie della trappola, sentendolo, cercano verso il punto del rumore con il comportamento esistente (nessun nuovo stato del cervello);
+4. le partite della strada e della casa fino a E restano identiche; cambiano solo quelle di F.
+
+**Passo 5 da riallineare** (stesso branch `sub/m2.5/qualita-5` portato sopra il passo 6, oppure `sub/m2.5/qualita-7`):
+- percorsi di F: **riferimento** che forza l'imposta quando le guardie sono lontane o nel fondaco e si nasconde se salgono; **negligente che corre** (forza subito appena entrano le guardie); **negligente che resta** nello studio; eventualmente **negligente che forza con la guardia in vista**;
+- **varietà tra i semi:** se i semi di F danno partite identiche, il banco non misura nulla. Il Team Leader verifica da dove dovrebbe venire la casualità (sguardi e scelte di caccia da `Actor.Random`, tempo d'ingresso con una variazione dai dati) e la riporta; se manca, lo dichiara nel rapporto come blocco, senza inventarla;
+- D-09 su F a 50 semi: riferimento ≥ 80 %, negligenti ≤ 10 %; misure intermedie a 30 semi appaiati;
+- partite Linux di F e di `interior_reference` in un commit separato, da esaminare dal PM.
+
+**Deviazione del passo 0 approvata dal PM:** in cima alla rampa l'ostacolo di sola navigazione al posto del pianerottolo o del link, perché la rampa sbuca già sul solaio.
+
+**Fuori da M2.5:** l'instabilità di `section_start_is_deterministic` (M2.6) sotto carico va nel Backlog come difetto; non si tocca qui.
