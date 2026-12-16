@@ -193,7 +193,7 @@ public static partial class Scenarios
         c.Check("the guards have no silhouette", guardMeshes.All(m => m.MaterialOverlay == null), $"{guardMeshes.Count} meshes");
     }
 
-    // ------------------------------------------------ facades cut to 1 m (M2.11 step 3, S1)
+    // ------------------------------------------------ facades cut (M2.11 step 3, S1), plinths indoors (M2.13)
 
     /// <summary>The rooms measured: floor rectangle (x0, x1, z0, z1) from the InteriorZones, floor height.</summary>
     private static readonly (string Name, float X0, float X1, float Z0, float Z1, float Y)[] RevealRooms =
@@ -208,43 +208,68 @@ public static partial class Scenarios
     /// <summary>Spacing of the floor samples (m).</summary>
     private const float CoverStep = 0.25f;
 
+    /// <summary>The house measured by <see cref="FloorCovered"/>.</summary>
+    private enum CoverMode
+    {
+        /// <summary>As drawn now (M2.13: plinths of 0.3 m, inner walls too).</summary>
+        Drawn,
+        /// <summary>Every wall of the reveal whole (M2.11 step 2).</summary>
+        Whole,
+        /// <summary>M2.11 step 3: the outer walls facing the camera cut to 1 m, inner walls and attached meshes whole.</summary>
+        FacadesAtOneMetre,
+    }
+
     /// <summary>
     /// Share of the room's floor hidden from the camera: from points on a 25 cm
-    /// grid, a ray towards the (orthographic) camera against the boxes of the
-    /// visual meshes that are drawn and not faded. With <paramref name="uncut"/>
-    /// the facades of <paramref name="reveal"/> count whole and its low copies
-    /// not (the house of step 2).
+    /// grid, a ray towards the (orthographic) camera against the visual meshes
+    /// that are drawn and not faded (their triangles; a cut wall of the what-if
+    /// is a box). <paramref name="mode"/> rebuilds the house of M2.11 from the
+    /// same scene, so before and after are measured on the same geometry.
     /// </summary>
     private static float FloorCovered(ScenarioContext c, (string Name, float X0, float X1, float Z0, float Z1, float Y) room,
-        RoofReveal reveal, Vector3 toCamera, bool uncut, Node allWallsOf = null)
+        RoofReveal reveal, Vector3 toCamera, CoverMode mode) => FloorCovered(c, room, reveal, toCamera, mode, out _);
+
+    /// <summary>As above; <paramref name="hiders"/> names the meshes that hide the most samples (their parent and share).</summary>
+    private static float FloorCovered(ScenarioContext c, (string Name, float X0, float X1, float Z0, float Z1, float Y) room,
+        RoofReveal reveal, Vector3 toCamera, CoverMode mode, out string hiders)
     {
-        var uppers = new HashSet<MeshInstance3D>(reveal.CutWalls.SelectMany(w => reveal.UpperParts(w)));
+        var names = new List<string>();
+        var upperWall = new Dictionary<MeshInstance3D, Node3D>();
+        foreach (Node3D w in reveal.CutWalls)
+            foreach (MeshInstance3D m in reveal.UpperParts(w)) upperWall[m] = w;
         var lows = new HashSet<MeshInstance3D>(reveal.CutWalls.SelectMany(w => reveal.LowParts(w)));
         var boxes = new List<Aabb>();
         var faces = new List<Vector3[]>();
         foreach (MeshInstance3D m in c.Scene.GetNode("Visual").FindChildren("*", nameof(MeshInstance3D), true, false).Cast<MeshInstance3D>())
         {
             if (m.Mesh == null || m.CastShadow == GeometryInstance3D.ShadowCastingSetting.ShadowsOnly) continue;
-            bool drawn = uncut
-                ? (uppers.Contains(m) ? !reveal.Faded.Contains(m) || reveal.Fade == 0f : !lows.Contains(m) && m.IsVisibleInTree() && m.Transparency < 0.5f)
-                : m.IsVisibleInTree() && m.Transparency < 0.5f;
-            if (!drawn) continue;
+            bool upper = upperWall.TryGetValue(m, out Node3D wall);
+            bool lifted = reveal.Faded.Contains(m) && reveal.Fade > 0f;
             Aabb whole = m.GlobalTransform * m.Mesh.GetAabb();
-            if (allWallsOf != null && allWallsOf.IsAncestorOf(m) && whole.Size.Y >= 2f)
+            if (mode != CoverMode.Drawn && lows.Contains(m)) continue;
+            if (mode != CoverMode.Drawn && upper)
             {
-                // What if every wall of the floor, inner ones too, were cut to 1 m (a box is enough for a wall).
-                float top = room.Y + 1f;
-                if (whole.Position.Y >= top) continue;
-                boxes.Add(new Aabb(whole.Position, new Vector3(whole.Size.X, top - whole.Position.Y, whole.Size.Z)));
-                faces.Add(null);
-                continue;
+                if (lifted || !m.IsVisibleInTree()) continue;
+                bool cutAtOne = mode == CoverMode.FacadesAtOneMetre && reveal.Facing(wall) && !reveal.IsInner(wall) && !reveal.Attached.ContainsKey(m);
+                if (cutAtOne)
+                {
+                    float top = wall.GlobalPosition.Y + 1f;
+                    if (whole.Position.Y >= top) continue;
+                    boxes.Add(new Aabb(whole.Position, new Vector3(whole.Size.X, top - whole.Position.Y, whole.Size.Z)));
+                    faces.Add(null);
+                    names.Add($"{m.GetParent().Name}/{m.Name}");
+                    continue;
+                }
             }
+            else if (!(m.IsVisibleInTree() && m.Transparency < 0.5f)) continue;
             boxes.Add(whole);
+            names.Add($"{m.GetParent().Name}/{m.Name}");
             Vector3[] tris = m.Mesh.GetFaces();
             for (int i = 0; i < tris.Length; i++) tris[i] = m.GlobalTransform * tris[i];
             faces.Add(tris);
         }
         int samples = 0, covered = 0;
+        var by = new int[boxes.Count];
         for (float x = room.X0 + CoverStep / 2f; x < room.X1; x += CoverStep)
             for (float z = room.Z0 + CoverStep / 2f; z < room.Z1; z += CoverStep)
             {
@@ -254,9 +279,11 @@ public static partial class Scenarios
                 {
                     // The box first, then the mesh's own triangles (a ramp is not its box).
                     if (boxes[b].HasPoint(from) || !RayHits(boxes[b], from, toCamera)) continue;
-                    if (faces[b] == null || HitsTriangles(faces[b], from, toCamera)) { covered++; break; }
+                    if (faces[b] == null || HitsTriangles(faces[b], from, toCamera)) { covered++; by[b]++; break; }
                 }
             }
+        hiders = string.Join(", ", Enumerable.Range(0, by.Length).Where(b => by[b] > 0).OrderByDescending(b => by[b]).Take(3)
+            .Select(b => $"{names[b]} {by[b] * 100f / Mathf.Max(samples, 1):0}%"));
         return samples == 0 ? 0f : (float)covered / samples;
     }
 
@@ -292,12 +319,15 @@ public static partial class Scenarios
     }
 
     /// <summary>
-    /// M2.11 step 3, S1, A6: in each room the outer walls of the player's floor
-    /// that face the camera are cut to 1 m (upper part faded, low copy shown,
-    /// its own shadow kept by the twin), the others stay whole; after a quarter
-    /// turn of the camera the cut walls change; in the street nothing is cut;
-    /// the colliders stay. Measures the share of each room's floor hidden from
-    /// the camera before and after the cut. Negative: the reveals are disabled.
+    /// M2.11 step 3 (S1, A6) and M2.13 (A2, A3): in each room the walls of the
+    /// player's floor that face the camera, outer and inner, are cut to the
+    /// 0.3 m plinth (upper part faded, low copy shown, its own shadow kept by
+    /// the twin); the outer walls at the back stay whole; doors, bars and
+    /// shutters follow their wall; after a quarter turn of the camera the cut
+    /// walls change; in the street nothing is cut; the colliders stay.
+    /// Measures the share of each room's floor hidden from the camera with the
+    /// walls whole (M2.11 step 2), with the facades at 1 m (M2.11) and now.
+    /// Negative: the reveals are disabled.
     /// </summary>
     private static async Task PrologueFacadesCut(ScenarioContext c)
     {
@@ -312,6 +342,19 @@ public static partial class Scenarios
         int OuterWalls(RoofReveal r) => r.CutWalls.Count(w => !r.IsInner(w));
         c.Check("each floor has its outer walls to cut", OuterWalls(ground) == 18 && OuterWalls(first) == 18,
             $"ground {OuterWalls(ground)}, first {OuterWalls(first)}");
+        int InnerWalls(RoofReveal r) => r.CutWalls.Count(r.IsInner);
+        c.Check("each floor has its inner walls to cut (M2.13)", InnerWalls(ground) == 4 && InnerWalls(first) == 9,
+            $"ground {InnerWalls(ground)}, first {InnerWalls(first)}");
+        c.Check("the plinth is 0.3 m (M2.13)", Mathf.IsEqualApprox(ground.CutHeight, 0.3f) && Mathf.IsEqualApprox(first.CutHeight, 0.3f),
+            $"ground {ground.CutHeight:0.00} m, first {first.CutHeight:0.00} m");
+        var door = c.Scene.GetNode<MeshInstance3D>("Visual/World/Door");
+        var studyDoor = c.Scene.GetNode<MeshInstance3D>($"{HouseVisual}/First/Study/StudyDoor");
+        c.Check("the doors follow their wall (M2.13)", ground.Attached.TryGetValue(door, out Node3D doorWall) && doorWall.Name == "WallSouth3"
+            && first.Attached.TryGetValue(studyDoor, out Node3D studyWall) && studyWall.Name == "StudyWall1" && first.Attached.Count == 3,
+            $"street door → {(ground.Attached.TryGetValue(door, out Node3D a) ? a.Name : "-")}, study door → {(first.Attached.TryGetValue(studyDoor, out Node3D b) ? b.Name : "-")}, first floor {first.Attached.Count} attached");
+        // Every low copy of a door sits under the door, so an open door (look hidden) hides its plinth too.
+        c.Check("the low copies of the attached meshes are their children", new[] { ground, first }.All(r => r.Attached.All(kv =>
+            r.LowParts(kv.Value).Where(l => l.Name.ToString().StartsWith(kv.Key.Name)).All(l => l.GetParent() == kv.Key))));
 
         // The state of one reveal's walls: facing walls cut (upper faded, low shown), the others whole.
         (int Facing, int Whole, bool Ok) Walls(RoofReveal r)
@@ -323,7 +366,8 @@ public static partial class Scenarios
                 if (r.Facing(w))
                 {
                     facing++;
-                    ok &= r.UpperParts(w).All(m => m.Transparency == 1f) && r.LowParts(w).All(m => m.Visible);
+                    ok &= r.UpperParts(w).All(m => m.Transparency == 1f) && r.LowParts(w).All(m => m.Visible)
+                        && r.LowParts(w).All(m => (m.GlobalTransform * m.Mesh.GetAabb()).End.Y <= w.GlobalPosition.Y + r.CutHeight + 0.01f);
                 }
                 else
                 {
@@ -337,10 +381,10 @@ public static partial class Scenarios
         Put(c, RevealStreet);
         await c.Wait(0.5);
         bool nothingCut = new[] { ground, first }.All(r => r.CutWalls.All(w => r.LowParts(w).All(m => !m.Visible) && r.UpperParts(w).All(m => m.Transparency == 0f)));
-        c.Check("in the street no facade is cut", nothingCut);
+        c.Check("in the street no wall, door or shutter is cut: the house is whole", nothingCut);
 
         Vector3 toCamera = camera.GlobalBasis.Z.Normalized();
-        float sumBefore = 0f, sumAfter = 0f;
+        float sumWhole = 0f, sumBefore = 0f, sumAfter = 0f;
         var lines = new List<string>();
         foreach (var room in RevealRooms)
         {
@@ -348,19 +392,24 @@ public static partial class Scenarios
             Put(c, new Vector3((room.X0 + room.X1) / 2f, room.Y + 0.05f, (room.Z0 + room.Z1) / 2f));
             await c.Wait(0.4);
             var (facing, whole, ok) = Walls(r);
-            c.Check($"{room.Name}: the facades facing the camera are cut to 1 m, the others whole", r.Inside && facing > 0 && whole > 0 && ok,
-                $"{facing} cut, {whole} whole");
-            float before = FloorCovered(c, room, r, toCamera, uncut: true);
-            float after = FloorCovered(c, room, r, toCamera, uncut: false);
-            float allWalls = FloorCovered(c, room, r, toCamera, uncut: false, c.Scene.GetNode($"{HouseVisual}/{(room.Y < 1f ? "Ground" : "First")}"));
+            int innerCut = r.CutWalls.Count(w => r.IsInner(w) && r.Facing(w));
+            int outerWhole = r.CutWalls.Count(w => !r.IsInner(w) && !r.Facing(w));
+            c.Check($"{room.Name}: the walls facing the camera, inner ones too, are at the plinth, those at the back whole", r.Inside && facing > 0
+                && innerCut == r.CutWalls.Count(r.IsInner) && outerWhole > 0 && ok,
+                $"{facing} cut ({innerCut} inner), {whole} whole");
+            float wholeWalls = FloorCovered(c, room, r, toCamera, CoverMode.Whole);
+            float before = FloorCovered(c, room, r, toCamera, CoverMode.FacadesAtOneMetre);
+            float after = FloorCovered(c, room, r, toCamera, CoverMode.Drawn, out string hiders);
+            sumWhole += wholeWalls;
             sumBefore += before;
             sumAfter += after;
-            lines.Add($"{room.Name} {before * 100f:0}% → {after * 100f:0}% (inner walls too: {allWalls * 100f:0}%)");
-            c.Check($"{room.Name}: less floor hidden with the cut", after <= before,
-                $"hidden {before * 100f:0.0}% before, {after * 100f:0.0}% after");
+            lines.Add($"{room.Name} {wholeWalls * 100f:0}% / {before * 100f:0}% → {after * 100f:0}%{(after < 0.2f ? "" : $" (over 20%: {hiders})")}");
+            c.Check($"{room.Name}: less floor hidden with the plinths than with the facades at 1 m", after <= before && before <= wholeWalls,
+                $"hidden {wholeWalls * 100f:0.0}% whole, {before * 100f:0.0}% at 1 m, {after * 100f:0.0}% now");
         }
-        c.Note($"Floor hidden from the camera (yaw 45°), before → after the cut (and, as a what-if, with the inner walls of the floor cut too): {string.Join("; ", lines)}");
-        c.Check("overall, the cut shows more floor", sumAfter < sumBefore, $"mean hidden {sumBefore / RevealRooms.Length * 100f:0.0}% → {sumAfter / RevealRooms.Length * 100f:0.0}%");
+        c.Note($"Floor hidden from the camera (yaw 45°), walls whole / facades at 1 m (M2.11) → plinths at 0.3 m, inner walls too (M2.13): {string.Join("; ", lines)}");
+        c.Check("overall, the plinths show more floor", sumAfter < sumBefore,
+            $"mean hidden {sumWhole / RevealRooms.Length * 100f:0.0}% whole, {sumBefore / RevealRooms.Length * 100f:0.0}% at 1 m → {sumAfter / RevealRooms.Length * 100f:0.0}%");
 
         // A quarter turn of the camera: the cut follows it.
         Put(c, new Vector3(23f, 0.05f, -12f));
@@ -370,7 +419,8 @@ public static partial class Scenarios
         await c.Wait(1.0);
         var facingAfter = ground.CutWalls.Where(ground.Facing).ToHashSet();
         var (_, _, turnedOk) = Walls(ground);
-        c.Check("after a quarter turn of the camera other facades are cut", facingAfter.Count > 0 && !facingAfter.SetEquals(facingBefore) && turnedOk,
+        c.Check("after a quarter turn of the camera other facades are cut, the inner walls stay at the plinth", facingAfter.Count > 0 && !facingAfter.SetEquals(facingBefore) && turnedOk
+            && ground.CutWalls.Where(ground.IsInner).All(ground.Facing),
             $"{facingBefore.Count} → {facingAfter.Count} cut, {facingAfter.Intersect(facingBefore).Count()} in common");
         await c.Tap(InputActions.CameraLeft);
         await c.Wait(1.0);
