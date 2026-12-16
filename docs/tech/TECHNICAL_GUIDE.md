@@ -1994,7 +1994,8 @@ Per sostituire un generatore con un file (S1, solo CC0 con licenza verificata da
 1. **La scena degli arrivi.** Una scena a parte (per esempio `levels/prologue/trap_guards.tscn`) con gli attori sotto un nodo radice, con **nomi fissi**: i loro generatori sono `RunSeed.For(Name)` (G8). Prima dell'arrivo la scena di gioco non li contiene: niente cambia prima.
 2. **Il nodo.** Un `Node3D` con script `TimedArrival` nella scena di gioco, dove gli attori devono comparire: `Arrivals` (la scena), `Seconds` (tempo scritto), `WarnBefore` (anticipo dell'avviso). I numeri stanno nella scena, nessuno nel C#. Dichiarare la sua `process_physics_priority` (l'ordine nel passo fisico, §23.3).
 3. **La chiamata.** Lo script del livello chiama `Arrive(scale)` con il `ScriptedGraceScale` della difficoltà (§22.8): da quel passo il conto avanza nel passo fisico; a `Seconds × scale − WarnBefore` arriva `Warned`, a `Seconds × scale` gli attori diventano figli del nodo e arriva `Arrived(istanza)` (tempi in `ArrivalRules`). Una volta per tentativo; una seconda chiamata non fa nulla. Il kit non conosce gli attori: istanzia e basta.
-4. **Niente pool** (Architettura §13.11, regola 6): pochi attori, una volta.
+4. **Ingressi scaglionati** (M2.5, revisione 3): con `StaggerMax` > 0 ogni figlio diretto della scena degli arrivi entra per conto suo, da 0 a `StaggerMax` secondi dopo l'arrivo, con il ritardo estratto da `RunSeed.For(nome + ".Entry")` (cambia con il seme, uguale a parità di seme). `Arrived` arriva all'ora scritta; `Entered(nodo)` per ogni attore quando entra. Nella trappola `StaggerMax` è 3 s.
+5. **Niente pool** (Architettura §13.11, regola 6): pochi attori, una volta.
 
 ## 27. Diagnosi dei problemi
 

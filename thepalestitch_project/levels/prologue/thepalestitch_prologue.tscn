@@ -1448,6 +1448,7 @@ script = ExtResource("arrival")
 Arrivals = ExtResource("trap_guards")
 Seconds = 20.0
 WarnBefore = 5.0
+StaggerMax = 3.0
 
 [node name="HuntPoints" type="Node3D" parent="Trap"]
 

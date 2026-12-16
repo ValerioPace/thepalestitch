@@ -116,7 +116,8 @@ public static partial class Scenarios
                 c.Check($"{difficulty}: the subtitle of the shouts at the door", subtitle, c.Hud.VisibleHintKey);
                 c.Check($"{difficulty}: the guards come in at {arrive} s", Mathf.Abs(arrivedAt - arrive) <= step, $"at {arrivedAt:0.000} s");
                 c.Check($"{difficulty}: no guard of the trap before", noneBefore);
-                await c.Frames(2);
+                // Each guard comes in 0–3 s after the arrival (revision 3, StaggerMax).
+                for (int i = 0; i < (arrival.StaggerMax + 0.1f) * Engine.PhysicsTicksPerSecond && TrapGuards(c).Count < 2; i++) await c.Frames(1);
                 c.Check($"{difficulty}: two guards, TrapGuardA and TrapGuardB", TrapGuards(c).Select(g => g.Name.ToString()).SequenceEqual(new[] { "TrapGuardA", "TrapGuardB" }),
                     string.Join(", ", TrapGuards(c).Select(g => g.Name.ToString())));
             }
@@ -130,8 +131,7 @@ public static partial class Scenarios
     /// <summary>Lets the trap run until the guards are in the scene (at most 40 s).</summary>
     private static async Task<List<Watchman>> UntilTrapGuards(ScenarioContext c)
     {
-        var arrival = TrapArrival(c);
-        for (int i = 0; i < 40 * Engine.PhysicsTicksPerSecond && !arrival.HasArrived; i++) await c.Frames(1);
+        for (int i = 0; i < 40 * Engine.PhysicsTicksPerSecond && TrapGuards(c).Count < 2; i++) await c.Frames(1);
         return TrapGuards(c);
     }
 
@@ -197,19 +197,17 @@ public static partial class Scenarios
         await LoadTrap(c);
         await PlayerAside(c);
         var arrival = TrapArrival(c);
-        void Muffle(Node instance)
+        void Muffle(Node entered)
         {
-            foreach (var g in instance.GetChildren().OfType<Watchman>())
-            {
-                var def = (ArchetypeDef)g.Archetype.Duplicate();
-                def.ShoutRadius = 1f;
-                g.Archetype = def;
-            }
+            if (entered is not Watchman g) return;
+            var def = (ArchetypeDef)g.Archetype.Duplicate();
+            def.ShoutRadius = 1f;
+            g.Archetype = def;
         }
-        if (ScenarioContext.Negative) arrival.Arrived += Muffle;
+        if (ScenarioContext.Negative) arrival.Entered += Muffle;
         var guards = await UntilTrapGuards(c);
         await c.Wait(5.0);
-        if (ScenarioContext.Negative) arrival.Arrived -= Muffle;
+        if (ScenarioContext.Negative) arrival.Entered -= Muffle;
         int given = guards.Sum(g => g.Allies.ShoutsGiven);
         bool heard = guards.Any(g => g.Allies.ShoutsHeard > 0 && g.Allies.LastShoutFrom is Watchman from && guards.Contains(from) && from != g);
         c.Check("the guards shout", given > 0, $"{given} shouts");
@@ -374,6 +372,69 @@ public static partial class Scenarios
                 DevDifficulty.Reset();
             }
         }
+    }
+
+    // ------------------------------------------------ trap_varies_with_the_seed
+
+    /// <summary>
+    /// Revision 3: the trap changes with the seed. For each seed of the bench
+    /// (1000 + i × 7919, <c>--runs</c>, 10 by default) the story of the first 30 s
+    /// after the arrival: when each guard comes in, when the first lantern is
+    /// upstairs, and the first three hiding places of each guard. At least one
+    /// distinct story every five seeds (10 on 50), and never fewer than 3. Negative: the stagger and the
+    /// ties are switched off, and every seed tells the same story.
+    /// </summary>
+    private static async Task TrapVariesWithTheSeed(ScenarioContext c)
+    {
+        int runs = Runs();
+        var stories = new List<string>();
+        for (int r = 0; r < runs; r++)
+        {
+            await LoadTrap(c, 1000 + r * 7919);
+            await PlayerAside(c);
+            var arrival = TrapArrival(c);
+            if (ScenarioContext.Negative) arrival.StaggerMax = 0f;
+            var entered = new Dictionary<string, double>();
+            var visits = new Dictionary<string, List<string>>();
+            void OnEntered(Node n)
+            {
+                entered[n.Name] = Mathf.Snapped(arrival.Elapsed - arrival.ArriveAt, 0.1);
+                if (ScenarioContext.Negative && n is Watchman g)
+                {
+                    var def = (ArchetypeDef)g.Archetype.Duplicate();
+                    def.HuntTieMetres = 0f;
+                    g.Archetype = def;
+                }
+            }
+            arrival.Entered += OnEntered;
+            double upstairs = -1;
+            var attempt = c.Scene.GetNode<LevelAttempt>("Attempt");
+            var places = c.Scene.GetNode("Trap/HuntPoints").GetChildren().OfType<Node3D>().ToList();
+            double t = 0;
+            for (int i = 0; i < 60 * Engine.PhysicsTicksPerSecond && !attempt.Over; i++)
+            {
+                await c.Frames(1);
+                if (!arrival.HasArrived) continue;
+                t += ScenarioContext.Step;
+                if (t > 30) break;
+                foreach (var g in TrapGuards(c))
+                {
+                    if (upstairs < 0 && g.GetNode<Node3D>("Lantern").GlobalPosition.Y > 2.5f) upstairs = Mathf.Snapped(t, 0.5);
+                    if (!visits.TryGetValue(g.Name, out var list)) visits[g.Name] = list = new List<string>();
+                    if (g.Watch.NextHidingPlace is { } target && places.FirstOrDefault(p => p.GlobalPosition.DistanceTo(target) < 0.05f) is { } place
+                        && (list.Count == 0 || list[^1] != place.Name) && list.Count < 3)
+                        list.Add(place.Name);
+                }
+            }
+            arrival.Entered -= OnEntered;
+            string story = string.Join(" · ", entered.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key} +{kv.Value:0.0}s")) + $" · su a {upstairs:0.0}s · " +
+                           string.Join(" · ", visits.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}: {string.Join(">", kv.Value)}"));
+            stories.Add(story);
+            c.Note($"seme {1000 + r * 7919}: {story}");
+        }
+        int distinct = stories.Distinct().Count();
+        int needed = System.Math.Max(3, runs / 5);
+        c.Check($"at least {needed} distinct stories on {runs} seeds", distinct >= needed, $"{distinct} distinct");
     }
 
     // ------------------------------------------------ trap_street_is_untouched

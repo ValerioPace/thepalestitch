@@ -40,4 +40,13 @@ public class LevelKitArrivalTests
         Assert.True(ArrivalRules.Due(20f, 20f));
         Assert.False(ArrivalRules.Due(19.999f, 20f));
     }
+
+    [Theory]
+    [InlineData(0.0, 3f, 0f)]
+    [InlineData(0.5, 3f, 1.5f)]
+    [InlineData(1.0, 3f, 3f)]
+    [InlineData(0.7, 0f, 0f)]
+    [InlineData(1.5, 3f, 3f)]
+    public void The_stagger_is_the_seeded_unit_times_the_most(double unit, float max, float expected) =>
+        Assert.Equal(expected, ArrivalRules.Stagger(unit, max), 4);
 }
