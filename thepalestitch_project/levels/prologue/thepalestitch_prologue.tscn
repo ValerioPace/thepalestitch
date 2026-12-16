@@ -1460,9 +1460,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, -10)
 [node name="Kitchen" type="Marker3D" parent="Trap/HuntPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -13)
 
-[node name="StairFoot" type="Marker3D" parent="Trap/HuntPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -9.8)
-
 [node name="StairHead" type="Marker3D" parent="Trap/HuntPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.75, 3, -14.75)
 
