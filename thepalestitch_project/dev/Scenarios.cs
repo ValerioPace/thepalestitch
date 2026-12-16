@@ -122,6 +122,7 @@ public static partial class Scenarios
         // end M2.10
         // M2.11
         new("roof_reveal_fades_grey_blocks", "CR-001, D-01, A5", RoofRevealFadesGreyBlocks),
+        new("prologue_house_reveal", "CR-001, D-01, A2, A3, A4", PrologueHouseReveal),
         // end M2.11
     };
 
