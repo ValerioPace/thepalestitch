@@ -38,6 +38,12 @@ public static class Checkpoints
         Current = new SectionStart(scenePath, sectionId, order);
     }
 
+    /// <summary>
+    /// Puts back in memory a section start read from disk (D-46), with the same
+    /// rule as <see cref="Reach"/> on the same order.
+    /// </summary>
+    public static void Restore(SectionStart start) => Reach(start.ScenePath, start.SectionId, start.Order);
+
     /// <summary>The id of the section held for <paramref name="scenePath"/>, or <c>null</c>.</summary>
     public static string For(string scenePath) =>
         Current is { } held && held.ScenePath == scenePath ? held.SectionId : null;
