@@ -23,6 +23,12 @@ namespace ThePaleStitch.Dev;
 /// </summary>
 public partial class ScenarioRunner : Node
 {
+    /// <summary>
+    /// Folder of the saves while the scenarios run (D-46): never the player's
+    /// <see cref="Core.SaveStore.DefaultFolder"/>. Emptied when the runner starts.
+    /// </summary>
+    public const string SaveFolder = "user://saves-scenarios/";
+
     public override void _Ready()
     {
         // The runner must outlive the scene changes the scenarios make, so the
@@ -35,6 +41,7 @@ public partial class ScenarioRunner : Node
     private static async Task Run(Node host)
     {
         Core.SceneRouter.HomeScene = Frontend.Routes.MainMenu;
+        IsolateSaves();
         string[] filters = Arg("scenario")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         string reportDir = Arg("report") ?? ProjectSettings.GlobalizePath("res://").PathJoin("../verify-report").SimplifyPath();
         DirAccess.MakeDirRecursiveAbsolute(reportDir);
@@ -48,6 +55,10 @@ public partial class ScenarioRunner : Node
         int failed = 0, passed = 0;
         foreach (Scenarios.Entry scenario in Scenarios.All.Where(s => filters is null or { Length: 0 } || filters.Any(f => s.Name.Contains(f))))
         {
+            // Every scenario starts with the saves off, in the scenarios' folder;
+            // a scenario of the save turns the writing on itself.
+            Core.SaveStore.Folder = SaveFolder;
+            Core.SaveStore.WritingEnabled = false;
             var context = new ScenarioContext(host, reportDir);
             GD.Print($"--- scenario {scenario.Name}");
             try
@@ -85,6 +96,28 @@ public partial class ScenarioRunner : Node
             await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
         }
         host.GetTree().Quit(failed == 0 ? 0 : 1);
+    }
+
+    /// <summary>
+    /// Points the save store at <see cref="SaveFolder"/>, turns the writing off
+    /// and empties that folder, so neither the bench nor the reference runs
+    /// ever read or write the player's save (D-46).
+    /// </summary>
+    private static void IsolateSaves()
+    {
+        Core.SaveStore.WritingEnabled = false;
+        Core.SaveStore.Folder = SaveFolder;
+        string folder = ProjectSettings.GlobalizePath(SaveFolder);
+        try
+        {
+            if (System.IO.Directory.Exists(folder))
+                foreach (string file in System.IO.Directory.GetFiles(folder))
+                    System.IO.File.Delete(file);
+        }
+        catch (Exception e)
+        {
+            GD.Print($"ScenarioRunner: could not empty {SaveFolder} ({e.GetType().Name}: {e.Message}).");
+        }
     }
 
     private static string Arg(string name)
