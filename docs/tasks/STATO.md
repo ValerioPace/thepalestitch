@@ -15,6 +15,8 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 
 **Task avviati il 13 dicembre 2026** (ordini approvati dal committente lo stesso giorno): **M2.4** (Team Leader B) e **M2.6** (Team Leader A), in parallelo dalla stessa punta. Per decisione del committente i due Team Leader lavorano in **sessioni cloud** su Linux (D-38), con i subagenti di `.claude/agents/`; le regole di `CLAUDE.md` valgono identiche, salvo che il `verify` si esegue con `tools/verify.sh` e le partite Windows non si rigenerano nel cloud (le misure Windows si rifanno sul PC alla verifica del PM o al playtest). Gli altri task di M2 non si eseguono finché non compaiono qui come *In esecuzione*.
 
+**Team Leader D sul PC (dal 16 dicembre 2026).** Claude Code sul PC del committente, postazione `PC-1` o `PC-2` (D-45), esegue M2.12: `git fetch origin && git switch task/m2.12-salvataggio-su-disco`, poi `docs/tasks/M2.12/ORDINE.md` dal passo 1 (prova di `verify.ps1` su Windows). Lavora con i subagenti di `.claude/agents/` nei worktree; il cloud (A su M2.5, C su M2.11) è un'altra macchina e non condivide i turni.
+
 **Ordine di avvio.** B: `git fetch origin && git switch task/m2.4-casa-del-mercante`, poi l'ordine `docs/tasks/M2.4/ORDINE.md` dal passo 1. A: `git switch task/m2.6-punti-di-controllo`, ordine `docs/tasks/M2.6/ORDINE.md` dal passo 1; prima del passo 3 attende l'ordine di sincronizzazione S-1 qui sotto (contratto `LevelAttempt` di M2.4 nella milestone). Arbitrato del PM tra i due ordini: un solo contratto di sezione, quello di M2.4 (M2.4 §4.1, M2.6 §4.3).
 
 | Task | Titolo | Corsia | TL | Fase | Ordine | Stato |
@@ -30,6 +32,7 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.9-sensi-su-piu-piani` | **Chiuso** il 13 dicembre 2026 (`0f239fc`); playtest da fare |
 | M2.10 | Suono minimo | Livelli | B | 1–2, dopo M2.4 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.10-suono-minimo` | **Chiuso** il 13 dicembre 2026 (`3c459ea`); ascolto in cuffia sul PC da fare |
 | M2.11 | Interni visibili in graybox (piani che si scoperchiano, sagoma) | Resa | C | 1 | **Approvato** il 16 dicembre 2026 (S1 approvata), `task/m2.11-interni-visibili` | **In esecuzione** |
+| M2.12 | Punti di controllo su disco e «Riprendi» (D-46) | Piattaforma | **D (PC)** | 1 | **Approvato** il 16 dicembre 2026, `task/m2.12-salvataggio-su-disco` | **Pronto**: parte quando il committente avvia il Team Leader D sul PC |
 
 Decisioni prese il 13 dicembre 2026: S-A…S-F della [verifica complessiva](../VERIFICA-2026-12-12.md) tutte come raccomandate (**D-39…D-44** nel Piano §4), con le revisioni degli ordini della Resa. Nessuna decisione aperta blocca la scrittura degli ordini. Approvati tutti gli ordini scritti (13 dicembre 2026, sera): in esecuzione M2.9 (A) e M2.1 (C), pronto M2.10 (B), M2.5 dopo M2.9; da scrivere M2.7 e M2.8; prima di M2.2 e M2.3 il PM riscrive i loro §4; gli ordini della Resa si riallineano alle revisioni prima del merge di M2.4.
 
