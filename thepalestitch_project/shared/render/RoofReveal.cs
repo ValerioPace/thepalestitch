@@ -6,9 +6,13 @@ namespace ThePaleStitch.Render;
 /// <summary>
 /// Roofs that lift (M2.1 step 4, D-01, Design n. 3 §3): while the player is
 /// inside <see cref="Size"/> (a box centred on this node), the visual groups
-/// in <see cref="Lifted"/> (upper floors, attic, roof) vanish with a dissolve of
-/// stitch dots in <see cref="Seconds"/>, through the <c>fade</c> instance
-/// parameter of <c>hatch.gdshader</c>.
+/// in <see cref="Lifted"/> (upper floors, attic, roof) vanish in
+/// <see cref="Seconds"/>. Meshes drawn with <c>hatch.gdshader</c> dissolve
+/// through its <c>fade</c> instance parameter (stitch dots); every other mesh
+/// (the grey <c>StandardMaterial3D</c> blocks of the graybox, M2.11) fades
+/// through <see cref="GeometryInstance3D.Transparency"/>. The hatched ones keep
+/// <c>Transparency</c> at 0: they write encoded light into the opaque buffer,
+/// which alpha blending would spoil.
 ///
 /// Rendering only: the colliders stay, and so does their shadow. On start each
 /// hidden mesh gets a shadow-only twin and stops casting itself, so the moon
@@ -31,6 +35,11 @@ public partial class RoofReveal : Node3D
 
     /// <summary>Whether the player is inside the box on the last frame.</summary>
     public bool Inside { get; private set; }
+
+    /// <summary>The meshes and CSG shapes that fade (for the scenarios).</summary>
+    public System.Collections.Generic.IReadOnlyList<GeometryInstance3D> Faded => _faded;
+
+    private const string HatchShaderPath = "res://shared/render/hatch.gdshader";
 
     private readonly System.Collections.Generic.List<GeometryInstance3D> _faded = new();
     private Node3D _player;
@@ -74,7 +83,23 @@ public partial class RoofReveal : Node3D
         Fade = next;
         _applied = next;
         foreach (GeometryInstance3D geometry in _faded)
+        {
             geometry.SetInstanceShaderParameter("fade", Fade);
+            geometry.Transparency = IsHatched(geometry) ? 0f : Fade;
+        }
+    }
+
+    /// <summary>
+    /// Whether the geometry is drawn with the hatch shader. Read when the fade
+    /// changes, not once: <see cref="EngravingLook"/> converts the meshes on its
+    /// first frame, after this node is ready.
+    /// </summary>
+    private static bool IsHatched(GeometryInstance3D geometry)
+    {
+        Material material = geometry.MaterialOverride;
+        if (material == null && geometry is MeshInstance3D mesh && mesh.Mesh != null && mesh.Mesh.GetSurfaceCount() > 0)
+            material = mesh.GetSurfaceOverrideMaterial(0) ?? mesh.Mesh.SurfaceGetMaterial(0);
+        return material is ShaderMaterial shader && shader.Shader?.ResourcePath == HatchShaderPath;
     }
 
     private float _applied = -1f;
