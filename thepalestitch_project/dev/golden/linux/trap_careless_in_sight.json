@@ -1,0 +1,67 @@
+{
+  "Route": "trap_careless_in_sight",
+  "Platform": "linux",
+  "Godot": "4.7.2-stable (official)",
+  "Games": [
+    {
+      "Seed": 1000,
+      "Succeeded": false,
+      "Seconds": 102.2,
+      "Story": "20s le guardie entrano: va all\u0027imposta \u2192 101s una guardia nella camera: forza \u2717 preso: TrapGuardB Shape in forcing the shutter a (18.5, 3.0, -15.0); TrapGuardA (25.2, 0.8, -11.2) Patrol, TrapGuardB (20.5, 3.0, -14.8) Alert"
+    },
+    {
+      "Seed": 8919,
+      "Succeeded": false,
+      "Seconds": 150,
+      "Story": "20s le guardie entrano: va all\u0027imposta \u2717 tempo scaduto in waiting for a guard in the chamber a (18.5, 3.0, -15.0); TrapGuardB (21.4, 3.0, -14.4) Hunt, TrapGuardA (24.2, 0.0, -10.6) Patrol"
+    },
+    {
+      "Seed": 16838,
+      "Succeeded": false,
+      "Seconds": 72,
+      "Story": "20s le guardie entrano: va all\u0027imposta \u2192 71s una guardia nella camera: forza \u2717 preso: TrapGuardB Shape in forcing the shutter a (18.5, 3.0, -15.0); TrapGuardA (24.4, 3.0, -14.2) Hunt, TrapGuardB (20.5, 3.0, -14.8) Alert"
+    },
+    {
+      "Seed": 24757,
+      "Succeeded": false,
+      "Seconds": 92.1,
+      "Story": "20s le guardie entrano: va all\u0027imposta \u2192 91s una guardia nella camera: forza \u2717 preso: TrapGuardA Shape in forcing the shutter a (18.5, 3.0, -15.0); TrapGuardB (19.4, 0.0, -12.3) Hunt, TrapGuardA (20.4, 3.0, -14.8) Alert"
+    },
+    {
+      "Seed": 32676,
+      "Succeeded": false,
+      "Seconds": 72.8,
+      "Story": "20s le guardie entrano: va all\u0027imposta \u2192 72s una guardia nella camera: forza \u2717 preso: TrapGuardA Shape in forcing the shutter a (18.5, 3.0, -15.0); TrapGuardB (25.1, 0.1, -10.4) Hunt, TrapGuardA (20.5, 3.0, -14.8) Alert"
+    },
+    {
+      "Seed": 40595,
+      "Succeeded": false,
+      "Seconds": 81.4,
+      "Story": "20s le guardie entrano: va all\u0027imposta \u2192 80s una guardia nella camera: forza \u2717 preso: TrapGuardB Shape in forcing the shutter a (18.5, 3.0, -15.0); TrapGuardB (20.5, 3.0, -14.8) Alert, TrapGuardA (23.8, 3.0, -14.5) Investigate"
+    },
+    {
+      "Seed": 48514,
+      "Succeeded": false,
+      "Seconds": 80.5,
+      "Story": "20s le guardie entrano: va all\u0027imposta \u2192 80s una guardia nella camera: forza \u2717 preso: TrapGuardB Shape in forcing the shutter a (18.5, 3.0, -15.0); TrapGuardB (20.5, 3.0, -14.8) Alert, TrapGuardA (24.8, 3.0, -14.0) Hunt"
+    },
+    {
+      "Seed": 56433,
+      "Succeeded": false,
+      "Seconds": 73.3,
+      "Story": "20s le guardie entrano: va all\u0027imposta \u2192 72s una guardia nella camera: forza \u2717 preso: TrapGuardA Shape in forcing the shutter a (18.5, 3.0, -15.0); TrapGuardB (24.5, 0.0, -13.0) Hunt, TrapGuardA (20.5, 3.0, -14.8) Alert"
+    },
+    {
+      "Seed": 64352,
+      "Succeeded": false,
+      "Seconds": 89.1,
+      "Story": "20s le guardie entrano: va all\u0027imposta \u2717 preso: TrapGuardA Recognised in waiting for a guard in the chamber a (18.5, 3.0, -15.0); TrapGuardA (20.5, 3.0, -14.9) Alert, TrapGuardB (20.7, 3.0, -14.9) Alert"
+    },
+    {
+      "Seed": 72271,
+      "Succeeded": false,
+      "Seconds": 88.3,
+      "Story": "20s le guardie entrano: va all\u0027imposta \u2192 87s una guardia nella camera: forza \u2717 preso: TrapGuardA Shape in forcing the shutter a (18.5, 3.0, -15.0); TrapGuardA (20.4, 3.0, -14.8) Alert, TrapGuardB (24.7, 0.0, -10.6) Hunt"
+    }
+  ]
+}
