@@ -88,6 +88,14 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "MENU_CONTINUE"
 
+[node name="ContinuePlace" type="Label" parent="Menu"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"FaintLabel"
+text = "SAVE_PLACE_HOUSE"
+horizontal_alignment = 1
+
 [node name="WatchIntro" type="Button" parent="Menu"]
 unique_name_in_owner = true
 layout_mode = 2
