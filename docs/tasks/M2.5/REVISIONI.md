@@ -54,3 +54,18 @@ Prevalgono sull'ordine (`CLAUDE.md` §1).
 Prova: sui 50 semi di F almeno 10 storie distinte (tempi d'arrivo al primo piano o ordine delle stanze), riportate nel rapporto.
 
 **Banco** (passo 7 riallineato): riferimento ≥ 80 % e negligenti ≤ 10 % su F a 50 semi; se il riferimento scende sotto l'80 % il Team Leader lo riscrive (attesa nascosto finché le guardie non scendono o passano oltre, poi forzare); se D-09 non rientra con questi soli dati, ci si ferma e si riporta la misura, senza cambiare altri numeri.
+
+## Revisione 4 · 16 dicembre 2026 · scelta del committente sul blocco B-4: F come scena di tensione, la prova vera dopo
+
+**Scelta del committente: chiudere ora e rifare dopo** («chiudere in fretta il gameplay del prologo e tornarci per iterazioni»). In M2.5 il momento F è una **scena di tensione**: le guardie entrano, la campana batte, l'imposta si forza in 5 s con rumore; la mossa giusta è uscire in fretta.
+
+**Banco di F, ridefinito:**
+- **riferimento:** il percorso che forza l'imposta appena può (oggi «negligente che corre»), deve riuscire ≥ 80 % su 50 semi;
+- **negligenti:** chi resta nello studio, e chi forza con una guardia in vista nella stanza (se il secondo non si può scrivere senza logica nuova, basta il primo), ≤ 10 %;
+- il vecchio riferimento prudente si toglie dal banco (resta, se utile, come scenario informativo non giudicato).
+
+**Si tengono** i passi 6–9 già uniti nel task: imposta da forzare, guardie al piede della scala, ritardo d'ingresso dal seme, parità entro **1,5 m** tra nascondigli sciolte dal seme (tolleranza approvata dal PM), archetipo `trap_watchman.tres`. Strada e cortile identici.
+
+**Passo 10** (`qualita`, `sub/m2.5/qualita-10`): banco di F ridefinito come sopra, partite Linux di F e di `interior_reference` in un commit separato da esaminare dal PM, verify completo, rapporto *In verifica*.
+
+**Backlog (PM):** voce nuova «La trappola F come prova vera» con le opzioni B-3/B-4 del rapporto (prima meta indicata dalla scena, rumore della forzatura che chiama tutta la casa, ronda del primo piano a fine caccia, forzatura più lunga), da riprendere in un'iterazione del prologo.
