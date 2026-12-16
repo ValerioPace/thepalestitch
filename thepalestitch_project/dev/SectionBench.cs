@@ -19,7 +19,11 @@ namespace ThePaleStitch.Dev;
 /// section (end of moment E, S3); the trap F starts from
 /// <c>LoadAtSection("trap", 1)</c> and ends at the dormer. The sections do not
 /// overlap. <c>playability_sections</c> prints one table per section, with D-09
-/// judged for F; each route of D–E and F has its own scenario and reference games.
+/// judged for F; each judged route of D–E and F has its own scenario and reference games.
+/// Revision 4 of M2.5: F is a scene of tension, the right move is to get out
+/// quickly; its reference forces the shutter as soon as the guards are in, the
+/// careless ones stay in the study or force with a guard in the chamber, and the
+/// cautious route of revisions 2–3 is only an informative row, not judged.
 /// Seeds 1000 + i × 7919, <c>--runs</c> and <c>--difficulty</c> as the bench of the street.
 /// </summary>
 public static partial class Scenarios
@@ -39,7 +43,7 @@ public static partial class Scenarios
 
     // ------------------------------------------------------------ routes, by section
 
-    private sealed record SectionRoute(string Section, string Key, string Label, Func<ScenarioContext, int, Task<Attempt>> Play, bool Reference);
+    private sealed record SectionRoute(string Section, string Key, string Label, Func<ScenarioContext, int, Task<Attempt>> Play, bool Reference, bool Judged = true);
 
     /// <summary>Every route of the bench, section by section, in the order of play.</summary>
     private static readonly SectionRoute[] SectionRoutes =
@@ -49,21 +53,22 @@ public static partial class Scenarios
         new("street", "careless_walking", "careless: walking straight to the door", WalkStraight, false),
         new("street", "careless_torch", "careless: crouched under the street torch", CrouchUnderTorch, false),
         new("house", "interior_reference", "house reference route (D–E)", InteriorReferenceRoute, true),
-        new("trap", "trap_reference", "trap reference route (F)", TrapReferenceRoute, true),
+        new("trap", "trap_reference", "trap reference route (F): runs to the dormer and forces it at once", TrapReferenceRoute, true),
         new("trap", "trap_careless_stays", "trap careless: stays crouched in the study", TrapCarelessStays, false),
-        new("trap", "trap_careless_runs", "trap careless: runs to the dormer and forces it at once", TrapCarelessRuns, false),
+        new("trap", "trap_careless_in_sight", "trap careless: forces the shutter with a guard in the chamber", TrapCarelessInSight, false),
+        new("trap", "trap_cautious", "trap cautious route (informative, not judged)", TrapCautiousRoute, true, Judged: false),
     };
 
     // ------------------------------------------------------------ scenarios
 
     private static Task TrapReference(ScenarioContext c) =>
-        Measure(c, "trap_reference", "trap reference route (F)", TrapReferenceRoute, expectSuccess: true);
+        Measure(c, "trap_reference", "trap reference route (F): runs to the dormer and forces it at once", TrapReferenceRoute, expectSuccess: true);
 
     private static Task TrapCarelessStaysScenario(ScenarioContext c) =>
         Measure(c, "trap_careless_stays", "trap careless: stays crouched in the study", TrapCarelessStays, expectSuccess: false);
 
-    private static Task TrapCarelessRunsScenario(ScenarioContext c) =>
-        Measure(c, "trap_careless_runs", "trap careless: runs to the dormer and forces it at once", TrapCarelessRuns, expectSuccess: false);
+    private static Task TrapCarelessInSightScenario(ScenarioContext c) =>
+        Measure(c, "trap_careless_in_sight", "trap careless: forces the shutter with a guard in the chamber", TrapCarelessInSight, expectSuccess: false);
 
     /// <summary>
     /// S2 of M2.4, A14; S3 of M2.5: the reference route of the house, from the
@@ -108,10 +113,11 @@ public static partial class Scenarios
                 int ok = attempts.FindAll(a => a.Succeeded).Count;
                 double mean = ok > 0 ? attempts.Where(a => a.Succeeded).Average(a => a.Seconds) : 0;
                 string causes = string.Join("; ", Causes(attempts).Select(kv => $"{kv.Value} × {kv.Key}"));
-                c.Note($"| {route.Key} | {ok}/{attempts.Count} ({Rate(attempts):P0}) | {mean:0.0} s | {causes} |");
+                string key = route.Judged ? route.Key : $"{route.Key} (informativo)";
+                c.Note($"| {key} | {ok}/{attempts.Count} ({Rate(attempts):P0}) | {mean:0.0} s | {causes} |");
             }
         }
-        foreach (var (route, attempts) in results.Where(r => r.Route.Section == "trap"))
+        foreach (var (route, attempts) in results.Where(r => r.Route.Section == "trap" && r.Route.Judged))
         {
             int ok = attempts.FindAll(a => a.Succeeded).Count;
             if (route.Reference && config.IsDefault)
@@ -292,14 +298,15 @@ public static partial class Scenarios
     private static readonly Vector3 TrapChamberHide = new(20.0f, 3f, -9.3f);
 
     /// <summary>
-    /// Revision 2, the reference of F: crouched in the dark corner of the study
+    /// Revisions 2–3, the cautious route of F (out of the judged bench since
+    /// revision 4, an informative row of <c>playability_sections</c>): crouched in the dark corner of the study
     /// until both guards are in (arrival + 3 s); along the north wall of the
     /// corridor to the chamber as soon as no guard is upstairs or in the
     /// stairwell; it forces the shutter only while that holds, and when a guard
     /// comes up it lets go and hides between the bed and the wall until the
     /// floor is quiet again; out of the dormer once the shutter gives.
     /// </summary>
-    private static async Task<Attempt> TrapReferenceRoute(ScenarioContext c, int seed)
+    private static async Task<Attempt> TrapCautiousRoute(ScenarioContext c, int seed)
     {
         TrapBot t = await BeginTrap(c, seed);
         Bot b = t.B;
@@ -346,8 +353,13 @@ public static partial class Scenarios
         return t.Result(seed);
     }
 
-    /// <summary>Revision 2, careless: as the guards come in, runs upright straight down the corridor to the dormer and forces the shutter at once, whoever hears.</summary>
-    private static async Task<Attempt> TrapCarelessRuns(ScenarioContext c, int seed)
+    /// <summary>
+    /// Revision 4, the reference of F (the careless route of revisions 2–3): as
+    /// the guards come in, runs upright straight down the corridor to the dormer
+    /// and forces the shutter at once, whoever hears. F is a scene of tension:
+    /// getting out quickly is the right move.
+    /// </summary>
+    private static async Task<Attempt> TrapReferenceRoute(ScenarioContext c, int seed)
     {
         TrapBot t = await BeginTrap(c, seed);
         Bot b = t.B;
@@ -359,6 +371,37 @@ public static partial class Scenarios
         bool ok = await t.Walk(new[] { TrapStudyDoorIn, new Vector3(22.0f, 3f, -14.0f), TrapCorridorWall, TrapChamberDoor, TrapDormer }, TrapLimit);
         Input.ActionRelease(InputActions.Run);
         if (ok && await t.Force(TrapLimit)) await t.Leave(TrapLimit);
+        return t.Result(seed);
+    }
+
+    /// <summary>A guard of the trap upstairs inside the chamber (room box x 17.5…20.5, z −15.5…−8.5).</summary>
+    private static bool GuardInTheChamber(TrapBot t) => t.Guards.Any(g =>
+    {
+        Vector3 p = g.GlobalPosition;
+        return p.Y > 1.5f && p.X > 17.5f && p.X < 20.5f && p.Z > -15.5f && p.Z < -8.5f;
+    });
+
+    /// <summary>
+    /// Revision 4, careless: as the guards come in, creeps to the dormer and
+    /// waits crouched by the shutter; it starts forcing only when a guard of the
+    /// trap is in the chamber with it, and keeps forcing whoever sees. Free at
+    /// 150 s without a guard ever in the chamber: a time-out (the situation of
+    /// the route did not happen), reported as a cause.
+    /// </summary>
+    private static async Task<Attempt> TrapCarelessInSight(ScenarioContext c, int seed)
+    {
+        TrapBot t = await BeginTrap(c, seed);
+        Bot b = t.B;
+        await b.SetCreeping(true);
+        b.Phase = "waiting in the study";
+        if (!await t.WaitUntil(() => t.ArrivedAt >= 0, TrapLimit)) return t.Result(seed);
+        b.Log("le guardie entrano: va all'imposta");
+        b.Phase = "to the shutter";
+        if (!await t.Walk(new[] { TrapStudyDoorIn, new Vector3(22.0f, 3f, -14.0f), TrapCorridorWall, TrapChamberDoor, TrapDormer }, TrapLimit)) return t.Result(seed);
+        b.Phase = "waiting for a guard in the chamber";
+        if (!await t.WaitUntil(() => GuardInTheChamber(t), TrapLimit)) return t.Result(seed);
+        b.Log("una guardia nella camera: forza");
+        if (await t.Force(TrapLimit)) await t.Leave(TrapLimit);
         return t.Result(seed);
     }
 }

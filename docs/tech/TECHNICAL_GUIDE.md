@@ -2298,11 +2298,13 @@ Con `--difficulty` o `--progression` gira i quattro ritardi a quella configurazi
 |---|---|---|---|---|
 | Strada | caricamento normale (`Load`) | la serratura cede | i quattro di sopra, invariati | come sopra |
 | Interno D–E | `LoadAtSection("house", 0)` | inizio della sezione `trap` (fine del momento E) | `interior_reference` (scenario `interior_playability_reference`) | nessuno: senza la serva non c'è un negligente che possa fallire (arriva con M2.8) |
-| Trappola F | `LoadAtSection("trap", 1)` | uso dell'abbaino | `trap_reference`, `trap_careless_stays`, `trap_careless_runs` | riferimento ≥ 80 % a *normale*; ogni negligente ≤ 10 % a ogni grado |
+| Trappola F | `LoadAtSection("trap", 1)` | uso dell'abbaino | `trap_reference`, `trap_careless_stays`, `trap_careless_in_sight`; `trap_cautious` solo informativo | riferimento ≥ 80 % a *normale*; ogni negligente ≤ 10 % a ogni grado |
 
-- `trap_reference` (S3, il riferimento «tardo»): accucciato nell'angolo buio dello studio finché le due guardie sono entrate (`Arrived` + 3 s), poi, appena nessuna guardia è nel vano della scala (x 24,5…27, z −14,5…−10), lungo il muro nord del corridoio, camera, abbaino.
+F è una **scena di tensione** (revisione 4 di M2.5): la mossa giusta è uscire in fretta.
+- `trap_reference`: all'ingresso delle guardie (`Arrived`) corre in piedi dritto per il corridoio fino all'abbaino e forza subito l'imposta (fino alla revisione 3 era il negligente «che corre»).
 - `trap_careless_stays`: resta accucciato nello studio; «riesce» solo se a 150 s è ancora libero.
-- `trap_careless_runs`: all'ingresso delle guardie corre in piedi dritto per il corridoio fino all'abbaino.
+- `trap_careless_in_sight`: all'ingresso delle guardie va accucciato all'imposta e aspetta; comincia a forzare solo quando una guardia della trappola è nella camera (x 17,5…20,5, z −15,5…−8,5, sopra 1,5 m) e non lascia più. Se a 150 s nessuna guardia è entrata nella camera finisce per tempo scaduto, con la causa nel rapporto.
+- `trap_cautious` (il riferimento prudente delle revisioni 2–3, non giudicato): accucciato nell'angolo buio dello studio finché le due guardie sono entrate (`Arrived` + 3 s), poi forza solo a piano tranquillo e si nasconde in camera se una guardia sale. È solo una riga informativa di `playability_sections`: niente scenario, niente partite, niente D-09.
 - Un tentativo di F finisce preso quando l'**attempt** è finito per un allarme di qualunque guardia (non solo quella della strada).
 
 `playability_sections` gioca tutti i percorsi di tutte le sezioni alla configurazione chiesta e stampa una tabella per sezione (riusciti, tempo medio, cause), con i controlli D-09 della trappola; le partite di riferimento le confrontano gli scenari dei singoli percorsi. Comandi:
@@ -2313,7 +2315,7 @@ godot … -- --scenario=trap_reference --runs=50
 godot … -- --scenario=trap_careless --runs=30 --difficulty=novice
 ```
 
-(`trap_careless` prende i due negligenti.) Partite di riferimento: `interior_reference` e `trap_*` (§29.4); nel cloud si registrano le Linux, le Windows sul PC.
+(`trap_careless` prende i due negligenti.) Partite di riferimento: `interior_reference`, `trap_reference`, `trap_careless_stays`, `trap_careless_in_sight` (§29.4); nel cloud si registrano le Linux, le Windows sul PC.
 
 ### 29.4 Partite di riferimento e determinismo
 
