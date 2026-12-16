@@ -51,7 +51,7 @@ public static partial class Scenarios
         new("house", "interior_reference", "house reference route (D–E)", InteriorReferenceRoute, true),
         new("trap", "trap_reference", "trap reference route (F)", TrapReferenceRoute, true),
         new("trap", "trap_careless_stays", "trap careless: stays crouched in the study", TrapCarelessStays, false),
-        new("trap", "trap_careless_runs", "trap careless: runs straight down the corridor", TrapCarelessRuns, false),
+        new("trap", "trap_careless_runs", "trap careless: runs to the dormer and forces it at once", TrapCarelessRuns, false),
     };
 
     // ------------------------------------------------------------ scenarios
@@ -63,7 +63,7 @@ public static partial class Scenarios
         Measure(c, "trap_careless_stays", "trap careless: stays crouched in the study", TrapCarelessStays, expectSuccess: false);
 
     private static Task TrapCarelessRunsScenario(ScenarioContext c) =>
-        Measure(c, "trap_careless_runs", "trap careless: runs straight down the corridor", TrapCarelessRuns, expectSuccess: false);
+        Measure(c, "trap_careless_runs", "trap careless: runs to the dormer and forces it at once", TrapCarelessRuns, expectSuccess: false);
 
     /// <summary>
     /// S2 of M2.4, A14; S3 of M2.5: the reference route of the house, from the
@@ -229,6 +229,37 @@ public static partial class Scenarios
             return !Caught;
         }
 
+        public LockInteraction Shutter => B.Level.GetNode<LockInteraction>("House/DormerForce");
+
+        /// <summary>No guard of the trap on the first floor or in the stairwell: forcing now is not heard from close by.</summary>
+        public bool Quiet => !LanternInTheStairwell && !Guards.Any(g => g.GlobalPosition.Y > 1.5f);
+
+        /// <summary>
+        /// Forces the dormer shutter (revision 2), holding the interact action;
+        /// lets go (move back) as soon as <paramref name="letGo"/> says so.
+        /// True once it gives; false if caught, out of time or let go.
+        /// </summary>
+        public async Task<bool> Force(double limit, Func<bool> letGo = null)
+        {
+            B.Phase = "forcing the shutter";
+            ReleaseMovement();
+            await B.C.Tap(InputActions.Interact);
+            Input.ActionPress(InputActions.Interact);
+            while (!Shutter.IsOpen)
+            {
+                if (Caught || B.Time > limit || (letGo != null && letGo()))
+                {
+                    Input.ActionRelease(InputActions.Interact);
+                    if (!Caught) await B.C.Tap(InputActions.MoveBack);
+                    return false;
+                }
+                await Tick();
+            }
+            Input.ActionRelease(InputActions.Interact);
+            B.Log("l'imposta cede");
+            return !Caught;
+        }
+
         public async Task<bool> Leave(double limit)
         {
             B.Phase = "dormer";
@@ -257,11 +288,16 @@ public static partial class Scenarios
         return new TrapBot(new Bot(c));
     }
 
+    /// <summary>Where the reference hides in the chamber while a guard is up: between the bed and the east wall, in the dark.</summary>
+    private static readonly Vector3 TrapChamberHide = new(20.0f, 3f, -9.3f);
+
     /// <summary>
-    /// S3, the reference of F («late»): crouched in the dark corner of the study
-    /// until both guards are in (arrival + 3 s), then, as soon as no lantern is
-    /// in the stairwell, along the north wall of the corridor to the chamber and
-    /// out of the dormer.
+    /// Revision 2, the reference of F: crouched in the dark corner of the study
+    /// until both guards are in (arrival + 3 s); along the north wall of the
+    /// corridor to the chamber as soon as no guard is upstairs or in the
+    /// stairwell; it forces the shutter only while that holds, and when a guard
+    /// comes up it lets go and hides between the bed and the wall until the
+    /// floor is quiet again; out of the dormer once the shutter gives.
     /// </summary>
     private static async Task<Attempt> TrapReferenceRoute(ScenarioContext c, int seed)
     {
@@ -273,11 +309,22 @@ public static partial class Scenarios
         b.Phase = "waiting for the guards";
         if (!await t.WaitUntil(() => t.ArrivedAt >= 0 && b.Time >= t.ArrivedAt + TrapAfterArrival, TrapLimit)) return t.Result(seed);
         b.Log("le guardie sono entrate");
-        b.Phase = "waiting for the stairwell";
-        if (!await t.WaitUntil(() => !t.LanternInTheStairwell, TrapLimit)) return t.Result(seed);
-        b.Log("nessuna lanterna nel vano");
+        b.Phase = "waiting for a quiet floor";
+        if (!await t.WaitUntil(() => t.Quiet, TrapLimit)) return t.Result(seed);
         b.Phase = "along the corridor";
         if (!await t.Walk(new[] { TrapStudyDoorIn, new Vector3(22.0f, 3f, -14.0f), TrapCorridorWall, TrapChamberDoor, TrapDormer }, TrapLimit)) return t.Result(seed);
+        b.Log("all'imposta");
+        while (!t.Shutter.IsOpen)
+        {
+            if (await t.Force(TrapLimit, () => !t.Quiet)) break;
+            if (t.Caught || b.Time > TrapLimit) return t.Result(seed);
+            b.Log("una guardia sale: si nasconde");
+            b.Phase = "hiding in the chamber";
+            if (!await t.Walk(new[] { TrapChamberHide }, TrapLimit)) return t.Result(seed);
+            if (!await t.WaitUntil(() => t.Quiet, TrapLimit)) return t.Result(seed);
+            b.Phase = "back to the shutter";
+            if (!await t.Walk(new[] { TrapDormer }, TrapLimit)) return t.Result(seed);
+        }
         await t.Leave(TrapLimit);
         return t.Result(seed);
     }
@@ -299,7 +346,7 @@ public static partial class Scenarios
         return t.Result(seed);
     }
 
-    /// <summary>S3, careless: as the guards come in, runs upright straight down the corridor to the dormer.</summary>
+    /// <summary>Revision 2, careless: as the guards come in, runs upright straight down the corridor to the dormer and forces the shutter at once, whoever hears.</summary>
     private static async Task<Attempt> TrapCarelessRuns(ScenarioContext c, int seed)
     {
         TrapBot t = await BeginTrap(c, seed);
@@ -311,7 +358,7 @@ public static partial class Scenarios
         Input.ActionPress(InputActions.Run);
         bool ok = await t.Walk(new[] { TrapStudyDoorIn, new Vector3(22.0f, 3f, -14.0f), TrapCorridorWall, TrapChamberDoor, TrapDormer }, TrapLimit);
         Input.ActionRelease(InputActions.Run);
-        if (ok) await t.Leave(TrapLimit);
+        if (ok && await t.Force(TrapLimit)) await t.Leave(TrapLimit);
         return t.Result(seed);
     }
 }
