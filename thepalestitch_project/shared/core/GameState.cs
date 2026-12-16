@@ -38,6 +38,28 @@ public partial class GameState : Node
         LoadSettings();
         SetDifficulty(GD.Load<DifficultyDef>(DifficultyDef.NormalPath));
         SetProgression(0f);
+        SaveStore.Attach();
+    }
+
+    public override void _ExitTree() => SaveStore.Detach();
+
+    /// <summary>
+    /// Puts back the profile, the difficulty and the progression of a save read
+    /// by <see cref="SaveStore.TryLoad"/> (D-46, "Resume"). The checkpoint and
+    /// the scene change are the caller's.
+    /// </summary>
+    public void ApplySave(SaveGame save)
+    {
+        CommitProfile(new CharacterProfile
+        {
+            TradeId = save.TradeId,
+            CostumeId = save.CostumeId,
+            DyeId = save.DyeId,
+            VisageId = save.VisageId,
+            Alias = save.Alias,
+        });
+        SetDifficulty(GD.Load<DifficultyDef>(save.DifficultyPath));
+        SetProgression(save.Progression);
     }
 
     /// <summary>Choose the difficulty profile (F3 panel, scenarios; the menu of NTH-003). Effective from the next attempt.</summary>

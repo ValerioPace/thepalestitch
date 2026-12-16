@@ -136,6 +136,19 @@ public static partial class Scenarios
         new("trap_careless_stays", "D-09, S3, A3", TrapCarelessStaysScenario),
         new("trap_careless_in_sight", "D-09, M2.5 rev. 4, A3", TrapCarelessInSightScenario),
         // end M2.5
+        // M2.11
+        new("roof_reveal_fades_grey_blocks", "CR-001, D-01, A5", RoofRevealFadesGreyBlocks),
+        new("prologue_house_reveal", "CR-001, D-01, A2, A3, A4", PrologueHouseReveal),
+        new("prologue_facades_cut", "CR-001, D-01, S1, A6", PrologueFacadesCut),
+        // end M2.11
+        // M2.12
+        new("save_written_at_checkpoint", "CR-006, D-12, D-46, A4", SaveWrittenAtCheckpoint),
+        new("save_resume_from_menu", "CR-006, D-46, A2", SaveResumeFromMenu),
+        new("save_resume_trap", "CR-006, D-46, A3", SaveResumeTrap),
+        new("save_ignored_when_invalid", "CR-006, D-46, A5", SaveIgnoredWhenInvalid),
+        new("save_cleared_at_end", "CR-006, S2, A6", SaveClearedAtEnd),
+        new("scenarios_never_touch_player_save", "D-46, A7", ScenariosNeverTouchPlayerSave),
+        // end M2.12
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).
