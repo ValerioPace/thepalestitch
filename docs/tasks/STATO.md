@@ -31,7 +31,7 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.8 | La serva (P3) | Gameplay | A | 2 | **Da scrivere** | Pianificato |
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.9-sensi-su-piu-piani` | **Chiuso** il 13 dicembre 2026 (`0f239fc`); playtest da fare |
 | M2.10 | Suono minimo | Livelli | B | 1–2, dopo M2.4 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.10-suono-minimo` | **Chiuso** il 13 dicembre 2026 (`3c459ea`); ascolto in cuffia sul PC da fare |
-| M2.11 | Interni visibili in graybox (piani che si scoperchiano, sagoma) | Resa | C | 1 | **Approvato** il 16 dicembre 2026 (S1 approvata), `task/m2.11-interni-visibili` | **In esecuzione** |
+| M2.11 | Interni visibili in graybox (piani che si scoperchiano, sagoma) | Resa | C | 1 | **Approvato** il 16 dicembre 2026 (S1 approvata), `task/m2.11-interni-visibili` | **Chiuso** il 16 dicembre 2026 (`dad3fc8`); muri interni da decidere (D-1 del rapporto); aspetto da guardare sul PC |
 | M2.12 | Punti di controllo su disco e «Riprendi» (D-46) | Piattaforma | **D (PC)** | 1 | **Approvato** il 16 dicembre 2026, `task/m2.12-salvataggio-su-disco` | **Pronto**: parte quando il committente avvia il Team Leader D sul PC |
 
 Decisioni prese il 13 dicembre 2026: S-A…S-F della [verifica complessiva](../VERIFICA-2026-12-12.md) tutte come raccomandate (**D-39…D-44** nel Piano §4), con le revisioni degli ordini della Resa. Nessuna decisione aperta blocca la scrittura degli ordini. Approvati tutti gli ordini scritti (13 dicembre 2026, sera): in esecuzione M2.9 (A) e M2.1 (C), pronto M2.10 (B), M2.5 dopo M2.9; da scrivere M2.7 e M2.8; prima di M2.2 e M2.3 il PM riscrive i loro §4; gli ordini della Resa si riallineano alle revisioni prima del merge di M2.4.
@@ -60,6 +60,7 @@ Un task si chiude quando il PM lo unisce nella milestone; da quel momento il suo
 
 | Task | Chiuso il | Merge nella milestone |
 |---|---|---|
+| M2.11 | 16 dicembre 2026 | `dad3fc8` (verify Linux verde del Team Leader: 576 test, 535 controlli; controllo rapido del PM verde su `d9092f4`; scena di gioco e partite non toccate) |
 | M2.10 | 13 dicembre 2026 | `3c459ea` (verify Linux verde del Team Leader su `b05d7f9`: 529 test, 428 controlli; controllo rapido del PM verde sulla milestone integrata con `sound_*`, `lookdev_alley`, `floor_*`; conflitti solo nei blocchi di registrazione, tenute entrambe le parti; da valutare: risintesi a ogni caricamento di scena (22–32 ms) e attesa fino a 200 ms all'uscita, candidati a dati residenti ADR-022) |
 | M2.1 | 13 dicembre 2026 | `113d452` (verify Linux verde del Team Leader su `91158b8`: 529 test, 461 controlli; controllo rapido del PM verde su `d922bb1` con gli scenari `lookdev_*`; nessun file di gioco toccato; partite identiche) |
 | M2.9 | 13 dicembre 2026 | `0f239fc` (verify Linux verde del Team Leader su `c17589c`: 509 test, 412 controlli; controllo rapido del PM verde su `189fe68` con `floor_*` e `hearing_is_unchanged`; partite identiche; revisione del PM di `NoiseBus.Damped` e `WatchStates.OnMyStorey`) |

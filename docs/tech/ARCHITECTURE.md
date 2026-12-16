@@ -543,12 +543,17 @@ PrologueVisual (Node3D)
 ├── World (Node3D)
 │   ├── Ground … Door (MeshInstance3D)       una mesh per corpo di World, stessa posizione globale
 │   └── MerchantHouse/<piano>/<modulo|stanza/arredo>  blocchi grigi con gli stessi nomi (M2.4),
-│                                            compresa First/Study/MerchantHead (la testa a blocco)
+│                                            compresa First/Study/MerchantHead (la testa a blocco);
+│                                            RevealGround, RevealFirst (RoofReveal, M2.11): scatola delle
+│                                            stanze di un piano; dentro, i piani sopra svaniscono (trasparenza
+│                                            del nodo sui blocchi grigi, `fade` sul tratteggio), collider e ombre restano;
+│                                            i muri perimetrali del piano rivolti alla camera tagliati a 1 m (S1)
 ├── Surfaces (Node3D)
 │   └── Straw … AlleyMud (CSGBox3D)          l'aspetto delle superfici, senza collisione
 ├── Torches (Node3D)
 │   └── TorchAlley … TorchGate (CSGBox3D)    le fiamme, senza ombra
-└── House (Node3D)                           M2.4: Surfaces (paglia, assi), Lights (fiamme di Candle, Embers)
+├── House (Node3D)                           M2.4: Surfaces (paglia, assi), Lights (fiamme di Candle, Embers)
+└── SilhouetteApplier (Node)                 M2.11: silhouette.tres come material_overlay sulle mesh del gruppo "player"
 ```
 
 I nodi aggiunti in M1.8 (`Bell`, `Tutorial`, `ObjectiveTracker`, `Visual`) stanno in fondo: i corpi fisici di prima vengono creati nello stesso ordine. Le priorità del passo fisico (`process_physics_priority`) di `Bell` e `MerchantDoor` riproducono l'ordine del vecchio `_Process` del livello (campana, poi serratura, prima di ogni altro nodo), ora che i due componenti avanzano nel passo fisico (FIX-007): Guida §23.3.

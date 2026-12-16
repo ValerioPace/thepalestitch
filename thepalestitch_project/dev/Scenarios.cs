@@ -120,6 +120,11 @@ public static partial class Scenarios
         new("sound_shout_and_alarm", "CR-007, A6", SoundShoutAndAlarm),
         new("sound_survives_scene_reload", "ADR-022, A8", SoundSurvivesSceneReload),
         // end M2.10
+        // M2.11
+        new("roof_reveal_fades_grey_blocks", "CR-001, D-01, A5", RoofRevealFadesGreyBlocks),
+        new("prologue_house_reveal", "CR-001, D-01, A2, A3, A4", PrologueHouseReveal),
+        new("prologue_facades_cut", "CR-001, D-01, S1, A6", PrologueFacadesCut),
+        // end M2.11
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).
