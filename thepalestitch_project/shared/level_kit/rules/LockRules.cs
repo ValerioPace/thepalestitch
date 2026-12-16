@@ -29,6 +29,15 @@ public static class LockRules
         return true;
     }
 
+    /// <summary>
+    /// Seconds of held work to open (M2.5): a fixed <paramref name="workSeconds"/>
+    /// of the scene × the difficulty's <paramref name="scale"/> when it is set
+    /// (above 0, the dormer shutter), otherwise the character's
+    /// <paramref name="lockpickSeconds"/> untouched (the merchant's lock).
+    /// </summary>
+    public static float WorkSeconds(float workSeconds, float scale, float lockpickSeconds) =>
+        workSeconds > 0f ? workSeconds * scale : lockpickSeconds;
+
     /// <summary>Open-air radius of one scrape for a character with <paramref name="noiseMultiplier"/>.</summary>
     public static float ScrapeRadius(float radius, float noiseMultiplier) => radius * noiseMultiplier;
 }

@@ -25,7 +25,7 @@ public class DifficultyTests
         "ReactionTimeScale", "SuspicionGainScale", "ForgetScale",
         "AlertGraceScale", "AlertTimeRateScale", "EventUnrestScale", "EventFadeScale", "TimeUnrestCap", "LevelEffectScale",
         "ExtraStopsPerPoint", "ExtraStopRadiusScale", "SearchPointsScale", "HidingGlanceScale", "SweepScale",
-        "ScriptedGraceScale",
+        "ScriptedGraceScale", "HeldWorkScale",
     };
 
     private static Dictionary<string, string> Resource(string file) =>
@@ -56,6 +56,7 @@ public class DifficultyTests
     [InlineData("HidingGlanceScale", 0.6, 0.9)]
     [InlineData("SweepScale", 0.8, 1.0)]
     [InlineData("ScriptedGraceScale", 1.5, 1.5)]
+    [InlineData("HeldWorkScale", 1.2, 1.2)]
     public void Novice_is_the_documented_one(string factor, double start, double end) =>
         AssertFactor("difficulty_novice.tres", factor, start, end);
 
@@ -75,6 +76,7 @@ public class DifficultyTests
     [InlineData("HidingGlanceScale", 0.8, 1.0)]
     [InlineData("SweepScale", 0.9, 1.0)]
     [InlineData("ScriptedGraceScale", 1.0, 1.0)]
+    [InlineData("HeldWorkScale", 1.0, 1.0)]
     public void Normal_is_the_documented_one(string factor, double start, double end) =>
         AssertFactor("difficulty_normal.tres", factor, start, end);
 
@@ -94,6 +96,7 @@ public class DifficultyTests
     [InlineData("HidingGlanceScale", 1.0, 1.4)]
     [InlineData("SweepScale", 1.0, 1.25)]
     [InlineData("ScriptedGraceScale", 1.0, 1.0)]
+    [InlineData("HeldWorkScale", 0.8, 0.8)]
     public void Hard_is_the_documented_one(string factor, double start, double end) =>
         AssertFactor("difficulty_hard.tres", factor, start, end);
 

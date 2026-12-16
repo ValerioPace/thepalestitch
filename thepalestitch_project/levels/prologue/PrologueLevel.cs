@@ -57,6 +57,10 @@ public partial class PrologueLevel : Node3D
     [Export] public NodePath TrapArrivalPath;
     /// <summary>Seconds the subtitle of the shouts at the door stays on screen (M2.5, S4).</summary>
     [Export] public float ShoutSeconds = 4f;
+    /// <summary>The dormer shutter to force before the dormer opens (M2.5, revision 2): a <see cref="LockInteraction"/> with fixed seconds.</summary>
+    [Export] public NodePath ShutterForcePath;
+    /// <summary>The leaf of the dormer shutter (a <see cref="DoorLeaf"/>), opened when it gives.</summary>
+    [Export] public NodePath ShutterPath;
 
     private const string ObjectiveReach = "PROLOGUE_OBJ_REACH";
     private const string ObjectivePick = "PROLOGUE_OBJ_PICK";
@@ -85,6 +89,8 @@ public partial class PrologueLevel : Node3D
     private Node3D _head;
     private Node3D _flame;
     private TimedArrival _arrival;
+    private LockInteraction _shutterForce;
+    private DoorLeaf _shutter;
 
     private bool _over;
     private bool _declaring;
@@ -124,6 +130,9 @@ public partial class PrologueLevel : Node3D
         _head = GetNodeOrNull<Node3D>(HeadPath);
         _flame = GetNodeOrNull<Node3D>(FlamePath);
         _arrival = GetNode<TimedArrival>(TrapArrivalPath);
+        _shutterForce = GetNode<LockInteraction>(ShutterForcePath);
+        _shutter = GetNode<DoorLeaf>(ShutterPath);
+        _shutterForce.Enabled = false;
         _dormer.Enabled = false;
 
         _attempt.Caught += OnCaught;
@@ -140,6 +149,10 @@ public partial class PrologueLevel : Node3D
         ForEachHint(t => t.Triggered += OnHint);
         _rig.ViewChanged += OnViewChanged;
         _arrival.Warned += OnTrapWarned;
+        _shutterForce.Started += OnShutterStarted;
+        _shutterForce.Progress += OnLockProgress;
+        _shutterForce.Cancelled += OnShutterCancelled;
+        _shutterForce.Opened += OnShutterOpened;
 
         // The tracker set its first objective in its own _Ready, before this one.
         _objective.Changed += OnObjectiveChanged;
@@ -172,6 +185,13 @@ public partial class PrologueLevel : Node3D
         if (_objective != null) _objective.Changed -= OnObjectiveChanged;
         if (_rig != null) _rig.ViewChanged -= OnViewChanged;
         if (_arrival != null) _arrival.Warned -= OnTrapWarned;
+        if (_shutterForce != null)
+        {
+            _shutterForce.Started -= OnShutterStarted;
+            _shutterForce.Progress -= OnLockProgress;
+            _shutterForce.Cancelled -= OnShutterCancelled;
+            _shutterForce.Opened -= OnShutterOpened;
+        }
     }
 
     private void ForEachHint(Action<TutorialTrigger> action)
@@ -261,7 +281,7 @@ public partial class PrologueLevel : Node3D
             _ledger.Enabled = false;
             TurnHead(1f);
             PutOutCandle();
-            _dormer.Enabled = true;
+            ArmTheShutter();
             _objective.Set(ObjectiveDormer);
             SpringTheTrap();
         }
@@ -280,6 +300,45 @@ public partial class PrologueLevel : Node3D
         GameState state = GameState.Instance;
         float scale = state?.Difficulty != null ? state.Difficulty.Resolve(state.Progression).ScriptedGraceScale : 1f;
         _arrival.Arrive(scale);
+    }
+
+    /// <summary>
+    /// After moment E the dormer is shut by its shutter (revision 2): it must be
+    /// forced, a held and noisy work (<see cref="LockInteraction"/> with the
+    /// scene's fixed seconds × the difficulty's <c>HeldWorkScale</c>); the dormer
+    /// opens once it gives.
+    /// </summary>
+    private void ArmTheShutter()
+    {
+        if (_shutter.IsOpen) return;
+        GameState state = GameState.Instance;
+        _shutterForce.WorkScale = state?.Difficulty != null ? state.Difficulty.Resolve(state.Progression).HeldWorkScale : 1f;
+        _shutterForce.Enabled = true;
+        _dormer.Enabled = false;
+    }
+
+    private void OnShutterStarted()
+    {
+        _player.InputLocked = true;
+        _hud.SetContextHint("HINT_FORCE_SHUTTER");
+        _hud.SetProgress(_shutterForce.Fraction);
+    }
+
+    private void OnShutterCancelled()
+    {
+        _player.InputLocked = false;
+        _hud.SetProgress(-1f);
+        _hud.SetContextHint("");
+    }
+
+    /// <summary>The shutter gives: it opens and the dormer is the way out.</summary>
+    private void OnShutterOpened()
+    {
+        _player.InputLocked = false;
+        _hud.SetProgress(-1f);
+        _hud.SetContextHint("");
+        _shutter.Open();
+        _dormer.Enabled = true;
     }
 
     /// <summary>A few seconds before they come in, the guards shout at the door (S4); the shouts inside are the actors' own.</summary>
@@ -331,7 +390,7 @@ public partial class PrologueLevel : Node3D
         Freeze(false);
         _rig.ExitFirstPerson();
         MomentPlaying = false;
-        _dormer.Enabled = true;
+        ArmTheShutter();
         _objective.Set(ObjectiveDormer);
         Declare(SectionTrap);
     }
@@ -405,6 +464,7 @@ public partial class PrologueLevel : Node3D
         _over = true;
         _bell.SetPhysicsProcess(false);
         _arrival.SetPhysicsProcess(false);
+        _shutterForce.Stop();
         TutorialTrigger.SetPaused(_tutorial, true);
     }
 

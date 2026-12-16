@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using ThePaleStitch.Actors;
+using ThePaleStitch.Core;
 using ThePaleStitch.Frontend;
 using ThePaleStitch.LevelKit;
 using ThePaleStitch.Levels.Prologue;
@@ -45,7 +46,7 @@ public static partial class Scenarios
         c.Player.GlobalPosition = TrapPlayerAside;
         c.Player.Velocity = Vector3.Zero;
         c.Player.ResetPhysicsInterpolation();
-        await c.Tap(Core.InputActions.Sneak);
+        await c.Tap(InputActions.Sneak);
     }
 
     // ------------------------------------------------ trap_bell_hammers
@@ -291,7 +292,7 @@ public static partial class Scenarios
             $"section: {attempt.Section}",
             $"candle out: {level.CandleOut}",
             $"study door open: {level.GetNode<DoorLeaf>("World/MerchantHouse/First/Study/StudyDoor").IsOpen}",
-            $"dormer on: {level.GetNode<LevelExit>("House/Dormer").Enabled}",
+            $"shutter to force: {level.GetNode<LockInteraction>("House/DormerForce").Enabled}, dormer shut: {!level.GetNode<LevelExit>("House/Dormer").Enabled}",
             $"objective: {level.GetNode<ObjectiveTracker>("ObjectiveTracker").Current}",
             $"bell hammering: {bell.Hammering}",
             $"arrival called: {arrival.Called} warn {arrival.WarnAt:0.000} arrive {arrival.ArriveAt:0.000}",
@@ -311,6 +312,68 @@ public static partial class Scenarios
         var attempt = level.GetNode<LevelAttempt>("Attempt");
         for (int i = 0; i < 40 * Engine.PhysicsTicksPerSecond && arrival.Elapsed < seconds && !attempt.Over && c.Scene == level; i++)
             await c.Frames(1);
+    }
+
+    // ------------------------------------------------ trap_shutter_is_forced
+
+    /// <summary>
+    /// Revision 2: after moment E the dormer is shut by its shutter, which is
+    /// forced by held work: 5 s at normal and 6 s at novice (scene × HeldWorkScale);
+    /// letting go keeps the progress; a Tool noise every second while it is
+    /// worked; then the dormer opens. Negative: the shutter is worked at novice
+    /// but judged against the normal time.
+    /// </summary>
+    private static async Task TrapShutterIsForced(ScenarioContext c)
+    {
+        foreach (var (difficulty, seconds) in new[] { ("normal", 5.0), ("novice", 6.0) })
+        {
+            DevDifficulty.Set(ScenarioContext.Negative ? "novice" : difficulty, 0f);
+            try
+            {
+                var level = await LoadTrap(c);
+                TrapArrival(c).SetPhysicsProcess(false);   // the shutter alone
+                var force = level.GetNode<LockInteraction>("House/DormerForce");
+                var dormer = level.GetNode<LevelExit>("House/Dormer");
+                c.Player.GlobalPosition = new Vector3(18.2f, 3.05f, -15f);
+                c.Player.Velocity = Vector3.Zero;
+                await c.Frames(4);
+                c.Check($"{difficulty}: the dormer is shut, the shutter can be forced", force.Enabled && !dormer.Enabled);
+                int tools = 0;
+                void Count(NoiseEvent n) { if (n.Kind == NoiseKind.Tool) tools++; }
+                NoiseBus.Emitted += Count;
+                try
+                {
+                    force.Interact(c.Player);
+                    Input.ActionPress(InputActions.Interact);
+                    int half = (int)(seconds * 0.6 * Engine.PhysicsTicksPerSecond);
+                    for (int i = 0; i < half; i++) await c.Frames(1);
+                    Input.ActionRelease(InputActions.Interact);
+                    await c.Tap(InputActions.MoveBack);
+                    float kept = force.Fraction;
+                    c.Check($"{difficulty}: letting go keeps the work done", !force.Picking && kept > 0.5f && !force.IsOpen, $"{kept:0.00}");
+                    await c.Wait(1.0);
+                    force.Interact(c.Player);
+                    Input.ActionPress(InputActions.Interact);
+                    int steps = 0;
+                    while (!force.IsOpen && steps < 10 * Engine.PhysicsTicksPerSecond) { await c.Frames(1); steps++; }
+                    Input.ActionRelease(InputActions.Interact);
+                    double total = (half + steps) * ScenarioContext.Step;
+                    c.Check($"{difficulty}: it gives after {seconds} s of held work", force.IsOpen && Mathf.Abs(total - seconds) <= 0.1, $"{total:0.00} s");
+                    c.Check($"{difficulty}: a Tool noise about every second", Mathf.Abs(tools - (int)System.Math.Ceiling(seconds) - 1) <= 1, $"{tools} noises");
+                }
+                finally
+                {
+                    NoiseBus.Emitted -= Count;
+                    Input.ActionRelease(InputActions.Interact);
+                }
+                await c.Frames(2);
+                c.Check($"{difficulty}: the shutter is open and the dormer is the way out", level.GetNode<DoorLeaf>("World/MerchantHouse/First/Chamber/DormerShutter").IsOpen && dormer.Enabled);
+            }
+            finally
+            {
+                DevDifficulty.Reset();
+            }
+        }
     }
 
     // ------------------------------------------------ trap_street_is_untouched

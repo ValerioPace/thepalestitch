@@ -34,3 +34,5 @@ SweepScaleStart = 0.8
 SweepScaleEnd = 1.0
 ScriptedGraceScaleStart = 1.5
 ScriptedGraceScaleEnd = 1.5
+HeldWorkScaleStart = 1.2
+HeldWorkScaleEnd = 1.2
