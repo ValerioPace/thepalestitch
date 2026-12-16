@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -229,7 +230,7 @@ public static partial class Scenarios
         for (int i = 0; i < 40; i++)
         {
             Vector3 p = c.Player.GlobalPosition;
-            trace.Add($"player ({p.X:0.00}, {p.Z:0.00}) · " + string.Join(" · ", guards.Select(g => $"{g.Name} ({g.GlobalPosition.X:0.000}, {g.GlobalPosition.Z:0.000})")));
+            trace.Add(FormattableString.Invariant($"player ({p.X:0.00}, {p.Z:0.00}) · ") + string.Join(" · ", guards.Select(g => FormattableString.Invariant($"{g.Name} ({g.GlobalPosition.X:0.000}, {g.GlobalPosition.Z:0.000})"))));
             await c.Frames(30);
         }
         return trace;
