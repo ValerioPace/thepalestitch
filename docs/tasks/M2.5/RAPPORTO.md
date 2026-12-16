@@ -2,15 +2,20 @@
 
 | | |
 |---|---|
-| Stato | **Bloccato** al passo 5: D-09 di F mancato (un negligente riesce 50/50), ordine §8 |
+| Stato | **Bloccato** dopo la revisione 2: con l'imposta da forzare il negligente che corre riesce ancora 50/50 e i semi di F danno la stessa partita (B-3) |
 | Ordine | [ORDINE.md](ORDINE.md), approvato il 13 dicembre 2026 (S1–S4 come proposte), con la [revisione 1](REVISIONI.md) (passo 0, FIX-020) dalla milestone |
 | Branch del rapporto | `sub/m2.5/team-leader` |
 | Base | `task/m2.5-la-trappola` a `dd3ecae`; S-4 `d71a64c`, S-5 `4c075cf` |
 | Postazione | `cloud` (D-38), Team Leader A, **senza lo strumento Agent**: ogni passo l'ha prodotto il Team Leader nel ruolo dell'agente, in un worktree per passo; ogni controllo l'ha fatto il Team Leader nel ruolo di `qualita`, in worktree separati (`m2.5-qualita`, `m2.5-qualita-4`, `m2.5-qualita-5`) |
-| Inizio · fine | 13 dicembre 2026, 18:35 · 21:06 UTC (primo blocco B-1 alle 19:15, ripresa alle 19:19); ripresa il 16 dicembre per la riprova del banco di F, fine alle 12:00 UTC |
+| Inizio · fine | 13 dicembre 2026, 18:35 · 21:06 UTC (primo blocco B-1 alle 19:15, ripresa alle 19:19); il 16 dicembre riprova del banco di F, poi la revisione 2 (passi 6 e 7) fino alle 12:15 UTC; prima ripresa del 16 dicembre fino alle 12:00 UTC |
 | Esito del verify | **VERIFY GREEN** su `54a7a37` (passi 0–4): 600 test, 542 controlli, 0 avvisi; un avviso Jolt tollerato; 9 min 51 s |
 
 ## 1. In breve
+
+**Aggiornamento del 16 dicembre (revisione 2, B-3).** Ho eseguito il passo 6: l'imposta dell'abbaino si forza con un'azione tenuta e rumorosa (5 s a *normale*), nei dati. Ho riallineato il passo 5 (passo 7). D-09 di F **non rientra**: il negligente che all'ingresso delle guardie corre all'abbaino e forza subito esce a 26,7 s in 50 semi su 50; le guardie sono ancora al piano terra. La **varietà tra i semi manca**: riferimento e negligente che corre danno lo stesso tempo al decimo in tutti i 50 semi. La revisione 2 dice di fermarsi in entrambi i casi: mi fermo. Dettagli e opzioni in §7 B-3. I passi 5, 6 e 7 sono pushati e **non uniti**.
+
+Quanto segue, fino a B-2 compreso, è il rapporto del 13 dicembre.
+
 
 I passi 0–4 sono fatti, verificati e uniti nel task: la casa ora è percorribile dalle guardie (FIX-020), una guardia può entrare in scena già in caccia, la campana va a martello, `TimedArrival` fa arrivare le due guardie dopo 20 s (30 s a *principiante*) con il sottotitolo 5 s prima, e i sette scenari della trappola sono verdi e falliscono con `--negative`. Strada e cortile sono rimasti identici seme per seme dopo ogni passo.
 
@@ -119,6 +124,54 @@ La «porta d'ingresso che si richiude» proposta dal PM, da sola, non cambia l'e
 
 **Un'osservazione per qualunque opzione:** tutti i semi danno la stessa partita al decimo di secondo. Il banco a 50 semi di F misura in pratica una partita sola. Un po' di variabilità dal seme (ordine della caccia, ritardo d'ingresso di ciascuna guardia) renderebbe D-09 una misura vera. È una scelta di design.
 
+**B-3 (aperto, 16 dicembre; per il PM e il committente). Revisione 2 eseguita: D-09 di F ancora mancato, e i semi di F non hanno varietà.**
+
+Passi pushati e non uniti, in ordine di merge:
+- `sub/m2.5/qualita-5` (`588a926`, banco per sezioni);
+- `sub/m2.5/kit-di-livello-6` (`3cf0512`, imposta da forzare);
+- `sub/m2.5/qualita-7` (`a10ca19`, percorsi di F con l'imposta).
+
+Il controllo rapido del passo 6 è verde, salvo `interior_reference`, che cambia come previsto da S3 (finisce alla fine di E): mancano le partite Linux rigenerate, che non ho registrato per il blocco. Strada e cortile restano identici.
+
+Il passo 6 non segue alla lettera la revisione su due punti:
+- **riuso dichiarato:** l'imposta è un `LockInteraction` con `WorkSeconds` fisso × il fattore nuovo `HeldWorkScale` della difficoltà (1,2 · 1,0 · 0,8, cioè 6 · 5 · 4 s); la serratura della strada resta identica bit per bit;
+- **raggio del rumore 20 m invece di «fino alla scala dal piano terra».** Per arrivare al piede della scala dall'abbaino attraverso tre muri e il solaio, con la campana a martello, servirebbero circa 251 m (101 m senza campana), un raggio che si sentirebbe in strada. Con 20 m il rumore arriva alla cima della scala e al corridoio.
+
+Banco di F con l'imposta (Linux cloud, *normale*, prologo, 50 semi, `a10ca19`):
+
+| Percorso | Riusciti | Tempi |
+|---|---|---|
+| `trap_reference` (forza solo a piano tranquillo, si nasconde se una guardia sale) | 50/50 | 32,5 s in ogni seme |
+| `trap_careless_stays` | 0/50 | presi tra 46,8 e 47,3 s |
+| `trap_careless_runs` (corre e forza subito all'ingresso) | **50/50** | 26,7 s in ogni seme |
+
+**Perché non rientra.** Il negligente arriva all'imposta circa 1,7 s dopo l'ingresso e la forza in 5 s. Le guardie, se nessuno le chiama, salgono al primo piano circa 18 s dopo l'ingresso; anche quando sentono, la strada dalla porta alla camera, rampa compresa, richiede più di 12 s. Prove esplorative a tre semi, scena modificata nel worktree e ripristinata, **non committate**:
+
+| Raggio | Durata | Negligente che corre |
+|---|---|---|
+| 300 m | 5 s | esce a 26,7 s |
+| 300 m | 10 s | esce a 31,7 s (le guardie sentono e arrivano dopo) |
+| 300 m | 12 s | esce a 33,7 s (le guardie in perlustrazione all'abbaino verso 37 s) |
+| 20 m | 15 s | esce a 36,7 s (le guardie non sentono) |
+
+Con i numeri della revisione D-09 non può rientrare. Servirebbero numeri non previsti: l'ordine di grandezza è una forzatura oltre i 14 s con un raggio enorme, oppure guardie che partono più vicine.
+
+**Varietà tra i semi: manca.** Fonti cercate:
+- gli sguardi spontanei (`GazeComponent`, `Actor.Random`) esistono, ma in caccia non cambiano il percorso;
+- il giro della caccia è deterministico: dal più vicino, in pianta (`ReconRules.HuntCycle`, nessuna estrazione);
+- il tempo d'ingresso è fisso nella scena (20 s × il fattore della difficoltà);
+- l'unica differenza misurata sono 0,5 s nel momento della cattura di chi resta (46,8–47,3 s), che non cambia nessun esito.
+
+Non l'ho inventata (revisione 2).
+
+**Opzioni** (nessuna scelta da me, nessuna applicata). Gli effetti sono stime dalle misure sopra:
+
+| # | Opzione | Effetto atteso sul banco | Costo e rischi |
+|---|---|---|---|
+| 1 | **Forzatura più lunga e più forte**: per esempio 15–20 s a *normale* con un raggio grande (oltre 100 m, la campana lo riduce al 40 %) | Il negligente che corre verrebbe trovato all'imposta dalle guardie che salgono (il raggiungimento verso 37 s a 300 m è misurato). Il riferimento deve forzare a più riprese e nascondersi: oggi, con il criterio «tranquillo» del bot, a 10 s e più non riparte più. Va riscritto e rimisurato, rischio sotto l'80 % | Numeri nuovi (scena e difficoltà); un'imposta da 15–20 s diventa lunga anche per chi gioca bene |
+| 2 | **Guardie che partono più vicine o salgono prima**: nascita al piede della scala o nel fondaco, prima meta in cima alla scala o nel corridoio | Con le guardie al primo piano in circa 5–8 s, il negligente che forza 5 s all'ingresso le avrebbe in cima alla scala e a portata di rumore (20 m arriva alla cima): atteso preso. Il riferimento aspetta che scendano o si allontanino: da misurare | Solo dati di scena (`trap_guards.tscn`, `HuntPoints`); meno fedele a «entrano dalla porta del mercante» |
+| 3 | **Varietà dal seme** (insieme alla 1 o alla 2): ritardo d'ingresso di ciascuna guardia (per esempio 0–6 s, dai dati, con `RunSeed`), ordine della caccia con le parità sciolte da `Actor.Random`, o due ordini di nascondigli scelti dal seme | Il banco a 50 semi misurerebbe davvero una distribuzione; oggi misura una partita | Un numero nuovo (ampiezza del ritardo) e una regola pura con test; nessun cambio della strada |
+
 **Non fatti per il blocco:** negligenti di F a *principiante* (30 semi); `playability_sections` a 30 semi; `interior_reference` sulla punta (30 semi); partite Linux di F e di `interior_reference` (commit separato previsto sul passo 5).
 
 ## 8. Proposte per i documenti del Project Manager
@@ -162,7 +215,7 @@ La quota supera di poco il 35 %. I motivi:
 
 Token: dal comando `/cost` a fine sessione.
 
-Banchi completi eseguiti, per il registro di `STATO.md` §5: F su `af56f29`, Linux cloud, *normale*, prologo, 50 semi; `trap_reference` 100 % (27,5 s), `trap_careless_stays` 0 %, `trap_careless_runs` 100 %. Riprova del 16 dicembre, stesso commit e stessi semi: `trap_careless_runs` 50/50 (21,7 s), identica.
+Banchi completi eseguiti, per il registro di `STATO.md` §5: F su `af56f29`, Linux cloud, *normale*, prologo, 50 semi; `trap_reference` 100 % (27,5 s), `trap_careless_stays` 0 %, `trap_careless_runs` 100 %. Riprova del 16 dicembre, stesso commit e stessi semi: `trap_careless_runs` 50/50 (21,7 s), identica. Con l'imposta (revisione 2), `a10ca19`, 50 semi, *normale*: `trap_reference` 100 % (32,5 s), `trap_careless_stays` 0 %, `trap_careless_runs` 100 % (26,7 s).
 
 Turni del PC: registro `docs/tasks/turni/m2.5.md` (postazione `cloud`). Prima di ogni lavoro pesante ho letto i registri di M2.1 e M2.10 (il 16 dicembre anche quello di M2.11, che non esisteva ancora): erano chiusi.
 
