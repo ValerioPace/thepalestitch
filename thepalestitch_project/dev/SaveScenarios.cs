@@ -325,7 +325,8 @@ public static partial class Scenarios
             float rise = Mathf.Abs(c.Player.GlobalPosition.Y - at.Y);
             c.Check($"the player is on the {section} marker", off <= SaveMarkerTolerance && rise <= 0.5f, $"{off:0.000} m apart, {rise:0.00} m of height");
             if (section == "trap")
-                c.Check("the trap's state: the dormer works", c.Scene.GetNode<LevelExit>("House/Dormer").Enabled);
+                c.Check("the trap's state: the dormer shutter can be forced",
+                    c.Scene.GetNode<LockInteraction>("House/DormerForce").Enabled);   // M2.5, revision 4: force first, then the dormer
 
             var profile = GameState.Instance.Profile;
             c.Check("the saved profile is back", profile.TradeId == "roofrat" && profile.CostumeId == "friar" && profile.DyeId == "friar_wine"
@@ -416,6 +417,7 @@ public static partial class Scenarios
             FreezeGuards(c);
             Put(c, AtDormer);
             await c.Frames(4);
+            c.Check("the shutter gives", await ForceShutter(c, level));
             level.GetNode<LevelExit>("House/Dormer").Interact(c.Player);
             await c.Frames(2);
             c.Check("the dormer ends the prologue", level.GetNode<LevelAttempt>("Attempt").Over);
@@ -430,6 +432,7 @@ public static partial class Scenarios
             FreezeGuards(c);
             Put(c, AtDormer);
             await c.Frames(4);
+            c.Check("the shutter gives again", await ForceShutter(c, level));
             if (ScenarioContext.Negative) SaveStore.WritingEnabled = false;
             level.GetNode<LevelExit>("House/Dormer").Interact(c.Player);
             await c.Frames(2);
