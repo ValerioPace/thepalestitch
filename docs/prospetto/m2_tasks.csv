@@ -2,8 +2,11 @@ task,titolo,corsia,fase,stima_g,stato,nota
 M2.4,La casa del mercante in graybox,Livelli (B),1,4.5,Chiuso,Unito il 13 dicembre · casa a due piani (128 moduli) · momento E · abbaino · playtest da fare
 M2.6,Punti di controllo,Piattaforma (A),1,1.5,Chiuso,Unito il 13 dicembre · ripartenza dall'ingresso della casa e dalla trappola · .NET 10 · playtest da fare
 M2.9,Sensi su più piani,Gameplay (A),1,2,Chiuso,Unito il 13 dicembre · guardie che salgono ai piani · udito con il 77 % di raggi in meno · playtest da fare
-M2.5,La trappola e il banco per sezioni,Gameplay (A),1,3,In esecuzione,Casa resa percorribile dalle guardie · campana a martello e guardie in caccia fatte · banco per sezioni in corso
+M2.5,La trappola e il banco per sezioni,Gameplay (A),1,5,Chiuso,"Unito il 19 dicembre · campana a martello, due guardie in caccia stanza per stanza, imposta dell'abbaino da forzare · trappola 50/50, negligenti 0/50 · la prova vera è CR-060"
 M2.10,Suono minimo,Livelli (B),1–2,2,Chiuso,"Unito il 13 dicembre · passi, campana, serratura, grida generati da codice · ascolto sul PC"
+M2.11,Interni visibili in graybox,Resa (C),1,1,Chiuso,Unito il 16 dicembre · il piano in cui entri si scoperchia · facciate a 1 m · sagoma
+M2.12,Salvataggio su disco e «Riprendi»,"Piattaforma (D, PC)",1,1,Chiuso,Unito il 16 dicembre · dopo la serratura non si ricomincia daccapo · eseguito sul PC del committente
+M2.13,Muri a zoccolo negli interni,Resa (C),1,0.5,Chiuso,"Unito il 19 dicembre · i muri verso la camera scendono a 0,3 m · pavimento nascosto dal 94 % al 28,5 %"
 M2.1,Lookdev procedurale,Resa (C),2,3.5,Chiuso,Unito il 13 dicembre · tratteggio guidato dalla luce di gioco · sagoma e tetti che svaniscono · stile da approvare sul PC
 M2.2,Regia di base,Resa (C),2,2.5,Ordine approvato,Transizioni · prima persona in tre tempi · cartello dell'incarico
 M2.3,Prologo vestito e interni visibili,Resa (C),2,4.5,Ordine approvato,Moduli al posto dei blocchi · tetti che si scoperchiano
