@@ -22,6 +22,15 @@ namespace ThePaleStitch.Render;
 /// takes its place. Which walls face the camera is read every frame, so the
 /// cut follows the camera's quarter turns.
 ///
+/// Plinths indoors (M2.13): the cut is 0.3 m (<see cref="CutHeight"/> in the
+/// scene) and takes the inner walls of the floor as well
+/// (<see cref="CutInner"/>): both their faces give onto rooms, so an inner
+/// wall is cut when either face is turned to the camera, while an outer wall
+/// only when its outer face is (the walls at the back stay high and frame the
+/// room). Doors, bars and shutters standing in a wall's opening but outside
+/// its module (<see cref="CutAttached"/>) follow the nearest cut wall: its
+/// facing and its height.
+///
 /// The house is whole in a view that is not the isometric one (first person,
 /// keyhole: a camera that is not orthographic): the first person is unchanged.
 ///
@@ -30,7 +39,8 @@ namespace ThePaleStitch.Render;
 /// fade any reveal asks of it.
 ///
 /// Rendering only: the colliders stay, and so does their shadow. On start each
-/// hidden mesh gets a shadow-only twin and stops casting itself, so the moon
+/// hidden mesh gets a shadow-only twin (its child, so a door that opens takes
+/// its shadow away) and stops casting itself, so the moon
 /// stays out of the house as the sensor says (R1); the low copies cast none.
 /// Reads the player's position and the camera in <c>_Process</c>; never
 /// touches the game.
@@ -53,8 +63,23 @@ public partial class RoofReveal : Node3D
     /// </summary>
     [Export] public Godot.Collections.Array<NodePath> Cut = new();
 
-    /// <summary>Height of the cut, metres above the wall node's origin (S1: 1 m).</summary>
+    /// <summary>Height of the cut, metres above the wall node's origin (S1: 1 m; M2.13: 0.3 m in the scene).</summary>
     [Export] public float CutHeight = 1f;
+
+    /// <summary>
+    /// Inner wall nodes of this floor (modules like those in <see cref="Cut"/>):
+    /// both faces give onto rooms, so each is cut while either face is turned
+    /// to the camera (M2.13).
+    /// </summary>
+    [Export] public Godot.Collections.Array<NodePath> CutInner = new();
+
+    /// <summary>
+    /// Meshes standing in a wall's opening outside its module (doors, bars,
+    /// shutters): each follows the nearest wall of <see cref="Cut"/> and
+    /// <see cref="CutInner"/>, cut with it at the same height (M2.13). Their
+    /// low copies are their children, so a door that opens hides them too.
+    /// </summary>
+    [Export] public Godot.Collections.Array<NodePath> CutAttached = new();
 
     /// <summary>0 roof in place, 1 roof gone.</summary>
     public float Fade { get; private set; }
@@ -67,6 +92,12 @@ public partial class RoofReveal : Node3D
 
     /// <summary>The cut walls (for the scenarios).</summary>
     public IReadOnlyList<Node3D> CutWalls => _walls;
+
+    /// <summary>Whether the wall is an inner one (<see cref="CutInner"/>), for the scenarios.</summary>
+    public bool IsInner(Node3D wall) => _inner.Contains(wall);
+
+    /// <summary>The meshes that follow a cut wall (<see cref="CutAttached"/>) and the wall each follows, for the scenarios.</summary>
+    public IReadOnlyDictionary<MeshInstance3D, Node3D> Attached => _attached;
 
     /// <summary>Whether the wall faces the camera on the last frame (for the scenarios).</summary>
     public bool Facing(Node3D wall) => _facing.TryGetValue(wall, out bool f) && f;
@@ -90,6 +121,8 @@ public partial class RoofReveal : Node3D
     private readonly Dictionary<GeometryInstance3D, Node3D> _upperWall = new();
     private readonly Dictionary<Node3D, bool> _facing = new();
     private readonly Dictionary<Node3D, Vector3> _outward = new();
+    private readonly HashSet<Node3D> _inner = new();
+    private readonly Dictionary<MeshInstance3D, Node3D> _attached = new();
     private Node3D _player;
     private float _applied = -1f;
 
@@ -107,6 +140,61 @@ public partial class RoofReveal : Node3D
         foreach (NodePath path in Cut)
             if (GetNodeOrNull(path) is Node3D wall)
                 PrepareCut(wall);
+        foreach (NodePath path in CutInner)
+            if (GetNodeOrNull(path) is Node3D wall && !_uppers.ContainsKey(wall))
+            {
+                _inner.Add(wall);
+                PrepareCut(wall);
+            }
+        foreach (NodePath path in CutAttached)
+            if (GetNodeOrNull(path) is MeshInstance3D mesh && mesh.Mesh != null && Nearest(mesh) is Node3D wall)
+                PrepareAttached(mesh, wall);
+    }
+
+    /// <summary>The cut wall whose origin is nearest the mesh, on the ground plane.</summary>
+    private Node3D Nearest(Node3D node)
+    {
+        Node3D best = null;
+        float bestDistance = float.MaxValue;
+        Vector3 at = node.GlobalPosition;
+        foreach (Node3D wall in _walls)
+        {
+            Vector3 d = wall.GlobalPosition - at;
+            float distance = d.X * d.X + d.Z * d.Z;
+            if (distance >= bestDistance) continue;
+            bestDistance = distance;
+            best = wall;
+        }
+        return best;
+    }
+
+    /// <summary>
+    /// Splits a mesh standing in a wall's opening at the wall's cut height,
+    /// like the wall's own meshes; the low copy is the mesh's child.
+    /// </summary>
+    private void PrepareAttached(MeshInstance3D mesh, Node3D wall)
+    {
+        float cutY = wall.GlobalPosition.Y + CutHeight;
+        float cut = (mesh.GlobalTransform.AffineInverse() * new Vector3(mesh.GlobalPosition.X, cutY, mesh.GlobalPosition.Z)).Y;
+        Aabb box = mesh.Mesh.GetAabb();
+        if (box.End.Y <= cut + 0.001f) return;
+        _attached[mesh] = wall;
+        _uppers[wall].Add(mesh);
+        _upperWall[mesh] = wall;
+        AddShadowTwin(mesh);
+        if (box.Position.Y >= cut - 0.001f) return;
+        float height = cut - box.Position.Y;
+        var low = new MeshInstance3D
+        {
+            Name = mesh.Name + "Low",
+            Mesh = new BoxMesh { Size = new Vector3(box.Size.X, height, box.Size.Z) },
+            MaterialOverride = mesh.GetActiveMaterial(0),
+            Position = new Vector3(box.GetCenter().X, box.Position.Y + height / 2f, box.GetCenter().Z),
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            Visible = false,
+        };
+        mesh.CallDeferred(Node.MethodName.AddChild, low);
+        _lows[wall].Add(low);
     }
 
     private void Collect(Node node)
@@ -115,7 +203,11 @@ public partial class RoofReveal : Node3D
         foreach (Node child in node.GetChildren()) Collect(child);
     }
 
-    /// <summary>A shadow-only twin, once per mesh even when two reveals fade it.</summary>
+    /// <summary>
+    /// A shadow-only twin, once per mesh even when two reveals fade it. It is
+    /// the mesh's child (same place), so it follows the mesh's visibility: a
+    /// door that opens (its look hidden) takes its shadow away.
+    /// </summary>
     private static void AddShadowTwin(GeometryInstance3D geometry)
     {
         if (geometry is not MeshInstance3D mesh || mesh.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off) return;
@@ -123,10 +215,9 @@ public partial class RoofReveal : Node3D
         {
             Name = mesh.Name + "Shadow",
             Mesh = mesh.Mesh,
-            Transform = mesh.Transform,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly,
         };
-        mesh.GetParent().CallDeferred(Node.MethodName.AddChild, twin);
+        mesh.CallDeferred(Node.MethodName.AddChild, twin);
         mesh.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
     }
 
@@ -210,7 +301,9 @@ public partial class RoofReveal : Node3D
         bool changed = false;
         foreach (Node3D wall in _walls)
         {
-            bool facing = _outward[wall].Dot(back) > 0.2f;
+            // An inner wall gives onto rooms on both faces: either one turned to the camera cuts it.
+            float dot = _outward[wall].Dot(back);
+            bool facing = (_inner.Contains(wall) ? Mathf.Abs(dot) : dot) > 0.2f;
             if (facing == _facing[wall]) continue;
             _facing[wall] = facing;
             changed = true;
