@@ -43,20 +43,22 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | FIX-017 | Avviso del motore tollerato nel `verify` (Jolt, Godot #110724) | FIX | P4 | XS | Aperta |
 | FIX-018 | Crash del GC sui cambi di scena (`gchandle.is_released()`) | FIX | P1 | M | In verifica (M1.7) |
 | FIX-019 | Divergenza non spiegata di `load_twelve_actors` dopo il banco del cortile | FIX | P4 | S | Sorvegliata (anomalia del motore) |
-| CR-001 | Edifici che coprono il personaggio | CR | P1 | M | Decisione richiesta |
+| FIX-020 | Casa del mercante non percorribile dalle guardie | FIX | P1 | S | In verifica (M2.5, passo 0) |
+| FIX-021 | `section_start_is_deterministic` instabile dopo `playability_reference` nello stesso processo | FIX | P3 | S | Aperta |
+| CR-001 | Edifici che coprono il personaggio | CR | P1 | M | In verifica (graybox: M2.11, M2.13; moduli in M2.3) |
 | CR-002 | Suono che gira gli angoli e passa dalle porte | CR | P2 | L | Aperta |
 | CR-003 | Interno della casa del mercante (prologo D–G) | CR | P1 | L | Aperta |
 | CR-004 | Serratura come minigioco in prima persona | CR | P2 | M | Aperta |
 | CR-005 | Uccisione silenziosa e trasporto dei corpi | CR | P2 | L | Aperta |
-| CR-006 | Salvataggio e "Riprendi" | CR | P2 | M | Aperta |
-| CR-007 | Sistema audio | CR | P2 | L | Aperta |
+| CR-006 | Salvataggio e "Riprendi" | CR | P2 | M | In verifica (M2.6 in memoria, M2.12 su disco, D-41, D-46) |
+| CR-007 | Sistema audio | CR | P2 | L | In corso (prima parte in verifica, M2.10; voce, musica e volumi dopo) |
 | CR-008 | Costanti uniche per i layer fisici | CR | P3 | S | Chiusa |
 | CR-009 | Catalogo del personaggio come risorse dell'editor, con validazione | CR | P3 | M | Aperta |
 | CR-010 | Disaccoppiare HUD, giocatore e mondo | CR | P3 | M | Chiusa |
 | CR-011 | Test automatici e integrazione continua | CR | P2 | M | In corso (parte 1 chiusa) |
 | CR-012 | Fissare la versione dell'SDK | CR | P3 | XS | Chiusa |
 | CR-013 | Gamepad e navigazione dei menu da tastiera | CR | P3 | M | Aperta |
-| CR-014 | Livelli guidati da dati: trigger, obiettivi, eventi | CR | P2 | L | In corso (parte 1 in verifica, M1.8) |
+| CR-014 | Livelli guidati da dati: trigger, obiettivi, eventi | CR | P2 | L | In verifica (parte 1 M1.8, parte 2 M2.4) |
 | CR-015 | IA delle guardie, seconda versione (epica) | CR | P2 | L | Aperta |
 | CR-016 | Mesh di navigazione calcolata nell'editor | CR | P4 | XS | Aperta |
 | CR-017 | Registro delle luci per il sensore | CR | P4 | S | Aperta |
@@ -76,12 +78,12 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-031 | Archetipi e profili dei sensi come risorse | CR | P1 | M | Chiusa |
 | CR-032 | Separare il condiviso dalle scene | CR | P1 | M | Chiusa |
 | CR-033 | Punti percepibili agganciati allo scheletro | CR | P2 | M | Decisione richiesta |
-| CR-034 | Dinamiche di gruppo: allarme e inquietudine condivisi | CR | P2 | M | In corso (parte 1 in verifica, M1.7) |
+| CR-034 | Dinamiche di gruppo: allarme e inquietudine condivisi | CR | P2 | M | In verifica (M1.7, trappola M2.5) |
 | CR-035 | Budget di prestazioni e scenario di carico | CR | P2 | S | In verifica (M1.7) |
 | CR-036 | Il bestiario: nuovi archetipi sugli stessi componenti | CR | P2 | XL | Aperta |
 | CR-037 | Partite automatiche su larga scala con controlli di integrità | CR | P2 | M | Aperta |
 | CR-038 | Ronde multiple e ricognizione verso le zone di sospetto | CR | P3 | L | Aperta |
-| CR-039 | Bibbia visiva e scena di lookdev | CR | P2 | M | Decisione richiesta (D-23, D-28) |
+| CR-039 | Bibbia visiva e scena di lookdev | CR | P2 | M | In verifica (M2.1; stile da approvare sul PC) |
 | CR-040 | Luce visibile coerente con la luce di gioco | CR | P2 | M | Aperta |
 | CR-041 | Pipeline degli asset 3D | CR | P2 | M | Decisione richiesta (D-20) |
 | CR-042 | Kit modulare di Harrowmere | CR | P2 | L | Decisione richiesta (D-24) |
@@ -102,6 +104,9 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-057 | Controllo della forma dell'area raggiungibile | CR | P3 | S | Aperta |
 | CR-058 | Portata di `SceneSeparationTests` (mesh a runtime, `GridMap`, scene di `dev/`) | CR | P3 | S | Aperta |
 | CR-059 | Gestione della memoria degli oggetti transitori (sensi, raggi, oggetti di scena) | CR | P3 | M | Aperta |
+| CR-060 | La trappola F come prova vera | CR | P2 | M | Aperta (iterazione del prologo) |
+| CR-061 | Scenari indipendenti dalla lingua del sistema (cultura invariante nel `ScenarioRunner`) | CR | P3 | XS | Aperta |
+| CR-062 | Suoni sintetizzati residenti per tutto il gioco (ADR-022) | CR | P4 | S | Aperta |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | In corso (dati e profili fatti in M1.6; resta il menu) |
@@ -767,6 +772,46 @@ Il risultato è un piccolo rapporto con percentuali di successo e tempo medio. F
 **Valutazione.** Nessun effetto sul gameplay: il giocatore non può percepire un raggio in più, e la guardia non diventa più forte né più stupida. Il rischio riguarda solo gli strumenti che si reggono sul determinismo (D-10): falsi rossi nel `verify` e partite segnalate non ripetibili. Finora non è mai comparsa nelle partite di riferimento né nel banco, su Windows e su Linux.
 
 **Sorveglianza.** Il rodaggio resta in `dev/LoadScenario.cs`; le note diagnostiche (stato globale, fase, prima differenza, guardia) restano nel log. **Si riapre solo se** la divergenza compare in una partita di riferimento, nel banco o nella riproduzione di una partita segnalata. Riproduzione: briefing `docs/tasks/M1.7/sub/qualita-3c.md`, §c.
+
+### FIX-020 · Casa del mercante non percorribile dalle guardie
+
+| Tipo | Priorità | Stima | Stato |
+|---|---|---|---|
+| FIX | P1 | S | **In verifica** (M2.5, passo 0, 16 dicembre 2026) |
+
+**Problema** (rapporto Bloccato B-1 di M2.5). La mesh di navigazione ha `agent_radius` 0,5 ed è cotta con le porte chiuse: nessun varco da 1 m della casa era percorribile e in cima alla rampa la guardia si incastrava. **Correzione** (arbitrato del PM, revisione 1): `NavigationLink3D` per varchi e porte, attivati da `DoorLeaf` all'apertura; ostacolo di sola navigazione in cima alla rampa; scenario `house_guard_reachability`. `agent_radius` e strada invariati.
+
+### FIX-021 · `section_start_is_deterministic` instabile dopo `playability_reference`
+
+| Tipo | Priorità | Stima | Stato |
+|---|---|---|---|
+| FIX | P3 | S | Aperta |
+
+**Problema** (rapporti M2.5 e M2.12, controllo del PM del 16 dicembre). Eseguito nello stesso processo dopo `playability_reference`, il primo caricamento a `Middle` del cortile ha le guardie spostate di circa un tick (`(-9.952, -2.489)` contro `(-9.950, -2.500)`) e lo scenario fallisce; da solo e nel verify completo è verde. Riproduzione: `--scenario=playability_reference,section_start_is_deterministic`. Probabile stato che resta tra scenari (navigazione o tempo fisico). **Criterio:** verde in qualunque ordine di esecuzione; trovato lo stato, una regola che lo azzeri al cambio di scenario.
+
+### CR-060 · La trappola F come prova vera
+
+| Tipo | Priorità | Stima | Stato |
+|---|---|---|---|
+| CR | P2 | M | Aperta (iterazione del prologo, scelta del committente del 16 dicembre 2026) |
+
+In M2.5 il momento F è una scena di tensione: la mossa giusta è forzare subito l'imposta (revisione 4). Perché diventi una prova servono comportamenti nuovi, analizzati nei blocchi B-2…B-4 del rapporto M2.5: prima meta della caccia indicata dalla scena, rumore della forzatura che chiama tutta la casa, ronda del primo piano a fine caccia, forzatura più lunga; riferimento prudente (`trap_cautious`) da riportare nel banco con D-09.
+
+### CR-061 · Scenari indipendenti dalla lingua del sistema
+
+| Tipo | Priorità | Stima | Stato |
+|---|---|---|---|
+| CR | P3 | XS | Aperta |
+
+Su un PC italiano i numeri dei rapporti escono con la virgola e uno scenario confrontava tracce testuali (corretto in M2.12, passo 1b). Proposta: `CultureInfo.DefaultThreadCurrentCulture = InvariantCulture` all'avvio del `ScenarioRunner`, o una prova del verify con cultura italiana su Linux.
+
+### CR-062 · Suoni sintetizzati residenti
+
+| Tipo | Priorità | Stima | Stato |
+|---|---|---|---|
+| CR | P4 | S | Aperta |
+
+`SoundBoard` (M2.10) risintetizza la banca a ogni caricamento di scena (22–32 ms) e all'uscita attende fino a 200 ms i suoni in corso. Con ADR-022 i suoni generati sono dati globali: sintesi una volta, residenti; verificare che la ripartenza dopo una cattura non abbia scatti.
 
 ### CR-059 · Gestione della memoria degli oggetti transitori
 

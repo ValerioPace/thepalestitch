@@ -11,6 +11,28 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 ## [Unreleased]
 
 ### Aggiunto
+- **Casa del mercante in graybox** (P1, M2.4, CR-003, CR-014 parte 2): tre piani, sottotetto e tetto; contratto di sezione `LevelSection` e `LevelAttempt` (ADR-023).
+- **Punti di controllo** (M2.6, CR-006, D-12, ADR-024): ogni sezione dichiarata è un punto di ripartenza in memoria; dopo una cattura si riparte dall'ultimo raggiunto.
+- **Salvataggio su disco e «Riprendi»** (M2.12, CR-006, D-46): il punto di controllo e il personaggio si scrivono su disco in modo atomico; «Riprendi» nel menu riparte da lì; un salvataggio non valido si ignora; la fine del prologo lo cancella.
+- **Sensi su più piani** (M2.9): il rumore attraversa i solai attenuato (`NoiseBus.Damped`), la vista resta sul piano della guardia; sotto-scene visive degli attori.
+- **Suono minimo** (M2.10, CR-007 prima parte): passi, porte, serratura, campana e grida sintetizzati da `SoundBoard`, posizionati nello spazio.
+- **Lookdev procedurale** (M2.1, CR-039, ADR-025): tratteggio guidato dalla luce sommata, moduli visivi generati in `shared/render/modules/`, scena `LookdevAlley`.
+- **Interni visibili in graybox** (M2.11, CR-001): il piano in cui entri si scoperchia, le facciate rivolte alla camera scendono a 1 m, sagoma del personaggio dietro i muri.
+- **La trappola (momento F)** (M2.5, CR-034, Design n. 4 §3 F): spenta la candela la campana suona a martello; due guardie entrano dal piede della scala con un ritardo loro (0–3 s) e cercano stanza per stanza senza sapere dove sei, scegliendo a caso tra i nascondigli quasi equidistanti; l'imposta dell'abbaino va forzata con un'azione tenuta e rumorosa (5 s a *normale*, 6 a *principiante*, 4 a *difficile*); ripartenza dal punto di controllo `trap`. Per ora è una scena di tensione: la prova vera è CR-060.
+- Kit di livello: `TimedArrival` (arrivi a tempo con avviso), guardie che entrano già in caccia (`StartsHunting`), fattore di difficoltà `ScriptedGraceScale` (M2.5).
+- **Banco per sezioni** (M2.5, criterio d'uscita di M2): strada, interno D–E e trappola F, ciascuna dal suo punto di controllo; trappola a 50 semi: riferimento 50/50, negligenti 0/50 e 0/50 (D-09).
+- Partite di riferimento Linux di F e `interior_reference` fino alla fine del momento E (CR-028, D-21).
+
+### Modificato
+- **Muri a zoccolo negli interni** (M2.13, CR-001, D-01): entrando in un piano tutti i muri rivolti alla camera, perimetrali e interni, scendono a 0,3 m; porte, inferriate e scuri seguono il loro muro. Pavimento nascosto medio dal 94 % al 28,5 %.
+- Controllo rapido del Team Leader con un solo comando (`verify.ps1 -Quick`, `verify.sh --quick`, D-37).
+
+### Corretto
+- Le guardie attraversano porte e varchi della casa e salgono al primo piano senza incastrarsi (FIX-020, M2.5).
+- La copia solo ombra di una mesh che svanisce è sua figlia: una porta aperta non lascia più la sua ombra (M2.13).
+- Scenari del salvataggio indipendenti dalla lingua del sistema (M2.12; regola generale in CR-061).
+
+### Aggiunto (M1)
 - **Due guardie e allarme condiviso** (CR-034 parte 1, M1.7): grida sul `NoiseBus` all'ingresso in caccia e all'allarme, l'alleato che le sente va al punto del grido; contagio a vista di un gradino fino a *sospettoso*; passi dei compagni ignorati. `AlertNetwork` e `GroupRules` non conoscono il giocatore.
 - **Sentinella solo dati** (CR-036, M1.7): `sentry.tres` accanto a `watchman.tres`, senza classi nuove; tiene il posto, si volta e perlustra vicino.
 - Cortile di prova `dev/scenes/GroupYard.tscn` con banco del gruppo (riferimento 49/50, negligenti 0/50) e scenario di carico `load_twelve_actors` con budget di raggi nel `verify` (CR-035, M1.7).
@@ -49,7 +71,7 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Backlog (`docs/BACKLOG.md`) con 13 difetti, 20 change request e 9 integrazioni nice to have emersi dall'analisi della versione 0.0.1.
 - Questo changelog.
 
-### Modificato
+### Modificato (M1)
 - Un'unica porta per i cambi di scena, `SceneRouter.ChangeScene`; i dati globali (archetipi, profili, `DifficultyDef`) restano caricati per tutto il gioco in `Core.ResidentResources` (ADR-022, Architettura §13.11, Guida §29.6).
 - La percezione prende lo spazio fisico una volta sola e rilascia subito il risultato dei raggi (§13.11, regola 5).
 - Il prologo è composto con il kit di livello e diviso in scena di gioco e scena visiva; `PrologueLevel` collega soltanto e non ha più `_Process`. Il gioco non cambia: partite di riferimento identiche su Windows e Linux, banco a 50 semi 46/50 (CR-014, M1.8).
@@ -80,7 +102,7 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Documento di design: principio della furtività e scarti misurati rispetto al comportamento attuale.
 - Backlog: CR-021 chiusa, aggiunta NTH-010 (saltare il prologo), CR-003 non più in attesa della premessa.
 - README: prerequisiti (.NET SDK 10) e indice dei documenti.
-### Corretto
+### Corretto (M1)
 - Crash fatale di Godot .NET ricaricando una scena (`gchandle.is_released()`, guardia senza archetipo), dovuto a una corsa tra il GC e la cache delle risorse (FIX-018, M1.7).
 - `DebugOverlay` non trattiene più le guardie uscite dalla scena (M1.7).
 - Serratura e campana avanzano nel passo fisico invece che a ogni frame disegnato: durata dello scasso, raschi e mascheramento della campana non dipendono più dalla frequenza del monitor, e nessun rumore viene emesso fuori dal passo fisico (prima 9 in tre partite, ora 0). Partite di riferimento e banco invariati (FIX-007, M1.8).
@@ -98,10 +120,10 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Animazioni dei suggerimenti non più sovrapposte (FIX-010).
 - Dopo la cattura, uscire al menu prima della ripartenza non ricarica più il livello sopra il menu (FIX-014, trovato dal banco di scenari).
 
-### Rimosso
+### Rimosso (M1)
 - Codice inutilizzato: `GameState.HasProfile`, `SceneRouter.Boot` (FIX-011).
 
-### Documentazione
+### Documentazione (M1)
 - Registro degli strumenti (`docs/tech/TOOLCHAIN.md`) con la regola G11 (prima Godot; strumenti esterni solo se indispensabili, preferibilmente open source, con scheda di adozione) e le valutazioni anticipate; CR-037 partite automatiche su larga scala.
 - Roadmap (`docs/ROADMAP.md`): principio guida, guardrail G1–G10, sei tracce parallele, milestone M0–M5, obiettivi a breve termine. Architettura §13: architettura obiettivo a componenti, cervello a stati, archetipi come risorse, separazione `shared/` e `levels/`. Piano: iterazione 3 «Fondamenta modulari» e decisioni D-16…D-21. Backlog: CR-028…CR-036.
 - Technical Guide: interpolazione fisica (§5.5), andature e furtivo a interruttore, canali dei suggerimenti, nuovo capitolo §29 sulla verifica automatica. Architettura 1.1: namespace `Rules` e `Dev`, layer corretti, ADR-010…014.

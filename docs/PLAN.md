@@ -116,15 +116,23 @@ Stati di un task: **Da fare** → **In corso** → **In verifica** (consegnato, 
 Avanzamento: **6 di 8 task chiusi**, circa 13½ giornate su 18½ stimate (M1.6 passa da 3 a 4 giornate, D-22; M1.8 da 2 a 2½ per la scena visiva separata). Pausa prima di M1.6: vedi il [Briefing](BRIEFING.md). Prima di M1.6, impianto del Team Leader (`task/m1-impianto-team-leader`), unito alla milestone il 28 novembre 2026.
 
 
-**M2 · Il prologo completo** — aggiornato al 13 dicembre 2026, sera (piano in [`tasks/M2/PIANO.md`](tasks/M2/PIANO.md), stato in `docs/tasks/STATO.md` della milestone)
+**M2 · Il prologo completo** — aggiornato al 19 dicembre 2026 (piano in [`tasks/M2/PIANO.md`](tasks/M2/PIANO.md), stato in `docs/tasks/STATO.md` della milestone)
 
 | Task | Titolo | Stato | Stima | Consegna | Note |
 |---|---|---|---|---|---|
 | M2.4 | Casa del mercante in graybox | **Unito nella milestone** il 13 dic 2026 (`5e559b8`); playtest da fare | 4½ g | 13 dic 2026 | Team Leader B in cloud: contratto `LevelAttempt`/`LevelSection`/`InteriorZone` (ADR-023), kit modulare (7 moduli), casa a due piani (128 moduli), momento E, abbaino; 478 test, 391 controlli; strada e cortile identici; qualità ≈ 24 % |
 | M2.6 | Punti di controllo | **Unito nella milestone** il 13 dic 2026 (`4a4e7d0`); playtest e `verify.ps1` sul PC da fare | 1½ g | 13 dic 2026 | Team Leader A in cloud: `verify --quick`, `net10.0` (D-45), memoria in `Core.Checkpoints` (ADR-024, D-41), ogni sezione è un punto di controllo; 430 test, 303 controlli; partite identiche; qualità ≈ 29 % |
-| M2.9 · M2.5 · M2.10 | Sensi su più piani · Trappola e banco per sezioni · Suono minimo | Ordini in **bozza**, da approvare | 2 · 3 · 2 g | — | `b0bbf89` |
-| M2.1 · M2.2 · M2.3 | Resa | Ordini approvati; M2.1 può partire (D-39) dopo il riallineamento del perimetro dei moduli | 3½ · 3 · 4 g | — | Team Leader C |
+| M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive | **Unito** il 13 dic 2026 (`0f239fc`); playtest da fare | 2 g | 13 dic 2026 | Team Leader A in cloud; partite identiche |
+| M2.1 | Lookdev procedurale | **Unito** il 13 dic 2026 (`113d452`); **stile da approvare** sul PC (domande Q1–Q3) | 3½ g | 13 dic 2026 | Team Leader C in cloud; ADR-025 |
+| M2.10 | Suono minimo | **Unito** il 13 dic 2026 (`3c459ea`); ascolto in cuffia da fare | 2 g | 13 dic 2026 | Team Leader B in cloud; CR-062 per i suoni residenti |
+| M2.11 | Interni visibili in graybox | **Unito** il 16 dic 2026 (`7610e13`) | 1 g | 16 dic 2026 | Non previsto dal piano: senza, la casa non si giocava |
+| M2.12 | Salvataggio su disco e «Riprendi» (D-46) | **Unito** il 16 dic 2026 (`37b71ec`); A3 con le guardie da rifare | 1 g | 16 dic 2026 | Team Leader D sul PC-1 |
+| M2.13 | Muri a zoccolo negli interni | **Unito** il 19 dic 2026 (`ed8cd49`) | ½ g | 16 dic 2026 | Pavimento nascosto 94 % → 28,5 % |
+| M2.5 | Trappola (F) e banco per sezioni | **Unito** il 19 dic 2026 (`71b4fdc`); partite Windows da registrare | 3 g → 5 g | 16 dic 2026 | Quattro revisioni (FIX-020, imposta forzata, guardie vicine, scena di tensione); la prova vera è CR-060 |
+| M2.2 · M2.3 | Regia · Prologo vestito | Ordini approvati, §4 da riscrivere dal PM; partono dopo l'approvazione dello stile M2.1 | 3 · 4 g | — | Team Leader C |
 | M2.7 · M2.8 | Tetti · Serva | Ordini da scrivere | 3 · 2 g | — | Fase 2 |
+
+Avanzamento: **9 task chiusi su 13** (M2.11–M2.13 aggiunti), circa 19 giornate; restano M2.2, M2.3, M2.7, M2.8 (circa 12 giornate).
 
 ---
 
