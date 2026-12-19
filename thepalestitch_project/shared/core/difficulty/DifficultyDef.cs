@@ -73,19 +73,29 @@ public partial class DifficultyDef : Resource
     [Export] public float SweepScaleStart { get; set; }
     [Export] public float SweepScaleEnd { get; set; }
 
+    [ExportGroup("Scripted moments")]
+    /// <summary>× the written times of the scripted moments of a level (M2.5: the guards' arrival in the trap).</summary>
+    [Export] public float ScriptedGraceScaleStart { get; set; }
+    [Export] public float ScriptedGraceScaleEnd { get; set; }
+    /// <summary>× the fixed seconds of a held work of the level (M2.5: forcing the dormer shutter).</summary>
+    [Export] public float HeldWorkScaleStart { get; set; }
+    [Export] public float HeldWorkScaleEnd { get; set; }
+
     /// <summary>The factors at the start of the game (progression 0).</summary>
     public DifficultyFactors Start => new(
         ReactionTimeScaleStart, SuspicionGainScaleStart, ForgetScaleStart,
         AlertGraceScaleStart, AlertTimeRateScaleStart, EventUnrestScaleStart, EventFadeScaleStart,
         TimeUnrestCapStart, LevelEffectScaleStart,
-        ExtraStopsPerPointStart, ExtraStopRadiusScaleStart, SearchPointsScaleStart, HidingGlanceScaleStart, SweepScaleStart);
+        ExtraStopsPerPointStart, ExtraStopRadiusScaleStart, SearchPointsScaleStart, HidingGlanceScaleStart, SweepScaleStart,
+        ScriptedGraceScaleStart, HeldWorkScaleStart);
 
     /// <summary>The factors at the end of the game (progression 1).</summary>
     public DifficultyFactors End => new(
         ReactionTimeScaleEnd, SuspicionGainScaleEnd, ForgetScaleEnd,
         AlertGraceScaleEnd, AlertTimeRateScaleEnd, EventUnrestScaleEnd, EventFadeScaleEnd,
         TimeUnrestCapEnd, LevelEffectScaleEnd,
-        ExtraStopsPerPointEnd, ExtraStopRadiusScaleEnd, SearchPointsScaleEnd, HidingGlanceScaleEnd, SweepScaleEnd);
+        ExtraStopsPerPointEnd, ExtraStopRadiusScaleEnd, SearchPointsScaleEnd, HidingGlanceScaleEnd, SweepScaleEnd,
+        ScriptedGraceScaleEnd, HeldWorkScaleEnd);
 
     /// <summary>The effective factors at <paramref name="progression"/> through the game.</summary>
     public DifficultyFactors Resolve(float progression) => DifficultyRules.Resolve(Start, End, progression);
@@ -124,6 +134,8 @@ public partial class DifficultyDef : Resource
         Positive(errors, owner, nameof(f.SearchPointsScale) + suffix, f.SearchPointsScale);
         Positive(errors, owner, nameof(f.HidingGlanceScale) + suffix, f.HidingGlanceScale);
         Positive(errors, owner, nameof(f.SweepScale) + suffix, f.SweepScale);
+        Positive(errors, owner, nameof(f.ScriptedGraceScale) + suffix, f.ScriptedGraceScale);
+        Positive(errors, owner, nameof(f.HeldWorkScale) + suffix, f.HeldWorkScale);
     }
 
     private static void Positive(List<string> errors, string owner, string name, float value)

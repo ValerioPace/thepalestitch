@@ -389,7 +389,7 @@ public static partial class Scenarios
         Vector3 to = c.Player.GlobalPosition - level.GetNode<Node3D>("House/Merchant/Head").GlobalPosition;
         c.Check("the head faces the player", Mathf.Abs(Mathf.AngleDifference(head.Rotation.Y, Mathf.Atan2(to.X, to.Z))) < 0.05f, $"{head.Rotation.Y:0.00}");
         c.Check("section trap", attempt.Section == "trap", attempt.Section);
-        c.Check("the dormer works now", level.GetNode<LevelExit>("House/Dormer").Enabled);
+        c.Check("the shutter of the dormer can be forced now", level.GetNode<LockInteraction>("House/DormerForce").Enabled && !level.GetNode<LevelExit>("House/Dormer").Enabled);
         c.Check("the controls are back", !c.Player.InputLocked);
         await c.Wait(1.0);
         c.Check("the guard moves again", GuardState(c.Guard) != guardAtEnd || c.Guard.Current != StateKind.Patrol, GuardState(c.Guard));
@@ -423,6 +423,10 @@ public static partial class Scenarios
             await c.Frames(4);
             dormer.Interact(c.Player);
             await c.Frames(2);
+            c.Check("from the trap the shut dormer does nothing", !level.GetNode<LevelAttempt>("Attempt").Over);
+            c.Check("the shutter gives after it is forced", await ForceShutter(c, level));
+            dormer.Interact(c.Player);
+            await c.Frames(2);
         }
         var attempt = level.GetNode<LevelAttempt>("Attempt");
         c.Check("the attempt is over", attempt.Over);
@@ -430,6 +434,18 @@ public static partial class Scenarios
         GameEvents.Alarm(c.Guard);   // a catch after the end counts for nothing
         await c.Wait(8.5);
         c.Check("back to the menu after the end", c.Scene?.SceneFilePath == Routes.MainMenu, c.Scene?.SceneFilePath);
+    }
+
+    /// <summary>Forces the dormer shutter (M2.5, revision 2) holding the interact action; true once it gives, within 10 s.</summary>
+    private static async Task<bool> ForceShutter(ScenarioContext c, PrologueLevel level)
+    {
+        var force = level.GetNode<LockInteraction>("House/DormerForce");
+        force.Interact(c.Player);
+        Input.ActionPress(InputActions.Interact);
+        for (int i = 0; i < 10 * Engine.PhysicsTicksPerSecond && !force.IsOpen; i++) await c.Frames(1);
+        Input.ActionRelease(InputActions.Interact);
+        await c.Frames(2);
+        return force.IsOpen && level.GetNode<DoorLeaf>("World/MerchantHouse/First/Chamber/DormerShutter").IsOpen;
     }
 
     // ------------------------------------------------ house_section_starts_declared

@@ -258,4 +258,41 @@ public class AwarenessRulesTests
         Assert.InRange(ticks * dt, 0.62f, 0.65f);
         Assert.Equal(0.5f, AwarenessRules.BumpSuspicion(0.2f, baseGain, 0.1875f), 4);
     }
+
+    [Theory]
+    [InlineData(0f, 0f)]
+    [InlineData(0.5f, 0f)]
+    [InlineData(0.2f, 1.7f)]
+    [InlineData(1.3f, 2f)]
+    public void Rouse_brings_the_unrest_into_the_hunt(float events, float time)
+    {
+        // M2.5: a guard who comes in hunting is at the top of the hunt, as after a serious scare.
+        float roused = AwarenessRules.Rouse(events, time, AlertLevel.Hunting);
+        float unrest = AwarenessRules.Unrest(time, roused);
+        Assert.Equal(AlertLevel.Hunting, AwarenessRules.Level(unrest));
+        Assert.True(unrest <= AwarenessRules.MaxUnrest);
+    }
+
+    [Theory]
+    [InlineData(3.5f, 0f, AlertLevel.Hunting)]
+    [InlineData(3.9f, 0f, AlertLevel.Suspicious)]
+    [InlineData(2.5f, 0.2f, AlertLevel.Restless)]
+    public void Rouse_never_lowers_the_unrest(float events, float time, AlertLevel level)
+    {
+        float roused = AwarenessRules.Rouse(events, time, level);
+        Assert.True(roused >= events, $"{roused} < {events}");
+        Assert.True(AwarenessRules.Level(AwarenessRules.Unrest(time, roused)) >= level);
+    }
+
+    [Fact]
+    public void A_roused_hunt_holds_for_a_whole_fade_then_drops_one_step()
+    {
+        // Normal in the prologue: the event fade × 1.5 (EventFadeScale), one level every 1/fade s.
+        float fade = Fade * 1.5f;
+        float events = AwarenessRules.Rouse(0f, 0f, AlertLevel.Hunting);
+        float justBefore = AwarenessRules.FadeEvents(events, fade, 1f / fade - 0.5f);
+        float after = AwarenessRules.FadeEvents(events, fade, 1f / fade + 0.5f);
+        Assert.Equal(AlertLevel.Hunting, AwarenessRules.Level(AwarenessRules.Unrest(0f, justBefore)));
+        Assert.Equal(AlertLevel.Suspicious, AwarenessRules.Level(AwarenessRules.Unrest(0f, after)));
+    }
 }

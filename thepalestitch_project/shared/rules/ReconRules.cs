@@ -124,4 +124,38 @@ public static class ReconRules
         }
         return n;
     }
+
+    /// <summary>
+    /// The cycle of the hunt with ties broken by chance (M2.5, revision 3, only
+    /// where the instance asks for it): as <see cref="HuntCycle"/>, but at each
+    /// step every place not yet in the cycle whose distance is within
+    /// <paramref name="tie"/> metres of the nearest is a candidate, and
+    /// <paramref name="random"/> picks one of them, in their order. With
+    /// <paramref name="tie"/> 0 only equal distances tie. One draw per step;
+    /// no allocation.
+    /// </summary>
+    public static int HuntCycle(ReadOnlySpan<Vector2> places, Vector2 from, Span<int> order, Span<bool> used, float tie, Random random)
+    {
+        int n = places.Length;
+        for (int i = 0; i < n; i++) used[i] = false;
+        Vector2 at = from;
+        for (int k = 0; k < n; k++)
+        {
+            float best = float.PositiveInfinity;
+            for (int i = 0; i < n; i++)
+                if (!used[i]) best = MathF.Min(best, Vector2.Distance(places[i], at));
+            float within = best + MathF.Max(0f, tie);
+            int count = 0;
+            for (int i = 0; i < n; i++)
+                if (!used[i] && Vector2.Distance(places[i], at) <= within) count++;
+            int pick = random.Next(count);
+            int chosen = -1;
+            for (int i = 0; i < n && chosen < 0; i++)
+                if (!used[i] && Vector2.Distance(places[i], at) <= within && pick-- == 0) chosen = i;
+            used[chosen] = true;
+            order[k] = chosen;
+            at = places[chosen];
+        }
+        return n;
+    }
 }

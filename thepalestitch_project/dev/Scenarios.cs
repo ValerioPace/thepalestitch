@@ -120,6 +120,22 @@ public static partial class Scenarios
         new("sound_shout_and_alarm", "CR-007, A6", SoundShoutAndAlarm),
         new("sound_survives_scene_reload", "ADR-022, A8", SoundSurvivesSceneReload),
         // end M2.10
+        // M2.5
+        new("house_guard_reachability", "FIX-020, M2.5 rev. 1", HouseGuardReachability),
+        new("trap_bell_hammers", "S2, A4", TrapBellHammers),
+        new("trap_guards_arrive_on_time", "S2, A5", TrapGuardsArriveOnTime),
+        new("trap_guards_hunt_without_knowing", "CR-034, CR-026, A6", TrapGuardsHuntWithoutKnowing),
+        new("trap_guards_shout_to_each_other", "CR-034, A6", TrapGuardsShoutToEachOther),
+        new("trap_lanterns_climb_the_stairs", "D-43, A6", TrapLanternsClimbTheStairs),
+        new("trap_section_start_is_complete", "G-3, D-41, A7", TrapSectionStartIsComplete),
+        new("trap_street_is_untouched", "D-21, A2", TrapStreetIsUntouched),
+        new("trap_shutter_is_forced", "M2.5 rev. 2", TrapShutterIsForced),
+        new("trap_varies_with_the_seed", "M2.5 rev. 3", TrapVariesWithTheSeed),
+        new("playability_sections", "M2 exit, D-09, S3", PlayabilitySections),
+        new("trap_reference", "D-09, M2.5 rev. 4, A3", TrapReference),
+        new("trap_careless_stays", "D-09, S3, A3", TrapCarelessStaysScenario),
+        new("trap_careless_in_sight", "D-09, M2.5 rev. 4, A3", TrapCarelessInSightScenario),
+        // end M2.5
         // M2.11
         new("roof_reveal_fades_grey_blocks", "CR-001, D-01, A5", RoofRevealFadesGreyBlocks),
         new("prologue_house_reveal", "CR-001, D-01, A2, A3, A4", PrologueHouseReveal),

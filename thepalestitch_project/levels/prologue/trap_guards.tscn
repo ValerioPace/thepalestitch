@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://shared/actors/Watchman.tscn" id="watchman"]
+[ext_resource type="Resource" path="res://shared/actors/archetypes/trap_watchman.tres" id="archetype"]
+
+[node name="TrapGuards" type="Node3D"]
+editor_description = "The two guards of the trap (M2.5, moment F): instantiated by Trap/Arrival (TimedArrival) at the foot of the stairs, inside the storeroom (revision 3), already hunting, over the hiding places of Trap/HuntPoints. Fixed names: their random generators are RunSeed.For(Name) (G8)."
+
+[node name="TrapGuardA" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.6, 0.05, -10.6)
+Archetype = ExtResource("archetype")
+SearchPath = NodePath("../../../HuntPoints")
+StartsHunting = true
+
+[node name="TrapGuardB" parent="." instance=ExtResource("watchman")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.75, 0.05, -9.4)
+Archetype = ExtResource("archetype")
+SearchPath = NodePath("../../../HuntPoints")
+StartsHunting = true

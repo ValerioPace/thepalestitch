@@ -31,6 +31,8 @@
 [ext_resource type="Script" path="res://shared/level_kit/LevelSection.cs" id="section"]
 [ext_resource type="Script" path="res://shared/audio/SoundBoard.cs" id="soundboard"]
 [ext_resource type="Resource" path="res://shared/audio/sound_bank.tres" id="soundbank"]
+[ext_resource type="Script" path="res://shared/level_kit/TimedArrival.cs" id="arrival"]
+[ext_resource type="PackedScene" path="res://levels/prologue/trap_guards.tscn" id="trap_guards"]
 
 [sub_resource type="NavigationMesh" id="navmesh"]
 geometry_parsed_geometry_type = 1
@@ -243,6 +245,10 @@ HeadPath = NodePath("Visual/World/MerchantHouse/First/Study/MerchantHead")
 FlamePath = NodePath("Visual/House/Lights/Candle")
 PageSeconds = 6.0
 HeadTurnSeconds = 1.5
+TrapArrivalPath = NodePath("Trap/Arrival")
+ShoutSeconds = 4.0
+ShutterForcePath = NodePath("House/DormerForce")
+ShutterPath = NodePath("World/MerchantHouse/First/Chamber/DormerShutter")
 
 [node name="Attempt" type="Node" parent="."]
 script = ExtResource("attempt")
@@ -564,6 +570,7 @@ shape = SubResource("house_bars_shape")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -1.25)
 script = ExtResource("doorleaf")
 VisualPath = NodePath("../../../../../Visual/World/MerchantHouse/First/Study/StudyDoor")
+LinkPath = NodePath("../../../NavLinks/StudyDoor")
 
 [node name="Shape" type="CollisionShape3D" parent="World/MerchantHouse/First/Study/StudyDoor"]
 shape = SubResource("house_studydoor_shape")
@@ -773,6 +780,38 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6.5, 3)
 
 [node name="Upper20" parent="World/MerchantHouse/Roof" instance=ExtResource("mod_floor")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7, 3)
+[node name="NavLinks" type="Node3D" parent="World/MerchantHouse"]
+editor_description = "FIX-020: the navigation mesh is baked once with the doors shut and agent radius 0.5, which closes every 1 m opening of the house. One link per opening, in house coordinates; the links of the doors are switched on by their DoorLeaf. StairHeadKeepOff keeps the guards' paths off the side of the ramp head (navigation only, no collider)."
+
+[node name="Entrance" type="NavigationLink3D" parent="World/MerchantHouse/NavLinks"]
+enabled = false
+start_position = Vector3(0, 0.5, 4.75)
+end_position = Vector3(0, 0.5, 3)
+
+[node name="KitchenDoor" type="NavigationLink3D" parent="World/MerchantHouse/NavLinks"]
+start_position = Vector3(-2.25, 0.5, 1)
+end_position = Vector3(-0.5, 0.5, 1)
+
+[node name="Bales" type="NavigationLink3D" parent="World/MerchantHouse/NavLinks"]
+start_position = Vector3(2.5, 0.5, 0.75)
+end_position = Vector3(2.5, 0.5, -1.5)
+
+[node name="StudyDoor" type="NavigationLink3D" parent="World/MerchantHouse/NavLinks"]
+enabled = false
+start_position = Vector3(0, 3.5, -2.25)
+end_position = Vector3(0, 3.5, -0.5)
+
+[node name="ChamberDoor" type="NavigationLink3D" parent="World/MerchantHouse/NavLinks"]
+start_position = Vector3(-2.25, 3.5, -3)
+end_position = Vector3(-0.25, 3.5, -3)
+
+[node name="StairHeadKeepOff" type="NavigationObstacle3D" parent="World/MerchantHouse/NavLinks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 2.9, -1.75)
+height = 1.0
+vertices = PackedVector3Array(-0.5, 0, -0.25, 0.5, 0, -0.25, 0.5, 0, 0.25, -0.5, 0, 0.25)
+affect_navigation_mesh = true
+avoidance_enabled = false
+
 [node name="WestOutbuilding" type="StaticBody3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 2, -7)
 
@@ -855,6 +894,7 @@ shape = SubResource("barrels_shape")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 1.2, -7.95)
 script = ExtResource("doorleaf")
 VisualPath = NodePath("../../Visual/World/Door")
+LinkPath = NodePath("../MerchantHouse/NavLinks/Entrance")
 
 [node name="Shape" type="CollisionShape3D" parent="World/Door"]
 shape = SubResource("door_shape")
@@ -1372,6 +1412,21 @@ PromptKey = "PROMPT_DORMER"
 
 [node name="Shape" type="CollisionShape3D" parent="House/Dormer"]
 shape = SubResource("dormer_reach")
+
+[node name="DormerForce" type="Area3D" parent="House"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.9, 4.2, -15)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("lock")
+PromptKey = "PROMPT_FORCE_SHUTTER"
+NoiseRadius = 20.0
+NoiseEvery = 1.0
+WorkSeconds = 5.0
+
+[node name="Shape" type="CollisionShape3D" parent="House/DormerForce"]
+shape = SubResource("dormer_reach")
 [node name="Sections" type="Node3D" parent="."]
 
 [node name="House" type="Marker3D" parent="Sections"]
@@ -1383,6 +1438,40 @@ Id = "house"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 3, -11.5)
 script = ExtResource("section")
 Id = "trap"
+
+[node name="Trap" type="Node3D" parent="."]
+editor_description = "Moment F (M2.5): the guards of the round come in after a written time (Arrival, TimedArrival: Seconds × ScriptedGraceScale, warning WarnBefore earlier) and hunt over the hiding places of the house (HuntPoints). PrologueLevel starts it at the start of the 'trap' section."
+
+[node name="Arrival" type="Node3D" parent="Trap"]
+process_physics_priority = 1
+script = ExtResource("arrival")
+Arrivals = ExtResource("trap_guards")
+Seconds = 20.0
+WarnBefore = 5.0
+StaggerMax = 3.0
+
+[node name="HuntPoints" type="Node3D" parent="Trap"]
+
+[node name="StoreroomBales" type="Marker3D" parent="Trap/HuntPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.4, 0, -13.8)
+
+[node name="StoreroomDoor" type="Marker3D" parent="Trap/HuntPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, -10)
+
+[node name="Kitchen" type="Marker3D" parent="Trap/HuntPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -13)
+
+[node name="StairHead" type="Marker3D" parent="Trap/HuntPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.75, 3, -14.75)
+
+[node name="Corridor" type="Marker3D" parent="Trap/HuntPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 3, -14.6)
+
+[node name="StudyDesk" type="Marker3D" parent="Trap/HuntPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.6, 3, -10)
+
+[node name="Chamber" type="Marker3D" parent="Trap/HuntPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 3, -11.6)
 
 [node name="Visual" parent="." instance=ExtResource("visual")]
 

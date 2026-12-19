@@ -327,7 +327,9 @@ public partial class WatchBrain : Brain
 
     /// <summary>The hunt cycle from where he stands: every hiding place, nearest first (CR-026).</summary>
     internal int PlanHunt(int[] order, bool[] used) =>
-        ReconRules.HuntCycle(_placesOnGround, OnGround(Body.GlobalPosition), order, used);
+        Def.HuntTieMetres > 0f
+            ? ReconRules.HuntCycle(_placesOnGround, OnGround(Body.GlobalPosition), order, used, Def.HuntTieMetres, Body.Random)
+            : ReconRules.HuntCycle(_placesOnGround, OnGround(Body.GlobalPosition), order, used);
 
     /// <summary>A hiding place has been swept, in a search, an extra stop or the hunt.</summary>
     internal void Swept(Vector3 place)

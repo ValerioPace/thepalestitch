@@ -10,10 +10,10 @@ namespace ThePaleStitch.Tests;
 /// </summary>
 public class DifficultyRulesTests
 {
-    private static readonly DifficultyFactors NormalStart = new(1.3f, 0.85f, 1.25f, 1.5f, 0.67f, 0.8f, 1.5f, 2f, 0.6f, 1, 1f, 1f, 0.8f, 0.9f);
-    private static readonly DifficultyFactors NormalEnd = new(1f, 1f, 1f, 1f, 1f, 1f, 1f, 3f, 1f, 1, 1f, 1.33f, 1f, 1f);
-    private static readonly DifficultyFactors HardStart = new(1f, 1f, 1f, 1f, 1f, 1f, 1f, 3f, 1f, 1, 1f, 1.33f, 1f, 1f);
-    private static readonly DifficultyFactors HardEnd = new(0.8f, 1.15f, 0.85f, 0.75f, 1.33f, 1.2f, 0.75f, 3f, 1.2f, 2, 1.5f, 1.67f, 1.4f, 1.25f);
+    private static readonly DifficultyFactors NormalStart = new(1.3f, 0.85f, 1.25f, 1.5f, 0.67f, 0.8f, 1.5f, 2f, 0.6f, 1, 1f, 1f, 0.8f, 0.9f, 1f, 1f);
+    private static readonly DifficultyFactors NormalEnd = new(1f, 1f, 1f, 1f, 1f, 1f, 1f, 3f, 1f, 1, 1f, 1.33f, 1f, 1f, 1f, 1f);
+    private static readonly DifficultyFactors HardStart = new(1f, 1f, 1f, 1f, 1f, 1f, 1f, 3f, 1f, 1, 1f, 1.33f, 1f, 1f, 1f, 0.8f);
+    private static readonly DifficultyFactors HardEnd = new(0.8f, 1.15f, 0.85f, 0.75f, 1.33f, 1.2f, 0.75f, 3f, 1.2f, 2, 1.5f, 1.67f, 1.4f, 1.25f, 1f, 0.8f);
 
     [Fact]
     public void At_the_start_of_the_game_the_start_factors_hold_exactly() =>
@@ -44,6 +44,8 @@ public class DifficultyRulesTests
         Assert.Equal(1.165, half.SearchPointsScale, 5);
         Assert.Equal(0.9, half.HidingGlanceScale, 5);
         Assert.Equal(0.95, half.SweepScale, 5);
+        Assert.Equal(1.0, half.ScriptedGraceScale, 5);
+        Assert.Equal(1.0, half.HeldWorkScale, 5);
     }
 
     [Fact]
@@ -80,5 +82,17 @@ public class DifficultyRulesTests
     {
         Assert.Equal(NormalStart, DifficultyRules.Resolve(NormalStart, NormalEnd, -1f));
         Assert.Equal(NormalEnd, DifficultyRules.Resolve(NormalStart, NormalEnd, 2f));
+    }
+
+    [Fact]
+    public void The_scripted_moments_take_half_as_long_again_for_a_novice()
+    {
+        // M2.5 S2: ScriptedGraceScale 1.5 at novice, 1 at normal and hard; Start = End.
+        var noviceStart = NormalStart with { ScriptedGraceScale = 1.5f };
+        var noviceEnd = NormalEnd with { ScriptedGraceScale = 1.5f };
+        Assert.Equal(1.5, DifficultyRules.Resolve(noviceStart, noviceEnd, 0f).ScriptedGraceScale, 5);
+        Assert.Equal(1.5, DifficultyRules.Resolve(noviceStart, noviceEnd, 0.6f).ScriptedGraceScale, 5);
+        Assert.Equal(30.0, 20f * DifficultyRules.Resolve(noviceStart, noviceEnd, 0f).ScriptedGraceScale, 4);
+        Assert.Equal(20.0, 20f * DifficultyRules.Resolve(NormalStart, NormalEnd, 0f).ScriptedGraceScale, 4);
     }
 }

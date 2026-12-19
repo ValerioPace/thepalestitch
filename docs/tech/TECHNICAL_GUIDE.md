@@ -1108,6 +1108,8 @@ AmbientMask = clamp(min(4t, 3(1 − t)), 0, 1)
 
 La campana avanza nel passo fisico (60 volte al secondo, §21.7): la maschera cambia solo tra un passo e l'altro, e nello stesso passo tutti i rumori la vedono uguale.
 
+**A martello (M2.5, la trappola).** `AmbientNoiseSource.Hammer()` fa suonare la campana senza pause: dal passo fisico successivo la copertura sale dal valore che ha (0 se la campana tace, quello del rintocco in corso altrimenti) con la pendenza di un rintocco (`Rise` per `Seconds`: piena dopo 7/4 = 1,75 s) e **resta a 1** finché `StopHammer()` (`BellRules.HammerEnvelope`, regola pura). `RingingChanged(true)` all'inizio (se non suonava già), `(false)` all'arresto; `Ringing` è vero e `SecondsToNext` 0 per tutto il tempo; `Hammering` dice il modo. Dopo `StopHammer` torna il ciclo periodico da un `Every` intero. Maschera piena 1 (S2): i passi perdono il 60 % del raggio (`StealthRules.MaxMaskCut`), come al culmine di un rintocco. Fino alla chiamata il comportamento periodico è quello di sempre: la strada non cambia. Le guardie non emettono passi: «copre i passi delle guardie» vale solo per il suono (M2.10).
+
 ### 21.5 Gli anelli a terra
 
 `NoiseRingSpawner` è iscritto al bus. Per ogni rumore di almeno 0,8 m crea un toro piatto (una "ciambella" di mesh) al livello del suolo, lo allarga da 0,2 al raggio del rumore in 0,7 s mentre lo rende trasparente, poi lo distrugge. Il raggio disegnato è quello **emesso**, prima dei muri: mostra fin dove arriverebbe all'aperto.
@@ -1390,6 +1392,7 @@ Un rumore porta il sospetto almeno a 0,4 (indagine), fino a 0,7 se è molto vici
   - *sospettoso*, **ronda estesa**: dopo la sosta a un punto di ronda la guardia visita gli `ExtraStopsPerPoint` nascondigli più vicini a quel punto entro `ExtraStopRadius` (base **6 m** in `watchman.tres`, × `ExtraStopRadiusScale`), al passo di ronda, e spazza la lanterna a ciascuno per `SearchSweep`; poi va al punto successivo. A ogni giro, da quel punto, comincia dai nascondigli che non ha spazzato la volta prima (rotazione, memoria per punto); una tappa interrotta da un'indagine non conta come fatta. Se il livello scende sotto *sospettoso* lascia le tappe rimaste. Con `ExtraStopsPerPoint` = 0 (*principiante* nel prologo) non ci sono tappe. Nel prologo, a 6 m: Point1 → carro est o casse ovest; Point2 e Point3 → barili est o ovest; Point4 → casse ovest o **imbocco del vicolo**: 4 tappe a giro a *normale*. A *difficile* a fine gioco (9 m, 2 tappe per punto) entrano anche il fondo del vicolo e il cortile: 8 tappe a giro.
   - *in caccia*, **stato `Hunt`**: al posto della ronda la guardia visita **tutti** i nascondigli a ciclo, al passo del gradino (`PatrolSpeed × SpeedScale`, 1,8 m/s), spazzando a ciascuno per `SearchSweep`. Il ciclo comincia dal nascondiglio più vicino e prosegue ogni volta verso il più vicino non ancora visitato; finito il ciclo, ricomincia nello stesso ordine. Comprende sempre `AlleyMouth` e `AlleyDeep`, a ogni difficoltà: *in caccia* la lanterna arriva in fondo al vicolo. Gli sguardi spontanei continuano (§22.4).
   - Il livello si segue **al primo passo**: salendo a *in caccia* durante la ronda la guardia passa subito alla caccia; scendendo riprende la ronda dal punto di ronda più vicino. Una guardia arriva a un nascondiglio quando è entro 0,8 m (come nella perlustrazione).
+- **Parità nella caccia scelte dal caso** (M2.5, revisione 3). Con `HuntTieMetres` > 0 nell'archetipo (oggi solo `trap_watchman.tres`, 1,5 m; 0 e omesso in tutti gli altri) il giro della caccia non è più fisso: a ogni passo ogni nascondiglio non ancora visitato entro `HuntTieMetres` dal più vicino è un candidato, e il generatore della guardia (`Actor.Random`) ne sceglie uno (`ReconRules.HuntCycle` con `tie` e `random`, un'estrazione per passo, al calcolo del giro). Con 0 il giro è quello di sempre: la ronda della strada non cambia.
 - **Tappe per piano** (M2.9, S2). Le distanze di arrivo (0,4 m al punto di ronda e al posto, 1,2 m al punto d'interesse, 0,8 m al nascondiglio) e il raggio della perlustrazione sono misurati in pianta; ognuno vale solo se la meta è anche **sul piano della guardia**: `ReconRules.SameStorey(dy, StoreyTolerance)`, `|dy| ≤ 1,5 m` (metà del piano di D-24, in `watchman.tres` e `sentry.tres`). Così una guardia al piano terra non «arriva» a un nascondiglio del ballatoio stando sotto di lui: continua a camminare lungo il percorso, che passa dalla scala. La perlustrazione prende solo i nascondigli sul piano del punto dell'indizio. Sul piano `dy` è nullo e nulla cambia. Restano in pianta l'ordine del ciclo di caccia (`ReconRules.HuntCycle`) e la scelta delle tappe della ronda estesa (`WatchBrain`, calcolata una volta).
 - **Percorso ricalcolato solo quando serve** (FIX-013): l'agente di Godot ricalcola il percorso a ogni assegnazione della meta, anche se è la stessa. `LocomotionComponent` la riassegna solo quando cambia (`RetargetDistance` = 0,5 m, deciso in M1.6 insieme agli altri cambi di gameplay): durante ronda e perlustrazione il percorso si calcola una volta per tratto invece che 60 volte al secondo.
 - **Percorso:** il nodo `World` del livello è una `NavigationRegion3D`. All'avvio `PrologueLevel` calcola (*bake*) la **mesh di navigazione**. Il `NavigationAgent3D` della guardia, data una meta, restituisce il prossimo punto del percorso (`GetNextPathPosition()`), che aggira gli ostacoli. Il percorso calcolato sta circa 0,5 m sopra il pavimento: l'agente ha `path_height_offset = 0,5`, altrimenti misura le distanze dagli angoli in diagonale e non li considera mai raggiunti (FIX-015: la guardia restava incastrata contro la pila di casse).
@@ -1472,6 +1475,8 @@ Su cono e vista agisce l'intensità `LevelEffectScale` della difficoltà: il bon
 
 **Determinismo.** Nessuna casualità nuova: l'allerta cambia solo la media degli sguardi, che usano il generatore della guardia come prima. Nessuna allocazione per passo; ordine di `Brain.Tick` invariato, con una chiamata in più all'inizio (`PassTime`, senza casualità).
 
+**Una guardia che entra già in caccia (M2.5).** `AwarenessComponent.Rouse(AlertLevel)` è un metodo **di gioco**, non dello sviluppo come `ForceLevel`: porta la parte degli eventi alla cima del livello chiesto (`AwarenessRules.Rouse` = `ToTopOf`, come dopo uno spavento serio) e non la abbassa mai. Il livello poi evolve come ogni spavento: resta per un intero `1/EventFade` effettivo (a *normale* nel prologo 1/(0,00833 × 1,5) = 80 s; 60 s a *principiante*) e scende di un gradino alla volta. Lo usa `Watchman.StartsHunting` (`[Export] bool`, dato d'istanza come `Sentry`): al `_Ready`, dopo l'aggancio dei componenti, la guardia chiama `Awareness.Rouse(AlertLevel.Hunting)`; al primo passo il cervello entra nella caccia sui nascondigli del suo `SearchPath`, dal più vicino (§22.6), e la rete d'allarme la fa gridare (§22.9). Nessuna posizione del giocatore entra in gioco.
+
 ### 22.8 Difficoltà e avanzamento (M1.6, D-22)
 
 **Codice:** `shared/core/difficulty/DifficultyDef.cs` e i tre profili `.tres` accanto; `shared/rules/DifficultyRules.cs`; `GameState.Difficulty` e `GameState.Progression`; `Actor.Pace`. **Test:** `DifficultyRulesTests`, `DifficultyTests`, `ArchitectureTests`.
@@ -1514,6 +1519,7 @@ La formula è esatta ai due estremi: con `a` = 0 vale la serie d'inizio, con `a`
 | Ricognizione | `SearchPointsScale` | 0,67 → 1,0 | 1,0 → 1,33 | 1,33 → 1,67 | Nascondigli per perlustrazione (base 3) | M1.6, §22.6 |
 | Ricognizione | `HidingGlanceScale` | 0,6 → 0,9 | 0,8 → 1,0 | 1,0 → 1,4 | Quota degli sguardi rivolti ai nascondigli (base 0,5) | M1.6, §22.4 |
 | Ricognizione | `SweepScale` | 0,8 → 1,0 | 0,9 → 1,0 | 1,0 → 1,25 | Durata delle spazzate con la lanterna | M1.6, §22.6 |
+| Momenti scritti | `ScriptedGraceScale` | 1,5 → 1,5 | 1,0 → 1,0 | 1,0 → 1,0 | × i tempi scritti dei momenti di un livello: oggi solo l'arrivo delle guardie nella trappola (20 s a *normale* e *difficile*, 30 s a *principiante*). Lo legge il livello da `Actor.Pace` o dal profilo risolto, non un attore | M2.5 (S2), §23 |
 
 Nella colonna *Applicato*, «M1.6» vuol dire che il fattore agisce: tutti, dai tempi di reazione all'allerta a livelli (§22.7) fino alla ricognizione (§22.4, §22.6). *Difficile* nel prologo coincide con la prima bozza dell'ordine M1.6; *normale* nel prologo è la versione più morbida chiesta dal committente.
 
@@ -1558,6 +1564,8 @@ Fra più grida arrivate nello stesso passo conta la più vicina udibile.
 
 **Determinismo.** Ciò che viene da un compagno si usa nel `Perceive` del passo **successivo**, per tutti: così l'ordine in cui le guardie fanno il loro passo non cambia la partita (G8). Nessuna estrazione casuale nuova. Con **una guardia sola** (il prologo) la rete non cambia nulla: la guardia grida, ma nessuno la ascolta.
 
+**Dentro la casa (M2.5).** Le due guardie della trappola entrano in caccia insieme (`StartsHunting`) e gridano al primo passo; ciascuna sente il grido dell'altra e ne controlla il punto prima di proseguire il giro dei nascondigli. Le grida dentro la casa passano dai muri come ogni rumore (smorzate da `WallDamping`); quelle che arrivano in strada possono far accorrere la guardia della ronda, che è della stessa fazione, sempre passando dai sensi.
+
 **Che cosa leggono scenari e overlay** (`Actor.Allies`): `ShoutsGiven`, `LastShout`; `ShoutsHeard`, `LastShoutHeard`, `LastShoutFrom` (la linea dal grido a chi l'ha sentito); `CompanionsSeen`, `LastCompanionSeen`; `Searching`. `AlertNetwork.Count(faction)` dice quanti compagni ci sono nella scena.
 
 ## 23. Il livello del prologo
@@ -1565,6 +1573,18 @@ Fra più grida arrivate nello stesso passo conta la più vicina udibile.
 **Codice:** `levels/prologue/PrologueLevel.cs`, componenti in `shared/level_kit/`. **Scene:** `levels/prologue/thepalestitch_prologue.tscn` (il gioco) e `levels/prologue/prologue_visual.tscn` (la resa, istanziata come `Visual`: §23.5).
 
 Da M1.8 (CR-014) il prologo è una **composizione** di componenti del kit di livello (Architettura §13.8): ronda, nascondigli, campana, suggerimenti, obiettivo e serratura sono nodi della scena con le loro proprietà nell'Inspector. `PrologueLevel` è solo il **collegamento**: gira gli eventi C# dei componenti all'HUD e alla camera, e decide quando il livello finisce. Non ha `_Process`. Da M2.4 il **ciclo del tentativo** (seme, azzeramento della maschera, cottura della navigazione, allarme e ripartenza, sezioni) è il componente `LevelAttempt` (nodo `Attempt`, §23.2, ADR-023), lo stesso del cortile `GroupYard`.
+
+**La trappola (momento F, M2.5).** Alla fine del momento E (dal vivo) e alla ripartenza dal punto di controllo `trap`, `PrologueLevel` applica lo stesso stato di inizio della sezione: candela spenta, testa girata, porta dello studio aperta, abbaino attivo e obiettivo «esci dall'abbaino» (M2.4); in più `SpringTheTrap()` mette la campana **a martello** (`Bell.Hammer()`, §21.4) e chiama `Trap/Arrival.Arrive(ScriptedGraceScale)` con il fattore della difficoltà risolto (§22.8). `Trap/Arrival` è un `TimedArrival` (§26.18) con `Seconds` 20 e `WarnBefore` 5 (S2), `process_physics_priority` 1: a 15 s (25 s a *principiante*) solleva `Warned` e il livello mostra il sottotitolo `TRAP_SHOUT_DOOR` per `ShoutSeconds` (4 s); a 20 s (30 s) istanzia `levels/prologue/trap_guards.tscn`, cioè `TrapGuardA` (23,6; 0; −10,6) e `TrapGuardB` (25,75; 0; −9,4) (archetipo `watchman.tres`, `StartsHunting`, ronda vuota) **al piede della scala**, nel fondaco (revisione 3: la prima meta della caccia, il nascondiglio più vicino in pianta, è lo studio al primo piano; il nascondiglio del piede della scala è tolto), che entrano in caccia sui nascondigli di `Trap/HuntPoints` e si gridano (§22.9). Prima della sezione la scena non contiene le guardie della trappola: la strada non può cambiare. **L'imposta dell'abbaino (revisione 2).** Dopo il momento E l'abbaino è chiuso dall'imposta (`World/MerchantHouse/First/Chamber/DormerShutter`, un `DoorLeaf`): va **forzata** con `House/DormerForce`, un `LockInteraction` con `WorkSeconds` 5 (× `HeldWorkScale` della difficoltà: 6 s a *principiante*, 5 a *normale*, 4 a *difficile*), `NoiseEvery` 1 s e `NoiseRadius` 20 m (rumore `Tool` nel passo fisico, mascherato dalla campana come ogni rumore). Mentre si forza il giocatore è fermo, l'HUD mostra la barra e `HINT_FORCE_SHUTTER`; `move_back` lascia e il lavoro fatto resta. Quando cede, l'imposta si apre e `House/Dormer` diventa l'uscita. Le guardie della trappola, se sentono, vanno a guardare con il comportamento di sempre (indagine). Con 20 m e la campana a martello il rumore arriva alla cima della scala, al corridoio e alla cucina; al piano terra lontano dalla scala no (servirebbero circa 250 m attraverso tre muri e il solaio). Alla cattura o all'uscita dall'abbaino `EndMatch` ferma anche l'arrivo e la forzatura. La guardia della strada resta dov'è (dal vivo) o al suo inizio (ripartenza).
+
+| `Trap/HuntPoints` | Dove (mondo) |
+|---|---|
+| `StoreroomBales` | fondaco, tra le balle e la rampa (24,4; 0; −13,8) |
+| `StoreroomDoor` | fondaco, dietro la porta (22,5; 0; −10) |
+| `Kitchen` | cucina (19; 0; −13) |
+| `StairHead` | cima della scala (25,75; 3; −14,75) |
+| `Corridor` | corridoio (23; 3; −14,6) |
+| `StudyDesk` | studio, davanti allo scrittoio (23,6; 3; −10) |
+| `Chamber` | camera, verso il letto (19,5; 3; −11,6) |
 
 ### 23.1 I componenti nella scena
 
@@ -1815,8 +1835,9 @@ Per un **nuovo tipo** di superficie (ad esempio "foglie"):
 
 4. Per i nascondigli che deve perlustrare e verso cui si volta: un `Node3D` con dei `Marker3D` figli, collegato a `Search Path`. Lo scenario `search_points_are_reachable` controlla che siano su terreno calpestabile.
 5. Per una sentinella ferma: spunta `Sentry`.
+6. Per una guardia che entra **già in caccia** (M2.5): spunta `Starts Hunting` e lascia vuoto `Patrol Path`; cerca i nascondigli di `Search Path` dal più vicino (§22.7).
 
-Il livello e l'HUD la trovano da soli tramite il gruppo `guards`. Attenzione: il livello si collega all'allarme delle guardie in `_Ready`, quindi le guardie devono essere nella scena fin dall'inizio, non create dopo.
+Il livello e l'HUD la trovano da soli tramite il gruppo `guards`. L'allarme passa da `GameEvents.AlarmRaised`, che `LevelAttempt` ascolta: una guardia creata dopo l'avvio (per esempio da un `TimedArrival`, §26.18) cattura il giocatore come le altre. Per farla arrivare dopo un tempo: una scena a parte con le guardie e un `TimedArrival` (§26.18), come `levels/prologue/trap_guards.tscn`.
 
 Ricorda FIX-001: oggi il giocatore attraversa le guardie.
 
@@ -1953,7 +1974,8 @@ Da M2.4 gli edifici in cui si entra si costruiscono con i **moduli** di `shared/
 2. **La stanza.** Un'`Area3D` con script `InteriorZone` (sotto `House/Rooms` nel prologo): `Building`, `Floor` (0 terreno, 1 primo, 2 sottotetto), `Room`; una o più `CollisionShape3D` a scatola dal pavimento al soffitto. Le zone di stanze diverse non si sovrappongono (una scala alta due piani è una stanza sola, del piano da cui parte).
 3. **I varchi.** Un `Marker3D` con script `InteriorOpening` per ogni passaggio: `Building`, `RoomA`, `RoomB` (vuoto = esterno), `Door Path` verso la porta (`DoorLeaf`) o vuoto se il varco è sempre aperto.
 4. **Le superfici.** Una `SurfaceZone` per pavimento con una rumorosità propria; dove si sovrappongono vince la `Priority` più alta (nella scala: lato del muro 3, gradini consumati 2, assi 1).
-5. **La prova.** Mappa di raggiungibilità per piani (`Build(…, 0f, 3f, 6f)`): ogni stanza raggiungibile, nient'altro; poi `interior_zones_report_the_place` come modello per controllare le zone.
+5. **I collegamenti per le guardie (FIX-020, M2.5).** La mesh di navigazione si cuoce una volta sola, all'avvio, con le porte chiuse e `agent_radius` 0,5: l'erosione chiude ogni varco largo 1 m. Per ogni varco un `NavigationLink3D` bidirezionale sotto `World/<edificio>/NavLinks`, con gli estremi a 0,5 m sopra il pavimento (dove sta la mesh) sulle due regioni già cotte, lungo l'asse del varco (la capsula della guardia, 0,35 m, deve passare dal centro). Il link di una porta nasce con `enabled = false` e va nel `LinkPath` del suo `DoorLeaf`, che lo accende in `Open()`; i varchi senza porta hanno il link sempre acceso. Dove la mesh fa tagliare un angolo contro un gradino che la capsula non sale (cima di una rampa che sbuca di fianco a un solaio), un `NavigationObstacle3D` con `affect_navigation_mesh` e senza evitamento toglie quel tratto **solo dalla mesh**: nessun collider, il giocatore non se ne accorge. Nella casa del mercante: `Entrance` (porta, link della strada), `KitchenDoor`, `Bales` (tra le balle e la rampa), `StudyDoor` (porta), `ChamberDoor`, e l'ostacolo `StairHeadKeepOff` sul solaio a ovest della cima della rampa (x 24…25, z −14…−13,5). Prova: `house_guard_reachability`.
+6. **La prova.** Mappa di raggiungibilità per piani (`Build(…, 0f, 3f, 6f)`): ogni stanza raggiungibile, nient'altro; poi `interior_zones_report_the_place` come modello per controllare le zone e `house_guard_reachability` per le guardie (la mappa di raggiungibilità usa una mesh di prova propria, non quella delle guardie).
 
 ### 26.15 Agganciare un suono a un evento (M2.10)
 
@@ -1987,6 +2009,14 @@ Un solo slot, `user://saves/slot1.json` (su Windows `%APPDATA%\Godot\app_userdat
 4. **La riga del luogo (S3).** Sotto «Riprendi» la `Label` `%ContinuePlace` mostra la chiave `SAVE_PLACE_<SECTIONID>` (id della sezione in maiuscolo); se la chiave non ha traduzione la riga resta nascosta. Una sezione nuova di un livello che deve comparire nel menu vuole la sua chiave in `strings.csv` (blocco dopo `MENU_QUIT`). Il menu non conosce i livelli (G5).
 5. **Fine del livello (S2).** `LevelAttempt.End()` chiama `SaveStore.LevelFinished(scena)`: se lo slot appartiene a quella scena si cancella. Nel prologo `End()` lo chiama solo l'abbaino.
 6. **Che cosa non si fa.** Niente altri campi nel `SaveGame` senza una decisione del committente; niente scritture fuori dall'evento; niente `PushWarning`/`PushError` per un file cattivo.
+
+### 26.18 Far arrivare attori dopo un tempo (`TimedArrival`, M2.5)
+
+1. **La scena degli arrivi.** Una scena a parte (per esempio `levels/prologue/trap_guards.tscn`) con gli attori sotto un nodo radice, con **nomi fissi**: i loro generatori sono `RunSeed.For(Name)` (G8). Prima dell'arrivo la scena di gioco non li contiene: niente cambia prima.
+2. **Il nodo.** Un `Node3D` con script `TimedArrival` nella scena di gioco, dove gli attori devono comparire: `Arrivals` (la scena), `Seconds` (tempo scritto), `WarnBefore` (anticipo dell'avviso). I numeri stanno nella scena, nessuno nel C#. Dichiarare la sua `process_physics_priority` (l'ordine nel passo fisico, §23.3).
+3. **La chiamata.** Lo script del livello chiama `Arrive(scale)` con il `ScriptedGraceScale` della difficoltà (§22.8): da quel passo il conto avanza nel passo fisico; a `Seconds × scale − WarnBefore` arriva `Warned`, a `Seconds × scale` gli attori diventano figli del nodo e arriva `Arrived(istanza)` (tempi in `ArrivalRules`). Una volta per tentativo; una seconda chiamata non fa nulla. Il kit non conosce gli attori: istanzia e basta.
+4. **Ingressi scaglionati** (M2.5, revisione 3): con `StaggerMax` > 0 ogni figlio diretto della scena degli arrivi entra per conto suo, da 0 a `StaggerMax` secondi dopo l'arrivo, con il ritardo estratto da `RunSeed.For(nome + ".Entry")` (cambia con il seme, uguale a parità di seme). `Arrived` arriva all'ora scritta; `Entered(nodo)` per ogni attore quando entra. Nella trappola `StaggerMax` è 3 s.
+5. **Niente pool** (Architettura §13.11, regola 6): pochi attori, una volta.
 
 ## 27. Diagnosi dei problemi
 
@@ -2262,6 +2292,31 @@ godot … -- --scenario=playability_careless --runs=50 --difficulty=novice
 2. poi gira il solo ritardo di 180 s a *principiante* e *difficile* nel prologo e a *difficile* a fine gioco, e controlla la gradualità di A4 (tabella sopra).
 
 Con `--difficulty` o `--progression` gira i quattro ritardi a quella configurazione e scrive solo note, compreso il numero di tentativi finiti per tempo scaduto (a *difficile* la guardia arriva alla caccia a 240 s e il percorso aspetta in `Den` una ronda diretta a est, che in caccia non viene). In ogni caso riporta il gioco a *normale* e 0. Non ha partite di riferimento.
+
+**Banco per sezioni (M2.5, criterio d'uscita di M2).** `dev/SectionBench.cs`. Un percorso è una coppia (sezione, giocatore automatico); le sezioni non si sovrappongono (S3):
+
+| Sezione | Partenza | Fine | Percorsi | D-09 |
+|---|---|---|---|---|
+| Strada | caricamento normale (`Load`) | la serratura cede | i quattro di sopra, invariati | come sopra |
+| Interno D–E | `LoadAtSection("house", 0)` | inizio della sezione `trap` (fine del momento E) | `interior_reference` (scenario `interior_playability_reference`) | nessuno: senza la serva non c'è un negligente che possa fallire (arriva con M2.8) |
+| Trappola F | `LoadAtSection("trap", 1)` | uso dell'abbaino | `trap_reference`, `trap_careless_stays`, `trap_careless_in_sight`; `trap_cautious` solo informativo | riferimento ≥ 80 % a *normale*; ogni negligente ≤ 10 % a ogni grado |
+
+F è una **scena di tensione** (revisione 4 di M2.5): la mossa giusta è uscire in fretta.
+- `trap_reference`: all'ingresso delle guardie (`Arrived`) corre in piedi dritto per il corridoio fino all'abbaino e forza subito l'imposta (fino alla revisione 3 era il negligente «che corre»).
+- `trap_careless_stays`: resta accucciato nello studio; «riesce» solo se a 150 s è ancora libero.
+- `trap_careless_in_sight`: all'ingresso delle guardie va accucciato all'imposta e aspetta; comincia a forzare solo quando una guardia della trappola è nella camera (x 17,5…20,5, z −15,5…−8,5, sopra 1,5 m) e non lascia più. Se a 150 s nessuna guardia è entrata nella camera finisce per tempo scaduto, con la causa nel rapporto.
+- `trap_cautious` (il riferimento prudente delle revisioni 2–3, non giudicato): accucciato nell'angolo buio dello studio finché le due guardie sono entrate (`Arrived` + 3 s), poi forza solo a piano tranquillo e si nasconde in camera se una guardia sale. È solo una riga informativa di `playability_sections`: niente scenario, niente partite, niente D-09.
+- Un tentativo di F finisce preso quando l'**attempt** è finito per un allarme di qualunque guardia (non solo quella della strada).
+
+`playability_sections` gioca tutti i percorsi di tutte le sezioni alla configurazione chiesta e stampa una tabella per sezione (riusciti, tempo medio, cause), con i controlli D-09 della trappola; le partite di riferimento le confrontano gli scenari dei singoli percorsi. Comandi:
+
+```
+godot … -- --scenario=playability_sections --runs=30
+godot … -- --scenario=trap_reference --runs=50
+godot … -- --scenario=trap_careless --runs=30 --difficulty=novice
+```
+
+(`trap_careless` prende i due negligenti.) Partite di riferimento: `interior_reference`, `trap_reference`, `trap_careless_stays`, `trap_careless_in_sight` (§29.4); nel cloud si registrano le Linux, le Windows sul PC.
 
 ### 29.4 Partite di riferimento e determinismo
 
