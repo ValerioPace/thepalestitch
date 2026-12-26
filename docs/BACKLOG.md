@@ -107,12 +107,13 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-060 | La trappola F come prova vera | CR | P2 | M | Aperta (iterazione del prologo) |
 | CR-061 | Scenari indipendenti dalla lingua del sistema (cultura invariante nel `ScenarioRunner`) | CR | P3 | XS | Aperta |
 | CR-062 | Suoni sintetizzati residenti per tutto il gioco (ADR-022) | CR | P4 | S | Aperta |
-| CR-063 | Salute e fatica | CR | P1 | M | In corso (fatica in verifica, M2.7; salute in M2.14) |
-| CR-064 | Frecce, arcieri e inseguitori | CR | P1 | M | In corso (M2.14) |
+| CR-063 | Salute e fatica | CR | P1 | M | In verifica (fatica M2.7, salute M2.14) |
+| CR-064 | Frecce, arcieri e inseguitori | CR | P1 | M | In verifica (M2.14) |
 | CR-065 | Le fogne, momento H | CR | P2 | M | Aperta |
 | CR-066 | Il prologo definitivo: corpi, animazioni, interni, luce, testi | CR | P1 | XL | Aperta (dopo la bozza completa) |
 | CR-067 | Capacità che si rivelano, per mestiere | CR | P2 | L | Aperta (motivi da discutere) |
 | CR-068 | Tetti che si leggono | CR | P1 | S | In verifica (M2.17; A6 sul PC) |
+| CR-069 | Suono di corde, frecce e grida sui tetti | CR | P2 | S | Aperta |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | In corso (dati e profili fatti in M1.6; resta il menu) |
@@ -1166,6 +1167,16 @@ Voci aggiunte l'8 dicembre 2026 dal piano del [Design n. 2](design/02-resa-grafi
 Gli spioventi si distinguevano solo dal colore. Falde inclinate, gronde, comignoli e assi leggibili, senza toccare il terreno di gioco.
 
 **Accettazione.** Criteri A1–A7 dell'[ordine M2.17](tasks/M2.17/ORDINE.md): partite identiche, falda riconoscibile anche in scala di grigi e nelle quattro rotazioni, piedi appoggiati.
+
+### CR-069 · Suono di corde, frecce e grida sui tetti
+
+| Tipo | Priorità | Impegno | Milestone | Origine |
+|---|---|---|---|---|
+| CR | P2 | S | M2, con M2.15 | Rapporto M2.14, 26 dicembre 2026 |
+
+Corda che si tende (il preavviso di 0,5 s si deve anche sentire), sibilo, impatto su pietra e legno, grida degli inseguitori. Sintesi nel `SoundBoard`, senza rumore di gioco nuovo.
+
+**Accettazione.** Chi gioca a occhi sull'altro lato dello schermo capisce che un arciere sta tirando; partite identiche.
 
 ## CR — Capitolo 1 «Il debito»
 
