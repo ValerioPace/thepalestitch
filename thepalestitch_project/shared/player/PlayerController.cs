@@ -21,8 +21,13 @@ namespace ThePaleStitch.Player;
 /// turns on <see cref="JumpEnabled"/> (the roofs); the breath holds everywhere
 /// and only matters at zero, when the held run walks until it is back to the
 /// threshold. Their numbers are in <c>jump.tres</c> and <c>stamina.tres</c>.
+///
+/// Health (M2.14, CR-063): whole at the start of every attempt, only wounds
+/// take it away (<see cref="Wound"/>). After a wound he staggers for a moment:
+/// he can still walk, creep and jump, but not run. Whoever runs the attempt
+/// listens to <see cref="GameEvents.HealthChanged"/>: at zero he is dead.
 /// </summary>
-public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceWalker, ILockpicker, IRoofWalker
+public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceWalker, ILockpicker, IRoofWalker, IArrowTarget
 {
     public const string Group = "player";
 
@@ -66,6 +71,9 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
     /// <summary>What the trade changes on the roofs (D-54): <c>shared/player/trade_traits.tres</c>.</summary>
     [Export] public TradeTraitsDef Traits { get; set; }
 
+    /// <summary>The numbers of the health: <c>shared/player/health.tres</c>.</summary>
+    [Export] public HealthDef Health { get; set; }
+
     /// <summary>
     /// Whether Space jumps. Off unless the level turns it on (the roofs, M2.7):
     /// in the street a jump would open shortcuts. Off, the jump key is not even
@@ -84,6 +92,18 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
 
     /// <summary>True once the second wind of the trade has been taken in this attempt (D-54).</summary>
     public bool SecondWindUsed { get; private set; }
+
+    /// <summary>Health now, points (0..<see cref="HealthMax"/>).</summary>
+    public float HealthValue { get; private set; }
+
+    /// <summary>Health at the start of the attempt.</summary>
+    public float HealthMax { get; private set; }
+
+    /// <summary>Seconds of stagger left after a wound: until zero, a held Shift only walks.</summary>
+    public float StaggerLeft { get; private set; }
+
+    /// <summary>Wounds taken in this attempt (scenarios).</summary>
+    public int WoundCount { get; private set; }
 
     /// <summary>Jumps taken since the scene started (scenarios).</summary>
     public int JumpCount { get; private set; }
@@ -156,12 +176,15 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
     private const float NoiseForFullMeter = 12f;
     /// <summary>Lift of the landing shadow over the surface it lies on, metres: no z-fighting.</summary>
     private const float ShadowLift = 0.02f;
+    /// <summary>How far he sways while he staggers, radians, and how fast (presentation).</summary>
+    private const float SwayAngle = 0.35f, SwayRate = 22f;
 
     private enum JumpPhase { None, TakingOff, InAir }
 
     private readonly List<SurfaceZone> _surfaces = new();
     private LightSensor _sensor;
     private Area3D _probe;
+    private float _bodyHeight;
     private float _stepTimer;
     private float _gravity;
 
@@ -172,6 +195,7 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
     private float _slipScale;
     private float _landingScale;
     private float _secondWind;
+    private float _staggerScale;
     private float _sentStamina = float.NaN;
     private float _sentStaminaMax = float.NaN;
     private RayCast3D _groundRay;
@@ -182,6 +206,7 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         AddToGroup(Group);
         AddToGroup(Perceivables.Group);
         Head = GetNode<Node3D>("Head");
+        _bodyHeight = GetNode<CollisionShape3D>("Collision").Shape is CapsuleShape3D capsule ? capsule.Height : 0f;
         // The head turns with the mouse, between physics steps: no interpolation lag.
         Head.PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
         FirstPersonCamera = GetNode<Camera3D>("Head/FirstPersonCamera");
@@ -204,6 +229,10 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
 
         if (Traits == null) GD.PushError($"{Name}: no TradeTraitsDef (shared/player/trade_traits.tres) in Traits.");
         string trade = Profile.TradeId;
+        if (Health == null) GD.PushError($"{Name}: no HealthDef (shared/player/health.tres) in Health.");
+        HealthMax = Health?.Max ?? 0f;
+        HealthValue = HealthMax;
+        _staggerScale = Traits?.Of(Traits.StaggerScale, trade, 1f) ?? 1f;
         _slipScale = Traits?.Of(Traits.SlipScale, trade, 1f) ?? 1f;
         PlankHoldFactor = Traits?.Of(Traits.PlankHoldScale, trade, 1f) ?? 1f;
         _landingScale = Traits?.Of(Traits.LandingNoiseScale, trade, 1f) ?? 1f;
@@ -216,6 +245,24 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
     /// <summary>The drift of the tiles (IRoofWalker): only its horizontal part counts, × the trade's factor (D-54).</summary>
     public void SetSlip(Vector3 velocity) => _slip = new Vector3(velocity.X, 0f, velocity.Z) * _slipScale;
 
+    // IArrowTarget (M2.14): what an archer sees, and what an arrow does.
+    public Vector3 Feet => GlobalPosition;
+    public Vector3 Crown => GlobalPosition + Vector3.Up * (_bodyHeight * (Crouched ? PerceptionRules.CrouchScale : 1f));
+    public Vector3 Chest => BodyPointWorld(PerceptionRules.ChestIndex);
+    public Vector3 Motion => Velocity;
+    /// <summary>The light on the chest alone decides, not garb or stance: in shadow is a place (Design n. 6 §4).</summary>
+    public bool InShadow => _sensor.PointLight(PerceptionRules.ChestIndex) < PerceptionRules.LitAt;
+
+    /// <summary>A wound: health goes and he staggers. Dead, nothing more happens to him.</summary>
+    public void Wound(float damage, float staggerSeconds)
+    {
+        if (HealthRules.Dead(HealthValue)) return;
+        HealthValue = HealthRules.Wound(HealthValue, damage);
+        StaggerLeft = Mathf.Max(StaggerLeft, HealthRules.Stagger(staggerSeconds, _staggerScale));
+        WoundCount++;
+        GameEvents.Health(HealthValue, HealthMax);
+    }
+
     public override void _PhysicsProcess(double delta)
     {
         float dt = (float)delta;
@@ -226,9 +273,9 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         float yaw = CameraRig.Current?.Yaw ?? Mathf.DegToRad(45f);
         Vector3 direction = new Vector3(input.X, 0f, input.Y).Rotated(Vector3.Up, yaw);
 
-        // Out of breath, a held Shift walks (D-48).
+        // Out of breath, a held Shift walks (D-48); staggering too (M2.14).
         CurrentStance = InputLocked ? Stance.Busy
-            : Input.IsActionPressed(InputActions.Run) ? (StaminaRules.CanRun(Exhausted) ? Stance.Run : Stance.Walk)
+            : Input.IsActionPressed(InputActions.Run) ? (StaminaRules.CanRun(Exhausted) && StaggerLeft <= 0f ? Stance.Run : Stance.Walk)
             : SneakToggled ? Stance.Sneak
             : Stance.Walk;
 
@@ -256,6 +303,7 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
             float facing = Mathf.Atan2(-Velocity.X, -Velocity.Z);
             Visual.Rotation = new Vector3(0f, Mathf.LerpAngle(Visual.Rotation.Y, facing, 1f - Mathf.Exp(-12f * dt)), 0f);
         }
+        Sway(dt);
         float crouch = CurrentStance == Stance.Sneak ? 0.82f : 1f;
         Visual.Scale = Visual.Scale.Lerp(new Vector3(1f, crouch, 1f), 1f - Mathf.Exp(-10f * dt));
 
@@ -268,6 +316,15 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         GameEvents.Player(new GameEvents.PlayerStatus(Visibility, NoiseLevel,
             StanceKeys[(int)CurrentStance], SurfaceZone.NameKey(CurrentSurface),
             Focus != null && !InputLocked ? Focus.PromptKey : ""));
+    }
+
+    /// <summary>The stagger of a wound runs out, and the body sways with it: nothing to do without one.</summary>
+    private void Sway(float dt)
+    {
+        if (StaggerLeft <= 0f) return;
+        StaggerLeft = HealthRules.Recover(StaggerLeft, dt);
+        float tilt = StaggerLeft > 0f ? SwayAngle * Mathf.Sin(StaggerLeft * SwayRate) : 0f;
+        Visual.Rotation = new Vector3(0f, Visual.Rotation.Y, tilt);
     }
 
     /// <summary>Translation keys by stance, built once (sent to the HUD every step).</summary>

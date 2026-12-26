@@ -27,6 +27,9 @@ public partial class TradeTraitsDef : Resource
     /// <summary>Breath given back, once per attempt, the first time it reaches zero; 0 = none.</summary>
     [Export] public Godot.Collections.Dictionary SecondWind { get; set; }
 
+    /// <summary>× the seconds of stagger after a wound (M2.14: the garrotter grits his teeth).</summary>
+    [Export] public Godot.Collections.Dictionary StaggerScale { get; set; }
+
     /// <summary>The value of <paramref name="tradeId"/> in <paramref name="table"/>; a missing one is an error and gives <paramref name="neutral"/>.</summary>
     public float Of(Godot.Collections.Dictionary table, string tradeId, float neutral)
     {

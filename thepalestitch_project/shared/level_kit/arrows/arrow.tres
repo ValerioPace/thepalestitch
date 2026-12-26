@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ArrowDef" format=3]
+
+[ext_resource type="Script" path="res://shared/level_kit/arrows/ArrowDef.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+HitRadius = 0.45
+Scatter = 0.15
+DrawSeconds = 0.5
+ReloadSeconds = 3.0
+FirstArrowSeconds = 3.0
+Damage = 60.0
+StaggerSeconds = 0.5

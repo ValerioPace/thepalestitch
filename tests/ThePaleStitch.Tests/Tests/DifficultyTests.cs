@@ -19,13 +19,14 @@ public class DifficultyTests
 {
     private static string Folder => Path.Combine(Repo.Project, "shared", "core", "difficulty");
 
-    /// <summary>The fourteen factors of §4.3.1, in the order of the table, and the scripted moments of M2.5.</summary>
+    /// <summary>The fourteen factors of §4.3.1, in the order of the table, the scripted moments of M2.5 and the roofs of M2.14.</summary>
     private static readonly string[] Factors =
     {
         "ReactionTimeScale", "SuspicionGainScale", "ForgetScale",
         "AlertGraceScale", "AlertTimeRateScale", "EventUnrestScale", "EventFadeScale", "TimeUnrestCap", "LevelEffectScale",
         "ExtraStopsPerPoint", "ExtraStopRadiusScale", "SearchPointsScale", "HidingGlanceScale", "SweepScale",
         "ScriptedGraceScale", "HeldWorkScale",
+        "ArrowReloadScale", "ArrowDamageScale", "PursuitDelayScale",
     };
 
     private static Dictionary<string, string> Resource(string file) =>
@@ -57,6 +58,9 @@ public class DifficultyTests
     [InlineData("SweepScale", 0.8, 1.0)]
     [InlineData("ScriptedGraceScale", 1.5, 1.5)]
     [InlineData("HeldWorkScale", 1.2, 1.2)]
+    [InlineData("ArrowReloadScale", 1.333333, 1.333333)]
+    [InlineData("ArrowDamageScale", 0.666667, 0.666667)]
+    [InlineData("PursuitDelayScale", 1.333333, 1.333333)]
     public void Novice_is_the_documented_one(string factor, double start, double end) =>
         AssertFactor("difficulty_novice.tres", factor, start, end);
 
@@ -77,6 +81,9 @@ public class DifficultyTests
     [InlineData("SweepScale", 0.9, 1.0)]
     [InlineData("ScriptedGraceScale", 1.0, 1.0)]
     [InlineData("HeldWorkScale", 1.0, 1.0)]
+    [InlineData("ArrowReloadScale", 1.0, 1.0)]
+    [InlineData("ArrowDamageScale", 1.0, 1.0)]
+    [InlineData("PursuitDelayScale", 1.0, 1.0)]
     public void Normal_is_the_documented_one(string factor, double start, double end) =>
         AssertFactor("difficulty_normal.tres", factor, start, end);
 
@@ -97,6 +104,9 @@ public class DifficultyTests
     [InlineData("SweepScale", 1.0, 1.25)]
     [InlineData("ScriptedGraceScale", 1.0, 1.0)]
     [InlineData("HeldWorkScale", 0.8, 0.8)]
+    [InlineData("ArrowReloadScale", 1.0, 1.0)]
+    [InlineData("ArrowDamageScale", 1.0, 1.0)]
+    [InlineData("PursuitDelayScale", 1.0, 1.0)]
     public void Hard_is_the_documented_one(string factor, double start, double end) =>
         AssertFactor("difficulty_hard.tres", factor, start, end);
 

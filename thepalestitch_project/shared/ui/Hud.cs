@@ -9,7 +9,8 @@ namespace ThePaleStitch.UI;
 /// The play screen. Kept thin on purpose: one eye for light, one bar for noise,
 /// one line for what to do. Everything else belongs to the world. The
 /// breath is a sewn thread that thins and runs short, shown only while it is
-/// not full (M2.7, CR-063).
+/// not full (M2.7, CR-063). The health is a second thread above it, a seam
+/// that tears at every wound (M2.14).
 ///
 /// The hint line has two channels. A <b>context</b> hint explains the action in
 /// progress and stays until replaced (the lock). A <b>notice</b> is temporary
@@ -40,6 +41,8 @@ public partial class Hud : CanvasLayer
     private Label _bannerBody;
     private StitchLine _breath;
     private float _breathWidth;
+    private StitchLine _health;
+    private Tween _tear;
 
     private static readonly Regex KeyToken = new(@"\{(\w+)\}");
 
@@ -50,6 +53,8 @@ public partial class Hud : CanvasLayer
 
     /// <summary>Thinnest the breath thread gets, as a share of its full width.</summary>
     private const float ThinnestThread = 0.3f;
+    /// <summary>Seconds the health seam takes to tear down to what is left.</summary>
+    private const float TearSeconds = 0.25f;
     private readonly Dictionary<ulong, float> _suspicion = new();
     private bool _alarm;
     private string _contextKey = "";
@@ -65,6 +70,9 @@ public partial class Hud : CanvasLayer
     /// <summary>Whether the breath thread shows, and how much of it is left, 0..1 (scenarios).</summary>
     public bool BreathVisible => _breath.Visible;
     public float BreathShown => _breath.Progress;
+    /// <summary>Whether the health seam shows, and how much of it still holds, 0..1 (scenarios).</summary>
+    public bool HealthVisible => _health.Visible;
+    public float HealthShown => _health.Progress;
 
     /// <summary>Translation key of the hint currently shown, or empty. Used by the tests.</summary>
     public string VisibleHintKey => _noticeKey != "" ? _noticeKey : _contextKey;
@@ -73,6 +81,7 @@ public partial class Hud : CanvasLayer
     {
         GameEvents.PlayerChanged += OnPlayer;
         GameEvents.StaminaChanged += OnStamina;
+        GameEvents.HealthChanged += OnHealth;
         GameEvents.SuspicionChanged += OnSuspicion;
         GameEvents.AlarmRaised += OnAlarm;
         GameEvents.ActorLeft += OnActorLeft;
@@ -82,6 +91,7 @@ public partial class Hud : CanvasLayer
     {
         GameEvents.PlayerChanged -= OnPlayer;
         GameEvents.StaminaChanged -= OnStamina;
+        GameEvents.HealthChanged -= OnHealth;
         GameEvents.SuspicionChanged -= OnSuspicion;
         GameEvents.AlarmRaised -= OnAlarm;
         GameEvents.ActorLeft -= OnActorLeft;
@@ -92,6 +102,16 @@ public partial class Hud : CanvasLayer
     {
         _stamina = value;
         _staminaMax = max;
+    }
+
+    /// <summary>A wound: the seam shows and tears, stitch by stitch, down to what is left.</summary>
+    private void OnHealth(float value, float max)
+    {
+        if (_health == null || max <= 0f) return;
+        _health.Visible = value < max;
+        _tear?.Kill();
+        _tear = CreateTween();
+        _tear.TweenProperty(_health, "Progress", Mathf.Clamp(value / max, 0f, 1f), TearSeconds);
     }
 
     private void OnSuspicion(Node actor, float value) => _suspicion[actor.GetInstanceId()] = value;
@@ -116,6 +136,7 @@ public partial class Hud : CanvasLayer
         _bannerBody = GetNode<Label>("%BannerBody");
         _breath = GetNode<StitchLine>("%Breath");
         _breathWidth = _breath.ThreadWidth;
+        _health = GetNode<StitchLine>("%Health");
 
         _hint.Text = "";
         _hint.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
@@ -127,6 +148,7 @@ public partial class Hud : CanvasLayer
         _firstPerson.Visible = false;
         _banner.Visible = false;
         _breath.Visible = false;
+        _health.Visible = false;
     }
 
     public override void _Process(double delta)

@@ -3,6 +3,7 @@ using Godot;
 using ThePaleStitch.Core;
 using ThePaleStitch.LevelKit;
 using ThePaleStitch.Player;
+using ThePaleStitch.Rules;
 using ThePaleStitch.UI;
 
 namespace ThePaleStitch.Levels.Prologue;
@@ -10,7 +11,7 @@ namespace ThePaleStitch.Levels.Prologue;
 /// <summary>
 /// The roofs of Woolgate, moment G of the prologue in graybox (M2.7, CR-050,
 /// Design n. 6 and n. 7): from the dormer of the merchant's house (G0) to the
-/// chandler's shop (G5), with no guards. The city under the roofs is the
+/// chandler's shop (G5). From M2.14 the watch shoots and gives chase. The city under the roofs is the
 /// street's, with the same names, positions and sizes (HarrowmereMapTests).
 ///
 /// Like <see cref="PrologueLevel"/> it holds no mechanics of its own: tiles
@@ -38,6 +39,11 @@ namespace ThePaleStitch.Levels.Prologue;
 /// <item>the HUD shows the objective, the jump hint at every start of the
 /// section and the breath hint the first time the player is out of breath
 /// in an attempt (<see cref="GameEvents.StaminaChanged"/>).</item>
+/// <item>the archers of the street (<see cref="ArcherPost"/>, M2.14) watch the
+/// player from the start of the section, with the difficulty's factors; dead
+/// (<see cref="GameEvents.HealthChanged"/> at zero), the attempt is lost;</item>
+/// <item>the pursuers (<see cref="RoofPursuit"/>, M2.14) set out from the dormer
+/// after their delay: if they reach him the attempt is lost.</item>
 /// </list>
 /// The dormer of the prologue comes here with <see cref="LevelAttempt.LeaveTo"/>
 /// (<see cref="ScenePath"/>, <see cref="SectionRoofs"/>).
@@ -61,6 +67,12 @@ public partial class RooftopsLevel : Node3D
     [Export] public double CatSeconds = 1.0;
     /// <summary>The <see cref="Area3D"/> on G5 that ends the graybox.</summary>
     [Export] public NodePath FinishPath;
+    /// <summary>The arrows of the scene (M2.14).</summary>
+    [Export] public NodePath ArrowsPath;
+    /// <summary>Node whose <see cref="ArcherPost"/> children are the archers of the street.</summary>
+    [Export] public NodePath ArchersPath;
+    /// <summary>The pursuers on the roofs (M2.14).</summary>
+    [Export] public NodePath PursuitPath;
     /// <summary>Seconds a hint of the roofs (jump, breath) stays on screen.</summary>
     [Export] public float HintSeconds = 8f;
     /// <summary>Seconds the end banner stays before the menu, as the dormer's did before M2.7.</summary>
@@ -88,6 +100,9 @@ public partial class RooftopsLevel : Node3D
     private Node _visualPlanks;
     private BreakablePlank _catPlank;
     private Area3D _finish;
+    private ArrowPool _arrows;
+    private Node _archers;
+    private RoofPursuit _pursuit;
 
     private bool _loading;
     private bool _catArmed;
@@ -104,7 +119,11 @@ public partial class RooftopsLevel : Node3D
     /// <summary>The cat's plank of G0 (for the scenarios).</summary>
     public BreakablePlank CatPlank => _catPlank;
 
-    public override void _EnterTree() => GameEvents.StaminaChanged += OnStaminaChanged;
+    public override void _EnterTree()
+    {
+        GameEvents.StaminaChanged += OnStaminaChanged;
+        GameEvents.HealthChanged += OnHealthChanged;
+    }
 
     public override void _Ready()
     {
@@ -118,6 +137,10 @@ public partial class RooftopsLevel : Node3D
         _visualPlanks = GetNodeOrNull(VisualPlanksPath);
         _catPlank = GetNodeOrNull<BreakablePlank>(CatPlankPath);
         _finish = GetNode<Area3D>(FinishPath);
+        _arrows = GetNodeOrNull<ArrowPool>(ArrowsPath);
+        _archers = GetNodeOrNull(ArchersPath);
+        _pursuit = GetNodeOrNull<RoofPursuit>(PursuitPath);
+        if (_pursuit != null) _pursuit.Caught += OnTaken;
 
         _attempt.Caught += OnCaught;
         _attempt.SectionStarted += OnSectionStarted;
@@ -137,12 +160,14 @@ public partial class RooftopsLevel : Node3D
     public override void _ExitTree()
     {
         GameEvents.StaminaChanged -= OnStaminaChanged;
+        GameEvents.HealthChanged -= OnHealthChanged;
         if (_attempt != null)
         {
             _attempt.Caught -= OnCaught;
             _attempt.SectionStarted -= OnSectionStarted;
         }
         if (_fall != null) _fall.Fallen -= OnFallen;
+        if (_pursuit != null) _pursuit.Caught -= OnTaken;
         if (_finish != null) _finish.BodyEntered -= OnFinishEntered;
         if (_planks != null) ForEachPlank(p => p.Broke -= OnPlankBroke);
     }
@@ -151,6 +176,35 @@ public partial class RooftopsLevel : Node3D
     {
         foreach (Node child in _planks.GetChildren())
             if (child is BreakablePlank plank) action(plank);
+    }
+
+    private void ForEachArcher(Action<ArcherPost> action)
+    {
+        if (_archers == null) return;
+        foreach (Node child in _archers.GetChildren())
+            if (child is ArcherPost archer) action(archer);
+    }
+
+    /// <summary>The section starts: the street has seen him, the archers watch (M2.14).</summary>
+    private void RaiseTheStreet()
+    {
+        GameState state = GameState.Instance;
+        DifficultyFactors? pace = state?.Difficulty?.Resolve(state.Progression);
+        if (_arrows != null)
+        {
+            _arrows.Target = _player;
+            _arrows.DamageScale = pace?.ArrowDamageScale ?? 1f;
+        }
+        ForEachArcher(a => a.Arm(_player, pace?.ArrowReloadScale ?? 1f));
+        _pursuit?.Begin(_player, pace?.PursuitDelayScale ?? 1f);
+    }
+
+    /// <summary>The attempt is over: nobody shoots or runs any more, the arrows in the air strike nobody.</summary>
+    private void CalmTheStreet()
+    {
+        ForEachArcher(a => a.StandDown());
+        _pursuit?.Halt();
+        if (_arrows != null) _arrows.Target = null;
     }
 
     /// <summary>Every node is ready: with no section asked for, the roofs start their own (a new checkpoint).</summary>
@@ -171,6 +225,7 @@ public partial class RooftopsLevel : Node3D
             if (_rig != null) _rig.GlobalPosition = marker.GlobalPosition;
         }
         if (id == SectionRoofs) _hud?.Notify(HintJump, HintSeconds);
+        if (id == SectionRoofs) RaiseTheStreet();
         if (id == SectionRoofs && !_catArmed && _catPlank != null)
         {
             _catArmed = true;
@@ -209,6 +264,7 @@ public partial class RooftopsLevel : Node3D
     {
         if (_attempt.Over) return;
         _attempt.End();
+        CalmTheStreet();
         if (_rig is { FirstPerson: true }) _rig.ExitFirstPerson();
         _player.InputLocked = true;
         if (_hud == null) return;
@@ -228,11 +284,21 @@ public partial class RooftopsLevel : Node3D
     /// <summary>The player went below the roofs: the attempt is lost, the roofs start again.</summary>
     private void OnFallen(Node3D body) => _attempt.Fail();
 
-    /// <summary>The attempt is over (a fall): the legs stop; LevelAttempt restarts the roofs.</summary>
+    /// <summary>The pursuers reached him (M2.14): the attempt is lost.</summary>
+    private void OnTaken() => _attempt.Fail();
+
+    /// <summary>A wound (M2.14): with no health left the attempt is lost.</summary>
+    private void OnHealthChanged(float value, float max)
+    {
+        if (HealthRules.Dead(value)) _attempt?.Fail();
+    }
+
+    /// <summary>The attempt is over (a fall, an arrow, a capture): the legs stop; LevelAttempt restarts the roofs.</summary>
     private void OnCaught(Node actor)
     {
         if (_rig is { FirstPerson: true }) _rig.ExitFirstPerson();
         _player.InputLocked = true;
+        CalmTheStreet();
     }
 
     /// <summary>The player reached G5: noted here, raised in the physics step.</summary>
