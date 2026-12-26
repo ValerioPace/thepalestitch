@@ -372,7 +372,7 @@ public static partial class Scenarios
                 Mathf.Abs(radius - tiles * SurfaceZone.Loudness(wood)) < 0.01f, FormattableString.Invariant($"{radius:0.00} m against {tiles:0.00} m"));
             plank.Break();
             await c.Frames(4);
-            c.Check($"{name}: broken, the wood is gone with it", plank.Broken && p.CurrentSurface == SurfaceType.Tiles && !zone.HasOverlappingBodies(), $"{p.CurrentSurface}");
+            c.Check($"{name}: broken, the wood is gone with it", plank.Broken && p.CurrentSurface == SurfaceType.Tiles && !zone.Monitoring, $"{p.CurrentSurface}");
         }
         await SettleRouter(c);
     }
