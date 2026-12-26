@@ -208,6 +208,9 @@ size = Vector3(0.8, 1.3, 2.2)
 [sub_resource type="BoxShape3D" id="fall_shape"]
 size = Vector3(95, 14.2, 60)
 
+[sub_resource type="BoxShape3D" id="fall_alleyend_shape"]
+size = Vector3(3, 0.4, 0.5)
+
 [sub_resource type="BoxShape3D" id="finish_shape"]
 size = Vector3(8.2, 2, 8)
 
@@ -786,6 +789,10 @@ script = ExtResource("fall")
 
 [node name="Shape" type="CollisionShape3D" parent="FallZone"]
 shape = SubResource("fall_shape")
+
+[node name="AlleyEndTop" type="CollisionShape3D" parent="FallZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 7.6, -5.75)
+shape = SubResource("fall_alleyend_shape")
 
 [node name="Finish" type="Area3D" parent="."]
 editor_description = "The end of the graybox (G5, the chandler's shop): RooftopsLevel raises Finished once when the player enters."
