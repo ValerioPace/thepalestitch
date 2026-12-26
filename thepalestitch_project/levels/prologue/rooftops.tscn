@@ -13,6 +13,21 @@
 [ext_resource type="PackedScene" path="res://shared/player/Player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://shared/ui/Hud.tscn" id="hud"]
 [ext_resource type="PackedScene" path="res://levels/prologue/rooftops_visual.tscn" id="visual"]
+[ext_resource type="Script" path="res://shared/level_kit/arrows/ArrowPool.cs" id="arrows"]
+[ext_resource type="Script" path="res://shared/level_kit/PatrolRoute.cs" id="route"]
+[ext_resource type="Script" path="res://shared/level_kit/pursuit/RoofPursuit.cs" id="pursuit"]
+[ext_resource type="Script" path="res://shared/level_kit/pursuit/RouteRunner.cs" id="runner"]
+[ext_resource type="Resource" path="res://shared/level_kit/pursuit/pursuit.tres" id="pursuit_def"]
+[ext_resource type="PackedScene" path="res://shared/level_kit/pursuit/LanternBearer.tscn" id="bearer"]
+[ext_resource type="Script" path="res://shared/level_kit/arrows/ArcherPost.cs" id="archer"]
+[ext_resource type="Resource" path="res://shared/level_kit/arrows/arrow.tres" id="arrow_def"]
+[ext_resource type="PackedScene" path="res://shared/level_kit/arrows/arrow_visual.tscn" id="arrow_visual"]
+[ext_resource type="PackedScene" path="res://shared/level_kit/arrows/arrow_mark_visual.tscn" id="mark_visual"]
+[ext_resource type="PackedScene" path="res://shared/actors/bodies/archer_visual.tscn" id="archer_visual"]
+[ext_resource type="Resource" path="res://levels/prologue/archer_draper.tres" id="score_draper"]
+[ext_resource type="Resource" path="res://levels/prologue/archer_inn.tres" id="score_inn"]
+[ext_resource type="Resource" path="res://levels/prologue/archer_fripperer.tres" id="score_fripperer"]
+[ext_resource type="Resource" path="res://levels/prologue/archer_barn.tres" id="score_barn"]
 
 [sub_resource type="BoxShape3D" id="ground_shape"]
 size = Vector3(70, 1, 44)
@@ -234,6 +249,9 @@ VisualPlanksPath = NodePath("Visual/Roofs/Planks")
 CatPlankPath = NodePath("Roofs/Planks/CatPlank")
 CatSeconds = 1.0
 FinishPath = NodePath("Finish")
+ArrowsPath = NodePath("Arrows")
+ArchersPath = NodePath("Archers")
+PursuitPath = NodePath("Pursuit")
 
 [node name="Attempt" type="Node" parent="."]
 editor_description = "No navigation on the roofs (no guards): NavRegionPath points at World, a plain Node3D, so nothing is baked."
@@ -934,6 +952,204 @@ Depth = 0.25
 
 [node name="Player" parent="." instance=ExtResource("player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.2, 4.45, -15)
+
+[node name="Arrows" type="Node3D" parent="."]
+editor_description = "The fixed set of arrows (M2.14, CR-059): after the player, so they meet him where he is in the step."
+script = ExtResource("arrows")
+Arrow = ExtResource("arrow_def")
+ArrowVisual = ExtResource("arrow_visual")
+MarkVisual = ExtResource("mark_visual")
+Size = 24
+
+[node name="Archers" type="Node3D" parent="."]
+editor_description = "The archers of the watch (order M2.14 §4). Their zones and times of flight are in archer_*.tres and never overlap: never two on the same cover."
+
+[node name="ArcherEast" type="Node3D" parent="Archers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 1.5)
+script = ExtResource("archer")
+Score = ExtResource("score_draper")
+PoolPath = NodePath("../../Arrows")
+BowPath = NodePath("Bow")
+DrawnPath = NodePath("Visual/Drawn")
+
+[node name="Bow" type="Marker3D" parent="Archers/ArcherEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+
+[node name="Visual" parent="Archers/ArcherEast" instance=ExtResource("archer_visual")]
+
+[node name="ArcherMiddle" type="Node3D" parent="Archers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 2)
+script = ExtResource("archer")
+Score = ExtResource("score_fripperer")
+PoolPath = NodePath("../../Arrows")
+BowPath = NodePath("Bow")
+DrawnPath = NodePath("Visual/Drawn")
+
+[node name="Bow" type="Marker3D" parent="Archers/ArcherMiddle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+
+[node name="Visual" parent="Archers/ArcherMiddle" instance=ExtResource("archer_visual")]
+
+[node name="ArcherNorth" type="Node3D" parent="Archers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -18)
+script = ExtResource("archer")
+Score = ExtResource("score_inn")
+PoolPath = NodePath("../../Arrows")
+BowPath = NodePath("Bow")
+DrawnPath = NodePath("Visual/Drawn")
+
+[node name="Bow" type="Marker3D" parent="Archers/ArcherNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+
+[node name="Visual" parent="Archers/ArcherNorth" instance=ExtResource("archer_visual")]
+
+[node name="ArcherLane" type="Node3D" parent="Archers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -25)
+script = ExtResource("archer")
+Score = ExtResource("score_barn")
+PoolPath = NodePath("../../Arrows")
+BowPath = NodePath("Bow")
+DrawnPath = NodePath("Visual/Drawn")
+
+[node name="Bow" type="Marker3D" parent="Archers/ArcherLane"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+
+[node name="Visual" parent="Archers/ArcherLane" instance=ExtResource("archer_visual")]
+
+[node name="Pursuit" type="Node3D" parent="."]
+editor_description = "The chase (order M2.14 §5): two men of the watch with lanterns, out of the dormer after 12 s, along Route. The route keeps to the flat tops, off the tiles except at the jumps, and passes behind the cover of every roof: hiding slows them down, it does not send them past. It ends at the giving plank, which is gone after the player."
+script = ExtResource("pursuit")
+Def = ExtResource("pursuit_def")
+RoutePath = NodePath("Route")
+EdgesPath = NodePath("../Roofs/Edges")
+
+[node name="Route" type="Node3D" parent="Pursuit"]
+script = ExtResource("route")
+Loop = false
+
+[node name="P1" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6, 4.4, -15)
+
+[node name="P2" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 4.4, -14.5)
+
+[node name="P3" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 4.4, -12.8)
+
+[node name="P4" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 5, -10.2)
+
+[node name="P5" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 5, -8.5)
+
+[node name="P6" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 5, -8)
+
+[node name="P7" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 5, -9.6)
+
+[node name="P8" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 5, -9.6)
+
+[node name="P9" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 6, -9.6)
+
+[node name="P10" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 6, -9.6)
+
+[node name="P11" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 6, -6.5)
+
+[node name="P12" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7, 6, -6.6)
+
+[node name="P13" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 6, -5.6)
+
+[node name="P14" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 5, -5.5)
+
+[node name="P15" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 5, -5.6)
+
+[node name="P16" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 5, -8.4)
+
+[node name="P17" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 5, -8.6)
+
+[node name="P18" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 5, -10.2)
+
+[node name="P19" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 5, -15.8)
+
+[node name="P20" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3, 5, -19)
+
+[node name="P21" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.7, 5, -18.5)
+
+[node name="First" parent="Pursuit" instance=ExtResource("bearer")]
+LightCounts = true
+
+[node name="Second" parent="Pursuit" instance=ExtResource("bearer")]
+LightCounts = true
+
+[node name="Street" type="Node3D" parent="."]
+editor_description = "The watch in the street (order M2.14 §3): men who run round the houses on written paths. They reach whoever falls; they see and take nobody."
+
+[node name="SouthRoute" type="Node3D" parent="Street"]
+script = ExtResource("route")
+
+[node name="P1" type="Marker3D" parent="Street/SouthRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -1.2)
+
+[node name="P2" type="Marker3D" parent="Street/SouthRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -0.9)
+
+[node name="P3" type="Marker3D" parent="Street/SouthRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0, -1.2)
+
+[node name="P4" type="Marker3D" parent="Street/SouthRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0, 0.4)
+
+[node name="P5" type="Marker3D" parent="Street/SouthRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 0.7)
+
+[node name="P6" type="Marker3D" parent="Street/SouthRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, 0.4)
+
+[node name="SouthRunner" parent="Street" instance=ExtResource("bearer")]
+script = ExtResource("runner")
+RoutePath = NodePath("../SouthRoute")
+Speed = 4.0
+LanternPath = NodePath("Lantern")
+EyesPath = NodePath("Eyes")
+RaiseHeight = 0.7
+
+[node name="NorthRoute" type="Node3D" parent="Street"]
+script = ExtResource("route")
+
+[node name="P1" type="Marker3D" parent="Street/NorthRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -13)
+
+[node name="P2" type="Marker3D" parent="Street/NorthRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -13.2)
+
+[node name="P3" type="Marker3D" parent="Street/NorthRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -12.2)
+
+[node name="P4" type="Marker3D" parent="Street/NorthRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -11.9)
+
+[node name="NorthRunner" parent="Street" instance=ExtResource("bearer")]
+script = ExtResource("runner")
+RoutePath = NodePath("../NorthRoute")
+Speed = 4.0
+LanternPath = NodePath("Lantern")
+EyesPath = NodePath("Eyes")
+RaiseHeight = 0.7
 
 [node name="CameraRig" type="Node3D" parent="."]
 script = ExtResource("rig")

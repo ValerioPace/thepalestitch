@@ -27,6 +27,9 @@ namespace ThePaleStitch.Rules;
 /// <param name="SweepScale">Reconnaissance: × the length of a lantern sweep.</param>
 /// <param name="HeldWorkScale">Scripted moments: × the fixed seconds of a held work of the level (the dormer shutter to force, M2.5).</param>
 /// <param name="ScriptedGraceScale">Scripted moments: × the written times of a level's scripted moments (the arrival of the guards in the trap, M2.5).</param>
+/// <param name="ArrowReloadScale">Roofs: × the seconds between two arrows of an archer (M2.14).</param>
+/// <param name="ArrowDamageScale">Roofs: × the health an arrow takes (M2.14).</param>
+/// <param name="PursuitDelayScale">Roofs: × the seconds before the pursuers set out (M2.14).</param>
 public readonly record struct DifficultyFactors(
     float ReactionTimeScale,
     float SuspicionGainScale,
@@ -43,7 +46,10 @@ public readonly record struct DifficultyFactors(
     float HidingGlanceScale,
     float SweepScale,
     float ScriptedGraceScale,
-    float HeldWorkScale);
+    float HeldWorkScale,
+    float ArrowReloadScale,
+    float ArrowDamageScale,
+    float PursuitDelayScale);
 
 /// <summary>
 /// Pure arithmetic of the difficulty profile (D-22): the effective factors of
@@ -91,6 +97,9 @@ public static class DifficultyRules
             Lerp(start.HidingGlanceScale, end.HidingGlanceScale, t),
             Lerp(start.SweepScale, end.SweepScale, t),
             Lerp(start.ScriptedGraceScale, end.ScriptedGraceScale, t),
-            Lerp(start.HeldWorkScale, end.HeldWorkScale, t));
+            Lerp(start.HeldWorkScale, end.HeldWorkScale, t),
+            Lerp(start.ArrowReloadScale, end.ArrowReloadScale, t),
+            Lerp(start.ArrowDamageScale, end.ArrowDamageScale, t),
+            Lerp(start.PursuitDelayScale, end.PursuitDelayScale, t));
     }
 }

@@ -954,6 +954,10 @@ Una sola risorsa, `shared/player/trade_traits.tres` (`TradeTraitsDef`, residente
 
 Il giocatore moltiplica la deriva ricevuta da `SetSlip` e il rumore d'atterraggio; espone `IRoofWalker.PlankHoldFactor`, che `BreakablePlank` usa per l'asse cedevole toccata per prima (§26.19). Il secondo fiato (`StaminaRules.TakesSecondWind`): la prima volta che il fiato arriva a zero torna subito a 40, senza restare senza fiato; il tentativo successivo nasce con una scena nuova, quindi lo riavrà.
 
+### 18.8 Salute e barcollamento (M2.14, CR-063, D-48, D-51)
+
+`shared/player/health.tres` (`HealthDef`): 100 punti, pieni a ogni tentativo; nulla li ridà. `PlayerController.Wound(danno, secondi)` li toglie, solleva `GameEvents.HealthChanged` e fa barcollare: finché `StaggerLeft` è sopra zero Maiusc va solo al passo, mentre passo, furtivo e salto restano. Il barcollamento è × `StaggerScale` del mestiere (`trade_traits.tres`: Strangolatore 0,5). A zero il livello chiama `LevelAttempt.Fail()`. L'HUD mostra una seconda cucitura (`%Health`), che si strappa a ogni ferita e compare solo da feriti. Le regole pure sono in `HealthRules`. In strada non ferisce ancora nessuno.
+
 ---
 
 ## 19. La camera
@@ -1565,6 +1569,9 @@ La formula è esatta ai due estremi: con `a` = 0 vale la serie d'inizio, con `a`
 | Ricognizione | `ExtraStopRadiusScale` | 0,75 → 1,0 | 1,0 → 1,0 | 1,0 → 1,5 | Raggio delle tappe (base 6 m) | M1.6, §22.6 |
 | Ricognizione | `SearchPointsScale` | 0,67 → 1,0 | 1,0 → 1,33 | 1,33 → 1,67 | Nascondigli per perlustrazione (base 3) | M1.6, §22.6 |
 | Ricognizione | `HidingGlanceScale` | 0,6 → 0,9 | 0,8 → 1,0 | 1,0 → 1,4 | Quota degli sguardi rivolti ai nascondigli (base 0,5) | M1.6, §22.4 |
+| Tetti | `ArrowReloadScale` | 1,4 → 1,4 | 1,0 → 1,0 | 1,0 → 1,0 | × la ricarica degli arcieri (2,5 s; 3,5 a *principiante*) | M2.14, §26.21 |
+| Tetti | `ArrowDamageScale` | 0,667 → 0,667 | 1,0 → 1,0 | 1,0 → 1,0 | × il danno di una freccia (60; 40 a *principiante*: uccide la terza) | M2.14, §18.8 |
+| Tetti | `PursuitDelayScale` | 1,333 → 1,333 | 1,0 → 1,0 | 1,0 → 1,0 | × l'attesa degli inseguitori (12 s; 16 a *principiante*) | M2.14, §26.21 |
 | Ricognizione | `SweepScale` | 0,8 → 1,0 | 0,9 → 1,0 | 1,0 → 1,25 | Durata delle spazzate con la lanterna | M1.6, §22.6 |
 | Momenti scritti | `ScriptedGraceScale` | 1,5 → 1,5 | 1,0 → 1,0 | 1,0 → 1,0 | × i tempi scritti dei momenti di un livello: oggi solo l'arrivo delle guardie nella trappola (20 s a *normale* e *difficile*, 30 s a *principiante*). Lo legge il livello da `Actor.Pace` o dal profilo risolto, non un attore | M2.5 (S2), §23 |
 
@@ -2113,6 +2120,17 @@ La scena dei tetti è `levels/prologue/rooftops.tscn` (gioco) con `rooftops_visu
 
 **Collegare un tetto o una scena nuova della stessa partita.** (1) La scena d'arrivo dichiara la sua sezione con un `LevelSection` sotto `SectionsPath` e la costante pubblica del percorso nel proprio script; (2) chi parte chiama `LeaveTo(percorso, sezione, dissolvenza)`, mai `End()`; (3) i testi nuovi (obiettivo, suggerimenti, `SAVE_PLACE_<SEZIONE>` per la riga di «Riprendi», banner) vanno in `strings.csv` in inglese e italiano con i prefissi controllati da `LocalizationTests` (`PROLOGUE_`, `HINT_`), poi si reimporta il progetto per rigenerare `strings.en.translation` e `strings.it.translation` (§26.6) e si committano anche quelli.
 
+### 26.21 Frecce, arcieri e inseguitori (M2.14, CR-064, CR-059)
+
+Sono componenti del kit, senza IA: vedono il giocatore solo come `IArrowTarget` (piedi, petto, velocità, se è in ombra, se è in volo) e si muovono nel passo fisico. Le formule sono in `ArrowRules` e `PursuitRules`.
+
+1. **Le frecce (`ArrowPool`, `shared/level_kit/arrows/`).** Un insieme fisso (`Size`, 24) creato con la scena, dopo il giocatore nell'albero. `Loose` prende prima una freccia libera, poi quella piantata da più tempo; se sono tutte in volo risponde `false`. La freccia è una parabola calcolata: a ogni passo si guarda il tratto percorso e vale il primo incontro, un corpo del mondo (resta piantata) o il bersaglio (entro `HitRadius`). Il segno a terra resta per tutto il volo. Numeri in `arrow.tres`: colpo 0,45 m, imprecisione 0,15 m, corda 0,5 s, ricarica 2,5 s, prima freccia a 2 s, danno 60, barcollamento 0,5 s.
+2. **Un arciere (`ArcherPost`).** Un nodo con `Bow` (da dove parte la freccia), una resa con `Drawn` (la corda tesa) e uno spartito `ArcherScoreDef`: tempo di volo, `Zones` (il terreno che batte) e `Approaches` (il varco o l'asse che ci porta). Tende la corda quando il giocatore è nella zona o prende la via per arrivarci, poi tira dove sarà; trattiene la freccia finché è in volo. In ombra (petto sotto `PerceptionRules.LitAt`) mira all'ultimo punto visto. Se il giocatore lascia la sua zona abbassa l'arco. **Le zone di due arcieri non si toccano mai.**
+3. **Scegliere una postazione.** `roofs_cover --sweep` prova le postazioni libere a nord delle case e quelle in scena con voli di 0,8 · 1,0 · 1,2 s, e annota quelle che battono almeno il 60 % del percorso e lasciano un riparo da 4 m² entro 3 m. Contano anche i muri delle case: con un volo breve l'arco incontra la gronda.
+4. **Gli inseguitori (`RoofPursuit`, `shared/level_kit/pursuit/`).** Figli `LanternBearer`, un percorso scritto (`PatrolRoute`) sulle sommità piane che passa dietro ogni riparo, `EdgesPath` con le tegole da evitare. L'altezza si legge dai collider. Chi vede il giocatore sullo stesso tetto lascia il percorso e gli va incontro, senza salire sulle tegole; se lo perde torna al punto del percorso più vicino in avanti. Numeri in `pursuit.tres`: 12 s, 4 m/s, 2 m/s dopo 1 s senza vista, presa a 1,2 m, 1,5 m tra l'uno e l'altro.
+5. **Le guardie in strada (`RouteRunner`).** Corrono in tondo su un percorso scritto: non vedono e non prendono nessuno, la caduta finisce già il tentativo.
+6. **Il livello.** All'inizio della sezione `RooftopsLevel` dà il bersaglio e i fattori della difficoltà a frecce, arcieri e inseguitori; `CalmTheStreet()` ferma tutto a tentativo finito, e la usano gli scenari del solo percorso.
+
 ## 27. Diagnosi dei problemi
 
 ### 27.1 Errori frequenti
@@ -2336,6 +2354,13 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `roofs_reference` | CR-050, D-54, A3 | Percorso G0–G5 (salto su G1, asse solida, salto del vicolo, rincorsa verso G4, asse cedevole di corsa), riposo prima delle due rincorse lunghe; 10 semi (`--runs`) per ciascuno dei quattro mestieri: riescono tutti, stessa storia seme per seme. Annota il tempo sull'asse cedevole contro la sua tenuta (1,35 s contro 1,5 s; 1,8 s al Tagliaborse). Con `--negative` l'asse cedevole si fa al passo |
 | `roofs_careless` | CR-050, A3 | Per ogni mestiere: asse marcia, asse cedevole al passo, fermo sulle tegole a 0,4 m dal bordo, salto di 4 m al passo: tutti cadono. Con `--negative` fanno la cosa giusta |
 | `roofs_trades` | D-54, revisione 2 | Fermo sulle tegole del bordo sud di G1 con il centro a 0,55 m dal bordo, reazione dopo 0,70 s (torna indietro al passo): il Topo di Tetto resta, lo Strangolatore cade (e con lui Tagliaborse e Avvelenatore, deriva × 1). L'asse cedevole al passo cede per tutti, con tenuta 1,5 s (1,8 s al Tagliaborse). Correndo fino al primo esaurimento l'Avvelenatore continua a correre (secondo fiato a 40), gli altri vanno al passo. Annota la finestra della distanza dal bordo in cui i due si distinguono. Con `--negative` tutti giocano da Topo di Tetto e l'asse si fa di corsa |
+| `roofs_flight_reference` | M2.14, D-09, D-54, A2, A5 | La fuga con frecce e inseguitori giocata da una persona (0,25 s di ritardo, 0,3 m di errore sui punti di salto): ripari, fiato, risposta ai segni a terra. 10 semi per mestiere (`--runs`, `--trade=`): almeno 80 %, scarto massimo 10 punti, ogni freccia annunciata, nessuna inevitabile |
+| `roofs_flight_careless` | M2.14, D-09, A3, A8 | Corsa dritta senza ripari (respira allo scoperto), fermo allo scoperto, corsa senza mai riprendere fiato: ognuno al massimo 10 %. `--no-archers` è la prova di controllo, `--stories` racconta le partite |
+| `roofs_cover` | M2.14, A4 | Per ogni tetto: il riparo protegge almeno 4 m² entro 3 m dal percorso, l'arciere batte almeno il 60 % del percorso, nessun altro lo copre |
+| `roofs_arrows` | M2.14, A5 | Chi sta fermo muore alla seconda freccia (terza a *principiante*), ritmo e prima freccia, corda e segno sempre visti, chi si scosta non è colpito, barcollamento per mestiere, cucitura sull'HUD |
+| `roofs_pursuit` | M2.14 | Partenza, due velocità, lanterne alzate; chi resta dietro un riparo o fermo allo scoperto è preso; percorso fuori dalle tegole |
+| `roofs_arrow_reuse` | CR-059, A6 | Insieme fisso, freccia riusata uguale a una nuova, insieme esaurito senza errori, 0 byte per passo; annota i tempi |
+| `roofs_planks_are_wood` | M2.14 | Le assi suonano di legno e il legno sparisce con l'asse |
 | `roofs_no_shortcut` | CR-050, D-54, A4 | Per ogni mestiere: per ogni coppia di tetti non collegata in avanti (più G1 → G2 sopra il cornicione, G4 → G5 senza asse, il tetto del mercante) la distanza tra i bordi supera la portata massima stimata larga (corsa × (volo + tolleranza del bordo) + un diametro della capsula), o il dislivello supera l'apice di 0,90 m; letti dalla scena e dal giocatore. Il bot prova G1 → G2 di corsa fuori dalle assi (cinque corsie, tre punti di stacco) e non sta mai su G2; il muretto del vicolo è una caduta (passo 3b); dopo il crollo dell'asse marcia il varco del cornicione (+1,0 m) non si scavalca (caso dello spigolo, §8 dell'ordine). Con `--negative` la portata raddoppia e il bot usa l'asse solida |
 | `roofs_restart_time` | CR-050, A5 | Dal passo in cui il giocatore lascia G0 (il tetto più basso) o G2 (il più alto) al primo passo con i comandi liberi sul marcatore dei tetti nuovi: sotto 2 s (0,95 s e 1,38 s in tempo simulato; il caricamento headless non costa tempo simulato). Annota dove va il tempo. Con `--negative` il ritardo della ripartenza è 3 s |
 | `roofs_resume` | CR-050, CR-006, A6 | Dalla `trap` con la scrittura accesa e il salvataggio della trappola: abbaino, e a ogni passo fisico del passaggio lo slot c'è ed è leggibile (prima del prologo, poi dei tetti, una scrittura); poi menu da capo: «Riprendi» acceso, riga «I tetti di Woolgate» / «The roofs of Woolgate»; premuto, i tetti partono dalla sezione `roofs`, sul marcatore, con il salto acceso, il mestiere salvato e nessuna scrittura. Con `--negative` la scrittura resta spenta |
