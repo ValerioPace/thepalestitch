@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Stato | **Bozza del PM**, 26 dicembre 2026. Si approva dopo aver visto il video di gioco del committente su M2.7; **non si esegue ancora** |
+| Stato | **Bozza del PM**, 26 dicembre 2026. Aggiornata dopo i commenti del committente su M2.7 (D-56). **Non si esegue prima dell'approvazione** |
 | Milestone | M2 · Il prologo completo |
 | Voci | CR-064, CR-063 (salute), CR-059 (certificazione del riuso delle frecce) |
 | Decisioni | D-47, D-48, D-49, D-51, D-54, D-55; D-09, D-37; [Design n. 6](../../design/06-fuga-dai-tetti.md) §3 bis, §4, §4 bis, §5 |
@@ -15,7 +15,7 @@
 
 Riempire i tetti vuoti. Il committente ha giocato M2.7: «non male», difficile, ma ingenuo, perché nulla minaccia chi corre. Frecce, inseguitori e salute danno una ragione a ogni scelta già presente: riparo, zig-zag, fiato.
 
-**Vincolo nuovo.** Il committente è caduto parecchie volte **senza nemici**. Le frecce si aggiungono a un percorso già duro, e il prologo è il tutorial. Prima si alleggerisce la base (passo 1), poi si aggiunge la minaccia. La difficoltà deve venire dalle guardie, non dai bordi.
+**Il percorso di M2.7 non si alleggerisce (D-56, committente).** Le sue cadute venivano da rincorsa e tempo di salto sbagliati, e «ci possono stare»; le tegole hanno senso. La fuga non è una passeggiata nemmeno nel prologo, e non è un gioco di piattaforme: **il giocatore deve capire quando riprendere fiato e come nascondersi**. Salto, tegole e assi restano com'erano, compresa l'asse cedevole a 1,5 s. Le frecce e gli inseguitori danno peso a fiato e nascondigli, non aggiungono altri salti difficili.
 
 ## 2. Che cosa vedrà il committente
 
@@ -25,11 +25,11 @@ Frecce che salgono dalla strada con una scia chiara e un segno a terra; il perso
 
 | # | Passo | Agente | Contenuto |
 |---|---|---|---|
-| 1 | Base più leale | `kit-di-livello` | Asse cedevole da 1,5 a 1,8 s: il margine di corsa passa da 0,15 a 0,45 s, al passo cede ancora. Colombaia spostata (§4). Altre modifiche solo dalla revisione che segue il video |
+| 1 | Ripari e terreno | `kit-di-livello` | Colombaia spostata e terreno esteso (§4). Nessun'altra modifica al percorso |
 | 2 | Regole pure | `gameplay-ia` | `ArrowRules` (lancio, posizione al tempo t, mira d'anticipo), `HealthRules`, con test |
 | 3 | Frecce e arcieri | `gameplay-ia` | `ArrowPool`, `ArcherPost`, spartiti in `.tres`; guardie in strada su percorsi scritti |
 | 4 | Salute, barcollamento, HUD | `gameplay-ia` | Filo che si strappa; Strangolatore ×0,5 sul barcollamento |
-| 5 | Inseguitori | `gameplay-ia` | Due lanterne su percorso scritto, senza navigazione |
+| 5 | Inseguitori | `gameplay-ia` | Due lanterne su percorso scritto, senza navigazione; rallentano quando ti perdono di vista (§5) |
 | 6 | Banco di G, certificazione | `qualita` | §6 |
 
 Passi in sequenza; il 4 e il 5 in parallelo se i file sono disgiunti.
@@ -65,7 +65,10 @@ Simulazione del PM sui collider reali; quota di mira: petto. **Il tempo di volo 
 | Prima freccia | non prima di 3 s dall'inizio di `roofs` |
 | Personaggio in ombra | mira all'ultimo punto in cui è stato visto |
 | Inseguitori | partono dopo 12 s (16 a *principiante*), 4 m/s, presa a 1,2 m |
+| Inseguitori che ti perdono di vista | dopo 1 s senza linea di vista scendono a 2 m/s e alzano la lanterna; appena ti rivedono tornano a 4 m/s |
 | Frecce riusate | insieme fisso creato con la scena, prese in ordine; le più vecchie piantate si riusano per prime |
+
+**Fiato e nascondigli.** Il percorso è lungo circa 77 m: gli inseguitori sarebbero alla bottega dopo 31 s (35 a *principiante*), il giocatore automatico ci mette 22 s riposando. Restano circa 9 s da spendere: bastano per tre soste dietro i ripari, non per aspettare. Nascondersi ne fa guadagnare altri, perché li rallenta, ma non li ferma. Nessun suggerimento nuovo a schermo oltre a quello del fiato già presente.
 
 D-05 sospesa solo in questa scena (D-49). Numeri nei `.tres` (G4), tutto nel passo fisico (G8).
 
@@ -80,8 +83,9 @@ D-05 sospesa solo in questa scena (D-49). Numeri nei `.tres` (G4), tutto nel pas
 | A5 | Ogni freccia a segno ha avuto corda e segno a terra visibili prima |
 | A6 | Riuso certificato secondo CR-059: byte creati per passo, picchi, freccia riusata uguale a una nuova, insieme esaurito senza errori; misura sul PC di riferimento |
 | A7 | Ripartenza ancora sotto 2 s |
+| A8 | Chi usa i ripari riesce più spesso di chi corre sempre, a parità di semi; una sosta dietro ogni riparo è possibile senza essere raggiunti |
 
-**Giocatore umano.** Il giocatore automatico di M2.7 riusciva 10 volte su 10 dove il committente è caduto parecchie volte: il banco da solo non misura questa difficoltà. Il riferimento di questa sezione ha **0,25 s di ritardo** sulle reazioni e 0,3 m di errore sui punti di salto.
+**Giocatore umano.** Il giocatore automatico di M2.7 riesce 10 volte su 10, una persona no: serve a dire che il percorso è possibile, non quanto è difficile. Il riferimento di questa sezione ha 0,25 s di ritardo sulle reazioni e 0,3 m di errore sui punti di salto. Se scende sotto l'80 % si ritoccano frecce e inseguitori, **mai** salto, tegole e assi.
 
 ## 7. Quando fermarsi
 
