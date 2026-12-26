@@ -28,3 +28,9 @@ SecondWind = {
 "poisoner": 40.0,
 "roofrat": 0.0
 }
+StaggerScale = {
+"cutpurse": 1.0,
+"garrotter": 0.5,
+"poisoner": 1.0,
+"roofrat": 1.0
+}

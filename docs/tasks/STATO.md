@@ -29,9 +29,9 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.3 | Prologo vestito e interni visibili | Resa | C | 2 | **Approvato** con la revisione 1 (copie solo ombra, luci di `shared/`, sagoma dal gruppo `player`); il PM riscrive §4.2–§4.4 prima di creare il task | Pianificato |
 | M2.7 | Fuga dai tetti: il percorso, senza nemici | Livelli | B | 2 | **Approvato** il 26 dicembre 2026, revisioni 1 e 2 | **Unito** il 26 dicembre 2026 (`50c8955`); giocato dal committente il 26 dicembre 2026: «non male», difficile (parecchie cadute), un po' ingenuo senza nemici, resa grafica lontana; video in arrivo |
 | M2.8 | La serva (P3) | Gameplay | A | 2 | **Da scrivere** | Pianificato |
-| M2.14 | Frecce, salute, arcieri, inseguitori | Gameplay | A | 2 | **Approvato** il 26 dicembre 2026, `task/m2.14-frecce-e-inseguitori` | **Da avviare**: Team Leader A, passo 1 per primo e consegnato da solo (M2.17 lo aspetta) |
-| M2.17 | Tetti che si leggono (solo resa) | Resa | C | 2 | Pronto, 26 dicembre 2026 (D-57), `task/m2.17-tetti-che-si-leggono` | **Da avviare**: Team Leader C; passo 1 subito, passo 2 solo dopo S-12 |
-| M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Da scrivere** | Pianificato |
+| M2.14 | Frecce, salute, arcieri, inseguitori | Gameplay | A | 2 | **Approvato** il 26 dicembre 2026, `task/m2.14-frecce-e-inseguitori` | **In esecuzione** nel cloud dal 26 dicembre 2026, 18:45: Team Leader A; passi 1, 1b, 1c nella milestone; passi 3–6 in corso |
+| M2.17 | Tetti che si leggono (solo resa) | Resa | C | 2 | Pronto, 26 dicembre 2026 (D-57), `task/m2.17-tetti-che-si-leggono` | **Chiuso** il 26 dicembre 2026 (`3c859f8`); A6 (tempo di fotogramma) da misurare sul PC |
+| M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Bozza** in `docs/tasks/M2.15/ORDINE.md`, da approvare | Pianificato, dopo M2.14, **non eseguire** |
 | M2.16 | Fogne, momento H | Livelli | B | 3 | **Da scrivere**, serve lo storyboard | Pianificato |
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.9-sensi-su-piu-piani` | **Chiuso** il 13 dicembre 2026 (`0f239fc`); playtest da fare |
 | M2.10 | Suono minimo | Livelli | B | 1–2, dopo M2.4 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.10-suono-minimo` | **Chiuso** il 13 dicembre 2026 (`3c459ea`); ascolto in cuffia sul PC da fare |
@@ -43,7 +43,7 @@ Decisioni prese il 13 dicembre 2026: S-A…S-F della [verifica complessiva](../V
 
 **26 dicembre 2026.** Approvati i Design n. 6 e n. 7 (D-47…D-52). Avvio di M2.7: `git fetch origin && git switch task/m2.7-fuga-dai-tetti`, poi `docs/tasks/M2.7/ORDINE.md` dal passo 1. Avviato dal committente su Claude Code lo stesso giorno; passo 1 rivisto dal PM.
 
-**26 dicembre 2026, sera.** Avvio in parallelo di M2.14 (A) e M2.17 (C). A: `git fetch origin && git switch task/m2.14-frecce-e-inseguitori`. C: `git fetch origin && git switch task/m2.17-tetti-che-si-leggono`. File separati: `rooftops_visual.tscn` è di A fino a S-12, poi di C; `rooftops.tscn`, `RooftopsLevel.cs`, `PlayerController.cs` e HUD sempre di A. Se girano sullo stesso PC servono due cartelle di lavoro e i turni del §4.
+**26 dicembre 2026, sera.** Avvio in parallelo di M2.14 (A) e M2.17 (C). A: `git fetch origin && git switch task/m2.14-frecce-e-inseguitori`. C: `git fetch origin && git switch task/m2.17-tetti-che-si-leggono`. File separati: `rooftops_visual.tscn` è di A fino a S-12, poi di C; `rooftops.tscn`, `RooftopsLevel.cs`, `PlayerController.cs` e HUD sempre di A. **Avviati dal PM nel cloud** su richiesta del committente: non lanciarli anche sul PC.
 
 Regole che valgono per ogni ordine di M2: controllo rapido e banco in due tempi (D-37, `CLAUDE.md` §5); **ADR-022** (cambi di scena solo dal router; dati globali residenti con `ResidentResources.Keep`; nessun globale che tiene oggetti di scena); ADR-021 (scena di gioco e scena visiva separate); un cambio di partite alla volta (piano §3).
 
@@ -55,7 +55,7 @@ Ogni ordine ha un numero, un destinatario e un modo di confermarlo. Il Team Lead
 
 | # | Data | Per | Che cosa fare | Conferma |
 |---|---|---|---|---|
-| S-12 | *in attesa* | M2.17 | **Non ancora emesso.** Il PM lo emette quando il passo 1 di M2.14 è nella milestone: `git merge --no-ff origin/milestone/m2-prologo-completo`, poi passo 2 di M2.17 | Hash nel rapporto |
+| S-12 | 26 dic 2026 | M2.17 | Passo 1 di M2.14 nella milestone (`082626c`): `git merge --no-ff origin/milestone/m2-prologo-completo` nel task, poi passo 2. Da ora `rooftops_visual.tscn` è di M2.17 | Hash nel rapporto |
 | S-11 | 26 dic 2026 | M2.7 | Leggere la **revisione 2** di `docs/tasks/M2.7/REVISIONI.md` (il mestiere si sente sui tetti, D-54) **prima di consegnare il passo 2**; se è già consegnato, passo 2b | Nel rapporto |
 | S-10 | 26 dic 2026 | M2.7 | Leggere la **revisione 1** di `docs/tasks/M2.7/REVISIONI.md` (asse d'esempio che crolla da sola, `RequestedSection` legata alla scena) prima dei passi 3 e 4. Nessun merge della milestone necessario: si legge con `git show origin/milestone/m2-prologo-completo:docs/tasks/M2.7/REVISIONI.md` | Nel rapporto |
 | S-1 | 13 dic 2026 | M2.6 | Passi 1–2 di M2.4 nella milestone (`3eec9c3`, contratto `LevelAttempt`/`LevelSection`): `git merge --no-ff origin/milestone/m2-prologo-completo` nel task dopo i passi 1–2 di M2.6, poi passo 3 | Hash nel rapporto |
@@ -76,6 +76,7 @@ Un task si chiude quando il PM lo unisce nella milestone; da quel momento il suo
 
 | Task | Chiuso il | Merge nella milestone |
 |---|---|---|
+| M2.17 | 26 dicembre 2026 | `3c859f8` (verify completo Linux verde del Team Leader C su `f0371df`, che conteneva la milestone; controllo rapido del PM verde su `e8f05b5`: 746 test, 224 controlli; solo resa, partite identiche; resta A6 sul PC, scenario `roofs_frame_time`) |
 | M2.7 | 26 dicembre 2026 | `50c8955` (verify completo Windows verde del Team Leader B: 727 test, 881 controlli; controllo rapido Linux del PM verde sul merge, con gli scenari dei tetti, dell'abbaino e del salvataggio: 727 test, 290 controlli; codice identico a quello del task) |
 | M2.5 | 19 dicembre 2026 | `71b4fdc` (passi 0–10 e revisioni 1–4; controllo rapido di `qualita` verde su `0b65ac9`; verify completo del PM sulla milestone integrata con M2.13: rosso per 6 controlli di `save_resume_trap` e `save_cleared_at_end`, che davano per aperto l'abbaino senza forzare l'imposta; corretti dal PM in `1733652`, controllo rapido verde, verify completo Linux verde: 643 test, 685 controlli; partite Linux nuove di F e `interior_reference` rigenerata in `0b65ac9`) |
 | M2.13 | 19 dicembre 2026 | `ed8cd49` (passi 1–2 e S-9; controllo rapido di `qualita` verde; nessun file di gioco né partita toccati) |

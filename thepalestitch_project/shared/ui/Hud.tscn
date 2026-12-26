@@ -151,6 +151,32 @@ Seed = 4111
 Progress = 1.0
 editor_description = "The breath (M2.7, CR-063): a sewn thread that thins and runs short as the breath goes. Shown only while the breath is not full."
 
+[node name="Health" type="Control" parent="Root"]
+visible = false
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -180.0
+offset_top = -236.0
+offset_right = 180.0
+offset_bottom = -208.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("5_stitch")
+Wound = Color(0.62, 0.12, 0.09, 1)
+Stitches = 10
+StitchHeight = 20.0
+ThreadWidth = 3.0
+AutoPlay = false
+Seed = 1352
+Progress = 1.0
+editor_description = "The health (M2.14, CR-063): a seam that tears at every wound and leaves the wound open. Shown only once he is wounded."
+
 [node name="Bottom" type="HBoxContainer" parent="Root"]
 layout_mode = 1
 anchors_preset = -1

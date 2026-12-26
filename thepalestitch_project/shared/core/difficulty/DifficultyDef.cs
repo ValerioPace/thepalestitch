@@ -81,13 +81,25 @@ public partial class DifficultyDef : Resource
     [Export] public float HeldWorkScaleStart { get; set; }
     [Export] public float HeldWorkScaleEnd { get; set; }
 
+    [ExportGroup("The flight over the roofs")]
+    /// <summary>× the seconds between two arrows of an archer (M2.14).</summary>
+    [Export] public float ArrowReloadScaleStart { get; set; }
+    [Export] public float ArrowReloadScaleEnd { get; set; }
+    /// <summary>× the health an arrow takes (M2.14: at novice the third kills, not the second).</summary>
+    [Export] public float ArrowDamageScaleStart { get; set; }
+    [Export] public float ArrowDamageScaleEnd { get; set; }
+    /// <summary>× the seconds before the pursuers set out (M2.14).</summary>
+    [Export] public float PursuitDelayScaleStart { get; set; }
+    [Export] public float PursuitDelayScaleEnd { get; set; }
+
     /// <summary>The factors at the start of the game (progression 0).</summary>
     public DifficultyFactors Start => new(
         ReactionTimeScaleStart, SuspicionGainScaleStart, ForgetScaleStart,
         AlertGraceScaleStart, AlertTimeRateScaleStart, EventUnrestScaleStart, EventFadeScaleStart,
         TimeUnrestCapStart, LevelEffectScaleStart,
         ExtraStopsPerPointStart, ExtraStopRadiusScaleStart, SearchPointsScaleStart, HidingGlanceScaleStart, SweepScaleStart,
-        ScriptedGraceScaleStart, HeldWorkScaleStart);
+        ScriptedGraceScaleStart, HeldWorkScaleStart,
+        ArrowReloadScaleStart, ArrowDamageScaleStart, PursuitDelayScaleStart);
 
     /// <summary>The factors at the end of the game (progression 1).</summary>
     public DifficultyFactors End => new(
@@ -95,7 +107,8 @@ public partial class DifficultyDef : Resource
         AlertGraceScaleEnd, AlertTimeRateScaleEnd, EventUnrestScaleEnd, EventFadeScaleEnd,
         TimeUnrestCapEnd, LevelEffectScaleEnd,
         ExtraStopsPerPointEnd, ExtraStopRadiusScaleEnd, SearchPointsScaleEnd, HidingGlanceScaleEnd, SweepScaleEnd,
-        ScriptedGraceScaleEnd, HeldWorkScaleEnd);
+        ScriptedGraceScaleEnd, HeldWorkScaleEnd,
+        ArrowReloadScaleEnd, ArrowDamageScaleEnd, PursuitDelayScaleEnd);
 
     /// <summary>The effective factors at <paramref name="progression"/> through the game.</summary>
     public DifficultyFactors Resolve(float progression) => DifficultyRules.Resolve(Start, End, progression);
@@ -136,6 +149,9 @@ public partial class DifficultyDef : Resource
         Positive(errors, owner, nameof(f.SweepScale) + suffix, f.SweepScale);
         Positive(errors, owner, nameof(f.ScriptedGraceScale) + suffix, f.ScriptedGraceScale);
         Positive(errors, owner, nameof(f.HeldWorkScale) + suffix, f.HeldWorkScale);
+        Positive(errors, owner, nameof(f.ArrowReloadScale) + suffix, f.ArrowReloadScale);
+        Positive(errors, owner, nameof(f.ArrowDamageScale) + suffix, f.ArrowDamageScale);
+        Positive(errors, owner, nameof(f.PursuitDelayScale) + suffix, f.PursuitDelayScale);
     }
 
     private static void Positive(List<string> errors, string owner, string name, float value)

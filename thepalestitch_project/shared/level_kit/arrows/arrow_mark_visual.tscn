@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="mark"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.78, 0.2, 0.14, 0.75)
+
+[sub_resource type="TorusMesh" id="ring_mesh"]
+inner_radius = 0.36
+outer_radius = 0.45
+
+[sub_resource type="CylinderMesh" id="dot_mesh"]
+top_radius = 0.08
+bottom_radius = 0.08
+height = 0.02
+
+[node name="ArrowMark" type="Node3D"]
+editor_description = "Where an arrow is going (M2.14, A5): shown for the whole flight. The ring is the hit radius. Looks only."
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ring_mesh")
+surface_material_override/0 = SubResource("mark")
+
+[node name="Dot" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("dot_mesh")
+surface_material_override/0 = SubResource("mark")

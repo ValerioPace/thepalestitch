@@ -132,12 +132,12 @@ Avanzamento: **6 di 8 task chiusi**, circa 13½ giornate su 18½ stimate (M1.6 p
 | M2.2 · M2.3 | Regia · Prologo vestito | Ordini approvati, §4 da riscrivere dal PM; partono dopo l'approvazione dello stile M2.1 | 3 · 4 g | — | Team Leader C |
 | M2.7 | Fuga dai tetti: il percorso, senza nemici (G0–G5) | **Unito** il 26 dic 2026 (`50c8955`); playtest sulla milestone da fare | 4 g | 26 dic 2026 | Team Leader B sul PC-1; qualità 68 % del tempo (difetto dei banchi) |
 | M2.8 | La serva che dorme | Ordine da scrivere | 2 g | — | Gameplay (A), in parallelo con M2.7 |
-| M2.14 | Frecce, salute, arcieri, inseguitori, banco di G | **Approvato** il 26 dicembre 2026 | 3½ g | — | Gameplay (A) |
-| M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino (G6–G8) | Ordine da scrivere | 2 g | — | Livelli (B) |
+| M2.14 | Frecce, salute, arcieri, inseguitori, banco di G | **In corso** (Team Leader A in cloud): passo 1 unito | 3½ g | — | Gameplay (A) |
+| M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino (G6–G8) | Bozza dell'ordine da approvare | 2 g | — | Livelli (B) |
 | M2.16 | Fogne, momento H | Storyboard e ordine da scrivere | 2 g | — | Livelli (B) |
-| M2.17 | Tetti che si leggono: spioventi, gronde, comignoli (D-57) | Ordine pronto, 26 dicembre 2026 | 1½ g | — | Resa (C) |
+| M2.17 | Tetti che si leggono (D-57, D-58) | **Unito** il 26 dic 2026 (`3c859f8`); A6 sul PC | 1½ g | 26 dic 2026 | Resa (C), in cloud |
 
-Avanzamento: **10 task chiusi su 17** (M2.14–M2.16 aggiunti il 26 dicembre 2026 con D-47, M2.17 con D-57), circa 19 giornate; restano M2.2 e M2.3 (in attesa), M2.8, M2.14, M2.15, M2.16, M2.17 (circa 18 giornate, di cui 7 in attesa).
+Avanzamento: **11 task chiusi su 17** (M2.14–M2.16 aggiunti il 26 dicembre 2026 con D-47, M2.17 con D-57), circa 19 giornate; restano M2.2 e M2.3 (in attesa), M2.8, M2.14, M2.15, M2.16 (circa 16½ giornate, di cui 7 in attesa).
 
 ---
 
@@ -579,6 +579,7 @@ D-16, D-17, D-18, D-19 e D-21 sono state prese il 28 novembre 2026 con le raccom
 | D-55 | Dove gioca il committente | Solo sulla milestone, quando è mergiabile. I task non si provano dal committente: il PM li verifica, li unisce e poi lo invita a giocare | 26 dicembre 2026 |
 | D-56 | Difficoltà dei tetti | Il percorso di M2.7 resta com'è: cadere per una rincorsa o un tempo di salto sbagliati è giusto, le tegole anche. La fuga non è una passeggiata nemmeno nel prologo, e non è un gioco di piattaforme: conta capire quando riprendere fiato e come nascondersi. Le tarature successive toccano frecce e inseguitori, non i salti | 26 dicembre 2026 |
 | D-57 | Resa dei tetti prima del rifacimento | Piccoli miglioramenti grafici si fanno anche prima del prologo definitivo, se sono semplici e aiutano a leggere il gioco. Primo: gli spioventi con una vera pendenza (M2.17, solo resa, terreno di gioco invariato) | 26 dicembre 2026 |
+| D-58 | Forma e fisica dei tetti | I tetti hanno senso per l'architettura medievale di base; le assi sono di legno e suonano come legno. La pendenza cresce verso il bordo e con lei lo scivolamento. Forma scelta dal PM su delega: sommità quasi piana in piombo, fascia di tegole a 15° e poi 40°, pietra e graticcio; tettoia e fienile in legno. Precisa D-56: percorso, salti e assi restano dove sono | 26 dicembre 2026 |
 | — | Ordini della corsia Resa | Approvate come raccomandate: M2.1 revisioni 2 e 3; M2.2 S3 (`ScriptedBeat` in `shared/cinematics/`), S4 (testi del cartello del §8) e revisione (cartello come intermezzo del cambio di scena, contratto `GamePause`); M2.3 S2 (soglia decorativa 1,0), S3 (tolleranza 2 %/10 %), S4 (niente sagome delle guardie ai piani coperti) e revisione (copie «solo ombra», `LightCoherenceTests` anche su `shared/`, ombre obbligatorie per le luci di gioco, sagoma dal gruppo `player`) | 13 dicembre 2026 |
 | D-37 | Costo della qualità | Verifica a due livelli (controllo rapido a ogni passo, `verify` completo una volta per task); banco in due tempi (30 semi appaiati, 50 nella zona grigia, nell'accettazione dei cambi di gameplay, alla chiusura delle milestone e tra piattaforme); «prima» del banco riusato dal registro di `STATO.md` §5; Opus solo per la verifica indipendente finale; tempi divisi tra produzione e qualità, obiettivo qualità < 35 % del tempo dei subagenti. Motivo: in M1.6 la qualità ha preso il 56 % del tempo e il 48 % dei token dei subagenti. Regole in `CLAUDE.md` §5; in vigore per M1.7 e M1.8 con S-5 e S-6 | 12 dicembre 2026 |
 

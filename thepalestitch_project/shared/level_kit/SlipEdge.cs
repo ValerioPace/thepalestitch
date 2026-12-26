@@ -55,12 +55,22 @@ public partial class SlipEdge : Area3D
     private Vector3 _direction;
     private float _innerSide;
     private float _width;
+    private Vector3 _side;
+    private float _sideCentre, _sideHalf, _centreY, _halfY;
 
     /// <summary>The horizontal, normalised direction of the drift (zero if <see cref="Outward"/> is vertical or zero).</summary>
     public Vector3 Direction => _direction;
 
     /// <summary>Walkers in the area now.</summary>
     public int WalkersInside => _inside.Count;
+
+    /// <summary>Whether a point of the plan is on this band, whatever its height within the area (M2.14: the pursuers keep off the tiles).</summary>
+    public bool Covers(Vector3 point)
+    {
+        float depth = _direction.Dot(point) - _innerSide;
+        if (depth < 0f || depth > _width) return false;
+        return Mathf.Abs(_side.Dot(point) - _sideCentre) <= _sideHalf && Mathf.Abs(point.Y - _centreY) <= _halfY;
+    }
 
     public override void _EnterTree()
     {
@@ -94,6 +104,11 @@ public partial class SlipEdge : Area3D
                 + Mathf.Abs(_direction.Dot(basis.Z)) * box.Size.Z);
             _innerSide = _direction.Dot(shape.GlobalPosition) - half;
             _width = 2f * half;
+            _side = _direction.Cross(Vector3.Up);
+            _sideCentre = _side.Dot(shape.GlobalPosition);
+            _sideHalf = 0.5f * (Mathf.Abs(_side.Dot(basis.X)) * box.Size.X + Mathf.Abs(_side.Dot(basis.Y)) * box.Size.Y + Mathf.Abs(_side.Dot(basis.Z)) * box.Size.Z);
+            _centreY = shape.GlobalPosition.Y;
+            _halfY = 0.5f * box.Size.Y;
             return;
         }
         GD.PushError($"SlipEdge {Name}: no box shape to measure the band.");

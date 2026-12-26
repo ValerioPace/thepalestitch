@@ -33,6 +33,12 @@ public static class GameEvents
     /// </summary>
     public static event Action<float, float> StaminaChanged;
 
+    /// <summary>
+    /// The player was wounded (M2.14, CR-063): health left and most, in points.
+    /// At zero he is dead: the level ends the attempt, the HUD tears the thread.
+    /// </summary>
+    public static event Action<float, float> HealthChanged;
+
     /// <summary>An actor's suspicion changed (0..1).</summary>
     public static event Action<Node, float> SuspicionChanged;
 
@@ -50,6 +56,7 @@ public static class GameEvents
 
     public static void Player(in PlayerStatus status) => PlayerChanged?.Invoke(status);
     public static void Stamina(float value, float max) => StaminaChanged?.Invoke(value, max);
+    public static void Health(float value, float max) => HealthChanged?.Invoke(value, max);
     public static void Suspicion(Node actor, float value) => SuspicionChanged?.Invoke(actor, value);
     public static void AlertLevel(Node actor, AlertLevel level) => AlertLevelChanged?.Invoke(actor, level);
     public static void Alarm(Node actor) => AlarmRaised?.Invoke(actor);

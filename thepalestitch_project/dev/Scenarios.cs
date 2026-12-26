@@ -154,11 +154,22 @@ public static partial class Scenarios
         new("roofs_careless", "CR-050, A3", RoofsCareless),
         new("roofs_planks_are_wood", "M2.14, CR-064", RoofsPlanksAreWood),
         new("roofs_trades", "D-54, revision 2", RoofsTrades),
+        new("roofs_flight_reference", "M2.14, CR-064, D-09, D-54, A2", RoofsFlightReference),
+        new("roofs_flight_careless", "M2.14, CR-064, D-09, A3", RoofsFlightCareless),
+        new("roofs_cover", "M2.14, CR-064, A4", RoofsCover),
+        new("roofs_arrows", "M2.14, CR-064, CR-063, A5", RoofsArrows),
+        new("roofs_pursuit", "M2.14, CR-064", RoofsPursuit),
+        new("roofs_arrow_reuse", "M2.14, CR-059, A6", RoofsArrowReuse),
         new("roofs_no_shortcut", "CR-050, D-54, A4", RoofsNoShortcut),
         new("roofs_restart_time", "CR-050, A5", RoofsRestartTime),
         new("roofs_resume", "CR-050, CR-006, A6", RoofsResume),
         new("jump_is_off_in_the_street", "CR-050, A8", JumpIsOffInTheStreet),
         // end M2.7
+        // M2.17
+        new("roofs_dressing_matches_scenes", "CR-068, A4", RoofsDressingMatchesScenes),
+        new("roofs_feet_follow_the_tiles", "CR-068, A5, R5", RoofsFeetFollowTheTiles),
+        new("roofs_frame_time", "CR-068, A6 (window)", RoofsFrameTime),
+        // end M2.17
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).

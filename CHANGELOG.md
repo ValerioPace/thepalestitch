@@ -11,6 +11,13 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 ## [Unreleased]
 
 ### Aggiunto
+- **Fuga dai tetti, il percorso** (M2.7, CR-050, D-47): dall'abbaino si passa ai tetti di Woolgate, da G0 alla bottega del candelaio, senza nemici; assi solide, marce e cedevoli, tegole che scivolano, cadute con ripartenza rapida; sezione `roofs` salvata su disco. Nel kit: `SlipEdge`, `BreakablePlank`, `FallZone`, `IRoofWalker`, `LevelAttempt.Fail()` e `LeaveTo()`.
+- **Salto su Spazio** (M2.7, CR-050), acceso solo sui tetti, con ombra che segna l'atterraggio.
+- **Fiato** (M2.7, CR-063, D-48) in tutto il gioco, con il filo nell'HUD che compare solo quando non è pieno.
+- **Il mestiere si sente sui tetti** (M2.7, D-54): scivolo, tenuta delle assi, atterraggio, secondo fiato.
+- Scenari dei tetti (`roofs_*`, `jump_is_off_in_the_street`) e `HarrowmereMapTests`, che tiene uguali strada e tetti (M2.7, D-50).
+- **I tetti si leggono** (M2.17, CR-068, D-57, D-58): sommità in piombo o in assito, falda di tegole più ripida verso il bordo, pietra e graticcio, assi a tavole; generati da codice (`tools/kitgen/roofs`), collider invariati. Piedi e ombra seguono la falda (`SlopeFooting`).
+- Superficie «Tegole» sui tetti, con il rumore del selciato (M2.14).
 - **Casa del mercante in graybox** (P1, M2.4, CR-003, CR-014 parte 2): tre piani, sottotetto e tetto; contratto di sezione `LevelSection` e `LevelAttempt` (ADR-023).
 - **Punti di controllo** (M2.6, CR-006, D-12, ADR-024): ogni sezione dichiarata è un punto di ripartenza in memoria; dopo una cattura si riparte dall'ultimo raggiunto.
 - **Salvataggio su disco e «Riprendi»** (M2.12, CR-006, D-46): il punto di controllo e il personaggio si scrivono su disco in modo atomico; «Riprendi» nel menu riparte da lì; un salvataggio non valido si ignora; la fine del prologo lo cancella.
@@ -24,10 +31,16 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Partite di riferimento Linux di F e `interior_reference` fino alla fine del momento E (CR-028, D-21).
 
 ### Modificato
+- **Si scivola di più verso il bordo** (M2.14, CR-050, D-58): le tegole perdonano di più all'inizio, meno sul ciglio.
+- Le assi tra i tetti suonano di legno; quelle che cedono scricchiolano (M2.14, D-58).
+- La colombaia del granaio è spostata sul lato del vicolo, per riparare dal suo arciere (M2.14, CR-064).
+- Il prologo non finisce più all'abbaino, ma sulla bottega del candelaio (M2.7).
 - **Muri a zoccolo negli interni** (M2.13, CR-001, D-01): entrando in un piano tutti i muri rivolti alla camera, perimetrali e interni, scendono a 0,3 m; porte, inferriate e scuri seguono il loro muro. Pavimento nascosto medio dal 94 % al 28,5 %.
 - Controllo rapido del Team Leader con un solo comando (`verify.ps1 -Quick`, `verify.sh --quick`, D-37).
 
 ### Corretto
+- Una richiesta di sezione rimasta appesa non fa più partire il livello successivo da una sezione che non ha (M2.7).
+- I banchi della trappola non cadono più dopo un'uscita dall'abbaino (M2.7).
 - Le guardie attraversano porte e varchi della casa e salgono al primo piano senza incastrarsi (FIX-020, M2.5).
 - La copia solo ombra di una mesh che svanisce è sua figlia: una porta aperta non lascia più la sua ombra (M2.13).
 - Scenari del salvataggio indipendenti dalla lingua del sistema (M2.12; regola generale in CR-061).

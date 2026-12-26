@@ -1,6 +1,11 @@
 [gd_scene format=3 uid="uid://bq7m2ktd5rx3h"]
 
 [ext_resource type="Script" uid="uid://cvegwf1ifcr2s" path="res://shared/render/SilhouetteApplier.cs" id="silhouette"]
+[ext_resource type="PackedScene" path="res://levels/prologue/rooftops_dressing_visual.tscn" id="dressing"]
+[ext_resource type="ArrayMesh" path="res://levels/prologue/rooftops_dressing/cat_plank.res" id="cat_plank"]
+[ext_resource type="ArrayMesh" path="res://levels/prologue/rooftops_dressing/sound_plank.res" id="sound_plank"]
+[ext_resource type="ArrayMesh" path="res://levels/prologue/rooftops_dressing/rotten_plank.res" id="rotten_plank"]
+[ext_resource type="ArrayMesh" path="res://levels/prologue/rooftops_dressing/yielding_plank.res" id="yielding_plank"]
 
 [sub_resource type="Environment" id="night"]
 background_mode = 1
@@ -68,14 +73,17 @@ albedo_color = Color(0.25, 0.24, 0.23, 1)
 roughness = 0.95
 
 [sub_resource type="StandardMaterial3D" id="plank_sound"]
+vertex_color_use_as_albedo = true
 albedo_color = Color(0.5, 0.38, 0.22, 1)
 roughness = 0.85
 
 [sub_resource type="StandardMaterial3D" id="plank_rotten"]
+vertex_color_use_as_albedo = true
 albedo_color = Color(0.1, 0.075, 0.06, 1)
 roughness = 1
 
 [sub_resource type="StandardMaterial3D" id="plank_yielding"]
+vertex_color_use_as_albedo = true
 albedo_color = Color(0.55, 0.47, 0.2, 1)
 roughness = 0.9
 
@@ -196,18 +204,6 @@ size = Vector3(0.4, 0.6, 4.2)
 [sub_resource type="BoxMesh" id="cornicesouth_mesh"]
 size = Vector3(0.4, 0.6, 0.8)
 
-[sub_resource type="BoxMesh" id="catplank_mesh"]
-size = Vector3(0.8, 0.1, 1.516047)
-
-[sub_resource type="BoxMesh" id="soundplank_mesh"]
-size = Vector3(2.236068, 0.1, 1.2)
-
-[sub_resource type="BoxMesh" id="rottenplank_mesh"]
-size = Vector3(2.236068, 0.1, 1)
-
-[sub_resource type="BoxMesh" id="yieldingplank_mesh"]
-size = Vector3(7, 0.1, 1)
-
 [node name="RooftopsVisual" type="Node3D"]
 
 [node name="Environment" type="WorldEnvironment" parent="."]
@@ -221,21 +217,25 @@ mesh = SubResource("ground_mesh")
 surface_material_override/0 = SubResource("ground")
 
 [node name="HouseWest" type="MeshInstance3D" parent="World"]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 2.5, -7)
 mesh = SubResource("housewest_mesh")
 surface_material_override/0 = SubResource("wall")
 
 [node name="HouseMid" type="MeshInstance3D" parent="World"]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3, -7)
 mesh = SubResource("housemid_mesh")
 surface_material_override/0 = SubResource("wall")
 
 [node name="HouseEast" type="MeshInstance3D" parent="World"]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.5, -7)
 mesh = SubResource("houseeast_mesh")
 surface_material_override/0 = SubResource("wall")
 
 [node name="MerchantHouse" type="MeshInstance3D" parent="World"]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 3.5, -12)
 mesh = SubResource("merchanthouse_mesh")
 surface_material_override/0 = SubResource("merchant")
@@ -366,16 +366,19 @@ material = SubResource("flame")
 [node name="Roofs" type="Node3D" parent="."]
 
 [node name="BaleShed" type="MeshInstance3D" parent="Roofs"]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 2.2, -14.5)
 mesh = SubResource("baleshed_mesh")
 surface_material_override/0 = SubResource("roof")
 
 [node name="TitheBarn" type="MeshInstance3D" parent="Roofs"]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 2.5, -18.5)
 mesh = SubResource("tithebarn_mesh")
 surface_material_override/0 = SubResource("roof")
 
 [node name="Chandlery" type="MeshInstance3D" parent="Roofs"]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 2.5, -19)
 mesh = SubResource("chandlery_mesh")
 surface_material_override/0 = SubResource("roof")
@@ -391,6 +394,7 @@ mesh = SubResource("northground_mesh")
 surface_material_override/0 = SubResource("ground")
 
 [node name="Cover" type="Node3D" parent="Roofs"]
+visible = false
 
 [node name="Hoist" type="MeshInstance3D" parent="Roofs/Cover"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 5.9, -5)
@@ -423,6 +427,7 @@ mesh = SubResource("dovecote_mesh")
 surface_material_override/0 = SubResource("cover")
 
 [node name="Cornice" type="Node3D" parent="Roofs"]
+visible = false
 
 [node name="North" type="MeshInstance3D" parent="Roofs/Cornice"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 6.3, -10.6)
@@ -444,26 +449,27 @@ editor_description = "One mesh per plank of the game scene, same name: RooftopsL
 
 [node name="CatPlank" type="MeshInstance3D" parent="Roofs/Planks"]
 transform = Transform3D(1, 0, 0, 0, 0.857493, 0.514496, 0, -0.514496, 0.857493, 12.4, 4.567125, -11.624275)
-mesh = SubResource("catplank_mesh")
+mesh = ExtResource("cat_plank")
 surface_material_override/0 = SubResource("plank_rotten")
 
 [node name="SoundPlank" type="MeshInstance3D" parent="Roofs/Planks"]
 transform = Transform3D(0.894427, 0.447214, 0, -0.447214, 0.894427, 0, 0, 0, 1, 3.977639, 5.455279, -9.6)
-mesh = SubResource("soundplank_mesh")
+mesh = ExtResource("sound_plank")
 surface_material_override/0 = SubResource("plank_sound")
 
 [node name="RottenPlank" type="MeshInstance3D" parent="Roofs/Planks"]
 transform = Transform3D(0.894427, 0.447214, 0, -0.447214, 0.894427, 0, 0, 0, 1, 3.977639, 5.455279, -4.3)
-mesh = SubResource("rottenplank_mesh")
+mesh = ExtResource("rotten_plank")
 surface_material_override/0 = SubResource("plank_rotten")
 
 [node name="YieldingPlank" type="MeshInstance3D" parent="Roofs/Planks"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 4.95, -18.5)
-mesh = SubResource("yieldingplank_mesh")
+mesh = ExtResource("yielding_plank")
 surface_material_override/0 = SubResource("plank_yielding")
 
 [node name="Edges" type="Node3D" parent="Roofs"]
-editor_description = "The tiles: one lighter strip on the roof for every SlipEdge of the game scene, same name."
+visible = false
+editor_description = "The tiles: one lighter strip on the roof for every SlipEdge of the game scene, same name. Hidden since M2.17: with the hidden houses they are the measures dev/kitgen/RoofKitGen draws the dressing on (tools/kitgen/roofs.sh)."
 
 [node name="G0North" type="CSGBox3D" parent="Roofs/Edges"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 4.415, -16.6)
@@ -611,3 +617,5 @@ material = SubResource("mark")
 [node name="SilhouetteApplier" type="Node" parent="."]
 editor_description = "M2.11, D-01: the player's silhouette through walls (silhouette.tres as material overlay on his meshes)."
 script = ExtResource("silhouette")
+
+[node name="Dressing" parent="." instance=ExtResource("dressing")]
