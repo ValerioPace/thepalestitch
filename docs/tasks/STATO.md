@@ -30,8 +30,8 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.7 | Fuga dai tetti: il percorso, senza nemici | Livelli | B | 2 | **Approvato** il 26 dicembre 2026, revisioni 1 e 2 | **Unito** il 26 dicembre 2026 (`50c8955`); giocato dal committente il 26 dicembre 2026: «non male», difficile (parecchie cadute), un po' ingenuo senza nemici, resa grafica lontana; video in arrivo |
 | M2.8 | La serva (P3) | Gameplay | A | 2 | **Da scrivere** | Pianificato |
 | M2.14 | Frecce, salute, arcieri, inseguitori | Gameplay | A | 2 | **Approvato** il 26 dicembre 2026, `task/m2.14-frecce-e-inseguitori` | **In esecuzione** nel cloud dal 26 dicembre 2026, 18:45: Team Leader A; passi 1, 1b, 1c nella milestone; passi 3–6 in corso |
-| M2.17 | Tetti che si leggono (solo resa) | Resa | C | 2 | Pronto, 26 dicembre 2026 (D-57), `task/m2.17-tetti-che-si-leggono` | Passi 1–3 **nella milestone** (`e8f05b5`, 26 dicembre 2026, 19:35; controllo rapido verde: 746 test, 224 controlli); restano rapporto, A6 sul PC e la casa del mercante |
-| M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Da scrivere** | Pianificato |
+| M2.17 | Tetti che si leggono (solo resa) | Resa | C | 2 | Pronto, 26 dicembre 2026 (D-57), `task/m2.17-tetti-che-si-leggono` | **Chiuso** il 26 dicembre 2026 (`3c859f8`); A6 (tempo di fotogramma) da misurare sul PC |
+| M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Bozza** in `docs/tasks/M2.15/ORDINE.md`, da approvare | Pianificato, dopo M2.14, **non eseguire** |
 | M2.16 | Fogne, momento H | Livelli | B | 3 | **Da scrivere**, serve lo storyboard | Pianificato |
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.9-sensi-su-piu-piani` | **Chiuso** il 13 dicembre 2026 (`0f239fc`); playtest da fare |
 | M2.10 | Suono minimo | Livelli | B | 1–2, dopo M2.4 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.10-suono-minimo` | **Chiuso** il 13 dicembre 2026 (`3c459ea`); ascolto in cuffia sul PC da fare |
@@ -76,6 +76,7 @@ Un task si chiude quando il PM lo unisce nella milestone; da quel momento il suo
 
 | Task | Chiuso il | Merge nella milestone |
 |---|---|---|
+| M2.17 | 26 dicembre 2026 | `3c859f8` (verify completo Linux verde del Team Leader C su `f0371df`, che conteneva la milestone; controllo rapido del PM verde su `e8f05b5`: 746 test, 224 controlli; solo resa, partite identiche; resta A6 sul PC, scenario `roofs_frame_time`) |
 | M2.7 | 26 dicembre 2026 | `50c8955` (verify completo Windows verde del Team Leader B: 727 test, 881 controlli; controllo rapido Linux del PM verde sul merge, con gli scenari dei tetti, dell'abbaino e del salvataggio: 727 test, 290 controlli; codice identico a quello del task) |
 | M2.5 | 19 dicembre 2026 | `71b4fdc` (passi 0–10 e revisioni 1–4; controllo rapido di `qualita` verde su `0b65ac9`; verify completo del PM sulla milestone integrata con M2.13: rosso per 6 controlli di `save_resume_trap` e `save_cleared_at_end`, che davano per aperto l'abbaino senza forzare l'imposta; corretti dal PM in `1733652`, controllo rapido verde, verify completo Linux verde: 643 test, 685 controlli; partite Linux nuove di F e `interior_reference` rigenerata in `0b65ac9`) |
 | M2.13 | 19 dicembre 2026 | `ed8cd49` (passi 1–2 e S-9; controllo rapido di `qualita` verde; nessun file di gioco né partita toccati) |
