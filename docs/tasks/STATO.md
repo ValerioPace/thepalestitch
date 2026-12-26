@@ -31,7 +31,7 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.8 | La serva (P3) | Gameplay | A | 2 | **Da scrivere** | Pianificato |
 | M2.14 | Frecce, salute, arcieri, inseguitori | Gameplay | A | 2 | **Approvato** il 26 dicembre 2026, `task/m2.14-frecce-e-inseguitori` | **In esecuzione** nel cloud dal 26 dicembre 2026, 18:45: Team Leader A; passi 1, 1b, 1c nella milestone; passi 3–6 in corso |
 | M2.17 | Tetti che si leggono (solo resa) | Resa | C | 2 | Pronto, 26 dicembre 2026 (D-57), `task/m2.17-tetti-che-si-leggono` | Passi 1–3 **nella milestone** (`e8f05b5`, 26 dicembre 2026, 19:35; controllo rapido verde: 746 test, 224 controlli); restano rapporto, A6 sul PC e la casa del mercante |
-| M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Da scrivere** | Pianificato |
+| M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Bozza** in `docs/tasks/M2.15/ORDINE.md`, da approvare | Pianificato, dopo M2.14, **non eseguire** |
 | M2.16 | Fogne, momento H | Livelli | B | 3 | **Da scrivere**, serve lo storyboard | Pianificato |
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.9-sensi-su-piu-piani` | **Chiuso** il 13 dicembre 2026 (`0f239fc`); playtest da fare |
 | M2.10 | Suono minimo | Livelli | B | 1–2, dopo M2.4 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.10-suono-minimo` | **Chiuso** il 13 dicembre 2026 (`3c459ea`); ascolto in cuffia sul PC da fare |
