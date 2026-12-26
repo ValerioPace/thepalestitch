@@ -377,11 +377,12 @@ Scelte di progetto:
 
 | Classe | Tipo | Responsabilità |
 |---|---|---|
-| `PlayerController` | `CharacterBody3D`, `IBodyPoints` | Movimento relativo alla camera, andature, passi rumorosi, visibilità media (HUD) e salienza per parte del corpo (guardie), oggetto interattivo a portata |
+| `PlayerController` | `CharacterBody3D`, `IBodyPoints`, `IRoofWalker` | Movimento relativo alla camera, andature, passi rumorosi, visibilità media (HUD) e salienza per parte del corpo (guardie), oggetto interattivo a portata; dal M2.7 salto (`JumpEnabled`, spento per difetto), ombra d'atterraggio, fiato (`GameEvents.StaminaChanged`) e deriva delle tegole |
+| `JumpDef`, `StaminaDef`, `TradeTraitsDef` | `Resource` residenti (ADR-022) | Numeri del salto (`jump.tres`), del fiato (`stamina.tres`) e del mestiere sui tetti (`trade_traits.tres`, chiave l'Id del mestiere, D-54), referenziati da `Player.tscn`; regole pure in `JumpRules` e `StaminaRules` (M2.7) |
 | `CameraRig` | `Node3D` | Camera isometrica ortografica che segue il giocatore e ruota a scatti di 90°; passaggio in prima persona |
 | `Mannequin` | `Node3D` | Corpo segnaposto che si colora secondo la tinta scelta |
 
-Stato esposto da `PlayerController` e letto da altri: `Visibility`, `NoiseLevel`, `LastNoiseRadius`, `CurrentStance` (furtivo, al passo, di corsa, immobile), `SneakToggled`, `CurrentSurface`, `Focus`, `InputLocked`, `Profile`, `Sensor`, `Head`, `FirstPersonCamera`, `Visual`. `InputLocked` è scritto da `CameraRig` e `PrologueLevel` per congelare il personaggio. → Guida §18–19.
+Stato esposto da `PlayerController` e letto da altri: `Visibility`, `NoiseLevel`, `LastNoiseRadius`, `CurrentStance` (furtivo, al passo, di corsa, immobile), `SneakToggled`, `CurrentSurface`, `Focus`, `InputLocked`, `Profile`, `Sensor`, `Head`, `FirstPersonCamera`, `Visual`; dal M2.7 `JumpEnabled` (scritto dal livello), `JumpCount`, `Airborne`, `StaminaValue`, `StaminaMax`, `Exhausted`, `SecondWindUsed`, `PlankHoldFactor`. `InputLocked` è scritto da `CameraRig` e `PrologueLevel` per congelare il personaggio. → Guida §18–19.
 
 ### 6.5 Actors — le guardie (`shared/actors`, ex `AI`)
 
@@ -424,9 +425,9 @@ Dal 28 novembre 2026 (M1.3, CR-030) la guardia è l'**attore a componenti** del 
 | `ObjectiveTracker` | `Node` | Chiave dell'obiettivo corrente, evento `Changed` |
 | `TorchFlicker` | `OmniLight3D` | Fa tremolare l'energia della luce con rumore di Perlin |
 | `ModuleDef` e moduli | `Resource` + scene di soli collider in `shared/level_kit/modules/` | Il kit modulare sulla griglia di D-24 (M2.4): muro, angolo, muro con porta, muro con finestra, solaio, rampa, falda; regole pure in `ModuleRules`. Le mesh dei moduli sono della Resa (`shared/render/modules/`) |
-| `IRoofWalker` | interfaccia | Ciò che i tetti vedono del giocatore (M2.7, CR-050): `SetSlip(Vector3)`, velocità esterna sommata dal giocatore nel suo passo fisico |
+| `IRoofWalker` | interfaccia | Ciò che i tetti vedono del giocatore (M2.7, CR-050): `SetSlip(Vector3)`, velocità esterna sommata dal giocatore nel suo passo fisico (× il fattore del mestiere); `PlankHoldFactor`, fattore della tenuta delle assi cedevoli (D-54) |
 | `SlipEdge` | `Area3D` | Tegole al bordo (M2.7): deriva verso `Outward` da 0 a `MaxSpeed` in `RampSeconds` (`RoofRules.SlipSpeed`), data a ogni passo fisico all'`IRoofWalker` dentro; zero all'uscita |
-| `BreakablePlank` | `StaticBody3D` | Asse tra due tetti (M2.7): `HoldSeconds` dal primo contatto (negativo solida, 0 marcia); il contatto lo vede un'`Area3D` figlia; cedendo toglie layer e maschera nel passo fisico ed emette `Broke` |
+| `BreakablePlank` | `StaticBody3D` | Asse tra due tetti (M2.7): `HoldSeconds` dal primo contatto (negativo solida, 0 marcia; se positiva × `PlankHoldFactor` di chi la tocca per primo, `Hold`); il contatto lo vede un'`Area3D` figlia; cedendo toglie layer e maschera nel passo fisico ed emette `Broke` |
 | `FallZone` | `Area3D` | Caduta dai tetti (M2.7): evento `Fallen`, una volta; il livello chiama `LevelAttempt.Fail()` |
 | `Checkpoint` | `Node3D`, senza corpo fisico | Zona d'innesco di una sezione che non comincia con un fatto scritto (M2.6, ADR-024): quando il corpo del giocatore (`PlayerPath`) entra nella scatola `Size`, chiama una volta `LevelAttempt.EnterSection(SectionId)` (non dopo una cattura, non se il tentativo è già in quella sezione); non sposta il giocatore e non applica stato |
 

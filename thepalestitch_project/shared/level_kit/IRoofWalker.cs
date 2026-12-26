@@ -19,4 +19,11 @@ public interface IRoofWalker
     /// when it leaves.
     /// </summary>
     void SetSlip(Vector3 velocity);
+
+    /// <summary>
+    /// × the hold of a giving plank this walker touches first (D-54: the trade
+    /// is felt on the roofs). 1 = as written in the scene. Sound and rotten
+    /// planks (<c>HoldSeconds</c> ≤ 0) ignore it.
+    /// </summary>
+    float PlankHoldFactor { get; }
 }

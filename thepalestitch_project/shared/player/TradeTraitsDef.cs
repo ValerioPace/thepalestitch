@@ -1,0 +1,37 @@
+using Godot;
+using ThePaleStitch.Core;
+
+namespace ThePaleStitch.Player;
+
+/// <summary>
+/// What the trade changes of the body on the roofs (M2.7, D-54, revision 2 of
+/// ORDINE M2.7), as data: <c>shared/player/trade_traits.tres</c>, referenced by
+/// <c>Player.tscn</c>. One table per number, keyed by the Id of the trade
+/// (<c>CharacterCatalog.Trades</c>); a trade missing from a table is an error.
+/// The jump and the speeds are the same for every trade: a longer jump would
+/// open shortcuts. The most breath is not here: it is 85 + 5 × Sinew for all.
+/// No number has a default here (G4).
+/// </summary>
+[GlobalClass]
+public partial class TradeTraitsDef : Resource
+{
+    /// <summary>Kept loaded for the whole run, see <see cref="ResidentResources"/> (ADR-022).</summary>
+    public TradeTraitsDef() => ResidentResources.Keep(this);
+
+    /// <summary>× the drift of the tiles received through <c>IRoofWalker.SetSlip</c>.</summary>
+    [Export] public Godot.Collections.Dictionary SlipScale { get; set; }
+    /// <summary>× the hold of a giving plank (<c>BreakablePlank.HoldSeconds</c> &gt; 0) first touched.</summary>
+    [Export] public Godot.Collections.Dictionary PlankHoldScale { get; set; }
+    /// <summary>× the radius of the landing noise.</summary>
+    [Export] public Godot.Collections.Dictionary LandingNoiseScale { get; set; }
+    /// <summary>Breath given back, once per attempt, the first time it reaches zero; 0 = none.</summary>
+    [Export] public Godot.Collections.Dictionary SecondWind { get; set; }
+
+    /// <summary>The value of <paramref name="tradeId"/> in <paramref name="table"/>; a missing one is an error and gives <paramref name="neutral"/>.</summary>
+    public float Of(Godot.Collections.Dictionary table, string tradeId, float neutral)
+    {
+        if (table != null && tradeId != null && table.TryGetValue(tradeId, out Variant value)) return value.AsSingle();
+        GD.PushError($"{ResourcePath}: no value for the trade '{tradeId}'.");
+        return neutral;
+    }
+}

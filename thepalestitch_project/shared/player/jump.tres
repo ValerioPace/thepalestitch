@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="JumpDef" format=3]
+
+[ext_resource type="Script" path="res://shared/player/JumpDef.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+Push = 4.2
+CoyoteSeconds = 0.12
+BufferSeconds = 0.12
+LandingNoise = 6.0

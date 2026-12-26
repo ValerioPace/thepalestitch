@@ -38,4 +38,7 @@ public sealed class CharacterProfile
 
     /// <summary>Seconds of work on an ordinary lock, from Fingers.</summary>
     public float LockpickSeconds => CharacterRules.LockpickSeconds(Trade[Skill.Fingers]);
+
+    /// <summary>Sinew (Nerbo) of the trade, 1..5: it raises the most breath (M2.7, D-48, <see cref="StaminaRules.Max"/>).</summary>
+    public int Sinew => Trade[Skill.Sinew];
 }

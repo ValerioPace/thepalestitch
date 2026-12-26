@@ -7,7 +7,9 @@ namespace ThePaleStitch.UI;
 
 /// <summary>
 /// The play screen. Kept thin on purpose: one eye for light, one bar for noise,
-/// one line for what to do. Everything else belongs to the world.
+/// one line for what to do. Everything else belongs to the world. The
+/// breath is a sewn thread that thins and runs short, shown only while it is
+/// not full (M2.7, CR-063).
 ///
 /// The hint line has two channels. A <b>context</b> hint explains the action in
 /// progress and stays until replaced (the lock). A <b>notice</b> is temporary
@@ -36,10 +38,18 @@ public partial class Hud : CanvasLayer
     private Control _banner;
     private Label _bannerTitle;
     private Label _bannerBody;
+    private StitchLine _breath;
+    private float _breathWidth;
 
     private static readonly Regex KeyToken = new(@"\{(\w+)\}");
 
     private GameEvents.PlayerStatus? _status;
+    private float _stamina;
+    private float _staminaMax;
+    private float _shownBreath = -1f;
+
+    /// <summary>Thinnest the breath thread gets, as a share of its full width.</summary>
+    private const float ThinnestThread = 0.3f;
     private readonly Dictionary<ulong, float> _suspicion = new();
     private bool _alarm;
     private string _contextKey = "";
@@ -52,6 +62,9 @@ public partial class Hud : CanvasLayer
     public string StanceText => _stance.Text;
     public string PromptText => _prompt.Text;
     public string AlertText => _alert.Text;
+    /// <summary>Whether the breath thread shows, and how much of it is left, 0..1 (scenarios).</summary>
+    public bool BreathVisible => _breath.Visible;
+    public float BreathShown => _breath.Progress;
 
     /// <summary>Translation key of the hint currently shown, or empty. Used by the tests.</summary>
     public string VisibleHintKey => _noticeKey != "" ? _noticeKey : _contextKey;
@@ -59,6 +72,7 @@ public partial class Hud : CanvasLayer
     public override void _EnterTree()
     {
         GameEvents.PlayerChanged += OnPlayer;
+        GameEvents.StaminaChanged += OnStamina;
         GameEvents.SuspicionChanged += OnSuspicion;
         GameEvents.AlarmRaised += OnAlarm;
         GameEvents.ActorLeft += OnActorLeft;
@@ -67,12 +81,19 @@ public partial class Hud : CanvasLayer
     public override void _ExitTree()
     {
         GameEvents.PlayerChanged -= OnPlayer;
+        GameEvents.StaminaChanged -= OnStamina;
         GameEvents.SuspicionChanged -= OnSuspicion;
         GameEvents.AlarmRaised -= OnAlarm;
         GameEvents.ActorLeft -= OnActorLeft;
     }
 
     private void OnPlayer(GameEvents.PlayerStatus status) => _status = status;
+    private void OnStamina(float value, float max)
+    {
+        _stamina = value;
+        _staminaMax = max;
+    }
+
     private void OnSuspicion(Node actor, float value) => _suspicion[actor.GetInstanceId()] = value;
     private void OnAlarm(Node actor) => _alarm = true;
     private void OnActorLeft(Node actor) => _suspicion.Remove(actor.GetInstanceId());
@@ -93,6 +114,8 @@ public partial class Hud : CanvasLayer
         _banner = GetNode<Control>("%Banner");
         _bannerTitle = GetNode<Label>("%BannerTitle");
         _bannerBody = GetNode<Label>("%BannerBody");
+        _breath = GetNode<StitchLine>("%Breath");
+        _breathWidth = _breath.ThreadWidth;
 
         _hint.Text = "";
         _hint.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
@@ -103,6 +126,7 @@ public partial class Hud : CanvasLayer
         _progress.Visible = false;
         _firstPerson.Visible = false;
         _banner.Visible = false;
+        _breath.Visible = false;
     }
 
     public override void _Process(double delta)
@@ -126,6 +150,8 @@ public partial class Hud : CanvasLayer
             ? new Color("b3261e")
             : new Color(0.85f, 0.82f, 0.75f, Mathf.Clamp(worst * 1.4f, 0.3f, 1f));
 
+        UpdateBreath();
+
         if (_noticeLeft > 0f)
         {
             _noticeLeft -= (float)delta;
@@ -135,6 +161,19 @@ public partial class Hud : CanvasLayer
                 RefreshHint();
             }
         }
+    }
+
+    /// <summary>The breath thread: hidden when full, otherwise shorter and thinner as the breath goes.</summary>
+    private void UpdateBreath()
+    {
+        bool show = _staminaMax > 0f && _stamina < _staminaMax;
+        if (_breath.Visible != show) _breath.Visible = show;
+        if (!show) return;
+        float share = Mathf.Clamp(_stamina / _staminaMax, 0f, 1f);
+        if (share == _shownBreath) return;
+        _shownBreath = share;
+        _breath.ThreadWidth = _breathWidth * Mathf.Lerp(ThinnestThread, 1f, share);
+        _breath.Progress = share;
     }
 
     public override void _Notification(int what)

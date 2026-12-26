@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="TradeTraitsDef" format=3]
+
+[ext_resource type="Script" path="res://shared/player/TradeTraitsDef.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+SlipScale = {
+"cutpurse": 1.0,
+"garrotter": 1.0,
+"poisoner": 1.0,
+"roofrat": 0.75
+}
+PlankHoldScale = {
+"cutpurse": 1.2,
+"garrotter": 1.0,
+"poisoner": 1.0,
+"roofrat": 1.0
+}
+LandingNoiseScale = {
+"cutpurse": 0.85,
+"garrotter": 1.0,
+"poisoner": 1.0,
+"roofrat": 0.6
+}
+SecondWind = {
+"cutpurse": 0.0,
+"garrotter": 0.0,
+"poisoner": 40.0,
+"roofrat": 0.0
+}
