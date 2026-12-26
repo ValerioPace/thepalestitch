@@ -39,8 +39,27 @@ public partial class LevelAttempt : Node
     /// <summary>
     /// Section the next attempt starts from. A plain value (ADR-022): read and
     /// cleared when a level enters the tree; "" or null = start of the level.
+    /// Setting it alone (scenarios, benches) asks it of whatever level loads
+    /// next, as before M2.7: it forgets <see cref="RequestedScene"/>.
     /// </summary>
-    public static string RequestedSection { get; set; }
+    public static string RequestedSection
+    {
+        get => _requestedSection;
+        set
+        {
+            _requestedSection = value;
+            RequestedScene = null;
+        }
+    }
+
+    /// <summary>
+    /// Scene <see cref="RequestedSection"/> is meant for (M2.7, revision 1.2),
+    /// set by <see cref="LeaveTo"/>: a level loaded from another scene ignores
+    /// the request. Null = any scene. Cleared with the request.
+    /// </summary>
+    public static string RequestedScene { get; private set; }
+
+    private static string _requestedSection;
 
     /// <summary>Section in progress; "" = start of the level.</summary>
     public string Section { get; private set; } = "";
@@ -65,7 +84,8 @@ public partial class LevelAttempt : Node
     {
         RunSeed.Begin();
         GameEvents.AlarmRaised += OnAlarm;
-        _startSection = string.IsNullOrEmpty(RequestedSection) ? Checkpoints.For(GetParent()?.SceneFilePath) ?? "" : RequestedSection;
+        string scene = GetParent()?.SceneFilePath;
+        _startSection = SectionRules.StartSection(RequestedSection, RequestedScene, scene, Checkpoints.For(scene));
         RequestedSection = null;
         if (GetParent() is { } root)
             root.Connect(Node.SignalName.Ready, Callable.From(OnLevelReady), (uint)ConnectFlags.OneShot);
@@ -119,7 +139,7 @@ public partial class LevelAttempt : Node
     /// The attempt ends by going on to another scene of the same game (M2.7:
     /// from the dormer to the roofs), which starts from section
     /// <paramref name="sectionId"/> (<see cref="RequestedSection"/>; "" = its
-    /// start), through <see cref="SceneRouter.GoTo"/> with
+    /// start; the request holds for that scene only, <see cref="RequestedScene"/>), through <see cref="SceneRouter.GoTo"/> with
     /// <paramref name="fadeSeconds"/>. Unlike <see cref="End"/> the save on disk
     /// is <b>not</b> deleted: it holds the last checkpoint of this scene until
     /// the next scene enters its section, which is a new section start
@@ -131,6 +151,7 @@ public partial class LevelAttempt : Node
         if (Over || string.IsNullOrEmpty(scenePath)) return false;
         Over = true;
         RequestedSection = sectionId ?? "";
+        RequestedScene = scenePath;
         if (SceneRouter.Instance is { } router)
         {
             router.GoTo(scenePath, fadeSeconds);

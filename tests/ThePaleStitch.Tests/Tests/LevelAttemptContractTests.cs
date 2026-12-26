@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using ThePaleStitch.LevelKit;
 using ThePaleStitch.Tests.Framework;
 using Xunit;
 
@@ -18,12 +19,14 @@ public class LevelAttemptContractTests
     private static readonly string[] Users =
     {
         "levels/prologue/PrologueLevel.cs",
+        "levels/prologue/RooftopsLevel.cs",
         "dev/GroupYard.cs",
     };
 
     private static readonly string[] Scenes =
     {
         "levels/prologue/thepalestitch_prologue.tscn",
+        "levels/prologue/rooftops.tscn",
         "dev/scenes/GroupYard.tscn",
     };
 
@@ -105,5 +108,61 @@ public class LevelAttemptContractTests
         Assert.Contains("RequestedSection = ", leave);
         Assert.Contains("GoTo(scenePath, fadeSeconds)", leave);
         Assert.Contains("SaveStore.LevelFinished", Body(Attempt, "public void End()"));
+    }
+
+    // M2.7, revision 1.2: a request left by LeaveTo holds for its scene only.
+
+    private const string Prologue = "res://levels/prologue/thepalestitch_prologue.tscn";
+    private const string Roofs = "res://levels/prologue/rooftops.tscn";
+    private const string Yard = "res://dev/scenes/GroupYard.tscn";
+
+    [Fact]
+    public void A_request_for_the_scene_that_loads_is_its_start()
+    {
+        Assert.Equal("roofs", SectionRules.StartSection("roofs", Roofs, Roofs, null));
+        // The request wins over a checkpoint the new scene might hold.
+        Assert.Equal("roofs", SectionRules.StartSection("roofs", Roofs, Roofs, "other"));
+    }
+
+    [Fact]
+    public void A_request_with_no_scene_holds_for_any_scene_as_before()
+    {
+        // Scenarios and benches set RequestedSection alone.
+        Assert.Equal("house", SectionRules.StartSection("house", null, Prologue, null));
+        Assert.Equal("house", SectionRules.StartSection("house", "", Prologue, "trap"));
+    }
+
+    [Fact]
+    public void With_no_request_the_held_checkpoint_or_the_start()
+    {
+        Assert.Equal("trap", SectionRules.StartSection(null, null, Prologue, "trap"));
+        Assert.Equal("trap", SectionRules.StartSection("", Roofs, Prologue, "trap"));
+        Assert.Equal("", SectionRules.StartSection(null, null, Prologue, null));
+    }
+
+    [Fact]
+    public void Leaving_for_the_roofs_then_going_home_starts_another_level_from_its_start()
+    {
+        // LeaveTo asked for "roofs" of the roofs; during the fade the player went
+        // to the menu, which forgets the prologue's checkpoint (SceneChanging).
+        // The next level loaded is the prologue, or a yard: neither takes "roofs"
+        // (no "no section" error), both start from the beginning.
+        Assert.Equal("", SectionRules.StartSection("roofs", Roofs, Prologue, null));
+        Assert.Equal("", SectionRules.StartSection("roofs", Roofs, Yard, null));
+    }
+
+    [Fact]
+    public void The_attempt_asks_the_rule_and_clears_the_request_whatever_it_decides()
+    {
+        string source = Attempt;
+        string enter = Body(source, "public override void _EnterTree()");
+        Assert.Contains("SectionRules.StartSection(RequestedSection, RequestedScene, scene, Checkpoints.For(scene))", enter);
+        Assert.Contains("RequestedSection = null;", enter);
+        // Setting the section alone forgets the scene: the scenarios keep today's meaning.
+        string setter = Body(source, "public static string RequestedSection");
+        Assert.Contains("RequestedScene = null;", setter);
+        string leave = Body(source, "public bool LeaveTo(string scenePath, string sectionId, float fadeSeconds)");
+        Assert.True(leave.IndexOf("RequestedSection = ", System.StringComparison.Ordinal) < leave.IndexOf("RequestedScene = scenePath;", System.StringComparison.Ordinal),
+            "LeaveTo must set the scene after the section (the section's setter clears the scene)");
     }
 }
