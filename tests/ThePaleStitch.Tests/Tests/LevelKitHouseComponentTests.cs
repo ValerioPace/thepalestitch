@@ -23,7 +23,7 @@ public class LevelKitHouseComponentTests
         string text = Source("SurfaceZone.cs");
         string body = Regex.Match(text, @"public enum SurfaceType\s*\{([^}]*)\}").Groups[1].Value;
         var names = Regex.Matches(body, @"^\s*(\w+),", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToArray();
-        Assert.Equal("Cobble, Straw, Gravel, Wood, Mud, CreakingWood, WallWood", string.Join(", ", names));
+        Assert.Equal("Cobble, Straw, Gravel, Wood, Mud, CreakingWood, WallWood, Tiles", string.Join(", ", names));
     }
 
     [Theory]
@@ -34,6 +34,7 @@ public class LevelKitHouseComponentTests
     [InlineData("Gravel", "1.60f")]
     [InlineData("CreakingWood", "1.60f")]
     [InlineData("WallWood", "0.70f")]
+    [InlineData("Tiles", "1.00f")]
     public void Each_surface_has_its_loudness(string surface, string value)
     {
         Assert.True(Regex.IsMatch(Source("SurfaceZone.cs"), $@"SurfaceType\.{surface} => {Regex.Escape(value)},"), $"{surface} is not {value}");
