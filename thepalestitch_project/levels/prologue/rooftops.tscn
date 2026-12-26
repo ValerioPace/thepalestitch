@@ -456,7 +456,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 6.3, -3.4)
 shape = SubResource("cornicesouth_shape")
 
 [node name="Planks" type="Node3D" parent="Roofs"]
-editor_description = "BreakablePlank: HoldSeconds < 0 sound, 0 rotten, > 0 yielding. CatPlank is brought down by RooftopsLevel CatSeconds after the start of the roofs section. Each has a Sensor (Area3D) on top: layer and mask are set by the code."
+editor_description = "BreakablePlank: HoldSeconds < 0 sound, 0 rotten, > 0 yielding. CatPlank is brought down by RooftopsLevel CatSeconds after the start of the roofs section. Each has a Sensor (Area3D) on top: layer and mask are set by the code. Surface is the wood underfoot: planks (1.25) where it is sound or new, creaking boards (1.60) where it gives; it goes with the plank."
 
 [node name="CatPlank" type="StaticBody3D" parent="Roofs/Planks"]
 transform = Transform3D(1, 0, 0, 0, 0.857493, 0.514496, 0, -0.514496, 0.857493, 12.4, 4.567125, -11.624275)
@@ -470,6 +470,18 @@ shape = SubResource("catplank_shape")
 monitorable = false
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/CatPlank/Sensor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("catplank_sensor")
+
+[node name="Surface" type="Area3D" parent="Roofs/Planks/CatPlank"]
+collision_layer = 16
+collision_mask = 2
+monitorable = false
+priority = 1
+script = ExtResource("surface")
+Surface = 3
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/CatPlank/Surface"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 shape = SubResource("catplank_sensor")
 
@@ -488,6 +500,18 @@ monitorable = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 shape = SubResource("soundplank_sensor")
 
+[node name="Surface" type="Area3D" parent="Roofs/Planks/SoundPlank"]
+collision_layer = 16
+collision_mask = 2
+monitorable = false
+priority = 1
+script = ExtResource("surface")
+Surface = 3
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/SoundPlank/Surface"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("soundplank_sensor")
+
 [node name="RottenPlank" type="StaticBody3D" parent="Roofs/Planks"]
 transform = Transform3D(0.894427, 0.447214, 0, -0.447214, 0.894427, 0, 0, 0, 1, 3.977639, 5.455279, -4.3)
 script = ExtResource("plank")
@@ -500,6 +524,18 @@ shape = SubResource("rottenplank_shape")
 monitorable = false
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/RottenPlank/Sensor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("rottenplank_sensor")
+
+[node name="Surface" type="Area3D" parent="Roofs/Planks/RottenPlank"]
+collision_layer = 16
+collision_mask = 2
+monitorable = false
+priority = 1
+script = ExtResource("surface")
+Surface = 5
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/RottenPlank/Surface"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 shape = SubResource("rottenplank_sensor")
 
@@ -518,6 +554,18 @@ monitorable = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 shape = SubResource("yieldingplank_sensor")
 
+[node name="Surface" type="Area3D" parent="Roofs/Planks/YieldingPlank"]
+collision_layer = 16
+collision_mask = 2
+monitorable = false
+priority = 1
+script = ExtResource("surface")
+Surface = 5
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/YieldingPlank/Surface"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("yieldingplank_sensor")
+
 [node name="Edges" type="Node3D" parent="Roofs"]
 editor_description = "SlipEdge: the tiles, a band 0.8 m wide along every open edge, cut where the planks rest; north and south bands run the full width, west and east ones between them (no overlap at the corners). Physics priority -1: before the player."
 
@@ -527,7 +575,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 4.75, -16.6)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G0North"]
 shape = SubResource("g0north_band")
@@ -538,7 +587,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.9, 4.75, -12.4)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, 1)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G0South"]
 shape = SubResource("g0south_band")
@@ -549,7 +599,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 4.75, -14.5)
 script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G0West"]
 shape = SubResource("g0west_band")
@@ -560,7 +611,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 5.35, -10.6)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1NorthWest"]
 shape = SubResource("g1northwest_band")
@@ -571,7 +623,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.9, 5.35, -10.6)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1NorthEast"]
 shape = SubResource("g1northeast_band")
@@ -582,7 +635,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 5.35, -3.4)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, 1)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1South"]
 shape = SubResource("g1south_band")
@@ -593,7 +647,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 5.35, -6.9)
 script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1West"]
 shape = SubResource("g1west_band")
@@ -604,7 +659,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 5.35, -7)
 script = ExtResource("slip")
 Outward = Vector3(1, 0, 0)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1East"]
 shape = SubResource("g1east_band")
@@ -615,7 +671,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 6.35, -10.6)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G2North"]
 shape = SubResource("g2north_band")
@@ -626,7 +683,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 6.35, -3.4)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, 1)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G2South"]
 shape = SubResource("g2south_band")
@@ -637,7 +695,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 6.35, -7)
 script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G2West"]
 shape = SubResource("g2west_band")
@@ -648,7 +707,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 5.35, -10.6)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G3North"]
 shape = SubResource("g3north_band")
@@ -659,7 +719,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 5.35, -3.4)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, 1)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G3South"]
 shape = SubResource("g3south_band")
@@ -670,7 +731,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.6, 5.35, -7)
 script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G3West"]
 shape = SubResource("g3west_band")
@@ -681,7 +743,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 5.35, -7)
 script = ExtResource("slip")
 Outward = Vector3(1, 0, 0)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G3East"]
 shape = SubResource("g3east_band")
@@ -692,7 +755,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 5.35, -21.6)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4North"]
 shape = SubResource("g4north_band")
@@ -703,7 +767,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 5.35, -15.4)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, 1)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4South"]
 shape = SubResource("g4south_band")
@@ -714,7 +779,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.6, 5.35, -20.1)
 script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4WestNorth"]
 shape = SubResource("g4westnorth_band")
@@ -725,7 +791,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.6, 5.35, -16.9)
 script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4WestSouth"]
 shape = SubResource("g4westsouth_band")
@@ -736,7 +803,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.4, 5.35, -18.5)
 script = ExtResource("slip")
 Outward = Vector3(1, 0, 0)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4East"]
 shape = SubResource("g4east_band")
@@ -747,7 +815,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 5.35, -22.6)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5North"]
 shape = SubResource("g5north_band")
@@ -758,7 +827,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 5.35, -15.4)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, 1)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5South"]
 shape = SubResource("g5south_band")
@@ -769,7 +839,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.6, 5.35, -19)
 script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5West"]
 shape = SubResource("g5west_band")
@@ -780,7 +851,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.4, 5.35, -20.6)
 script = ExtResource("slip")
 Outward = Vector3(1, 0, 0)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5EastNorth"]
 shape = SubResource("g5eastnorth_band")
@@ -791,13 +863,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.4, 5.35, -16.9)
 script = ExtResource("slip")
 Outward = Vector3(1, 0, 0)
 MaxSpeed = 3.0
-RampSeconds = 1.0
+InnerAcceleration = 1.5
+OuterAcceleration = 5.5
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5EastSouth"]
 shape = SubResource("g5eastsouth_band")
 
 [node name="Tiles" type="Area3D" parent="."]
-editor_description = "Everything underfoot above 4.2 m is roof tiles (M2.14 §5 bis): same footstep noise as cobbles, only the HUD says it."
+editor_description = "Everything underfoot above 4.2 m is roof tiles (M2.14 §5 bis), as loud as cobbles. The planks have their own zone, of wood, with a higher priority."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 7.2, -4)
 collision_layer = 16
 collision_mask = 2
