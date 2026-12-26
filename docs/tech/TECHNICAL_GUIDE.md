@@ -418,12 +418,13 @@ Il codice non controlla mai un tasto specifico. Chiede lo stato di un'**azione**
 |---|---|---|
 | `move_forward`, `move_back`, `move_left`, `move_right` | WASD, frecce | `PlayerController`; `move_back` esce anche dalla serratura |
 | `sneak` | C, Ctrl — **una pressione attiva, una disattiva** | `PlayerController` |
-| `run` | Shift | `PlayerController` |
+| `run` | Shift — senza fiato si va al passo (§18.6) | `PlayerController` |
+| `jump` | Spazio — **solo dove il livello accende il salto** (i tetti, M2.7); altrove non fa nulla | `PlayerController` (§18.5) |
 | `interact` | E | `PlayerController`, `PrologueLevel` |
 | `camera_rotate_left`, `camera_rotate_right` | Q, R | `CameraRig` |
 | `toggle_view` | V | `CameraRig` |
 | `pause` | Esc | `PauseMenu` |
-| `skip` | Spazio, Invio, Esc | `Boot`, `IntroCinematic` |
+| `skip` | Spazio, Invio, Esc | `Boot`, `IntroCinematic` (nessun livello lo legge: Spazio non entra in conflitto con `jump`) |
 | `debug_overlay` | F3 (solo build di debug) | `DebugOverlay` (§27.2) |
 
 Le domande più comuni all'input:
@@ -855,7 +856,7 @@ Vector3 direction = new Vector3(input.X, 0f, input.Y).Rotated(Vector3.Up, yaw);
 
 Il vettore 2D diventa un vettore 3D orizzontale (Y del 2D → Z del 3D, perché avanti è −Z), poi viene ruotato attorno all'asse verticale dello yaw della camera (45° all'avvio).
 
-**3. Scegliere l'andatura**, in ordine di priorità: input bloccato da un'azione → *Immobile* (`Busy`); Shift tenuto premuto → *Di corsa*; furtivo attivato → *Furtivo*; altrimenti *Al passo*.
+**3. Scegliere l'andatura**, in ordine di priorità: input bloccato da un'azione → *Immobile* (`Busy`); Shift tenuto premuto → *Di corsa* (*Al passo* se senza fiato, §18.6); furtivo attivato → *Furtivo*; altrimenti *Al passo*.
 
 Il furtivo è un **interruttore** (CR-022): `_UnhandledInput` inverte `SneakToggled` a ogni pressione di C o Ctrl. Non dipende dal tasto tenuto premuto, quindi resta attivo finché il giocatore non preme di nuovo. La corsa, invece, si tiene: è un'azione consapevole e rischiosa, e al rilascio di Shift torna l'andatura scelta (decisione D-04). Durante un'azione l'andatura diventa *Immobile*, ma `SneakToggled` non cambia: finita l'azione il personaggio torna com'era.
 
@@ -869,11 +870,13 @@ Il furtivo è un **interruttore** (CR-022): `_UnhandledInput` inverte `SneakTogg
 
 Le componenti orizzontali della velocità si avvicinano a quella voluta con `MoveToward` a 14 m/s² (§5.2). Quella verticale è zero a terra, altrimenti aumenta con la gravità del progetto (9,8 m/s²).
 
-**5. Muovere.** `MoveAndSlide()` sposta il corpo e lo fa scivolare lungo i muri.
+**4 bis. Saltare** (solo con `JumpEnabled`, §18.5): se il salto parte, la velocità verticale diventa la spinta.
+
+**5. Muovere.** `MoveAndSlide()` sposta il corpo e lo fa scivolare lungo i muri. Sulle tegole al bordo la deriva ricevuta da `SetSlip` (§26.19) si somma alla velocità orizzontale solo per questo movimento e poi si toglie: non entra nella velocità che accelera e frena. Senza deriva il passo è identico a prima di M2.7. Dopo il movimento, l'atterraggio di un salto (§18.5).
 
 **6. Orientare il corpo.** Se la velocità orizzontale supera 0,3 m/s, il nodo `Visual` (non il corpo fisico) ruota verso la direzione di marcia con lo yaw calcolato da `Atan2(-vx, -vz)` (§6.4) e smorzamento k = 12. In furtivo il modello si abbassa all'82 % dell'altezza.
 
-**7. Passi, visibilità, interazione** (paragrafi seguenti).
+**7. Passi, fiato, visibilità, interazione, ombra d'atterraggio** (paragrafi seguenti).
 
 ### 18.2 I passi e il rumore
 
@@ -907,6 +910,49 @@ Visibility = clamp(Exposure × VisibilityMultiplier × fattoreAndatura, 0, 1)
 ### 18.4 L'interazione
 
 `InteractProbe` è un'`Area3D` sferica di 1,6 m attorno al giocatore che guarda solo il layer 4 (oggetti interattivi). A ogni passo fisico `UpdateFocus` sceglie, tra le aree sovrapposte di tipo `Interactable` abilitate, la più vicina. Quando arriva la pressione di `interact` (in `_UnhandledInput`), il giocatore chiama `Focus.Interact(this)`, che emette il segnale `Interacted`. Chi deve reagire è collegato a quel segnale: per la porta del prologo è la porta stessa (`LockInteraction`, §23.3), che avvia lo scasso.
+
+### 18.5 Il salto (M2.7, CR-050)
+
+Spazio salta **solo dove il livello accende** `PlayerController.JumpEnabled` (spento per difetto; lo accende `RooftopsLevel`): in strada aprirebbe scorciatoie e cambierebbe le partite di riferimento. Spento, il tasto non viene neppure letto e l'ombra resta nascosta. I numeri sono in `shared/player/jump.tres` (`JumpDef`, residente, ADR-022), la logica in `JumpRules`.
+
+| Voce | Valore |
+|---|---|
+| Spinta (`Push`) | 4,2 m/s, cioè 0,9 m d'altezza con la gravità di 9,8 m/s² |
+| Tolleranza dopo il bordo (`CoyoteSeconds`) | 0,12 s |
+| Tolleranza prima di toccare terra (`BufferSeconds`) | 0,12 s |
+| Rumore d'atterraggio (`LandingNoise`) | 6 m, `NoiseKind.Impact`, × il fattore del mestiere (§18.7) |
+
+Due timer, avanzati nel passo fisico: da quanto i piedi hanno lasciato terra (zero a terra) e da quanto è stato premuto Spazio (zero nel passo della pressione, `IsActionJustPressed`). Il salto parte se entrambi sono entro la loro tolleranza e l'input non è bloccato; poi tutti e due tornano a «mai», così una pressione dà un salto e non c'è un secondo salto nel tempo di tolleranza. Il controllo in aria è quello di terra (accelerazione di 14 m/s²). Un salto costa 8 di fiato. L'atterraggio di un salto (il corpo ha lasciato terra e la ritocca) emette il rumore d'impatto; le cadute senza salto non lo emettono. Portate: furtivo 1,4 m, al passo 2,7 m, di corsa 4,8 m in piano (Design n. 6 §3).
+
+**Ombra d'atterraggio.** Con il salto acceso un disco scuro (`LandingShadow.tscn`, solo presentazione, `top_level`) sta sul primo corpo del layer `world` sotto i piedi. Lo trova il nodo `GroundRay` (`RayCast3D` spento), aggiornato dal giocatore con `ForceRaycastUpdate()` dopo il movimento: nessuna query costruita, nessuna allocazione. Un'asse crollata perde il layer e l'ombra passa sotto.
+
+### 18.6 Il fiato (M2.7, CR-063, D-48)
+
+Il fiato vale **ovunque**, anche in strada, e pesa solo a zero. Numeri in `shared/player/stamina.tres` (`StaminaDef`, residente), regola in `StaminaRules`, avanzata dal giocatore nel suo passo fisico dopo i passi.
+
+| Voce | Valore |
+|---|---|
+| Massimo | 85 + 5 × Nerbo (`CharacterProfile.Sinew`): 95 Tagliaborse e Avvelenatore, 100 Strangolatore, 105 Topo di Tetto |
+| Di corsa e in movimento (> 0,3 m/s) | −14 al secondo |
+| Salto | −8 |
+| Al passo in movimento | +5 al secondo |
+| Furtivo, fermo, *Immobile* | +14 al secondo |
+| A zero | Senza fiato (`Exhausted`): Shift tenuto va al passo finché il fiato non torna a 30 |
+
+Da pieno si corre circa 6,8 s (Tagliaborse). Nelle partite di riferimento la corsa continua più lunga è 3,7 s (misura del passo 0 di M2.7): il fiato non arriva mai a zero e le partite restano identiche. Il giocatore pubblica `GameEvents.StaminaChanged(valore, massimo)` solo quando uno dei due cambia; l'HUD mostra il filo (§24.1). Stato esposto: `StaminaValue`, `StaminaMax`, `Exhausted`, `SecondWindUsed`.
+
+### 18.7 Il mestiere sui tetti (M2.7, D-54)
+
+Una sola risorsa, `shared/player/trade_traits.tres` (`TradeTraitsDef`, residente), con una tabella per numero e l'Id del mestiere come chiave; un Id mancante è un errore nel log. Spinta, portata del salto e velocità sono uguali per tutti.
+
+| Mestiere | Scivolo delle tegole (`SlipScale`) | Tenuta delle assi cedevoli (`PlankHoldScale`) | Rumore d'atterraggio (`LandingNoiseScale`) | Secondo fiato (`SecondWind`) |
+|---|---|---|---|---|
+| Topo di Tetto (`roofrat`) | ×0,75 | ×1 | ×0,6 | — |
+| Tagliaborse (`cutpurse`) | ×1 | ×1,2 | ×0,85 | — |
+| Strangolatore (`garrotter`) | ×1 | ×1 | ×1 | — |
+| Avvelenatore (`poisoner`) | ×1 | ×1 | ×1 | 40, una volta per tentativo |
+
+Il giocatore moltiplica la deriva ricevuta da `SetSlip` e il rumore d'atterraggio; espone `IRoofWalker.PlankHoldFactor`, che `BreakablePlank` usa per l'asse cedevole toccata per prima (§26.19). Il secondo fiato (`StaminaRules.TakesSecondWind`): la prima volta che il fiato arriva a zero torna subito a 40, senza restare senza fiato; il tentativo successivo nasce con una scena nuova, quindi lo riavrà.
 
 ---
 
@@ -1717,6 +1763,7 @@ Dal 28 novembre 2026 (M1.5, CR-010) l'HUD **non conosce né il giocatore né le 
 |---|---|---|
 | Occhio, barra del rumore, andatura, superficie, prompt "[E] Forza la serratura" | `GameEvents.PlayerChanged`: il giocatore pubblica a ogni passo fisico visibilità, rumore, chiave dell'andatura, della superficie e dell'azione a portata (vuota se bloccato) | memorizzato all'evento, mostrato a ogni frame |
 | `?` / `!` in alto | `GameEvents.SuspicionChanged` (ogni attore, quando cambia), `AlarmRaised`, `ActorLeft` | il sospetto più alto tra gli attori noti |
+| Filo del fiato (`Breath`, uno `StitchLine` senza animazione): più corto e più sottile man mano che il fiato cala, nascosto quando è pieno (M2.7) | `GameEvents.StaminaChanged` | memorizzato all'evento, ridisegnato solo quando cambia |
 | Obiettivo, suggerimento, barra di progresso, campana, vignettatura, banner | metodi chiamati da `PrologueLevel` | su comando |
 
 Gli eventi sono statici: l'HUD si iscrive in `_EnterTree` e si disiscrive in `_ExitTree`, altrimenti un HUD di un livello già chiuso continuerebbe a ricevere. Lo scenario `hud_follows_game_events` controlla che occhio, andatura, prompt e `!` seguano il gioco.
@@ -2026,9 +2073,9 @@ Un solo slot, `user://saves/slot1.json` (su Windows `%APPDATA%\Godot\app_userdat
 I componenti dei tetti stanno in `shared/level_kit/` e vedono del giocatore solo `IRoofWalker` (G5): `void SetSlip(Vector3 velocity)`, una velocità esterna in m/s, assi del mondo, che il giocatore somma alla sua nel proprio passo fisico; `Vector3.Zero` = nessuna. Tutte le aree si mettono da sole sul layer `interactables` con maschera `player`, non monitorabili (come `TutorialTrigger`). Regole pure in `RoofRules`. I numeri stanno nella scena (G4): i valori per difetto del C# non fanno nulla.
 
 1. **Tegole al bordo (`SlipEdge`, `Area3D`).** Una fascia lungo il bordo (0,8 m nel Design n. 6) con `Outward` (direzione verso fuori, assi del mondo, conta solo la parte orizzontale, normalizzata; zero è un errore nel log), `MaxSpeed` (3 m/s) e `RampSeconds` (1 s). Per ogni `IRoofWalker` dentro, a ogni passo fisico somma il tempo del passo e chiama `SetSlip(Outward × RoofRules.SlipSpeed(t))`: la deriva cresce in linea retta da 0 a `MaxSpeed` in `RampSeconds`, poi resta; uscendo chiama `SetSlip(Vector3.Zero)` e la rampa ricomincia da 0 al prossimo ingresso. `process_physics_priority` più bassa di quella del giocatore (per esempio −1), così il giocatore si muove con la deriva del passo corrente (§23.3). Interrompere la fascia dove poggiano le assi; dove due fasce si sovrappongono vince l'ultima che gira nel passo: meglio non sovrapporle.
-2. **Assi (`BreakablePlank`, `StaticBody3D` sul layer `world`).** `HoldSeconds`: negativo (difetto −1) = solida, non cede mai; 0 = marcia, cede nel primo passo fisico dopo il contatto; positivo = cedevole, cede `HoldSeconds` dopo il **primo** contatto (il conto non si ferma se si scende). Il contatto lo vede un'`Area3D` figlia, il sensore (la prima `Area3D` figlia, o `SensorPath`): una scatola sottile sopra l'asse, che il codice mette su `interactables`/`player`. Quando cede, nel passo fisico, l'asse toglie il proprio layer e la propria maschera (niente più collisione per il giocatore, le guardie, i raggi della vista e del suono) e solleva l'evento C# `Broke(asse)`, una volta. Nessuna casualità. L'aspetto (asse rotta, asse che cade) è della scena visiva (ADR-021), collegato dal livello a `Broke`. **Crollo a tempo:** `Break()` fa cedere l'asse senza contatto, qualunque sia `HoldSeconds`, nel passo fisico successivo alla chiamata (che può venire da un timer), con lo stesso `Broke` una sola volta; è idempotente. Nei tetti l'asse marcia di G0, quella del gatto (Design n. 6), la fa crollare `RooftopsLevel` 1 s dopo l'arrivo con un timer figlio del livello, come `LevelAttempt.After`.
+2. **Assi (`BreakablePlank`, `StaticBody3D` sul layer `world`).** `HoldSeconds`: negativo (difetto −1) = solida, non cede mai; 0 = marcia, cede nel primo passo fisico dopo il contatto; positivo = cedevole, cede `HoldSeconds` × `PlankHoldFactor` di chi la tocca per primo (D-54, §18.7; la tenuta che vale è `Hold`) dopo il **primo** contatto (il conto non si ferma se si scende). Il contatto lo vede un'`Area3D` figlia, il sensore (la prima `Area3D` figlia, o `SensorPath`): una scatola sottile sopra l'asse, che il codice mette su `interactables`/`player`. Quando cede, nel passo fisico, l'asse toglie il proprio layer e la propria maschera (niente più collisione per il giocatore, le guardie, i raggi della vista e del suono) e solleva l'evento C# `Broke(asse)`, una volta. Nessuna casualità. L'aspetto (asse rotta, asse che cade) è della scena visiva (ADR-021), collegato dal livello a `Broke`. **Crollo a tempo:** `Break()` fa cedere l'asse senza contatto, qualunque sia `HoldSeconds`, nel passo fisico successivo alla chiamata (che può venire da un timer), con lo stesso `Broke` una sola volta; è idempotente. Nei tetti l'asse marcia di G0, quella del gatto (Design n. 6), la fa crollare `RooftopsLevel` 1 s dopo l'arrivo con un timer figlio del livello, come `LevelAttempt.After`.
 3. **Caduta (`FallZone`, `Area3D`).** Un volume sotto i tetti (a quota 4,2 nel Design n. 6): quando vi entra un `IRoofWalker` solleva `Fallen(corpo)`, una volta, nel passo fisico. Il livello lo collega a `LevelAttempt.Fail()` (§23.2).
-4. **Il giocatore** implementa `IRoofWalker` sul suo `CharacterBody3D` (il corpo che entra nelle aree) e somma la velocità ricevuta alla propria nel suo passo fisico; l'ultimo valore resta finché non arriva il successivo.
+4. **Il giocatore** implementa `IRoofWalker` sul suo `CharacterBody3D` (il corpo che entra nelle aree) e somma la velocità ricevuta, × il fattore del mestiere, alla propria nel suo passo fisico senza integrarla (§18.1 punto 5); l'ultimo valore resta finché non arriva il successivo. `PlankHoldFactor` è il fattore delle assi cedevoli del mestiere (§18.7). Il livello accende il salto con `JumpEnabled = true` (§18.5).
 
 ## 27. Diagnosi dei problemi
 
