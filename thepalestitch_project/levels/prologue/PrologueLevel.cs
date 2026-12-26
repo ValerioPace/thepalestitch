@@ -15,7 +15,8 @@ namespace ThePaleStitch.Levels.Prologue;
 /// and, since M2.4, his house (Design n. 4, slice P1): the lock opens the door,
 /// the keyhole shows the study, the ledger bears the player's alias, the dead
 /// merchant turns his head and the candle dies (moment E), and the dormer of
-/// the bedchamber ends the prologue.
+/// the bedchamber leads out onto the roofs (M2.7, <see cref="RooftopsLevel"/>),
+/// where the prologue goes on.
 ///
 /// Since M1.8 (CR-014) the level holds no mechanics of its own: the round, the
 /// hiding places, the bell, the tutorial lines, the objective and the lock are
@@ -61,6 +62,8 @@ public partial class PrologueLevel : Node3D
     [Export] public NodePath ShutterForcePath;
     /// <summary>The leaf of the dormer shutter (a <see cref="DoorLeaf"/>), opened when it gives.</summary>
     [Export] public NodePath ShutterPath;
+    /// <summary>Seconds of each half of the fade from the dormer to the roofs (M2.7).</summary>
+    [Export] public float RoofsFade = 0.7f;
 
     private const string ObjectiveReach = "PROLOGUE_OBJ_REACH";
     private const string ObjectivePick = "PROLOGUE_OBJ_PICK";
@@ -425,17 +428,20 @@ public partial class PrologueLevel : Node3D
         _bell.ProcessMode = mode;
     }
 
-    /// <summary>The dormer: the prologue ends (cartel, then the menu after 7 s, as before M2.4).</summary>
+    /// <summary>
+    /// The dormer: the player climbs out onto the roofs (M2.7, moment G), with
+    /// no banner and no menu. <see cref="LevelAttempt.LeaveTo"/> keeps the save
+    /// on disk (the last checkpoint of the house) until the roofs enter their
+    /// section <see cref="RooftopsLevel.SectionRoofs"/>, which overwrites it.
+    /// </summary>
     private void OnDormerUsed(Node3D who)
     {
         if (_over) return;
-        _attempt.End();
         EndMatch();
         NoiseBus.AmbientMask = 0f;
         _player.InputLocked = true;
         _hud.SetContextHint("");
-        _hud.ShowBanner("PROLOGUE_END_TITLE", "PROLOGUE_END_BODY");
-        After(7.0, () => SceneRouter.Instance.GoHome(1.2f));
+        _attempt.LeaveTo(RooftopsLevel.ScenePath, RooftopsLevel.SectionRoofs, RoofsFade);
     }
 
     /// <summary>
@@ -469,18 +475,4 @@ public partial class PrologueLevel : Node3D
     }
 
     private void OnViewChanged(bool firstPerson) => _hud.SetFirstPerson(firstPerson);
-
-    /// <summary>
-    /// Run <paramref name="action"/> after <paramref name="seconds"/>, unless the
-    /// level is gone by then (FIX-014). The timer is a child of the level, so it
-    /// dies with it: leaving to the menu during the "caught" banner must not
-    /// reload the level four seconds later.
-    /// </summary>
-    private void After(double seconds, Action action)
-    {
-        var timer = new Timer { WaitTime = seconds, OneShot = true, ProcessMode = ProcessModeEnum.Always };
-        timer.Timeout += action;
-        AddChild(timer);
-        timer.Start();
-    }
 }

@@ -1,7 +1,9 @@
 using System;
 using Godot;
+using ThePaleStitch.Core;
 using ThePaleStitch.LevelKit;
 using ThePaleStitch.Player;
+using ThePaleStitch.UI;
 
 namespace ThePaleStitch.Levels.Prologue;
 
@@ -28,15 +30,23 @@ namespace ThePaleStitch.Levels.Prologue;
 /// <item>a plank that gives hides its mesh of the same name in the visual
 /// scene (ADR-021);</item>
 /// <item>reaching G5 raises <see cref="Finished"/> once: the provisional end of
-/// the graybox, wired by the level's next step to its banner and the menu.</item>
+/// the graybox. The attempt ends (<see cref="LevelAttempt.End"/>, which deletes
+/// the save: the prologue is over, S2 of M2.12), the end banner shows and the
+/// game goes home after <see cref="EndSeconds"/>, as the dormer did before M2.7;</item>
+/// <item>the jump is switched on (<see cref="PlayerController.JumpEnabled"/>):
+/// the roofs are the only place where Space does anything;</item>
+/// <item>the HUD shows the objective, the jump hint at every start of the
+/// section and the breath hint the first time the player is out of breath
+/// in an attempt (<see cref="GameEvents.StaminaChanged"/>).</item>
 /// </list>
-/// The jump is not switched on here: that is the next step's.
+/// The dormer of the prologue comes here with <see cref="LevelAttempt.LeaveTo"/>
+/// (<see cref="ScenePath"/>, <see cref="SectionRoofs"/>).
 /// </summary>
 public partial class RooftopsLevel : Node3D
 {
     [Export] public NodePath PlayerPath;
     [Export] public NodePath RigPath;
-    /// <summary>The HUD (wired by the next step: objective, hints, end banner).</summary>
+    /// <summary>The HUD: objective, hints, end banner.</summary>
     [Export] public NodePath HudPath;
     [Export] public NodePath AttemptPath;
     /// <summary>The <see cref="FallZone"/> under the roofs.</summary>
@@ -51,11 +61,27 @@ public partial class RooftopsLevel : Node3D
     [Export] public double CatSeconds = 1.0;
     /// <summary>The <see cref="Area3D"/> on G5 that ends the graybox.</summary>
     [Export] public NodePath FinishPath;
+    /// <summary>Seconds a hint of the roofs (jump, breath) stays on screen.</summary>
+    [Export] public float HintSeconds = 8f;
+    /// <summary>Seconds the end banner stays before the menu, as the dormer's did before M2.7.</summary>
+    [Export] public double EndSeconds = 7.0;
+    /// <summary>Seconds of each half of the fade to the menu after the end banner.</summary>
+    [Export] public float EndFade = 1.2f;
 
-    private const string SectionRoofs = "roofs";
+    /// <summary>The scene of the roofs, for the level that leads here (the dormer of the prologue).</summary>
+    public const string ScenePath = "res://levels/prologue/rooftops.tscn";
+    /// <summary>The section of the roofs: the only one, at the dormer's exit (G0).</summary>
+    public const string SectionRoofs = "roofs";
+
+    private const string Objective = "PROLOGUE_OBJ_ROOFS";
+    private const string HintJump = "HINT_JUMP";
+    private const string HintBreath = "HINT_BREATH";
+    private const string EndTitle = "PROLOGUE_ROOFS_END_TITLE";
+    private const string EndBody = "PROLOGUE_ROOFS_END_BODY";
 
     private PlayerController _player;
     private CameraRig _rig;
+    private Hud _hud;
     private LevelAttempt _attempt;
     private FallZone _fall;
     private Node _planks;
@@ -67,6 +93,7 @@ public partial class RooftopsLevel : Node3D
     private bool _catArmed;
     private double _catClock;
     private bool _finishEntered;
+    private bool _breathShown;
 
     /// <summary>Raised once, in the physics step after the player enters the finish on G5.</summary>
     public event Action Finished;
@@ -77,12 +104,15 @@ public partial class RooftopsLevel : Node3D
     /// <summary>The cat's plank of G0 (for the scenarios).</summary>
     public BreakablePlank CatPlank => _catPlank;
 
+    public override void _EnterTree() => GameEvents.StaminaChanged += OnStaminaChanged;
+
     public override void _Ready()
     {
         SetPhysicsProcess(false);
         _attempt = GetNode<LevelAttempt>(AttemptPath);
         _player = GetNode<PlayerController>(PlayerPath);
         _rig = GetNodeOrNull<CameraRig>(RigPath);
+        _hud = GetNodeOrNull<Hud>(HudPath);
         _fall = GetNode<FallZone>(FallZonePath);
         _planks = GetNode(PlanksPath);
         _visualPlanks = GetNodeOrNull(VisualPlanksPath);
@@ -95,6 +125,9 @@ public partial class RooftopsLevel : Node3D
         _finish.BodyEntered += OnFinishEntered;
         ForEachPlank(p => p.Broke += OnPlankBroke);
 
+        _player.JumpEnabled = true;
+        _hud?.SetObjective(Objective);
+
         // LevelAttempt connected to the root's ready in its _EnterTree, before
         // this: at our turn it has already started the section it was asked for.
         _loading = true;
@@ -103,6 +136,7 @@ public partial class RooftopsLevel : Node3D
 
     public override void _ExitTree()
     {
+        GameEvents.StaminaChanged -= OnStaminaChanged;
         if (_attempt != null)
         {
             _attempt.Caught -= OnCaught;
@@ -136,6 +170,7 @@ public partial class RooftopsLevel : Node3D
             _player.ResetPhysicsInterpolation();
             if (_rig != null) _rig.GlobalPosition = marker.GlobalPosition;
         }
+        if (id == SectionRoofs) _hud?.Notify(HintJump, HintSeconds);
         if (id == SectionRoofs && !_catArmed && _catPlank != null)
         {
             _catArmed = true;
@@ -161,8 +196,33 @@ public partial class RooftopsLevel : Node3D
             _finishEntered = false;
             Reached = true;
             Finished?.Invoke();
+            EndTheGraybox();
         }
         if (!_catArmed && !_finishEntered) SetPhysicsProcess(false);
+    }
+
+    /// <summary>
+    /// G5 reached: the provisional end of the graybox (M2.7). The attempt ends
+    /// and the save is deleted, the legs stop, the banner shows, then the menu.
+    /// </summary>
+    private void EndTheGraybox()
+    {
+        if (_attempt.Over) return;
+        _attempt.End();
+        if (_rig is { FirstPerson: true }) _rig.ExitFirstPerson();
+        _player.InputLocked = true;
+        if (_hud == null) return;
+        _hud.SetContextHint("");
+        _hud.ShowBanner(EndTitle, EndBody);
+        After(EndSeconds, () => SceneRouter.Instance?.GoHome(EndFade));
+    }
+
+    /// <summary>The first time in an attempt the player runs out of breath, the HUD says why he cannot run.</summary>
+    private void OnStaminaChanged(float value, float max)
+    {
+        if (_breathShown || _hud == null || _player == null || _attempt == null || _attempt.Over || !_player.Exhausted) return;
+        _breathShown = true;
+        _hud.Notify(HintBreath, HintSeconds);
     }
 
     /// <summary>The player went below the roofs: the attempt is lost, the roofs start again.</summary>
@@ -187,5 +247,18 @@ public partial class RooftopsLevel : Node3D
     private void OnPlankBroke(BreakablePlank plank)
     {
         if (_visualPlanks?.GetNodeOrNull<Node3D>(plank.Name.ToString()) is { } mesh) mesh.Visible = false;
+    }
+
+    /// <summary>
+    /// Run <paramref name="action"/> after <paramref name="seconds"/>, unless the
+    /// level is gone by then (FIX-014): the timer is a child of the level, so it
+    /// dies with it.
+    /// </summary>
+    private void After(double seconds, Action action)
+    {
+        var timer = new Timer { WaitTime = seconds, OneShot = true, ProcessMode = ProcessModeEnum.Always };
+        timer.Timeout += action;
+        AddChild(timer);
+        timer.Start();
     }
 }
