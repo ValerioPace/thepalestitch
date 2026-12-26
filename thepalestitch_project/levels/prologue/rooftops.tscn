@@ -1,0 +1,856 @@
+[gd_scene format=3 uid="uid://cr4f7xq2wbm5d"]
+
+[ext_resource type="Script" path="res://levels/prologue/RooftopsLevel.cs" id="level"]
+[ext_resource type="Script" path="res://shared/level_kit/TorchFlicker.cs" id="flicker"]
+[ext_resource type="Script" path="res://shared/level_kit/LevelAttempt.cs" id="attempt"]
+[ext_resource type="Script" path="res://shared/level_kit/LevelSection.cs" id="section"]
+[ext_resource type="Script" path="res://shared/level_kit/SlipEdge.cs" id="slip"]
+[ext_resource type="Script" path="res://shared/level_kit/BreakablePlank.cs" id="plank"]
+[ext_resource type="Script" path="res://shared/level_kit/FallZone.cs" id="fall"]
+[ext_resource type="Script" path="res://shared/player/CameraRig.cs" id="rig"]
+[ext_resource type="Script" path="res://shared/senses/NoiseRingSpawner.cs" id="rings"]
+[ext_resource type="PackedScene" path="res://shared/player/Player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://shared/ui/Hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://levels/prologue/rooftops_visual.tscn" id="visual"]
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(70, 1, 44)
+
+[sub_resource type="BoxShape3D" id="housewest_shape"]
+size = Vector3(9, 5, 8)
+
+[sub_resource type="BoxShape3D" id="housemid_shape"]
+size = Vector3(10, 6, 8)
+
+[sub_resource type="BoxShape3D" id="houseeast_shape"]
+size = Vector3(10, 5, 8)
+
+[sub_resource type="BoxShape3D" id="westoutbuilding_shape"]
+size = Vector3(2, 4, 8)
+
+[sub_resource type="BoxShape3D" id="alleyend_shape"]
+size = Vector3(3, 4.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="leanto_shape"]
+size = Vector3(2, 4, 8)
+
+[sub_resource type="BoxShape3D" id="yardwallwest_shape"]
+size = Vector3(2, 3.5, 8)
+
+[sub_resource type="BoxShape3D" id="yardwalleast_shape"]
+size = Vector3(2, 3.5, 13)
+
+[sub_resource type="BoxShape3D" id="yardwallsouthwest_shape"]
+size = Vector3(3.5, 1.6, 0.5)
+
+[sub_resource type="BoxShape3D" id="yardwallsoutheast_shape"]
+size = Vector3(3.5, 1.6, 0.5)
+
+[sub_resource type="BoxShape3D" id="parapet_shape"]
+size = Vector3(50, 0.9, 0.5)
+
+[sub_resource type="BoxShape3D" id="streetendwest_shape"]
+size = Vector3(0.5, 3, 7.5)
+
+[sub_resource type="BoxShape3D" id="streetendeast_shape"]
+size = Vector3(0.5, 3, 7.5)
+
+[sub_resource type="BoxShape3D" id="cart_shape"]
+size = Vector3(2.6, 1.2, 1.4)
+
+[sub_resource type="BoxShape3D" id="cratestack_shape"]
+size = Vector3(1.5, 1.5, 1.4)
+
+[sub_resource type="BoxShape3D" id="barrels_shape"]
+size = Vector3(1.4, 1.2, 1.2)
+
+[sub_resource type="BoxShape3D" id="merchanthouse_shape"]
+size = Vector3(10, 7, 8)
+
+[sub_resource type="BoxShape3D" id="baleshed_shape"]
+size = Vector3(5, 4.4, 5)
+
+[sub_resource type="BoxShape3D" id="tithebarn_shape"]
+size = Vector3(5, 5, 7)
+
+[sub_resource type="BoxShape3D" id="chandlery_shape"]
+size = Vector3(9, 5, 8)
+
+[sub_resource type="BoxShape3D" id="marketground_shape"]
+size = Vector3(14, 1, 44)
+
+[sub_resource type="BoxShape3D" id="hoist_shape"]
+size = Vector3(1.2, 1.8, 1.2)
+
+[sub_resource type="BoxShape3D" id="chimney1_shape"]
+size = Vector3(0.9, 1.6, 0.9)
+
+[sub_resource type="BoxShape3D" id="chimney2_shape"]
+size = Vector3(0.9, 1.6, 0.9)
+
+[sub_resource type="BoxShape3D" id="chimney3_shape"]
+size = Vector3(0.9, 1.6, 0.9)
+
+[sub_resource type="BoxShape3D" id="fallenridge_shape"]
+size = Vector3(3, 1.5, 0.8)
+
+[sub_resource type="BoxShape3D" id="dovecote_shape"]
+size = Vector3(1.4, 2, 1.4)
+
+[sub_resource type="BoxShape3D" id="cornicenorth_shape"]
+size = Vector3(0.4, 0.6, 0.8)
+
+[sub_resource type="BoxShape3D" id="cornicemiddle_shape"]
+size = Vector3(0.4, 0.6, 4.2)
+
+[sub_resource type="BoxShape3D" id="cornicesouth_shape"]
+size = Vector3(0.4, 0.6, 0.8)
+
+[sub_resource type="BoxShape3D" id="catplank_shape"]
+size = Vector3(0.8, 0.1, 1.516047)
+
+[sub_resource type="BoxShape3D" id="catplank_sensor"]
+size = Vector3(0.8, 0.2, 1.516047)
+
+[sub_resource type="BoxShape3D" id="soundplank_shape"]
+size = Vector3(2.236068, 0.1, 1.2)
+
+[sub_resource type="BoxShape3D" id="soundplank_sensor"]
+size = Vector3(2.236068, 0.2, 1.2)
+
+[sub_resource type="BoxShape3D" id="rottenplank_shape"]
+size = Vector3(2.236068, 0.1, 1)
+
+[sub_resource type="BoxShape3D" id="rottenplank_sensor"]
+size = Vector3(2.236068, 0.2, 1)
+
+[sub_resource type="BoxShape3D" id="yieldingplank_shape"]
+size = Vector3(7, 0.1, 1)
+
+[sub_resource type="BoxShape3D" id="yieldingplank_sensor"]
+size = Vector3(7, 0.2, 1)
+
+[sub_resource type="BoxShape3D" id="g0north_band"]
+size = Vector3(5, 1.3, 0.8)
+
+[sub_resource type="BoxShape3D" id="g0south_band"]
+size = Vector3(4.2, 1.3, 0.8)
+
+[sub_resource type="BoxShape3D" id="g0west_band"]
+size = Vector3(0.8, 1.3, 3.4)
+
+[sub_resource type="BoxShape3D" id="g1northwest_band"]
+size = Vector3(7, 1.3, 0.8)
+
+[sub_resource type="BoxShape3D" id="g1northeast_band"]
+size = Vector3(2.2, 1.3, 0.8)
+
+[sub_resource type="BoxShape3D" id="g1south_band"]
+size = Vector3(10, 1.3, 0.8)
+
+[sub_resource type="BoxShape3D" id="g1west_band"]
+size = Vector3(0.8, 1.3, 4.2)
+
+[sub_resource type="BoxShape3D" id="g1east_band"]
+size = Vector3(0.8, 1.3, 6.4)
+
+[sub_resource type="BoxShape3D" id="g2north_band"]
+size = Vector3(9.6, 1.3, 0.8)
+
+[sub_resource type="BoxShape3D" id="g2south_band"]
+size = Vector3(9.6, 1.3, 0.8)
+
+[sub_resource type="BoxShape3D" id="g2west_band"]
+size = Vector3(0.8, 1.3, 6.4)
+
+[sub_resource type="BoxShape3D" id="g3north_band"]
+size = Vector3(9, 1.3, 0.8)
+
+[sub_resource type="BoxShape3D" id="g3south_band"]
+size = Vector3(9, 1.3, 0.8)
+
+[sub_resource type="BoxShape3D" id="g3west_band"]
+size = Vector3(0.8, 1.3, 6.4)
+
+[sub_resource type="BoxShape3D" id="g3east_band"]
+size = Vector3(0.8, 1.3, 6.4)
+
+[sub_resource type="BoxShape3D" id="g4north_band"]
+size = Vector3(5, 1.3, 0.8)
+
+[sub_resource type="BoxShape3D" id="g4south_band"]
+size = Vector3(5, 1.3, 0.8)
+
+[sub_resource type="BoxShape3D" id="g4westnorth_band"]
+size = Vector3(0.8, 1.3, 2.2)
+
+[sub_resource type="BoxShape3D" id="g4westsouth_band"]
+size = Vector3(0.8, 1.3, 2.2)
+
+[sub_resource type="BoxShape3D" id="g4east_band"]
+size = Vector3(0.8, 1.3, 5.4)
+
+[sub_resource type="BoxShape3D" id="g5north_band"]
+size = Vector3(9, 1.3, 0.8)
+
+[sub_resource type="BoxShape3D" id="g5south_band"]
+size = Vector3(9, 1.3, 0.8)
+
+[sub_resource type="BoxShape3D" id="g5west_band"]
+size = Vector3(0.8, 1.3, 6.4)
+
+[sub_resource type="BoxShape3D" id="g5eastnorth_band"]
+size = Vector3(0.8, 1.3, 3.2)
+
+[sub_resource type="BoxShape3D" id="g5eastsouth_band"]
+size = Vector3(0.8, 1.3, 2.2)
+
+[sub_resource type="BoxShape3D" id="fall_shape"]
+size = Vector3(95, 14.2, 60)
+
+[sub_resource type="BoxShape3D" id="finish_shape"]
+size = Vector3(8.2, 2, 8)
+
+[node name="Rooftops" type="Node3D"]
+editor_description = "Moment G of the prologue, graybox (M2.7, CR-050, Design n. 6 and n. 7): the roofs of Woolgate from the dormer (G0) to the chandler's shop (G5), no guards. World holds the city of the street with the same names, positions and sizes as thepalestitch_prologue.tscn (the merchant's house as one block), Roofs what only the roofs have. RooftopsLevel wires the fall to LevelAttempt.Fail and raises Finished on G5."
+script = ExtResource("level")
+PlayerPath = NodePath("Player")
+RigPath = NodePath("CameraRig")
+HudPath = NodePath("Hud")
+AttemptPath = NodePath("Attempt")
+FallZonePath = NodePath("FallZone")
+PlanksPath = NodePath("Roofs/Planks")
+VisualPlanksPath = NodePath("Visual/Roofs/Planks")
+CatPlankPath = NodePath("Roofs/Planks/CatPlank")
+CatSeconds = 1.0
+FinishPath = NodePath("Finish")
+
+[node name="Attempt" type="Node" parent="."]
+editor_description = "No navigation on the roofs (no guards): NavRegionPath points at World, a plain Node3D, so nothing is baked."
+script = ExtResource("attempt")
+NavRegionPath = NodePath("../World")
+SectionsPath = NodePath("../Sections")
+RestartSeconds = 0.5
+RestartFade = 0.25
+
+[node name="Moon" type="DirectionalLight3D" parent="." groups=["stealth_light"]]
+transform = Transform3D(-0.866025, -0.371572, 0.334565, 0, 0.669131, 0.743145, -0.5, 0.643582, -0.579484, 0, 25, 0)
+light_color = Color(0.56, 0.67, 0.92, 1)
+light_energy = 0.6
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="World" type="Node3D" parent="."]
+editor_description = "The city as in thepalestitch_prologue.tscn: same node names, transforms and shapes (HarrowmereMapTests). Move a house here only together with the street."
+
+[node name="Ground" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -0.5, -2)
+
+[node name="Shape" type="CollisionShape3D" parent="World/Ground"]
+shape = SubResource("ground_shape")
+
+[node name="HouseWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 2.5, -7)
+
+[node name="Shape" type="CollisionShape3D" parent="World/HouseWest"]
+shape = SubResource("housewest_shape")
+
+[node name="HouseMid" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3, -7)
+
+[node name="Shape" type="CollisionShape3D" parent="World/HouseMid"]
+shape = SubResource("housemid_shape")
+
+[node name="HouseEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.5, -7)
+
+[node name="Shape" type="CollisionShape3D" parent="World/HouseEast"]
+shape = SubResource("houseeast_shape")
+
+[node name="MerchantHouse" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -12)
+
+[node name="Shape" type="CollisionShape3D" parent="World/MerchantHouse"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+shape = SubResource("merchanthouse_shape")
+
+[node name="WestOutbuilding" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 2, -7)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WestOutbuilding"]
+shape = SubResource("westoutbuilding_shape")
+
+[node name="AlleyEnd" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 2.25, -10.75)
+
+[node name="Shape" type="CollisionShape3D" parent="World/AlleyEnd"]
+shape = SubResource("alleyend_shape")
+
+[node name="LeanTo" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2, -7)
+
+[node name="Shape" type="CollisionShape3D" parent="World/LeanTo"]
+shape = SubResource("leanto_shape")
+
+[node name="YardWallWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 1.75, -7)
+
+[node name="Shape" type="CollisionShape3D" parent="World/YardWallWest"]
+shape = SubResource("yardwallwest_shape")
+
+[node name="YardWallEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 1.75, -9.5)
+
+[node name="Shape" type="CollisionShape3D" parent="World/YardWallEast"]
+shape = SubResource("yardwalleast_shape")
+
+[node name="YardWallSouthWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.75, 0.8, -3.25)
+
+[node name="Shape" type="CollisionShape3D" parent="World/YardWallSouthWest"]
+shape = SubResource("yardwallsouthwest_shape")
+
+[node name="YardWallSouthEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.25, 0.8, -3.25)
+
+[node name="Shape" type="CollisionShape3D" parent="World/YardWallSouthEast"]
+shape = SubResource("yardwallsoutheast_shape")
+
+[node name="Parapet" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.45, 3.75)
+
+[node name="Shape" type="CollisionShape3D" parent="World/Parapet"]
+shape = SubResource("parapet_shape")
+
+[node name="StreetEndWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.25, 1.5, 0.25)
+
+[node name="Shape" type="CollisionShape3D" parent="World/StreetEndWest"]
+shape = SubResource("streetendwest_shape")
+
+[node name="StreetEndEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.25, 1.5, 0.25)
+
+[node name="Shape" type="CollisionShape3D" parent="World/StreetEndEast"]
+shape = SubResource("streetendeast_shape")
+
+[node name="Cart" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.6, 2.4)
+
+[node name="Shape" type="CollisionShape3D" parent="World/Cart"]
+shape = SubResource("cart_shape")
+
+[node name="CrateStack" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.75, -2.2)
+
+[node name="Shape" type="CollisionShape3D" parent="World/CrateStack"]
+shape = SubResource("cratestack_shape")
+
+[node name="Barrels" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 0.6, 2.6)
+
+[node name="Shape" type="CollisionShape3D" parent="World/Barrels"]
+shape = SubResource("barrels_shape")
+
+[node name="Roofs" type="Node3D" parent="."]
+editor_description = "What only the roofs have: the new buildings G0, G4, G5, the cover, the cornice of the inn, the planks and the tiles at the edges (order M2.7 §4.3)."
+
+[node name="BaleShed" type="StaticBody3D" parent="Roofs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 2.2, -14.5)
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/BaleShed"]
+shape = SubResource("baleshed_shape")
+
+[node name="TitheBarn" type="StaticBody3D" parent="Roofs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 2.5, -18.5)
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/TitheBarn"]
+shape = SubResource("tithebarn_shape")
+
+[node name="Chandlery" type="StaticBody3D" parent="Roofs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 2.5, -19)
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Chandlery"]
+shape = SubResource("chandlery_shape")
+
+[node name="MarketGround" type="StaticBody3D" parent="Roofs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, -0.5, -2)
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/MarketGround"]
+shape = SubResource("marketground_shape")
+
+[node name="Cover" type="Node3D" parent="Roofs"]
+
+[node name="Hoist" type="StaticBody3D" parent="Roofs/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 5.9, -5)
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Cover/Hoist"]
+shape = SubResource("hoist_shape")
+
+[node name="Chimney1" type="StaticBody3D" parent="Roofs/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 6.8, -7.5)
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Cover/Chimney1"]
+shape = SubResource("chimney1_shape")
+
+[node name="Chimney2" type="StaticBody3D" parent="Roofs/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 6.8, -5)
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Cover/Chimney2"]
+shape = SubResource("chimney2_shape")
+
+[node name="Chimney3" type="StaticBody3D" parent="Roofs/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 6.8, -8)
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Cover/Chimney3"]
+shape = SubResource("chimney3_shape")
+
+[node name="FallenRidge" type="StaticBody3D" parent="Roofs/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 5.75, -7)
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Cover/FallenRidge"]
+shape = SubResource("fallenridge_shape")
+
+[node name="Dovecote" type="StaticBody3D" parent="Roofs/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 6, -20.5)
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Cover/Dovecote"]
+shape = SubResource("dovecote_shape")
+
+[node name="Cornice" type="Node3D" parent="Roofs"]
+editor_description = "The cornice of the inn (G2), 0.6 m on the east side: G1 -> G2 only by the two planks."
+
+[node name="North" type="StaticBody3D" parent="Roofs/Cornice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 6.3, -10.6)
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Cornice/North"]
+shape = SubResource("cornicenorth_shape")
+
+[node name="Middle" type="StaticBody3D" parent="Roofs/Cornice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 6.3, -6.9)
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Cornice/Middle"]
+shape = SubResource("cornicemiddle_shape")
+
+[node name="South" type="StaticBody3D" parent="Roofs/Cornice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 6.3, -3.4)
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Cornice/South"]
+shape = SubResource("cornicesouth_shape")
+
+[node name="Planks" type="Node3D" parent="Roofs"]
+editor_description = "BreakablePlank: HoldSeconds < 0 sound, 0 rotten, > 0 yielding. CatPlank is brought down by RooftopsLevel CatSeconds after the start of the roofs section. Each has a Sensor (Area3D) on top: layer and mask are set by the code."
+
+[node name="CatPlank" type="StaticBody3D" parent="Roofs/Planks"]
+transform = Transform3D(1, 0, 0, 0, 0.857493, 0.514496, 0, -0.514496, 0.857493, 12.4, 4.567125, -11.624275)
+script = ExtResource("plank")
+HoldSeconds = 0.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/CatPlank"]
+shape = SubResource("catplank_shape")
+
+[node name="Sensor" type="Area3D" parent="Roofs/Planks/CatPlank"]
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/CatPlank/Sensor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("catplank_sensor")
+
+[node name="SoundPlank" type="StaticBody3D" parent="Roofs/Planks"]
+transform = Transform3D(0.894427, 0.447214, 0, -0.447214, 0.894427, 0, 0, 0, 1, 3.977639, 5.455279, -9.6)
+script = ExtResource("plank")
+HoldSeconds = -1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/SoundPlank"]
+shape = SubResource("soundplank_shape")
+
+[node name="Sensor" type="Area3D" parent="Roofs/Planks/SoundPlank"]
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/SoundPlank/Sensor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("soundplank_sensor")
+
+[node name="RottenPlank" type="StaticBody3D" parent="Roofs/Planks"]
+transform = Transform3D(0.894427, 0.447214, 0, -0.447214, 0.894427, 0, 0, 0, 1, 3.977639, 5.455279, -4.3)
+script = ExtResource("plank")
+HoldSeconds = 0.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/RottenPlank"]
+shape = SubResource("rottenplank_shape")
+
+[node name="Sensor" type="Area3D" parent="Roofs/Planks/RottenPlank"]
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/RottenPlank/Sensor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("rottenplank_sensor")
+
+[node name="YieldingPlank" type="StaticBody3D" parent="Roofs/Planks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 4.95, -18.5)
+script = ExtResource("plank")
+HoldSeconds = 1.5
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/YieldingPlank"]
+shape = SubResource("yieldingplank_shape")
+
+[node name="Sensor" type="Area3D" parent="Roofs/Planks/YieldingPlank"]
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/YieldingPlank/Sensor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("yieldingplank_sensor")
+
+[node name="Edges" type="Node3D" parent="Roofs"]
+editor_description = "SlipEdge: the tiles, a band 0.8 m wide along every open edge, cut where the planks rest; north and south bands run the full width, west and east ones between them (no overlap at the corners). Physics priority -1: before the player."
+
+[node name="G0North" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 4.75, -16.6)
+script = ExtResource("slip")
+Outward = Vector3(0, 0, -1)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G0North"]
+shape = SubResource("g0north_band")
+
+[node name="G0South" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.9, 4.75, -12.4)
+script = ExtResource("slip")
+Outward = Vector3(0, 0, 1)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G0South"]
+shape = SubResource("g0south_band")
+
+[node name="G0West" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 4.75, -14.5)
+script = ExtResource("slip")
+Outward = Vector3(-1, 0, 0)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G0West"]
+shape = SubResource("g0west_band")
+
+[node name="G1NorthWest" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 5.35, -10.6)
+script = ExtResource("slip")
+Outward = Vector3(0, 0, -1)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1NorthWest"]
+shape = SubResource("g1northwest_band")
+
+[node name="G1NorthEast" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.9, 5.35, -10.6)
+script = ExtResource("slip")
+Outward = Vector3(0, 0, -1)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1NorthEast"]
+shape = SubResource("g1northeast_band")
+
+[node name="G1South" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 5.35, -3.4)
+script = ExtResource("slip")
+Outward = Vector3(0, 0, 1)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1South"]
+shape = SubResource("g1south_band")
+
+[node name="G1West" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 5.35, -6.9)
+script = ExtResource("slip")
+Outward = Vector3(-1, 0, 0)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1West"]
+shape = SubResource("g1west_band")
+
+[node name="G1East" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 5.35, -7)
+script = ExtResource("slip")
+Outward = Vector3(1, 0, 0)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1East"]
+shape = SubResource("g1east_band")
+
+[node name="G2North" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 6.35, -10.6)
+script = ExtResource("slip")
+Outward = Vector3(0, 0, -1)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G2North"]
+shape = SubResource("g2north_band")
+
+[node name="G2South" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 6.35, -3.4)
+script = ExtResource("slip")
+Outward = Vector3(0, 0, 1)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G2South"]
+shape = SubResource("g2south_band")
+
+[node name="G2West" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 6.35, -7)
+script = ExtResource("slip")
+Outward = Vector3(-1, 0, 0)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G2West"]
+shape = SubResource("g2west_band")
+
+[node name="G3North" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 5.35, -10.6)
+script = ExtResource("slip")
+Outward = Vector3(0, 0, -1)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G3North"]
+shape = SubResource("g3north_band")
+
+[node name="G3South" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 5.35, -3.4)
+script = ExtResource("slip")
+Outward = Vector3(0, 0, 1)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G3South"]
+shape = SubResource("g3south_band")
+
+[node name="G3West" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.6, 5.35, -7)
+script = ExtResource("slip")
+Outward = Vector3(-1, 0, 0)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G3West"]
+shape = SubResource("g3west_band")
+
+[node name="G3East" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 5.35, -7)
+script = ExtResource("slip")
+Outward = Vector3(1, 0, 0)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G3East"]
+shape = SubResource("g3east_band")
+
+[node name="G4North" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 5.35, -21.6)
+script = ExtResource("slip")
+Outward = Vector3(0, 0, -1)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4North"]
+shape = SubResource("g4north_band")
+
+[node name="G4South" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 5.35, -15.4)
+script = ExtResource("slip")
+Outward = Vector3(0, 0, 1)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4South"]
+shape = SubResource("g4south_band")
+
+[node name="G4WestNorth" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.6, 5.35, -20.1)
+script = ExtResource("slip")
+Outward = Vector3(-1, 0, 0)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4WestNorth"]
+shape = SubResource("g4westnorth_band")
+
+[node name="G4WestSouth" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.6, 5.35, -16.9)
+script = ExtResource("slip")
+Outward = Vector3(-1, 0, 0)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4WestSouth"]
+shape = SubResource("g4westsouth_band")
+
+[node name="G4East" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.4, 5.35, -18.5)
+script = ExtResource("slip")
+Outward = Vector3(1, 0, 0)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4East"]
+shape = SubResource("g4east_band")
+
+[node name="G5North" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 5.35, -22.6)
+script = ExtResource("slip")
+Outward = Vector3(0, 0, -1)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5North"]
+shape = SubResource("g5north_band")
+
+[node name="G5South" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 5.35, -15.4)
+script = ExtResource("slip")
+Outward = Vector3(0, 0, 1)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5South"]
+shape = SubResource("g5south_band")
+
+[node name="G5West" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.6, 5.35, -19)
+script = ExtResource("slip")
+Outward = Vector3(-1, 0, 0)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5West"]
+shape = SubResource("g5west_band")
+
+[node name="G5EastNorth" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.4, 5.35, -20.6)
+script = ExtResource("slip")
+Outward = Vector3(1, 0, 0)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5EastNorth"]
+shape = SubResource("g5eastnorth_band")
+
+[node name="G5EastSouth" type="Area3D" parent="Roofs/Edges"]
+process_physics_priority = -1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.4, 5.35, -16.9)
+script = ExtResource("slip")
+Outward = Vector3(1, 0, 0)
+MaxSpeed = 3.0
+RampSeconds = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5EastSouth"]
+shape = SubResource("g5eastsouth_band")
+
+[node name="FallZone" type="Area3D" parent="."]
+editor_description = "Everything below 4.2 m (order M2.7 §4.3): whoever goes down there has fallen, on the ground or on a low roof."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -2.9, -5)
+script = ExtResource("fall")
+
+[node name="Shape" type="CollisionShape3D" parent="FallZone"]
+shape = SubResource("fall_shape")
+
+[node name="Finish" type="Area3D" parent="."]
+editor_description = "The end of the graybox (G5, the chandler's shop): RooftopsLevel raises Finished once when the player enters."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.9, 6, -19)
+collision_layer = 8
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Finish"]
+shape = SubResource("finish_shape")
+
+[node name="Torches" type="Node3D" parent="."]
+
+[node name="TorchAlley" type="OmniLight3D" parent="Torches" groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 2.7, -2.6)
+light_color = Color(1, 0.722, 0.4, 1)
+light_energy = 2.2
+shadow_enabled = true
+omni_range = 7
+script = ExtResource("flicker")
+Depth = 0.25
+
+[node name="TorchStreet" type="OmniLight3D" parent="Torches" groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.7, -2.6)
+light_color = Color(1, 0.722, 0.4, 1)
+light_energy = 2.2
+shadow_enabled = true
+omni_range = 7
+script = ExtResource("flicker")
+Depth = 0.25
+
+[node name="TorchGate" type="OmniLight3D" parent="Torches" groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.3, 2.3, -2.7)
+light_color = Color(1, 0.722, 0.4, 1)
+light_energy = 1.8
+shadow_enabled = true
+omni_range = 6
+script = ExtResource("flicker")
+Depth = 0.25
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.2, 4.45, -15)
+
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("rig")
+TargetPath = NodePath("../Player")
+
+[node name="IsoCamera" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, 33)
+projection = 1
+current = true
+size = 17.0
+far = 200.0
+
+[node name="NoiseRings" type="Node3D" parent="."]
+script = ExtResource("rings")
+
+[node name="Hud" parent="." instance=ExtResource("hud")]
+
+[node name="Sections" type="Node3D" parent="."]
+
+[node name="Roofs" type="Marker3D" parent="Sections"]
+editor_description = "Checkpoint roofs: just out of the dormer of the merchant's house, on G0."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.2, 4.4, -15)
+script = ExtResource("section")
+Id = "roofs"
+
+[node name="Visual" parent="." instance=ExtResource("visual")]
