@@ -20,6 +20,8 @@ public enum SurfaceType
     CreakingWood,
     /// <summary>Boards along the wall, where they do not give (M2.4, S4).</summary>
     WallWood,
+    /// <summary>Roof tiles (M2.14): as loud as cobbles, only the name differs.</summary>
+    Tiles,
 }
 
 /// <summary>
@@ -42,6 +44,7 @@ public partial class SurfaceZone : Area3D
         SurfaceType.Gravel => 1.60f,
         SurfaceType.CreakingWood => 1.60f,
         SurfaceType.WallWood => 0.70f,
+        SurfaceType.Tiles => 1.00f,
         _ => 1.00f,
     };
 

@@ -74,7 +74,7 @@ public class SoundSynthTests
     public void The_bank_has_the_keys_of_S3()
     {
         var keys = Bank().Select(e => e.Key).ToList();
-        string[] surfaces = { "cobble", "straw", "gravel", "wood", "mud", "creakingwood", "wallwood" };
+        string[] surfaces = { "cobble", "straw", "gravel", "wood", "mud", "creakingwood", "wallwood", "tiles" };
         string[] others = { "bell_toll", "lock_scrape", "lock_open", "door_open", "guard_shout", "alarm_sting" };
         var expected = surfaces.Select(s => "step_" + s).Concat(others).ToList();
         Assert.True(keys.Count == keys.Distinct().Count(), "a key twice: " + string.Join(", ", keys));
