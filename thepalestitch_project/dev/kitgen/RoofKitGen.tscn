@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/kitgen/RoofKitGen.cs" id="1_roofs"]
+
+[node name="RoofKitGen" type="Node"]
+script = ExtResource("1_roofs")
+editor_description = "Generator of the dressing of the roofs (M2.17): run it with tools/kitgen/roofs.sh or roofs.ps1."
