@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://shared/player/jump.tres" id="4_jump"]
 [ext_resource type="Resource" path="res://shared/player/stamina.tres" id="5_stamina"]
 [ext_resource type="PackedScene" path="res://shared/player/LandingShadow.tscn" id="6_shadow"]
+[ext_resource type="Resource" path="res://shared/player/trade_traits.tres" id="7_traits"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -20,6 +21,7 @@ collision_mask = 5
 script = ExtResource("1_player")
 Jump = ExtResource("4_jump")
 Stamina = ExtResource("5_stamina")
+Traits = ExtResource("7_traits")
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)

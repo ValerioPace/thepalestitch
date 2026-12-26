@@ -58,6 +58,15 @@ public static class StaminaRules
     public static bool Exhausted(bool wasExhausted, float value, float recoverAt) =>
         value <= 0f || (wasExhausted && value < recoverAt);
 
+    /// <summary>
+    /// The second wind (D-54, the poisoner): the first time the breath reaches
+    /// zero, it comes back at once to <paramref name="secondWind"/> instead of
+    /// leaving the character out of breath. Once per attempt
+    /// (<paramref name="used"/>); a second wind of 0 is none.
+    /// </summary>
+    public static bool TakesSecondWind(float value, float secondWind, bool used) =>
+        value <= 0f && secondWind > 0f && !used;
+
     /// <summary>Whether a held run key runs: only with breath. Out of breath it walks.</summary>
     public static bool CanRun(bool exhausted) => !exhausted;
 }

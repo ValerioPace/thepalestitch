@@ -23,6 +23,9 @@ namespace ThePaleStitch.LevelKit;
 /// after a contact and until the plank gives. What it looks like when broken is
 /// the level's (ADR-021: the visual scene listens to <see cref="Broke"/>).
 /// The number is written in the scene (G4): the default is a sound plank.
+/// A giving plank (hold &gt; 0) holds <see cref="HoldSeconds"/> × the
+/// <see cref="IRoofWalker.PlankHoldFactor"/> of whoever touches it first (D-54):
+/// that is <see cref="Hold"/>.
 ///
 /// <see cref="Break"/> makes it give with no contact (M2.7: the rotten plank
 /// of the first roof, brought down by a cat a second after the arrival): the
@@ -50,6 +53,12 @@ public partial class BreakablePlank : StaticBody3D
     /// <summary>Seconds since the first contact, summed in the physics step.</summary>
     public double SinceContact { get; private set; }
 
+    /// <summary>
+    /// The hold that counts in this attempt: <see cref="HoldSeconds"/>, times
+    /// the factor of the first walker for a giving plank (D-54).
+    /// </summary>
+    public float Hold { get; private set; }
+
     /// <summary>True once <see cref="Break"/> has been called and until the plank gives.</summary>
     public bool BreakRequested { get; private set; }
 
@@ -58,6 +67,7 @@ public partial class BreakablePlank : StaticBody3D
     public override void _Ready()
     {
         SetPhysicsProcess(false);
+        Hold = HoldSeconds;
         _sensor = SensorPath != null && !SensorPath.IsEmpty ? GetNodeOrNull<Area3D>(SensorPath) : FirstSensor();
         if (_sensor == null)
         {
@@ -87,8 +97,9 @@ public partial class BreakablePlank : StaticBody3D
     /// <summary>The first contact starts the clock; the plank gives in the physics step (signals come before it).</summary>
     private void OnBodyEntered(Node3D body)
     {
-        if (Touched || Broken || body is not IRoofWalker || !RoofRules.CanBreak(HoldSeconds)) return;
+        if (Touched || Broken || body is not IRoofWalker walker || !RoofRules.CanBreak(HoldSeconds)) return;
         Touched = true;
+        Hold = HoldSeconds > 0f ? HoldSeconds * walker.PlankHoldFactor : HoldSeconds;
         SinceContact = 0.0;
         SetPhysicsProcess(true);
     }
@@ -108,7 +119,7 @@ public partial class BreakablePlank : StaticBody3D
     public override void _PhysicsProcess(double delta)
     {
         if (Touched) SinceContact += delta;
-        if (!BreakRequested && !RoofRules.Breaks(HoldSeconds, Touched, SinceContact)) return;
+        if (!BreakRequested && !RoofRules.Breaks(Hold, Touched, SinceContact)) return;
         BreakRequested = false;
         Broken = true;
         SetPhysicsProcess(false);

@@ -63,6 +63,8 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
     [Export] public JumpDef Jump { get; set; }
     /// <summary>The numbers of the breath: <c>shared/player/stamina.tres</c>.</summary>
     [Export] public StaminaDef Stamina { get; set; }
+    /// <summary>What the trade changes on the roofs (D-54): <c>shared/player/trade_traits.tres</c>.</summary>
+    [Export] public TradeTraitsDef Traits { get; set; }
 
     /// <summary>
     /// Whether Space jumps. Off unless the level turns it on (the roofs, M2.7):
@@ -79,6 +81,9 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
 
     /// <summary>Out of breath: from zero until the breath is back to the threshold, Shift only walks.</summary>
     public bool Exhausted { get; private set; }
+
+    /// <summary>True once the second wind of the trade has been taken in this attempt (D-54).</summary>
+    public bool SecondWindUsed { get; private set; }
 
     /// <summary>Jumps taken since the scene started (scenarios).</summary>
     public int JumpCount { get; private set; }
@@ -164,6 +169,9 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
     private float _sincePress = JumpRules.Never;
     private JumpPhase _jump;
     private Vector3 _slip;
+    private float _slipScale;
+    private float _landingScale;
+    private float _secondWind;
     private float _sentStamina = float.NaN;
     private float _sentStaminaMax = float.NaN;
     private RayCast3D _groundRay;
@@ -193,10 +201,20 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         if (Stamina == null) GD.PushError($"{Name}: no StaminaDef (shared/player/stamina.tres) in Stamina.");
         StaminaMax = Stamina == null ? 0f : StaminaRules.Max(Stamina.BaseMax, Stamina.MaxPerSinew, Profile.Sinew);
         StaminaValue = StaminaMax;
+
+        if (Traits == null) GD.PushError($"{Name}: no TradeTraitsDef (shared/player/trade_traits.tres) in Traits.");
+        string trade = Profile.TradeId;
+        _slipScale = Traits?.Of(Traits.SlipScale, trade, 1f) ?? 1f;
+        PlankHoldFactor = Traits?.Of(Traits.PlankHoldScale, trade, 1f) ?? 1f;
+        _landingScale = Traits?.Of(Traits.LandingNoiseScale, trade, 1f) ?? 1f;
+        _secondWind = Traits?.Of(Traits.SecondWind, trade, 0f) ?? 0f;
     }
 
-    /// <summary>The drift of the tiles (IRoofWalker): only its horizontal part counts.</summary>
-    public void SetSlip(Vector3 velocity) => _slip = new Vector3(velocity.X, 0f, velocity.Z);
+    /// <summary>× the hold of a giving plank touched first (IRoofWalker, D-54), from the trade.</summary>
+    public float PlankHoldFactor { get; private set; } = 1f;
+
+    /// <summary>The drift of the tiles (IRoofWalker): only its horizontal part counts, × the trade's factor (D-54).</summary>
+    public void SetSlip(Vector3 velocity) => _slip = new Vector3(velocity.X, 0f, velocity.Z) * _slipScale;
 
     public override void _PhysicsProcess(double delta)
     {
@@ -227,6 +245,7 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
             _jump = JumpPhase.TakingOff;
             JumpCount++;
             StaminaValue = StaminaRules.Spend(StaminaValue, Stamina.JumpCost);
+            TakeSecondWind();
         }
         Move(velocity);
         UpdateLanding();
@@ -340,7 +359,7 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         }
         if (!onFloor) return;
         _jump = JumpPhase.None;
-        float heard = NoiseBus.Emit(GlobalPosition, Jump.LandingNoise, NoiseKind.Impact, this);
+        float heard = NoiseBus.Emit(GlobalPosition, Jump.LandingNoise * _landingScale, NoiseKind.Impact, this);
         LastNoiseRadius = heard;
         NoiseLevel = Mathf.Max(NoiseLevel, Mathf.Clamp(heard / NoiseForFullMeter, 0f, 1f));
     }
@@ -352,11 +371,20 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         Effort effort = StaminaRules.EffortOf(CurrentStance == Stance.Run, CurrentStance == Stance.Walk, moving);
         float rate = StaminaRules.Rate(effort, Stamina.RunCostPerSecond, Stamina.WalkGainPerSecond, Stamina.RestGainPerSecond);
         StaminaValue = StaminaRules.Advance(StaminaValue, StaminaMax, rate, dt);
+        TakeSecondWind();
         Exhausted = StaminaRules.Exhausted(Exhausted, StaminaValue, Stamina.RecoverAt);
         if (StaminaValue == _sentStamina && StaminaMax == _sentStaminaMax) return;
         _sentStamina = StaminaValue;
         _sentStaminaMax = StaminaMax;
         GameEvents.Stamina(StaminaValue, StaminaMax);
+    }
+
+    /// <summary>At the first zero of the attempt a trade with a second wind gets its breath back (D-54).</summary>
+    private void TakeSecondWind()
+    {
+        if (!StaminaRules.TakesSecondWind(StaminaValue, _secondWind, SecondWindUsed)) return;
+        StaminaValue = Mathf.Min(_secondWind, StaminaMax);
+        SecondWindUsed = true;
     }
 
     /// <summary>

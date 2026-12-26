@@ -78,6 +78,19 @@ public class StaminaRulesTests
     }
 
     [Fact]
+    public void The_second_wind_comes_once_at_the_first_zero()
+    {
+        // D-54, the poisoner: 40 at the first zero, once per attempt.
+        Assert.True(StaminaRules.TakesSecondWind(0f, 40f, used: false));
+        Assert.False(StaminaRules.TakesSecondWind(0f, 40f, used: true));
+        Assert.False(StaminaRules.TakesSecondWind(0.5f, 40f, used: false));
+        // Every other trade has none.
+        Assert.False(StaminaRules.TakesSecondWind(0f, 0f, used: false));
+        // Back at 40 he is not out of breath and keeps running.
+        Assert.False(StaminaRules.Exhausted(false, 40f, Recover));
+    }
+
+    [Fact]
     public void Out_of_breath_the_held_run_walks()
     {
         Assert.True(StaminaRules.CanRun(false));
