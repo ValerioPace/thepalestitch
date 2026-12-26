@@ -26,6 +26,9 @@ public static partial class Scenarios
     /// <summary>He sets off from a cover only this soon after an arrow has left: then he has almost a whole reload.</summary>
     private const double FreshArrow = 0.9;
 
+    /// <summary>Breath a man in the open waits for before a long run-up, as a share of the most.</summary>
+    private const float OpenBreath = 0.4f;
+
     /// <summary>From this far he walks to a place he means to stop at, metres.</summary>
     private const float SlowDown = 1.3f;
 
@@ -36,11 +39,11 @@ public static partial class Scenarios
     {
         /// <summary>From cover to cover, waits for the arrow, catches his breath, answers the marks.</summary>
         Covers,
-        /// <summary>Runs the way straight, no cover, no answer to the marks.</summary>
+        /// <summary>Runs the way straight, no cover, no answer to the marks; he gets his breath back where he lands, in the open.</summary>
         Straight,
         /// <summary>Stands in the open on the first roof.</summary>
         Stands,
-        /// <summary>Uses the covers and answers the marks, always at a run, and never waits for his breath.</summary>
+        /// <summary>Passes behind the covers and answers the marks, always at a run: he never stops for his breath.</summary>
         Breathless,
     }
 
@@ -168,6 +171,13 @@ public static partial class Scenarios
             return false;
         }
 
+        /// <summary>Stands where he is until he has this share of his breath.</summary>
+        public async Task Breathe(float share)
+        {
+            Bot.Stop();
+            while (!Bot.Over && Bot.Player.StaminaValue < Bot.Player.StaminaMax * share) await Tick();
+        }
+
         public async Task Stand(double seconds)
         {
             Bot.Stop();
@@ -188,6 +198,7 @@ public static partial class Scenarios
         bool covers = way is FlightWay.Covers or FlightWay.Breathless;
         bool always = way != FlightWay.Covers;
         bool rests = way == FlightWay.Covers;
+        if (OS.GetCmdlineUserArgs().Contains("--no-archers")) QuietArchers(level);   // the control: what the arrows change
         var man = new Fugitive(c, bot, watch, seed, covers);
         Vector3 At(float x, float z) => OnRoof(c, x, z);
         Vector3 Behind(Vector2 p) => At(p.X, p.Y);
@@ -205,7 +216,7 @@ public static partial class Scenarios
             {
                 ok = ok && await man.Go(Behind(BehindHoist), true, stops: true);
                 bot.Log("behind the hoist");
-                if (ok) await man.Rest(rests ? 0.9f : 0f);
+                if (ok && rests) await man.Rest(0.9f);
             }
             ok = ok && await man.Go(At(6.4f, -9.6f), always || bot.Player.StaminaValue > 60f);
             ok = ok && await man.Go(At(2.4f, -9.6f), always);
@@ -216,7 +227,7 @@ public static partial class Scenarios
                 ok = ok && await man.Go(At(-3.7f, -6.8f), true);
                 ok = ok && await man.Go(Behind(BehindChimney), true, stops: true);
                 bot.Log("behind the chimney");
-                if (ok) await man.Rest(rests ? 0.8f : 0f);
+                if (ok && rests) await man.Rest(0.8f);
                 ok = ok && await man.Go(At(-3.8f, -5.6f), always);
             }
             else
@@ -231,21 +242,20 @@ public static partial class Scenarios
                 ok = ok && await man.Go(At(-14.9f, -5.6f), true);
                 ok = ok && await man.Go(Behind(BehindRidge), true, stops: true);
                 bot.Log("behind the ridge");
-                if (ok) await man.Rest(rests ? 0.8f : 0f);
+                if (ok && rests) await man.Rest(0.8f);
             }
+            if (ok && way == FlightWay.Straight) await man.Breathe(OpenBreath);
             ok = ok && await man.Go(At(-17.4f, -7.4f), always, stops: true);
-            // Whoever runs straight gets only the breath the long jump needs, where he is.
-            if (ok && way == FlightWay.Straight)
-                while (!bot.Over && bot.Player.Exhausted) await man.Stand(0.1);
             ok = ok && await man.Go(At(-17.3f, -16.8f), true, e => p => p.GlobalPosition.Z <= -10.7f + e, within: 1.0f);
             bot.Log("G4");
             if (covers)
             {
                 ok = ok && await man.Go(Behind(BehindDovecote), true, stops: true);
                 bot.Log("behind the dovecote");
-                if (ok) await man.Rest(rests ? 0.35f : 0f);
+                if (ok && rests) await man.Rest(0.35f);
             }
-            ok = ok && await man.Go(At(-15.4f, -18.5f), always);
+            if (ok && way == FlightWay.Straight) await man.Breathe(OpenBreath);
+            ok = ok && await man.Go(At(-15.4f, -18.5f), always, stops: true);
             ok = ok && await man.Go(At(-31f, -18.5f), true, e => p => false, within: 0.3f);
             if (!bot.Over) await man.Stand(1.0);
         }
@@ -270,7 +280,8 @@ public static partial class Scenarios
         var flights = new List<Flight>();
         for (int i = 0; i < runs; i++) flights.Add(await Flee(c, trade, ScenarioContext.DefaultSeed + i, way));
         c.Note(FormattableString.Invariant($"{way}, {trade}: {flights.Count(f => f.Reached)}/{runs}, {string.Join(", ", flights.GroupBy(f => f.End).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()}"))}; {flights.Average(f => f.Seconds):0.0} s, {flights.Average(f => f.Wounds):0.00} wounds, nearest lantern {flights.Min(f => f.Slack):0.0} m"));
-        foreach (Flight f in flights.Where(f => f.Reached != (way == FlightWay.Covers)).Take(2)) c.Note($"  seed {f.Seed}: {f.Story}");
+        bool stories = OS.GetCmdlineUserArgs().Contains("--stories");
+        foreach (Flight f in flights.Where(f => stories || f.Reached != (way == FlightWay.Covers)).Take(2)) c.Note($"  seed {f.Seed}: {f.Story}");
         return flights;
     }
 
