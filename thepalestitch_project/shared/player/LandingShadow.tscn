@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="shadow_material"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0, 0, 0, 0.55)
+
+[sub_resource type="CylinderMesh" id="shadow_mesh"]
+material = SubResource("shadow_material")
+top_radius = 0.32
+bottom_radius = 0.32
+height = 0.01
+radial_segments = 24
+rings = 1
+
+[node name="LandingShadow" type="MeshInstance3D"]
+top_level = true
+visible = false
+cast_shadow = 0
+mesh = SubResource("shadow_mesh")
+editor_description = "Presentation only (M2.7): the disc on the first body under the feet, shown by PlayerController while the jump is on. Moved by the player in its physics step; changes nothing of the game."

@@ -11,6 +11,8 @@ public static class InputActions
     public static readonly StringName MoveBack = "move_back";
     public static readonly StringName Sneak = "sneak";
     public static readonly StringName Run = "run";
+    /// <summary>Space. Only where the level turns the jump on (M2.7, <c>PlayerController.JumpEnabled</c>).</summary>
+    public static readonly StringName Jump = "jump";
     public static readonly StringName Interact = "interact";
     public static readonly StringName CameraLeft = "camera_rotate_left";
     public static readonly StringName CameraRight = "camera_rotate_right";

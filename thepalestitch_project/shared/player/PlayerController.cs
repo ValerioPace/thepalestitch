@@ -16,8 +16,13 @@ namespace ThePaleStitch.Player;
 /// stop); running is held, and on release the chosen stance comes back. While
 /// the legs are locked by an action (a lock, first person) the stance is
 /// <see cref="Stance.Busy"/>, which does not touch the chosen one.
+///
+/// Jump and breath (M2.7, CR-050, CR-063): the jump is off unless the level
+/// turns on <see cref="JumpEnabled"/> (the roofs); the breath holds everywhere
+/// and only matters at zero, when the held run walks until it is back to the
+/// threshold. Their numbers are in <c>jump.tres</c> and <c>stamina.tres</c>.
 /// </summary>
-public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceWalker, ILockpicker
+public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceWalker, ILockpicker, IRoofWalker
 {
     public const string Group = "player";
 
@@ -52,6 +57,34 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
     [Export] public float SneakStep = 0.62f;
     [Export] public float WalkStep = 0.45f;
     [Export] public float RunStep = 0.30f;
+
+    [ExportGroup("Jump and breath (M2.7)")]
+    /// <summary>The numbers of the jump: <c>shared/player/jump.tres</c>.</summary>
+    [Export] public JumpDef Jump { get; set; }
+    /// <summary>The numbers of the breath: <c>shared/player/stamina.tres</c>.</summary>
+    [Export] public StaminaDef Stamina { get; set; }
+
+    /// <summary>
+    /// Whether Space jumps. Off unless the level turns it on (the roofs, M2.7):
+    /// in the street a jump would open shortcuts. Off, the jump key is not even
+    /// read and the landing shadow is hidden.
+    /// </summary>
+    public bool JumpEnabled { get; set; }
+
+    /// <summary>Breath now, points (0..<see cref="StaminaMax"/>).</summary>
+    public float StaminaValue { get; private set; }
+
+    /// <summary>Most breath of this character: 85 + 5 × Sinew (D-48).</summary>
+    public float StaminaMax { get; private set; }
+
+    /// <summary>Out of breath: from zero until the breath is back to the threshold, Shift only walks.</summary>
+    public bool Exhausted { get; private set; }
+
+    /// <summary>Jumps taken since the scene started (scenarios).</summary>
+    public int JumpCount { get; private set; }
+
+    /// <summary>True between a take-off and the landing.</summary>
+    public bool Airborne => _jump != JumpPhase.None;
 
     /// <summary>Set by cutscenes and first-person actions to freeze the legs.</summary>
     public bool InputLocked { get; set; }
@@ -116,12 +149,25 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
     public Node3D Visual { get; private set; }
 
     private const float NoiseForFullMeter = 12f;
+    /// <summary>Lift of the landing shadow over the surface it lies on, metres: no z-fighting.</summary>
+    private const float ShadowLift = 0.02f;
+
+    private enum JumpPhase { None, TakingOff, InAir }
 
     private readonly List<SurfaceZone> _surfaces = new();
     private LightSensor _sensor;
     private Area3D _probe;
     private float _stepTimer;
     private float _gravity;
+
+    private float _sinceGround = JumpRules.Never;
+    private float _sincePress = JumpRules.Never;
+    private JumpPhase _jump;
+    private Vector3 _slip;
+    private float _sentStamina = float.NaN;
+    private float _sentStaminaMax = float.NaN;
+    private RayCast3D _groundRay;
+    private Node3D _shadow;
 
     public override void _Ready()
     {
@@ -139,7 +185,18 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         Profile = GameState.Instance?.Profile ?? CharacterProfile.Default();
         if (Visual is Mannequin mannequin)
             mannequin.Apply(Profile.Dye);
+
+        _groundRay = GetNode<RayCast3D>("GroundRay");
+        _shadow = GetNode<Node3D>("LandingShadow");
+        _shadow.Visible = false;
+        if (Jump == null) GD.PushError($"{Name}: no JumpDef (shared/player/jump.tres) in Jump.");
+        if (Stamina == null) GD.PushError($"{Name}: no StaminaDef (shared/player/stamina.tres) in Stamina.");
+        StaminaMax = Stamina == null ? 0f : StaminaRules.Max(Stamina.BaseMax, Stamina.MaxPerSinew, Profile.Sinew);
+        StaminaValue = StaminaMax;
     }
+
+    /// <summary>The drift of the tiles (IRoofWalker): only its horizontal part counts.</summary>
+    public void SetSlip(Vector3 velocity) => _slip = new Vector3(velocity.X, 0f, velocity.Z);
 
     public override void _PhysicsProcess(double delta)
     {
@@ -151,18 +208,28 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         float yaw = CameraRig.Current?.Yaw ?? Mathf.DegToRad(45f);
         Vector3 direction = new Vector3(input.X, 0f, input.Y).Rotated(Vector3.Up, yaw);
 
+        // Out of breath, a held Shift walks (D-48).
         CurrentStance = InputLocked ? Stance.Busy
-            : Input.IsActionPressed(InputActions.Run) ? Stance.Run
+            : Input.IsActionPressed(InputActions.Run) ? (StaminaRules.CanRun(Exhausted) ? Stance.Run : Stance.Walk)
             : SneakToggled ? Stance.Sneak
             : Stance.Walk;
 
+        bool grounded = IsOnFloor();
         Vector3 wanted = direction * SpeedOf(CurrentStance);
         Vector3 velocity = Velocity;
         velocity.X = Mathf.MoveToward(velocity.X, wanted.X, Acceleration * dt);
         velocity.Z = Mathf.MoveToward(velocity.Z, wanted.Z, Acceleration * dt);
-        velocity.Y = IsOnFloor() ? 0f : velocity.Y - _gravity * dt;
-        Velocity = velocity;
-        MoveAndSlide();
+        velocity.Y = grounded ? 0f : velocity.Y - _gravity * dt;
+        bool jumped = TakesJump(grounded, dt);
+        if (jumped)
+        {
+            velocity.Y = JumpRules.TakeOff(Jump.Push);
+            _jump = JumpPhase.TakingOff;
+            JumpCount++;
+            StaminaValue = StaminaRules.Spend(StaminaValue, Stamina.JumpCost);
+        }
+        Move(velocity);
+        UpdateLanding();
 
         bool moving = new Vector2(Velocity.X, Velocity.Z).Length() > 0.3f;
         if (moving)
@@ -174,8 +241,10 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         Visual.Scale = Visual.Scale.Lerp(new Vector3(1f, crouch, 1f), 1f - Mathf.Exp(-10f * dt));
 
         UpdateFootsteps(moving, dt);
+        UpdateStamina(moving, dt);
         UpdateVisibility();
         UpdateFocus();
+        UpdateShadow();
 
         GameEvents.Player(new GameEvents.PlayerStatus(Visibility, NoiseLevel,
             StanceKeys[(int)CurrentStance], SurfaceZone.NameKey(CurrentSurface),
@@ -200,6 +269,118 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
             Focus.Interact(this);
             GetViewport().SetInputAsHandled();
         }
+    }
+
+    /// <summary>
+    /// Advances the two helps of the jump and says whether it starts now. Off,
+    /// the key is not read and both timers stay unstarted.
+    /// </summary>
+    private bool TakesJump(bool grounded, float dt)
+    {
+        if (!JumpEnabled || Jump == null)
+        {
+            _sinceGround = JumpRules.Never;
+            _sincePress = JumpRules.Never;
+            return false;
+        }
+        bool pressed = !InputLocked && Input.IsActionJustPressed(InputActions.Jump);
+        _sinceGround = JumpRules.SinceGround(_sinceGround, grounded, dt);
+        _sincePress = JumpRules.SincePress(_sincePress, pressed, dt);
+        if (!JumpRules.Takes(JumpEnabled, InputLocked, _sinceGround, _sincePress, Jump.CoyoteSeconds, Jump.BufferSeconds))
+            return false;
+        // One press, one jump; and no second jump from the coyote time.
+        _sinceGround = JumpRules.Never;
+        _sincePress = JumpRules.Never;
+        return true;
+    }
+
+    /// <summary>
+    /// Moves the body with its own velocity plus the drift of the tiles. The
+    /// drift is not integrated into the velocity that accelerates and brakes:
+    /// without a drift the step is exactly as before M2.7.
+    /// </summary>
+    private void Move(Vector3 velocity)
+    {
+        if (_slip == Vector3.Zero)
+        {
+            Velocity = velocity;
+            MoveAndSlide();
+            return;
+        }
+        Velocity = velocity + _slip;
+        MoveAndSlide();
+        Velocity = WithoutSlip(Velocity, _slip, IsOnWall());
+    }
+
+    /// <summary>
+    /// The own velocity after a move with drift. With nothing in the way the
+    /// drift comes out whole; against a wall only the part of it that survived
+    /// the slide is taken away, so a body pressed on a wall does not keep a
+    /// ghost speed away from it.
+    /// </summary>
+    private static Vector3 WithoutSlip(Vector3 slid, Vector3 slip, bool onWall)
+    {
+        if (!onWall) return new Vector3(slid.X - slip.X, slid.Y, slid.Z - slip.Z);
+        float speed = slip.Length();
+        Vector3 along = slip / speed;
+        float kept = Mathf.Clamp(slid.X * along.X + slid.Z * along.Z, 0f, speed);
+        return new Vector3(slid.X - along.X * kept, slid.Y, slid.Z - along.Z * kept);
+    }
+
+    /// <summary>After the move: a jump that left the ground and touches it again lands with a thud.</summary>
+    private void UpdateLanding()
+    {
+        if (_jump == JumpPhase.None) return;
+        bool onFloor = IsOnFloor();
+        if (_jump == JumpPhase.TakingOff)
+        {
+            // A take-off that never left the ground (a low ceiling) makes no landing.
+            _jump = onFloor ? JumpPhase.None : JumpPhase.InAir;
+            return;
+        }
+        if (!onFloor) return;
+        _jump = JumpPhase.None;
+        float heard = NoiseBus.Emit(GlobalPosition, Jump.LandingNoise, NoiseKind.Impact, this);
+        LastNoiseRadius = heard;
+        NoiseLevel = Mathf.Max(NoiseLevel, Mathf.Clamp(heard / NoiseForFullMeter, 0f, 1f));
+    }
+
+    /// <summary>Breath of the step (D-48), and the event when it changes.</summary>
+    private void UpdateStamina(bool moving, float dt)
+    {
+        if (Stamina == null) return;
+        Effort effort = StaminaRules.EffortOf(CurrentStance == Stance.Run, CurrentStance == Stance.Walk, moving);
+        float rate = StaminaRules.Rate(effort, Stamina.RunCostPerSecond, Stamina.WalkGainPerSecond, Stamina.RestGainPerSecond);
+        StaminaValue = StaminaRules.Advance(StaminaValue, StaminaMax, rate, dt);
+        Exhausted = StaminaRules.Exhausted(Exhausted, StaminaValue, Stamina.RecoverAt);
+        if (StaminaValue == _sentStamina && StaminaMax == _sentStaminaMax) return;
+        _sentStamina = StaminaValue;
+        _sentStaminaMax = StaminaMax;
+        GameEvents.Stamina(StaminaValue, StaminaMax);
+    }
+
+    /// <summary>
+    /// The disc on the first body under the feet, only with the jump on
+    /// (presentation: it changes nothing of the game). The ray is a child node,
+    /// updated here: no query is built and nothing is allocated.
+    /// </summary>
+    private void UpdateShadow()
+    {
+        if (!JumpEnabled)
+        {
+            if (_shadow.Visible) _shadow.Visible = false;
+            return;
+        }
+        _groundRay.ForceRaycastUpdate();
+        if (!_groundRay.IsColliding())
+        {
+            if (_shadow.Visible) _shadow.Visible = false;
+            return;
+        }
+        _shadow.GlobalPosition = _groundRay.GetCollisionPoint() + _groundRay.GetCollisionNormal() * ShadowLift;
+        if (_shadow.Visible) return;
+        _shadow.Visible = true;
+        _shadow.ResetPhysicsInterpolation();
     }
 
     public void EnterSurface(SurfaceZone zone)
