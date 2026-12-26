@@ -29,8 +29,8 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.3 | Prologo vestito e interni visibili | Resa | C | 2 | **Approvato** con la revisione 1 (copie solo ombra, luci di `shared/`, sagoma dal gruppo `player`); il PM riscrive §4.2–§4.4 prima di creare il task | Pianificato |
 | M2.7 | Fuga dai tetti: il percorso, senza nemici | Livelli | B | 2 | **Approvato** il 26 dicembre 2026, revisioni 1 e 2 | **Unito** il 26 dicembre 2026 (`50c8955`); giocato dal committente il 26 dicembre 2026: «non male», difficile (parecchie cadute), un po' ingenuo senza nemici, resa grafica lontana; video in arrivo |
 | M2.8 | La serva (P3) | Gameplay | A | 2 | **Da scrivere** | Pianificato |
-| M2.14 | Frecce, salute, arcieri, inseguitori | Gameplay | A | 2 | **Approvato** il 26 dicembre 2026, `task/m2.14-frecce-e-inseguitori` | **Da avviare**: Team Leader A, passo 1 per primo e consegnato da solo (M2.17 lo aspetta) |
-| M2.17 | Tetti che si leggono (solo resa) | Resa | C | 2 | Pronto, 26 dicembre 2026 (D-57), `task/m2.17-tetti-che-si-leggono` | **Da avviare**: Team Leader C; passo 1 subito, passo 2 solo dopo S-12 |
+| M2.14 | Frecce, salute, arcieri, inseguitori | Gameplay | A | 2 | **Approvato** il 26 dicembre 2026, `task/m2.14-frecce-e-inseguitori` | **In esecuzione** nel cloud dal 26 dicembre 2026, 18:45: Team Leader A, passo 1 per primo e consegnato da solo (M2.17 lo aspetta) |
+| M2.17 | Tetti che si leggono (solo resa) | Resa | C | 2 | Pronto, 26 dicembre 2026 (D-57), `task/m2.17-tetti-che-si-leggono` | **In esecuzione** nel cloud dal 26 dicembre 2026, 18:45: Team Leader C; passo 1 subito, passo 2 solo dopo S-12 |
 | M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Da scrivere** | Pianificato |
 | M2.16 | Fogne, momento H | Livelli | B | 3 | **Da scrivere**, serve lo storyboard | Pianificato |
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.9-sensi-su-piu-piani` | **Chiuso** il 13 dicembre 2026 (`0f239fc`); playtest da fare |
@@ -43,7 +43,7 @@ Decisioni prese il 13 dicembre 2026: S-A…S-F della [verifica complessiva](../V
 
 **26 dicembre 2026.** Approvati i Design n. 6 e n. 7 (D-47…D-52). Avvio di M2.7: `git fetch origin && git switch task/m2.7-fuga-dai-tetti`, poi `docs/tasks/M2.7/ORDINE.md` dal passo 1. Avviato dal committente su Claude Code lo stesso giorno; passo 1 rivisto dal PM.
 
-**26 dicembre 2026, sera.** Avvio in parallelo di M2.14 (A) e M2.17 (C). A: `git fetch origin && git switch task/m2.14-frecce-e-inseguitori`. C: `git fetch origin && git switch task/m2.17-tetti-che-si-leggono`. File separati: `rooftops_visual.tscn` è di A fino a S-12, poi di C; `rooftops.tscn`, `RooftopsLevel.cs`, `PlayerController.cs` e HUD sempre di A. Se girano sullo stesso PC servono due cartelle di lavoro e i turni del §4.
+**26 dicembre 2026, sera.** Avvio in parallelo di M2.14 (A) e M2.17 (C). A: `git fetch origin && git switch task/m2.14-frecce-e-inseguitori`. C: `git fetch origin && git switch task/m2.17-tetti-che-si-leggono`. File separati: `rooftops_visual.tscn` è di A fino a S-12, poi di C; `rooftops.tscn`, `RooftopsLevel.cs`, `PlayerController.cs` e HUD sempre di A. **Avviati dal PM nel cloud** su richiesta del committente: non lanciarli anche sul PC.
 
 Regole che valgono per ogni ordine di M2: controllo rapido e banco in due tempi (D-37, `CLAUDE.md` §5); **ADR-022** (cambi di scena solo dal router; dati globali residenti con `ResidentResources.Keep`; nessun globale che tiene oggetti di scena); ADR-021 (scena di gioco e scena visiva separate); un cambio di partite alla volta (piano §3).
 
