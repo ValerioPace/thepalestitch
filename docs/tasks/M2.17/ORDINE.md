@@ -11,6 +11,12 @@
 | Tipo | **Solo resa**: nessun collider, nessun numero, nessuna partita cambia |
 | Stima | 1½ giornate |
 
+> **Revisione 1, 26 dicembre 2026 (D-58), prevale sul resto dell'ordine.** I tetti devono avere senso per l'architettura medievale di base. Forma scelta dal PM su delega del committente:
+> - **case e bottega (G1, G2, G3, G5):** sommità quasi piana in lastre di piombo con giunti rilevati e colmo appena accennato (≤ 4 cm); fascia di 0,8 m in tegole con **pendenza crescente**, circa 15° e poi circa 40° (discesa ≈ 0,44 m); cantonali continui; gronda in legno; pietra al piano terra, graticcio sopra, trave di banchina;
+> - **tettoia e fienile (G0, G4):** tutto legno, assito o scandole;
+> - **assi:** legno, tavole accostate con traversi; dove appoggiano, una piccola passatoia di legno;
+> - collider e percorso invariati; i piedi seguono il profilo a due pendenze.
+
 ## 1. Obiettivo
 
 Il committente: «gli spioventi dei tetti non si vedono geometricamente, li ho distinti soltanto dal colore». Oggi la fascia che fa scivolare è una striscia piatta di 3 cm. Deve sembrare quello che fa: **una falda di tegole in discesa verso il vuoto**. È un intervento semplice, che non anticipa il prologo definitivo (CR-066).

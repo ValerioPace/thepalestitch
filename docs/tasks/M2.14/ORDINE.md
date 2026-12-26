@@ -52,6 +52,8 @@ Simulazione del PM sui collider reali; quota di mira: petto. **Il tempo di volo 
 - Due arcieri insieme su G1 lasciano 1,1 m²: **mai due sullo stesso riparo**.
 - Una freccia che incontra un muro, un tetto o un riparo ci resta piantata.
 
+> **Correzione del PM, 26 dicembre 2026, 19:30.** Le posizioni e le aree per G1, G2 e G3 qui sopra sono **sbagliate**: la simulazione non contava i muri delle case, e dalla strada la metà nord dei tetti è irraggiungibile (misura del Team Leader A nel motore). Arcieri ammessi anche a nord delle case (Z tra −14 e −18), sempre uno solo attivo per tetto. Per ogni tetto si sceglie, misurando, la postazione che raggiunge almeno il 60 % del percorso e lascia un riparo da almeno 4 m² entro 3 m dal percorso; a parità, volo più breve. Con questa condizione 1,2 s è ammesso. Le scelte finali stanno nel rapporto.
+
 ## 5. Numeri di partenza
 
 | Voce | Valore |
@@ -73,6 +75,10 @@ Simulazione del PM sui collider reali; quota di mira: petto. **Il tempo di volo 
 ### 5 bis. Superficie «Tegole»
 
 Sui tetti l'HUD scrive «Selciato», perché il terreno senza zona vale selciato. Aggiungere `SurfaceType.Tiles` in fondo all'elenco, chiave `SURFACE_TILES` (Tegole / Roof tiles), con **lo stesso rumore del selciato (1,00)**: cambia solo la scritta.
+
+**Passo 1b (committente, 26 dicembre 2026).** Le assi non sono tegole: sono di legno e si sentono come legno. `CatPlank` e `SoundPlank` valgono `Wood` (1,25); `YieldingPlank` e `RottenPlank` valgono `CreakingWood` (1,60), così l'orecchio avvisa che cedono. La zona sparisce con l'asse rotta. Tempi, salti e tenuta invariati.
+
+**Passo 1c (committente, D-58): si scivola di più verso il bordo.** L'accelerazione sulle tegole dipende dalla distanza percorsa nella fascia: da 1,5 m/s² al limite interno a 5,5 m/s² al bordo, massimo 3 m/s (oggi 3 m/s² ovunque). Da fermo, tempi calcolati: dal limite interno al vuoto 0,88 s (oggi 0,73); da 0,55 m dal bordo 0,59 s (oggi 0,61); da 0,30 m 0,38 s (oggi 0,45). Gli scenari dei tetti di M2.7 devono restare verdi senza toccare le soglie.
 
 ### 5 ter. Convivenza con M2.17
 
