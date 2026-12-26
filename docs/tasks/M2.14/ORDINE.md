@@ -68,7 +68,7 @@ Simulazione del PM sui collider reali; quota di mira: petto. **Il tempo di volo 
 | Inseguitori che ti perdono di vista | dopo 1 s senza linea di vista scendono a 2 m/s e alzano la lanterna; appena ti rivedono tornano a 4 m/s |
 | Frecce riusate | insieme fisso creato con la scena, prese in ordine; le più vecchie piantate si riusano per prime |
 
-**Fiato e nascondigli.** Il percorso è lungo circa 77 m: gli inseguitori sarebbero alla bottega dopo 31 s (35 a *principiante*), il giocatore automatico ci mette 22 s riposando. Restano circa 9 s da spendere: bastano per tre soste dietro i ripari, non per aspettare. Nascondersi ne fa guadagnare altri, perché li rallenta, ma non li ferma. Nessun suggerimento nuovo a schermo oltre a quello del fiato già presente.
+**Fiato e nascondigli.** Il percorso è lungo circa 73 m: gli inseguitori sarebbero alla bottega dopo 30 s (34 a *principiante*), il giocatore automatico ci mette 22 s riposando. Restano circa 8 s da spendere: bastano per tre soste brevi dietro i ripari, non per aspettare. Nascondersi ne fa guadagnare altri, perché li rallenta, ma non li ferma. Nessun suggerimento nuovo a schermo oltre a quello del fiato già presente.
 
 D-05 sospesa solo in questa scena (D-49). Numeri nei `.tres` (G4), tutto nel passo fisico (G8).
 
