@@ -50,6 +50,7 @@ Ogni ordine ha un numero, un destinatario e un modo di confermarlo. Il Team Lead
 
 | # | Data | Per | Che cosa fare | Conferma |
 |---|---|---|---|---|
+| S-11 | 26 dic 2026 | M2.7 | Leggere la **revisione 2** di `docs/tasks/M2.7/REVISIONI.md` (il mestiere si sente sui tetti, D-54) **prima di consegnare il passo 2**; se è già consegnato, passo 2b | Nel rapporto |
 | S-10 | 26 dic 2026 | M2.7 | Leggere la **revisione 1** di `docs/tasks/M2.7/REVISIONI.md` (asse d'esempio che crolla da sola, `RequestedSection` legata alla scena) prima dei passi 3 e 4. Nessun merge della milestone necessario: si legge con `git show origin/milestone/m2-prologo-completo:docs/tasks/M2.7/REVISIONI.md` | Nel rapporto |
 | S-1 | 13 dic 2026 | M2.6 | Passi 1–2 di M2.4 nella milestone (`3eec9c3`, contratto `LevelAttempt`/`LevelSection`): `git merge --no-ff origin/milestone/m2-prologo-completo` nel task dopo i passi 1–2 di M2.6, poi passo 3 | Hash nel rapporto |
 | S-5 | 13 dic 2026 | M2.5 | Prima di unire il passo 0 nel task: `git merge --no-ff origin/milestone/m2-prologo-completo` (M2.1 e M2.10 uniti: il nodo `Audio` è già in fondo a `thepalestitch_prologue.tscn`, tieni entrambe le aggiunte; `DoorLeaf.Opened` è ascoltato da `SoundBoard`, non cambiarne il contratto) | Hash nel rapporto |

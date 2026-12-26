@@ -1152,6 +1152,8 @@ Voci aggiunte l'8 dicembre 2026 dal piano del [Design n. 2](design/02-resa-grafi
 
 **Contenuto.** Ogni capacità ha una ragione nella storia per non essere usata prima, un momento in cui si rivela e un mestiere che la padroneggia ([Design n. 1 §1.1](design/01-prologo-video-schermate.md)). Assorbe le doti di CR-018.
 
+**Primo caso** (D-54): la fuga dai tetti, dove ogni mestiere ha un suo momento ([Design n. 6 §3 bis](design/06-fuga-dai-tetti.md)). Regola da estendere: in ogni situazione un mestiere è un poco avvantaggiato, e nessuno è escluso.
+
 **Criteri di accettazione.** Nessuna capacità assente senza un motivo che il giocatore possa capire; lo stesso momento si gioca in modo riconoscibilmente diverso con due mestieri diversi.
 
 ## CR — Capitolo 1 «Il debito»

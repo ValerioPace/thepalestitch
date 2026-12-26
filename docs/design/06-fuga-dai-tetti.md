@@ -71,6 +71,21 @@ Disposizione **fissa**, mai casuale: si muore per un errore, non per un dado (pr
 
 **Grondaia e grasso.** «Furtivo × 1,5» letto come 1,6 ÷ 1,5 = **1,07 m/s**, cioè 4,7 s per 5 m. Senza grasso l'azione è rifiutata («Il piombo è bagnato: scivoleresti»): si perde tempo, non la vita. Il grasso si raccoglie con un tocco e si consuma nella discesa. Durante la discesa il tiro è scritto: frecce che si piantano accanto, nessuna colpisce chi non si ferma.
 
+## 3 bis. Il mestiere si sente (D-54)
+
+Tutti riescono a fuggire dai tetti. Il Topo di Tetto è un po' avvantaggiato, non al sicuro; gli altri ci arrivano con più fatica e ingegno (committente, 26 dicembre 2026). **Ogni mestiere ha il suo momento**, non solo il Topo:
+
+| Mestiere | Il suo modo | Che cosa cambia | Dove si nota |
+|---|---|---|---|
+| **Topo di Tetto** | Legge le tegole con i piedi | Scivola meno: 0,77 s per reagire invece di 0,63. Atterra più piano. Un po' più di fiato | G0–G4 |
+| **Tagliaborse** | Passo leggero, dita svelte | L'asse cedevole regge 1,8 s invece di 1,5: può esitare un attimo. Raccoglie il grasso al volo | G4–G5 |
+| **Strangolatore** | Stringe i denti, usa le braccia | La freccia lo fa barcollare la metà. Forza prima il chiusino | G7–G8 |
+| **Avvelenatore** | Conosce il corpo e gli intrugli | La prima volta che resta senza fiato ne trova dell'altro (40 su 95). Usa meno grasso: scende un poco più svelto | G2–G6 |
+
+**Che cosa non cambia mai:** lunghezza del salto, velocità, percorso. Un vantaggio lì aprirebbe scorciatoie.
+
+**Misura di «un pochino».** Ogni mestiere rispetta D-09 (riferimento ≥ 80 %). Il Topo di Tetto riesce più spesso degli altri, ma con uno scarto massimo di 10 punti sul mestiere peggiore. Si misura in M2.14, con le frecce. I primi numeri sono provati in simulazione; quelli di freccia, grondaia e chiusino si fissano negli ordini M2.14 e M2.15.
+
 ## 4. Le frecce
 
 Traiettoria parabolica calcolata dal tempo di volo, senza motore fisico: v₀ = (bersaglio − arco − ½·g·T²) ÷ T, con g vettore di gravità. Con T = 1,0 s, da 14 m di distanza e 5,5 m più in basso, la freccia parte a 17 m/s con un angolo di 37°.
