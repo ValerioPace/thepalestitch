@@ -193,4 +193,29 @@ public class CheckpointsTests
         }
         finally { Checkpoints.Reached -= handler; }
     }
+
+    // M2.7: LevelAttempt.LeaveTo goes on to another scene without deleting the
+    // save; the section the new scene enters on load is a new start, so the
+    // slot is overwritten and the save is never missing.
+
+    private const string Rooftops = "res://levels/prologue/rooftops.tscn";
+
+    [Fact]
+    public void Leaving_for_another_scene_makes_its_first_section_a_new_start()
+    {
+        Checkpoints.Reach(Prologue, "trap", 2);
+        var raised = Listen(out var handler);
+        try
+        {
+            Checkpoints.SceneChanging(Rooftops);       // SceneRouter.ChangeScene: the prologue's start is forgotten...
+            Assert.True(Checkpoints.Current is null);
+            Checkpoints.Reach(Rooftops, "roofs", 0);   // ...and the roofs, at order 0, are new all the same
+            Assert.Equal(1, raised.Count);
+            Assert.Equal(new SectionStart(Rooftops, "roofs", 0), raised[0]);
+            Checkpoints.SceneChanging(Rooftops);       // a fall restarts the roofs...
+            Checkpoints.Reach(Rooftops, "roofs", 0);   // ...without a new write
+            Assert.Equal(1, raised.Count);
+        }
+        finally { Checkpoints.Reached -= handler; }
+    }
 }
