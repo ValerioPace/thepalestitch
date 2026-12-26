@@ -31,6 +31,22 @@ Visione del committente, 26 dicembre 2026 (D-52).
 - **Nel prologo la guardia non si uccide per una ragione precisa.** Nessuno deve vedere il protagonista: se fosse riconosciuto e preso, si potrebbe risalire al committente dell'incarico.
 - **Quel committente si rivelerà** molto più balordo e più infido del protagonista.
 
+- **Dipendono anche dal mestiere scelto.** Abilità innate, che il giocatore impara a usare e affina (26 dicembre 2026, D-53).
+- **Se una capacità manca, il motivo è nella storia**, mai solo un limite di sviluppo del gioco.
+
+**Perché non subito [proposta del PM, da discutere]**
+
+| Capacità | Che cosa la trattiene nel prologo | Quando si rivela | Chi la padroneggia |
+|---|---|---|---|
+| Saltare, arrampicarsi | In strada un tonfo sveglia la via | La fuga dai tetti | Topo di Tetto |
+| Uccidere alle spalle | Un morto in strada fa cercare un vivo, e nessuno deve sapere che eri lì | Capitolo 1, quando sei già ricercato | Strangolatore |
+| Spostare un corpo | Non ce n'è uno tuo da nascondere | Capitolo 1, dopo la prima uccisione | Strangolatore |
+| Veleni e sonniferi | Agiscono in ore, e qui hai una notte | Capitolo 1, con lo speziale | Avvelenatore |
+| Borseggio | Di notte in strada non c'è nessuno da derubare | Capitolo 1, al mercato | Tagliaborse |
+| Travestimento | Al buio nessuno guarda la veste | Capitolo 1, di giorno e all'abbazia | Dipende dalla veste |
+
+Ogni mestiere può fare tutto; il suo lo fa meglio e lo scopre in modo diverso.
+
 La condizione «che nessuno ti veda» è parte della trappola (proposta del PM, approvata). Sembra prudenza, ma toglie al protagonista ogni testimone: il mercante era già morto prima che lui entrasse, e nessuno potrà dirlo.
 
 ---

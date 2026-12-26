@@ -110,6 +110,8 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-063 | Salute e fatica | CR | P1 | M | Aperta (fatica in M2.7) |
 | CR-064 | Frecce, arcieri e inseguitori | CR | P1 | M | Aperta |
 | CR-065 | Le fogne, momento H | CR | P2 | M | Aperta |
+| CR-066 | Il prologo definitivo: corpi, animazioni, interni, luce, testi | CR | P1 | XL | Aperta (dopo la bozza completa) |
+| CR-067 | Capacità che si rivelano, per mestiere | CR | P2 | L | Aperta (motivi da discutere) |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | In corso (dati e profili fatti in M1.6; resta il menu) |
@@ -1131,6 +1133,26 @@ Voci aggiunte l'8 dicembre 2026 dal piano del [Design n. 2](design/02-resa-grafi
 | CR | P2 | M | M2 (M2.16) | D-47 |
 
 **Criteri di accettazione.** Da dettagliare con lo storyboard: tratto breve, «falsamente tranquillo», fino al titolo del capitolo 1.
+
+### CR-066 · Il prologo definitivo
+
+| Tipo | Priorità | Stima | Quando | Origine |
+|---|---|---|---|---|
+| CR | P1 | XL | Dopo la bozza completa del prologo, prima del capitolo 1 | Committente con il fratello designer, 26 dicembre 2026 (D-53) |
+
+**Contenuto.** [Design n. 8](design/08-prologo-definitivo.md): scheletri e animazioni per tutti, arti che si adattano a muri e gradini, prima persona con mano e braccio, interni definiti, luce della lampada, video e testi. Raccoglie CR-019, CR-033, CR-041…CR-045, CR-047. Si comincia da una fetta verticale di un minuto.
+
+**Criteri di accettazione.** Ogni dinamica accettata in grigio resta leggibile, pronta ai comandi e dentro D-09 dopo la veste; altrimenti si corregge la veste.
+
+### CR-067 · Capacità che si rivelano, per mestiere
+
+| Tipo | Priorità | Stima | Quando | Origine |
+|---|---|---|---|---|
+| CR | P2 | L | Capitolo 1; motivi e tabella prima | D-52, D-53 |
+
+**Contenuto.** Ogni capacità ha una ragione nella storia per non essere usata prima, un momento in cui si rivela e un mestiere che la padroneggia ([Design n. 1 §1.1](design/01-prologo-video-schermate.md)). Assorbe le doti di CR-018.
+
+**Criteri di accettazione.** Nessuna capacità assente senza un motivo che il giocatore possa capire; lo stesso momento si gioca in modo riconoscibilmente diverso con due mestieri diversi.
 
 ## CR — Capitolo 1 «Il debito»
 
