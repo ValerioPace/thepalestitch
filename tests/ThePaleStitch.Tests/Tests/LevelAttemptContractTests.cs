@@ -60,4 +60,50 @@ public class LevelAttemptContractTests
             Assert.True(text.Contains("path=\"res://shared/level_kit/LevelAttempt.cs\""), $"{scene}: no LevelAttempt script");
         }
     }
+
+    // M2.7: Fail, RestartFade and LeaveTo.
+
+    private static string Attempt => File.ReadAllText(Path.Combine(Repo.Project, "shared", "level_kit", "LevelAttempt.cs"));
+
+    /// <summary>The body of the member that starts with <paramref name="signature"/>, up to the next member's doc comment.</summary>
+    private static string Body(string source, string signature)
+    {
+        int start = source.IndexOf(signature, System.StringComparison.Ordinal);
+        Assert.True(start >= 0, $"no '{signature}' in LevelAttempt.cs");
+        int end = source.IndexOf("/// <summary>", start, System.StringComparison.Ordinal);
+        return end < 0 ? source.Substring(start) : source.Substring(start, end - start);
+    }
+
+    [Fact]
+    public void A_fail_ends_the_attempt_as_an_alarm_does_with_no_actor()
+    {
+        string source = Attempt;
+        Assert.Contains("public void Fail() => Lose(null);", source);
+        Assert.Contains("private void OnAlarm(Node actor) => Lose(actor);", source);
+        string lose = Body(source, "private void Lose(Node actor)");
+        Assert.Contains("if (Over) return;", lose);
+        Assert.Contains("Caught?.Invoke(actor);", lose);
+        Assert.Contains("Restart(RestartFade)", lose);
+    }
+
+    [Fact]
+    public void The_restart_fade_defaults_to_the_fade_of_the_router()
+    {
+        var router = Regex.Match(File.ReadAllText(Path.Combine(Repo.Project, "shared", "core", "SceneRouter.cs")),
+            @"public void Restart\(float fadeSeconds = ([0-9.]+)f\)");
+        var attempt = Regex.Match(Attempt, @"\[Export\] public float RestartFade = ([0-9.]+)f;");
+        Assert.True(router.Success && attempt.Success, "Restart(float fadeSeconds = ...) or RestartFade not found");
+        Assert.Equal(router.Groups[1].Value, attempt.Groups[1].Value);
+    }
+
+    [Fact]
+    public void Leaving_for_another_scene_keeps_the_save_and_goes_through_the_router()
+    {
+        string leave = Body(Attempt, "public bool LeaveTo(string scenePath, string sectionId, float fadeSeconds)");
+        Assert.False(leave.Contains("SaveStore"), "LeaveTo must not touch the save: the next scene overwrites it");
+        Assert.Contains("Over = true;", leave);
+        Assert.Contains("RequestedSection = ", leave);
+        Assert.Contains("GoTo(scenePath, fadeSeconds)", leave);
+        Assert.Contains("SaveStore.LevelFinished", Body(Attempt, "public void End()"));
+    }
 }
