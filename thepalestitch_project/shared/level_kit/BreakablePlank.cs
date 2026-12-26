@@ -22,6 +22,9 @@ namespace ThePaleStitch.LevelKit;
 /// not monitorable. The clock is summed in <c>_PhysicsProcess</c> (G8), only
 /// after a contact and until the plank gives. What it looks like when broken is
 /// the level's (ADR-021: the visual scene listens to <see cref="Broke"/>).
+/// A <see cref="SurfaceZone"/> child is the wood underfoot (M2.14): it goes with
+/// the plank, so nobody walks on boards that are no longer there. Put it after
+/// the sensor, or name the sensor in <see cref="SensorPath"/>.
 /// The number is written in the scene (G4): the default is a sound plank.
 /// A giving plank (hold &gt; 0) holds <see cref="HoldSeconds"/> × the
 /// <see cref="IRoofWalker.PlankHoldFactor"/> of whoever touches it first (D-54):
@@ -126,6 +129,15 @@ public partial class BreakablePlank : StaticBody3D
         CollisionLayer = 0;
         CollisionMask = 0;
         if (_sensor != null) _sensor.Monitoring = false;
+        TakeAwaySurface();
         Broke?.Invoke(this);
+    }
+
+    /// <summary>The wood underfoot goes with the plank: whoever stands on it leaves the zone.</summary>
+    private void TakeAwaySurface()
+    {
+        int n = GetChildCount();
+        for (int i = 0; i < n; i++)
+            if (GetChild(i) is SurfaceZone zone) zone.Monitoring = false;
     }
 }
