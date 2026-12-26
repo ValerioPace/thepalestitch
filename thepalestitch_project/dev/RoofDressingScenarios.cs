@@ -234,7 +234,7 @@ public static partial class Scenarios
     private static void ShowDressing(RooftopsLevel level, bool on)
     {
         foreach (string group in new[] { "Buildings", "Cover", "Cornice" }) level.GetNode<Node3D>($"Visual/Dressing/{group}").Visible = on;
-        foreach (string grey in new[] { "World/HouseWest", "World/HouseMid", "World/HouseEast", "Roofs/BaleShed", "Roofs/TitheBarn", "Roofs/Chandlery", "Roofs/Cover", "Roofs/Cornice", "Roofs/Edges" })
+        foreach (string grey in new[] { "World/HouseWest", "World/HouseMid", "World/HouseEast", "World/MerchantHouse", "Roofs/BaleShed", "Roofs/TitheBarn", "Roofs/Chandlery", "Roofs/Cover", "Roofs/Cornice", "Roofs/Edges" })
             level.GetNode<Node3D>($"Visual/{grey}").Visible = !on;
     }
 
