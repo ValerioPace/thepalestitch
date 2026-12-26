@@ -1072,6 +1072,7 @@ GroupRules (shared/rules, puro)               Shouts, LevelAfterShout/Sight, Eve
 | `LevelExit` | Fine livello in `PrologueLevel` | Componente del kit (M2.4): l'abbaino del mercante; il livello ascolta `Used` |
 | `Checkpoint` | — | Da M2.6: zona d'innesco di una sezione dichiarata (ogni sezione è un punto di controllo, ADR-024); la memoria è `Core.Checkpoints` |
 | `SlipEdge`, `BreakablePlank`, `FallZone` | — | Da M2.7: tegole, assi e caduta dei tetti; vedono del giocatore solo `IRoofWalker` |
+| `ArrowPool`, `ArcherPost`, `RoofPursuit`, `RouteRunner` | — | Da M2.14: frecce, arcieri e inseguitori dei tetti; vedono del giocatore solo `IArrowTarget`, non sono attori e non hanno sensi (Guida §26.21) |
 
 Restano nel prologo solo i fatti del prologo: quale porta, quale sequenza di suggerimenti, quale sceneggiatura, quando finisce. Le regole del collegamento:
 

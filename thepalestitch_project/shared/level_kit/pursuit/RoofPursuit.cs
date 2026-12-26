@@ -127,7 +127,7 @@ public partial class RoofPursuit : Node3D
         else if (!Chasing) Travelled = PursuitRules.Advance(Travelled, PursuitRules.Speed(Lost, Def.RunSpeed, Def.SearchSpeed), dt, _route.Length);
 
         float speed = PursuitRules.Speed(Lost, Def.RunSpeed, Def.SearchSpeed);
-        GodotObject hisRoof = RoofUnder(_target.Feet);
+        Rid hisRoof = RoofUnder(_target.Feet);
         Sees = false;
         bool chasing = false;
         for (int i = 0; i < _men.Count; i++)
@@ -140,7 +140,7 @@ public partial class RoofPursuit : Node3D
             Vector3 feet = arrived ? _at[i] : place;
             bool sees = arrived && !Blocked(man.Eyes, _target.Chest);
             Sees |= sees;
-            if (sees && hisRoof != null && RoofUnder(feet) == hisRoof && Towards(feet, _target.Feet, speed * dt) is { } nearer)
+            if (sees && hisRoof.IsValid && RoofUnder(feet) == hisRoof && Towards(feet, _target.Feet, speed * dt) is { } nearer)
             {
                 heading = Flat(_target.Feet - feet).Normalized();
                 feet = nearer;
@@ -188,7 +188,7 @@ public partial class RoofPursuit : Node3D
     /// <summary>After a chase the path goes on from its nearest point ahead, on the roof where the first of them stands.</summary>
     private void Rejoin()
     {
-        GodotObject roof = RoofUnder(_at[0]);
+        Rid roof = RoofUnder(_at[0]);
         float best = Travelled, nearest = float.PositiveInfinity;
         for (float s = Travelled; s <= _route.Length; s += RejoinGrid)
         {
@@ -205,9 +205,9 @@ public partial class RoofPursuit : Node3D
 
     private static Vector3 Flat(Vector3 v) => new(v.X, 0f, v.Z);
 
-    /// <summary>The body whose top is under a point, or null over a gap.</summary>
-    private GodotObject RoofUnder(Vector3 point) =>
-        Blocked(point + Vector3.Up * 0.3f, point + Vector3.Down * GroundSearch) ? _ray.GetCollider() : null;
+    /// <summary>The body whose top is under a point, invalid over a gap. Its Rid, not the node: no wrapper is made.</summary>
+    private Rid RoofUnder(Vector3 point) =>
+        Blocked(point + Vector3.Up * 0.3f, point + Vector3.Down * GroundSearch) ? _ray.GetColliderRid() : default;
 
     /// <summary>The roof under a point of the path, or the path itself over a gap.</summary>
     private float Height(Vector3 point) =>

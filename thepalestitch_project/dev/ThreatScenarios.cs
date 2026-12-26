@@ -422,6 +422,7 @@ public static partial class Scenarios
                 int fast = 0, slow = 0, wrong = 0, raised = 0;
                 double unseen = 0;
                 float last = 0f;
+                bool chased = false;
                 while (at < expected + 9.0 && !level.GetNode<LevelAttempt>("Attempt").Over)
                 {
                     // Seen, then in the street under the eaves, then seen again.
@@ -435,7 +436,9 @@ public static partial class Scenarios
                     float speed = (pursuit.Travelled - last) / (float)ScenarioContext.Step;
                     last = pursuit.Travelled;
                     unseen = pursuit.Sees ? 0 : unseen + ScenarioContext.Step;
-                    if (since < 0.1) continue;
+                    // While one goes straight for him the path waits: his speed is not the path's.
+                    if (since < 0.1 || pursuit.Chasing) { chased = true; continue; }
+                    if (chased) { chased = false; continue; }
                     if (Math.Abs(speed - (lostBefore ? 2f : 4f)) > 0.1f) wrong++;
                     if (lostBefore) slow++; else fast++;
                     if (pursuit.Lost != unseen >= 0.99 && Math.Abs(unseen - 1.0) > 0.05) wrong++;
