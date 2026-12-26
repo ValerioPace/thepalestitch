@@ -74,6 +74,8 @@ Simulazione del PM sui collider reali; quota di mira: petto. **Il tempo di volo 
 
 Sui tetti l'HUD scrive «Selciato», perché il terreno senza zona vale selciato. Aggiungere `SurfaceType.Tiles` in fondo all'elenco, chiave `SURFACE_TILES` (Tegole / Roof tiles), con **lo stesso rumore del selciato (1,00)**: cambia solo la scritta.
 
+**Passo 1b (committente, 26 dicembre 2026).** Le assi non sono tegole: sono di legno e si sentono come legno. `CatPlank` e `SoundPlank` valgono `Wood` (1,25); `YieldingPlank` e `RottenPlank` valgono `CreakingWood` (1,60), così l'orecchio avvisa che cedono. La zona sparisce con l'asse rotta. Tempi, salti e tenuta invariati.
+
 ### 5 ter. Convivenza con M2.17
 
 Il Team Leader C veste i tetti in parallelo ([M2.17](../M2.17/ORDINE.md)). Dopo il passo 1 `rooftops_visual.tscn` è suo: non lo si tocca più. Restano di M2.14 `rooftops.tscn`, `RooftopsLevel.cs`, `PlayerController.cs` e HUD. Appena il passo 1 è verificato e unito nel task, avvisare il PM con il push: il PM lo porta nella milestone e scrive S-12.

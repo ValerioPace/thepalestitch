@@ -11,6 +11,8 @@
 | Tipo | **Solo resa**: nessun collider, nessun numero, nessuna partita cambia |
 | Stima | 1½ giornate |
 
+> **Revisione 1, 26 dicembre 2026, 18:55 (committente).** I tetti devono avere senso per l'architettura medievale di base: un piano di lastre sopra una casa a graticcio non ne ha. **Il passo 2 è sospeso** finché il committente non sceglie, al briefing delle 21, tra due varianti fotografate nel gioco: (A) piombo e parapetti, percorso piatto invariato; (B) due falde vere con colmo e timpani, che cambia il terreno di gioco e quindi D-56 e M2.14. Le assi sono di legno, a tavole accostate.
+
 ## 1. Obiettivo
 
 Il committente: «gli spioventi dei tetti non si vedono geometricamente, li ho distinti soltanto dal colore». Oggi la fascia che fa scivolare è una striscia piatta di 3 cm. Deve sembrare quello che fa: **una falda di tegole in discesa verso il vuoto**. È un intervento semplice, che non anticipa il prologo definitivo (CR-066).
