@@ -319,8 +319,6 @@ public static partial class Scenarios
             foreach (string trade in RoofTrades)
             {
                 RooftopsLevel level = await LoadRoofs(c, trade);
-                HoldPursuit(level);
-                foreach (Node child in level.GetNode("Archers").GetChildren()) ((ArcherPost)child).StandDown();
                 var bot = new RoofBot(c, level);
                 PutOnRoof(c, OnRoof(c, 8f, -9f));
                 var far = new Vector3(13f, 0f, -9f);
@@ -365,7 +363,7 @@ public static partial class Scenarios
     /// </summary>
     private static async Task<(RoofBot, List<ArrowWatch.Shot>, double Clock0)> Shooting(ScenarioContext c, string trade, bool dodges, double limit)
     {
-        RooftopsLevel level = await LoadRoofs(c, trade);
+        RooftopsLevel level = await LoadRoofs(c, trade, threats: true);
         HoldPursuit(level);
         double clock0 = 10 * ScenarioContext.Step;   // the steps of the load
         var bot = new RoofBot(c, level);
@@ -389,4 +387,235 @@ public static partial class Scenarios
 
     /// <summary>Seconds a person takes to react (order §6, human player).</summary>
     private const double RoofReaction = 0.25;
+
+    // ------------------------------------------------ roofs_pursuit
+
+    /// <summary>
+    /// M2.14 §5. The pursuers set out 12 s after the start (16 at novice), run
+    /// at 4 m/s while they see him, at 2 m/s with the lanterns up a second after
+    /// they lost him, and again at 4 as soon as they see him; within 1.2 m he is
+    /// taken and the roofs start again. Whoever stays behind a cover is always
+    /// found: they never pass him by. Their path keeps to the flat tops, on the
+    /// tiles only where they jump or take a plank. With <c>--negative</c> the
+    /// pursuit is off: the checks must fail.
+    /// </summary>
+    private static async Task RoofsPursuit(ScenarioContext c)
+    {
+        CharacterProfile before = GameState.Instance.Profile.Clone();
+        try
+        {
+            foreach (string grade in new[] { "normal", "novice" })
+            {
+                DevDifficulty.Set(grade, 0f);
+                RooftopsLevel level = await LoadRoofs(c, "cutpurse", threats: true);
+                QuietArchers(level);
+                var pursuit = level.GetNode<RoofPursuit>("Pursuit");
+                if (ScenarioContext.Negative) pursuit.ProcessMode = Node.ProcessModeEnum.Disabled;
+                level.GetNode<FallZone>("FallZone").ProcessMode = Node.ProcessModeEnum.Disabled;
+                c.Player.InputLocked = true;
+                double at = 10 * ScenarioContext.Step, setOut = -1;
+                pursuit.SetOut += () => setOut = at;
+                Vector3 open = OnRoof(c, 0f, -9f), hidden = new(0f, 0.05f, 0f);
+                PutOnRoof(c, open);
+                double expected = grade == "novice" ? 16.0 : 12.0;
+                int fast = 0, slow = 0, wrong = 0, raised = 0;
+                double unseen = 0;
+                float last = 0f;
+                while (at < expected + 9.0 && !level.GetNode<LevelAttempt>("Attempt").Over)
+                {
+                    // Seen, then in the street under the eaves, then seen again.
+                    double since = at - expected;
+                    Vector3 spot = since > 2.0 && since < 5.0 ? hidden : open;
+                    if (ScenarioContext.Flat(c.Player.GlobalPosition, spot) > 0.5f) PutOnRoof(c, spot);
+                    bool lostBefore = pursuit.Lost;
+                    await c.Frames(1);
+                    at += ScenarioContext.Step;
+                    if (!pursuit.Running) continue;
+                    float speed = (pursuit.Travelled - last) / (float)ScenarioContext.Step;
+                    last = pursuit.Travelled;
+                    unseen = pursuit.Sees ? 0 : unseen + ScenarioContext.Step;
+                    if (since < 0.1) continue;
+                    if (Math.Abs(speed - (lostBefore ? 2f : 4f)) > 0.1f) wrong++;
+                    if (lostBefore) slow++; else fast++;
+                    if (pursuit.Lost != unseen >= 0.99 && Math.Abs(unseen - 1.0) > 0.05) wrong++;
+                    if (pursuit.Lost && pursuit.GetNode<LanternBearer>("First").Raised > 0.3f) raised++;
+                }
+                c.Check(FormattableString.Invariant($"{grade}: they set out after {expected:0} s"), Math.Abs(setOut - expected) < 0.1, FormattableString.Invariant($"{setOut:0.00} s"));
+                c.Check($"{grade}: 4 m/s in sight, 2 m/s a second after they lost him, 4 again when they see him", fast > 200 && slow > 60 && wrong == 0, $"{fast} steps fast, {slow} slow, {wrong} wrong");
+                c.Check($"{grade}: they raise the lanterns when they have lost him", raised > 0, $"{raised} steps");
+            }
+            DevDifficulty.Reset();
+
+            // Whoever never moves from a cover is found, on every roof.
+            foreach ((string name, Vector2 p) in new[] { ("hoist", BehindHoist), ("chimney", BehindChimney), ("ridge", BehindRidge), ("dovecote", BehindDovecote) })
+            {
+                RooftopsLevel level = await LoadRoofs(c, "cutpurse", threats: true);
+                QuietArchers(level);
+                var pursuit = level.GetNode<RoofPursuit>("Pursuit");
+                if (ScenarioContext.Negative) pursuit.ProcessMode = Node.ProcessModeEnum.Disabled;
+                var bot = new RoofBot(c, level);
+                PutOnRoof(c, OnRoof(c, p.X, p.Y));
+                while (bot.Time < 60.0 && !bot.Over) await bot.Tick();
+                c.Check($"behind the {name} for good: taken", bot.Fell && pursuit.Travelled < pursuit.RouteLength + 0.01f,
+                    FormattableString.Invariant($"taken at {bot.FellAt:0.0} s, after {pursuit.Travelled:0.0} of {pursuit.RouteLength:0.0} m"));
+            }
+
+            // The path: on the tiles only next to a gap or a plank.
+            RooftopsLevel roofs = await LoadRoofs(c, "cutpurse");
+            var route = new WrittenRoute(roofs.GetNode<PatrolRoute>("Pursuit/Route").Points);
+            var onTiles = new List<bool>();
+            var overGap = new List<bool>();
+            const float step = 0.1f;
+            for (float d = 0f; d <= route.Length; d += step)
+            {
+                Vector3 p = route.At(d, out _);
+                onTiles.Add(OnTiles(roofs, p));
+                overGap.Add(FirstMet(c, p + Vector3.Up * 2f, p + Vector3.Down * 1.5f) is not { } met || met.Body is BreakablePlank);
+            }
+            int stray = 0, reach = Mathf.RoundToInt(1.2f / step);
+            for (int i = 0; i < onTiles.Count; i++)
+            {
+                if (!onTiles[i]) continue;
+                bool jump = false;
+                for (int k = Math.Max(0, i - reach); k <= Math.Min(onTiles.Count - 1, i + reach); k++) jump |= overGap[k];
+                if (!jump) stray++;
+            }
+            c.Check("their path keeps off the tiles, except where they jump", stray == 0, FormattableString.Invariant($"{stray * step:0.0} m of {route.Length:0.0} on the tiles"));
+        }
+        finally
+        {
+            DevDifficulty.Reset();
+            GameState.Instance.CommitProfile(before);
+            await SettleRouter(c);
+        }
+    }
+
+    /// <summary>Only the pursuers are under test.</summary>
+    private static void QuietArchers(RooftopsLevel level)
+    {
+        foreach (Node child in level.GetNode("Archers").GetChildren()) ((ArcherPost)child).StandDown();
+    }
+
+    /// <summary>Whether a point of the plan is on one of the bands of tiles.</summary>
+    private static bool OnTiles(RooftopsLevel level, Vector3 p)
+    {
+        foreach (Node child in level.GetNode("Roofs/Edges").GetChildren())
+        {
+            var shape = child.GetNode<CollisionShape3D>("Shape");
+            Vector3 half = ((BoxShape3D)shape.Shape).Size / 2f, off = (p - shape.GlobalPosition).Abs();
+            if (off.X < half.X && off.Z < half.Z && off.Y < 1.5f) return true;
+        }
+        return false;
+    }
+
+    // ------------------------------------------------ roofs_arrow_reuse
+
+    /// <summary>
+    /// A6, CR-059. The set of arrows is fixed: nothing is made or freed however
+    /// many are loosed; with every arrow in flight one more is refused without an
+    /// error; an arrow used again flies exactly as a new one; no byte is created
+    /// per step by the arrows, the archers and the pursuers. The times (mean and
+    /// worst step) are noted for this machine: the reference PC is measured apart.
+    /// With <c>--negative</c> the set keeps growing and the second flight has
+    /// another aim: the checks must fail.
+    /// </summary>
+    private static async Task RoofsArrowReuse(ScenarioContext c)
+    {
+        RooftopsLevel level = await LoadRoofs(c, GameState.Instance.Profile.TradeId, threats: true);
+        QuietArchers(level);
+        c.Player.InputLocked = true;
+        var pool = level.GetNode<ArrowPool>("Arrows");
+        pool.Target = null;
+        var archer = level.GetNode<ArcherPost>("Archers/ArcherEast");
+        Vector3 from = archer.Bow, aim = OnRoof(c, 12f, -5f) + Vector3.Up * 1.15f;
+        double dt = ScenarioContext.Step;
+        int size = pool.Size, children = pool.GetChildCount();
+
+        // The path of the first arrow ever, step by step, and where it ends.
+        List<Vector3> Fly(Vector3 at)
+        {
+            var path = new List<Vector3>();
+            int index = -1;
+            void Note(int i) => index = i;
+            pool.Loosed += Note;
+            pool.Loose(from, at, 1f);
+            pool.Loosed -= Note;
+            while (pool.InFlight(index)) { pool._PhysicsProcess(dt); path.Add(pool.PositionOf(index)); }
+            return path;
+        }
+        List<Vector3> first = Fly(aim);
+
+        // Many volleys: every arrow of the set is used many times.
+        int volleys = 40;
+        for (int v = 0; v < volleys; v++)
+        {
+            for (int i = 0; i < size; i++) pool.Loose(from, aim + Vector3.Right * (i * 0.1f), 1f);
+            while (pool.Flying > 0) pool._PhysicsProcess(dt);
+        }
+        if (ScenarioContext.Negative) pool.AddChild(new Node3D());
+        c.Check($"{volleys * size + 1} arrows with a set of {size}: nothing made, nothing freed", pool.GetChildCount() == children, $"{children} nodes before, {pool.GetChildCount()} after");
+        List<Vector3> again = Fly(ScenarioContext.Negative ? aim + Vector3.Right : aim);
+        c.Check("an arrow used again flies as a new one, step by step", first.SequenceEqual(again), $"{first.Count} and {again.Count} steps, ends {first[^1]} and {again[^1]}");
+
+        int refused = pool.RefusedCount;
+        for (int i = 0; i < size + 5; i++) pool.Loose(from, aim, 1f);
+        c.Check("with every arrow in flight one more is refused, without an error", pool.Flying == size && pool.RefusedCount - refused == 5, $"{pool.Flying} flying, {pool.RefusedCount - refused} refused");
+        while (pool.Flying > 0) pool._PhysicsProcess(dt);
+        c.Check("then the oldest stuck are taken again", pool.Loose(from, aim, 1f));
+        while (pool.Flying > 0) pool._PhysicsProcess(dt);
+
+        // Bytes and times, the steps called by hand: nothing else runs in between.
+        const int steps = 3600;
+        (long bytes, double mean, double worst) = Measure(steps, i =>
+        {
+            if (i % 6 == 0) pool.Loose(from, aim, 1f);   // ten a second
+            pool._PhysicsProcess(dt);
+        });
+        c.Check("the arrows create no memory: 10 a second for a minute", bytes == 0, $"{bytes} bytes in {steps} steps");
+        c.Note(FormattableString.Invariant($"arrows, 10 a second: mean {mean * 1000:0.0} µs, worst {worst * 1000:0.0} µs per step ({pool.LoosedCount} loosed)"));
+        (bytes, mean, worst) = Measure(steps, i =>
+        {
+            if (pool.Flying < size) pool.Loose(from, aim, 1f);
+            pool._PhysicsProcess(dt);
+        });
+        c.Check($"the arrows create no memory: the set always in flight ({size})", bytes == 0, $"{bytes} bytes in {steps} steps");
+        c.Note(FormattableString.Invariant($"arrows, the whole set in flight: mean {mean * 1000:0.0} µs, worst {worst * 1000:0.0} µs per step"));
+        while (pool.Flying > 0) pool._PhysicsProcess(dt);
+
+        var pursuit = level.GetNode<RoofPursuit>("Pursuit");
+        PutOnRoof(c, OnRoof(c, 12f, -5f));
+        await c.Frames(60);   // the light sensor settles: he is seen
+        archer.Arm(c.Player, 1f);
+        pool.Target = null;
+        int loosed = pool.LoosedCount;
+        (bytes, mean, worst) = Measure(steps, _ => { archer._PhysicsProcess(dt); pool._PhysicsProcess(dt); });
+        archer.StandDown();
+        c.Check("an archer creates no memory", bytes == 0 && pool.LoosedCount - loosed >= 15, $"{bytes} bytes in {steps} steps, {pool.LoosedCount - loosed} arrows");
+        c.Note(FormattableString.Invariant($"archer and arrows: mean {mean * 1000:0.0} µs, worst {worst * 1000:0.0} µs per step"));
+        PutOnRoof(c, OnRoof(c, -31f, -18f));
+        pursuit.Begin(c.Player, 0f);
+        (bytes, mean, worst) = Measure(steps, _ => pursuit._PhysicsProcess(dt));
+        c.Check("the pursuers create no memory", bytes == 0 && pursuit.Travelled > 1f, $"{bytes} bytes in {steps} steps");
+        c.Note(FormattableString.Invariant($"pursuers: mean {mean * 1000:0.0} µs, worst {worst * 1000:0.0} µs per step"));
+        pursuit.Halt();
+    }
+
+    /// <summary>Bytes made on this thread and milliseconds per step, mean and worst, of <paramref name="step"/>; the first steps warm the code up.</summary>
+    private static (long Bytes, double Mean, double Worst) Measure(int steps, Action<int> step)
+    {
+        for (int i = 0; i < 300; i++) step(i);
+        var watch = new System.Diagnostics.Stopwatch();
+        double worst = 0;
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < steps; i++)
+        {
+            long at = watch.ElapsedTicks;
+            watch.Start();
+            step(i);
+            watch.Stop();
+            worst = Math.Max(worst, (watch.ElapsedTicks - at) * 1000.0 / System.Diagnostics.Stopwatch.Frequency);
+        }
+        long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+        return (bytes, watch.Elapsed.TotalMilliseconds / steps, worst);
+    }
 }

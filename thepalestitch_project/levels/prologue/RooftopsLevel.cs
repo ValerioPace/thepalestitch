@@ -199,8 +199,11 @@ public partial class RooftopsLevel : Node3D
         _pursuit?.Begin(_player, pace?.PursuitDelayScale ?? 1f);
     }
 
-    /// <summary>The attempt is over: nobody shoots or runs any more, the arrows in the air strike nobody.</summary>
-    private void CalmTheStreet()
+    /// <summary>
+    /// Nobody shoots or runs any more, the arrows in the air strike nobody: the
+    /// attempt is over. The scenarios of the bare route (M2.7) call it at the start.
+    /// </summary>
+    public void CalmTheStreet()
     {
         ForEachArcher(a => a.StandDown());
         _pursuit?.Halt();

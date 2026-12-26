@@ -210,14 +210,19 @@ public static partial class Scenarios
         for (int i = 0; i < 20 * Engine.PhysicsTicksPerSecond && SceneRouter.Instance is { Busy: true }; i++) await c.Frames(1);
     }
 
-    /// <summary>Loads the roofs from their start with <paramref name="trade"/>; the level, or null.</summary>
-    private static async Task<RooftopsLevel> LoadRoofs(ScenarioContext c, string trade, int seed = ScenarioContext.DefaultSeed)
+    /// <summary>
+    /// Loads the roofs from their start with <paramref name="trade"/>; the level, or null.
+    /// Without <paramref name="threats"/> the archers and the pursuers stay quiet (M2.14): the bare route of M2.7.
+    /// </summary>
+    private static async Task<RooftopsLevel> LoadRoofs(ScenarioContext c, string trade, int seed = ScenarioContext.DefaultSeed, bool threats = false)
     {
         SetRoofTrade(trade);
         await SettleRouter(c);
         await c.Load(RooftopsLevel.ScenePath, seed);
         await c.Frames(6);
-        return c.Scene as RooftopsLevel;
+        var level = c.Scene as RooftopsLevel;
+        if (!threats) level?.CalmTheStreet();
+        return level;
     }
 
     /// <summary>Puts the player at <paramref name="at"/>, still, with the camera on him.</summary>
