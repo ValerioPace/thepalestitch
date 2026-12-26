@@ -76,6 +76,8 @@ Sui tetti l'HUD scrive «Selciato», perché il terreno senza zona vale selciato
 
 **Passo 1b (committente, 26 dicembre 2026).** Le assi non sono tegole: sono di legno e si sentono come legno. `CatPlank` e `SoundPlank` valgono `Wood` (1,25); `YieldingPlank` e `RottenPlank` valgono `CreakingWood` (1,60), così l'orecchio avvisa che cedono. La zona sparisce con l'asse rotta. Tempi, salti e tenuta invariati.
 
+**Passo 1c (committente, D-58): si scivola di più verso il bordo.** L'accelerazione sulle tegole dipende dalla distanza percorsa nella fascia: da 1,5 m/s² al limite interno a 5,5 m/s² al bordo, massimo 3 m/s (oggi 3 m/s² ovunque). Da fermo, tempi calcolati: dal limite interno al vuoto 0,88 s (oggi 0,73); da 0,55 m dal bordo 0,59 s (oggi 0,61); da 0,30 m 0,38 s (oggi 0,45). Gli scenari dei tetti di M2.7 devono restare verdi senza toccare le soglie.
+
 ### 5 ter. Convivenza con M2.17
 
 Il Team Leader C veste i tetti in parallelo ([M2.17](../M2.17/ORDINE.md)). Dopo il passo 1 `rooftops_visual.tscn` è suo: non lo si tocca più. Restano di M2.14 `rooftops.tscn`, `RooftopsLevel.cs`, `PlayerController.cs` e HUD. Appena il passo 1 è verificato e unito nel task, avvisare il PM con il push: il PM lo porta nella milestone e scrive S-12.
