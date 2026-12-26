@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_script")
-FlightSeconds = 1.0
+FlightSeconds = 0.8
 Zones = Array[Rect2]([Rect2(-19, -11, 9, 8)])

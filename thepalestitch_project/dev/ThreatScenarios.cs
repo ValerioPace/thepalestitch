@@ -20,15 +20,13 @@ namespace ThePaleStitch.Dev;
 /// </summary>
 public static partial class Scenarios
 {
-    /// <summary>Each archer with the covers of his ground and the roof they stand on (order §4).</summary>
-    private static readonly (string Archer, string Roof, string Cover)[] RoofCovers =
+    /// <summary>Each archer, the roof he covers and the cover that answers him there (PM, M2.14: posts chosen by <see cref="SweepPosts"/>).</summary>
+    private static readonly (string Archer, string Way, string Cover)[] RoofCovers =
     {
-        ("ArcherEast", "World/HouseEast", "Hoist"),
-        ("ArcherMiddle", "World/HouseMid", "Chimney1"),
-        ("ArcherMiddle", "World/HouseMid", "Chimney2"),
-        ("ArcherMiddle", "World/HouseMid", "Chimney3"),
-        ("ArcherWest", "World/HouseWest", "FallenRidge"),
-        ("ArcherLane", "Roofs/TitheBarn", "Dovecote"),
+        ("ArcherEast", "G1", "Hoist"),
+        ("ArcherNorth", "G2", "Chimney3"),
+        ("ArcherMiddle", "G3", "FallenRidge"),
+        ("ArcherLane", "G4", "Dovecote"),
     };
 
     /// <summary>Least ground a cover must protect, m² (order §4, A4).</summary>
@@ -46,14 +44,15 @@ public static partial class Scenarios
     }
 
     /// <summary>Whatever stops an arrow of <paramref name="archer"/> before it reaches <paramref name="aim"/>, or null: it arrives.</summary>
-    private static Node StopsArrow(ScenarioContext c, ArcherPost archer, Vector3 aim)
+    private static Node StopsArrow(ScenarioContext c, ArcherPost archer, Vector3 aim) =>
+        StopsArrow(c, archer.Bow, aim, archer.Score.FlightSeconds, Mathf.CeilToInt(archer.Score.FlightSeconds * Engine.PhysicsTicksPerSecond));
+
+    private static Node StopsArrow(ScenarioContext c, Vector3 bow, Vector3 aim, float flight, int steps)
     {
         System.Numerics.Vector3 N(Vector3 v) => new(v.X, v.Y, v.Z);
-        float flight = archer.Score.FlightSeconds;
         var g = new System.Numerics.Vector3(0f, -(float)ProjectSettings.GetSetting("physics/3d/default_gravity"), 0f);
-        System.Numerics.Vector3 from = N(archer.Bow), launch = ArrowRules.Launch(from, N(aim), g, flight);
-        Vector3 before = archer.Bow;
-        int steps = Mathf.CeilToInt(flight * Engine.PhysicsTicksPerSecond);
+        System.Numerics.Vector3 from = N(bow), launch = ArrowRules.Launch(from, N(aim), g, flight);
+        Vector3 before = bow;
         for (int i = 1; i <= steps; i++)
         {
             System.Numerics.Vector3 p = ArrowRules.At(from, launch, g, flight * i / steps);
@@ -76,31 +75,117 @@ public static partial class Scenarios
         c.Check("the roofs are loaded", level != null);
         if (level == null) return;
         c.Player.InputLocked = true;
-        float chest = PerceptionRules.Body[PerceptionRules.ChestIndex].Height;
-        foreach ((string archerName, string roofPath, string coverName) in RoofCovers)
+        if (OS.GetCmdlineUserArgs().Contains("--sweep")) { SweepPosts(c, level); return; }
+        foreach ((string archerName, string way, string coverName) in RoofCovers)
         {
             var archer = level.GetNode<ArcherPost>($"Archers/{archerName}");
-            var cover = level.GetNode<StaticBody3D>($"Roofs/Cover/{coverName}");
-            RoofTop roof = TopOf(level, roofPath, roofPath);
-            int covered = 0, open = 0;
-            Vector3 middle = Vector3.Zero;
-            for (float x = roof.Plan.Position.X + CoverGrid / 2; x < roof.Plan.End.X; x += CoverGrid)
-                for (float z = roof.Plan.Position.Y + CoverGrid / 2; z < roof.Plan.End.Y; z += CoverGrid)
+            var roof = RoofWays.First(r => r.Name == way);
+            float flight = archer.Score.FlightSeconds;
+            if (ScenarioContext.Negative) flight = 2f;
+            (float reach, float[] area, Vector3[] middle) = Judge(c, archer.Bow, flight, roof, CoverGrid, Mathf.CeilToInt(flight * Engine.PhysicsTicksPerSecond));
+            int k = Array.IndexOf(roof.Covers, coverName);
+            c.Check(FormattableString.Invariant($"{way}: {coverName} protects at least {CoverLeast:0} m² from {archerName}, within {CoverNear:0} m of the way"), area[k] >= CoverLeast,
+                FormattableString.Invariant($"{area[k]:0.0} m² around ({middle[k].X:0.0}; {middle[k].Z:0.0}), flight {flight:0.0} s"));
+            c.Check(FormattableString.Invariant($"{way}: {archerName} reaches at least {WayLeast * 100:0} % of the way"), reach >= WayLeast, FormattableString.Invariant($"{reach * 100:0} %"));
+            int others = 0;
+            foreach (Node child in level.GetNode("Archers").GetChildren())
+                if (child is ArcherPost other && other != archer)
+                    foreach (Rect2 a in archer.Score.Zones)
+                        foreach (Rect2 b in other.Score.Zones)
+                            if (a.Intersects(b)) others++;
+            c.Check($"{way}: nobody else covers it", others == 0, $"{others} zones overlap");
+        }
+    }
+
+    /// <summary>The way of the reference run on each roof, on the flat (X, Z), and the covers there.</summary>
+    private static readonly (string Name, string Roof, Vector2[] Way, string[] Covers)[] RoofWays =
+    {
+        ("G1", "World/HouseEast", new Vector2[] { new(14f, -8.5f), new(6.3f, -9.6f), new(5f, -9.6f) }, new[] { "Hoist" }),
+        ("G2", "World/HouseMid", new Vector2[] { new(3f, -9.6f), new(-4.2f, -9.6f), new(-4.6f, -5.5f), new(-7f, -5.5f) }, new[] { "Chimney1", "Chimney2", "Chimney3" }),
+        ("G3", "World/HouseWest", new Vector2[] { new(-10f, -5.5f), new(-13.5f, -5.5f), new(-17.5f, -4.6f), new(-17.5f, -11f) }, new[] { "FallenRidge" }),
+        ("G4", "Roofs/TitheBarn", new Vector2[] { new(-17.5f, -15f), new(-17.5f, -17.3f), new(-15.3f, -18.5f), new(-19f, -18.5f) }, new[] { "Dovecote" }),
+    };
+
+    /// <summary>Least share of the way an archer must reach, and how near to it a cover must protect, metres (PM, M2.14).</summary>
+    private const float WayLeast = 0.6f, CoverNear = 3f;
+
+    private static float FromWay(Vector2 p, Vector2[] way)
+    {
+        float best = float.PositiveInfinity;
+        for (int i = 1; i < way.Length; i++) best = Mathf.Min(best, p.DistanceTo(Geometry2D.GetClosestPointToSegment(p, way[i - 1], way[i])));
+        return best;
+    }
+
+    /// <summary>What an archer at <paramref name="bow"/> makes of a roof: the share of the way he reaches, and the m² each cover protects near it.</summary>
+    private static (float Reach, float[] Protected, Vector3[] Middle) Judge(ScenarioContext c, Vector3 bow, float flight, (string Name, string Roof, Vector2[] Way, string[] Covers) roof, float grid, int steps)
+    {
+        RoofTop top = TopOf(c.Scene, roof.Name, roof.Roof);
+        float chest = PerceptionRules.Body[PerceptionRules.ChestIndex].Height;
+        int reached = 0, samples = 0;
+        for (int i = 1; i < roof.Way.Length; i++)
+        {
+            float length = roof.Way[i - 1].DistanceTo(roof.Way[i]);
+            for (float d = 0.125f; d < length; d += 0.25f)
+            {
+                Vector2 p = roof.Way[i - 1].MoveToward(roof.Way[i], d);
+                samples++;
+                if (StopsArrow(c, bow, new Vector3(p.X, top.Height + chest, p.Y), flight, steps) == null) reached++;
+            }
+        }
+        var area = new float[roof.Covers.Length];
+        var middle = new Vector3[roof.Covers.Length];
+        var bodies = new Node[roof.Covers.Length];
+        for (int i = 0; i < bodies.Length; i++) bodies[i] = c.Scene.GetNode($"Roofs/Cover/{roof.Covers[i]}");
+        Node ground = c.Scene.GetNode(roof.Roof);
+        for (float x = top.Plan.Position.X + grid / 2; x < top.Plan.End.X; x += grid)
+            for (float z = top.Plan.Position.Y + grid / 2; z < top.Plan.End.Y; z += grid)
+            {
+                if (FromWay(new Vector2(x, z), roof.Way) > CoverNear) continue;
+                if (FirstMet(c, new Vector3(x, top.Height + 4f, z), new Vector3(x, top.Height - 3f, z)) is not { } met || met.Body != ground) continue;
+                Node stop = StopsArrow(c, bow, met.At + Vector3.Up * chest, flight, steps);
+                int k = Array.IndexOf(bodies, stop);
+                if (stop == null || k < 0) continue;
+                area[k] += grid * grid;
+                middle[k] += met.At * (grid * grid);
+            }
+        for (int i = 0; i < middle.Length; i++)
+            if (area[i] > 0f) middle[i] /= area[i];
+        return (samples > 0 ? (float)reached / samples : 0f, area, middle);
+    }
+
+    /// <summary>
+    /// The tool that chose the posts (M2.14; <c>--sweep</c>, never in the verify):
+    /// every free place on the ground north of the houses and the posts of today,
+    /// three times of flight, for each roof; it notes the ones that satisfy both rules, and the best others.
+    /// </summary>
+    private static void SweepPosts(ScenarioContext c, RooftopsLevel level)
+    {
+        foreach (var roof in RoofWays)
+        {
+            RoofTop top = TopOf(level, roof.Name, roof.Roof);
+            var posts = new List<Vector2>();
+            foreach (Node child in level.GetNode("Archers").GetChildren())
+                posts.Add(new Vector2(((Node3D)child).GlobalPosition.X, ((Node3D)child).GlobalPosition.Z));
+            for (float z = -14f; z >= -18f; z -= 1f)
+                for (float x = Mathf.Ceil(top.Plan.Position.X - 4f); x <= top.Plan.End.X + 4f; x += 1f)
                 {
-                    // Where a man stands: the first thing under the sky must be the roof itself, not a cover.
-                    if (FirstMet(c, new Vector3(x, roof.Height + 4f, z), new Vector3(x, roof.Height - 3f, z)) is not { } ground) continue;
-                    if (ground.Body != level.GetNode(roofPath)) continue;
-                    if (StopsArrow(c, archer, ground.At + Vector3.Up * chest) == cover)
-                    {
-                        covered++;
-                        middle += ground.At;
-                    }
-                    else open++;
+                    bool free = true;
+                    foreach (Vector2 o in new Vector2[] { new(0.5f, 0f), new(-0.5f, 0f), new(0f, 0.5f), new(0f, -0.5f) })
+                        free &= FirstMet(c, new Vector3(x + o.X, 20f, z + o.Y), new Vector3(x + o.X, -1f, z + o.Y)) is { } met && met.At.Y < 0.1f;
+                    if (free) posts.Add(new Vector2(x, z));
                 }
-            float area = covered * CoverGrid * CoverGrid;
-            if (covered > 0) middle /= covered;
-            c.Check($"{coverName} protects at least {CoverLeast:0} m² from {archerName}", area >= CoverLeast,
-                FormattableString.Invariant($"{area:0.0} m² around ({middle.X:0.0}; {middle.Z:0.0}), {open * CoverGrid * CoverGrid:0} m² open"));
+            var rows = new List<(bool Ok, float Flight, float X, float Reach, float Cover, string Text)>();
+            foreach (float flight in new[] { 0.8f, 1.0f, 1.2f })
+                foreach (Vector2 p in posts)
+                {
+                    (float reach, float[] area, _) = Judge(c, new Vector3(p.X, 1.4f, p.Y), flight, roof, 0.4f, 16);
+                    float best = area.Max();
+                    rows.Add((reach >= WayLeast && best >= CoverLeast, flight, p.X, reach, best, FormattableString.Invariant(
+                        $"({p.X:0.#}; {p.Y:0.#}) {flight:0.0} s: way {reach * 100:0} %, {string.Join(" ", roof.Covers.Zip(area, (n, a) => FormattableString.Invariant($"{n} {a:0.0}")))}")));
+                }
+            c.Note($"{roof.Name}: {rows.Count(r => r.Ok)} of {rows.Count} are good");
+            foreach (var r in rows.Where(r => r.Ok).OrderBy(r => r.Flight).ThenByDescending(r => r.X).Take(12)) c.Note($"{roof.Name} good {r.Text}");
+            foreach (var r in rows.Where(r => !r.Ok).OrderByDescending(r => Mathf.Min(r.Reach / WayLeast, 1f) + Mathf.Min(r.Cover / CoverLeast, 1f)).Take(5)) c.Note($"{roof.Name} near {r.Text}");
         }
     }
 
