@@ -2077,6 +2077,30 @@ I componenti dei tetti stanno in `shared/level_kit/` e vedono del giocatore solo
 3. **Caduta (`FallZone`, `Area3D`).** Un volume sotto i tetti (a quota 4,2 nel Design n. 6): quando vi entra un `IRoofWalker` solleva `Fallen(corpo)`, una volta, nel passo fisico. Il livello lo collega a `LevelAttempt.Fail()` (§23.2).
 4. **Il giocatore** implementa `IRoofWalker` sul suo `CharacterBody3D` (il corpo che entra nelle aree) e somma la velocità ricevuta, × il fattore del mestiere, alla propria nel suo passo fisico senza integrarla (§18.1 punto 5); l'ultimo valore resta finché non arriva il successivo. `PlankHoldFactor` è il fattore delle assi cedevoli del mestiere (§18.7). Il livello accende il salto con `JumpEnabled = true` (§18.5).
 
+### 26.20 Un tetto nella scena dei tetti (M2.7, CR-050)
+
+La scena dei tetti è `levels/prologue/rooftops.tscn` (gioco) con `rooftops_visual.tscn` (resa, nodo `Visual`, ADR-021) e lo script `RooftopsLevel.cs`. Coordinate del prologo, quote del piano calpestabile.
+
+| Nodo | Che cos'è |
+|---|---|
+| `Attempt` (primo figlio) | `LevelAttempt`: `SectionsPath` `../Sections`, `RestartSeconds` 0,5, `RestartFade` 0,25; `NavRegionPath` punta a `World`, che è un `Node3D` (nessuna guardia, nessuna cottura) |
+| `World` | La città della strada, **stessi nomi, trasformazioni e forme** di `thepalestitch_prologue.tscn` (case, legnaia, vicolo, muri del cortile, parapetto, carretto, casse, barili, suolo); `MerchantHouse` è un solo blocco 10 × 7 × 8 con il corpo in (22; 0; −12) come nel prologo e la forma alzata di 3,5 m. Si sposta solo insieme alla strada (`HarrowmereMapTests`) |
+| `Roofs` | Ciò che hanno solo i tetti: `BaleShed` (G0), `TitheBarn` (G4), `Chandlery` (G5), `MarketGround`; `Cover/*` (ripari); `Cornice/*` (cornicione della locanda); `Planks/*` (`BreakablePlank` con il `Sensor`); `Edges/*` (`SlipEdge`) |
+| `FallZone` | `FallZone`, tutto ciò che sta sotto quota 4,2 |
+| `Finish` | `Area3D` su G5: `RooftopsLevel.Finished` |
+| `Torches`, `Moon` | Come nella strada (stessi nomi e numeri) |
+| `Sections/Roofs` | `LevelSection` `roofs` all'uscita dell'abbaino (16,2; 4,4; −15) |
+
+**Aggiungere un tetto.**
+
+1. **Il blocco.** Sotto `Roofs` uno `StaticBody3D` con la sua `Shape` (scatola dal suolo alla quota del piano), e in `rooftops_visual.tscn` la mesh con lo stesso nome sotto `Roofs` (materiale `roof`), alla stessa posizione (§26.11). Una casa che esiste anche nella strada va invece sotto `World`, uguale nelle due scene.
+2. **Le tegole.** Sotto `Roofs/Edges` una `SlipEdge` per ogni bordo aperto: fascia di 0,8 m verso l'interno, da 0,3 m sotto il piano a 1 m sopra (scatola alta 1,3 m), `Outward` verso fuori, `MaxSpeed` 3, `RampSeconds` 1, `process_physics_priority` −1. Le fasce nord e sud prendono tutta la larghezza, quelle ovest ed est stanno tra le due: agli angoli non si sovrappongono. Si interrompono dove poggia un'asse; nessuna fascia contro un muro o un cornicione. Nella scena visiva, una striscia `CSGBox3D` (materiale `tiles`) con lo stesso nome.
+3. **Le assi.** Sotto `Roofs/Planks` un `BreakablePlank` (spessore 0,1 m) il cui piano superiore va **da bordo a bordo** (in salita, da quota a quota), con un `Sensor` (`Area3D`) figlio: una scatola alta 0,2 m appoggiata sull'asse, lunga quanto l'asse, così il conto parte quando la capsula tocca l'asse e non prima. `HoldSeconds` −1 solida, 0 marcia, 1,5 cedevole. Mesh con lo stesso nome sotto `Visual/Roofs/Planks` (materiali `plank_sound`, `plank_rotten`, `plank_yielding`): quando l'asse cede `RooftopsLevel` la nasconde.
+4. **La caduta.** Il tetto deve stare sopra 4,2 m (la cima di `FallZone`); se è più basso, allargare la zona non basta: è una scelta di design. Una cima della strada che sta sopra 4,2 e non è un tetto (il muretto `World/AlleyEnd`, 4,5 m) va coperta da una seconda forma della zona (`FallZone/AlleyEndTop`), altrimenti ci si lascia cadere sopra senza essere presi.
+5. **Le scorciatoie.** Per ogni coppia di tetti non collegata in avanti la distanza tra i bordi deve superare la portata massima del salto più gli aiuti (briefing del passo 3 di M2.7: di corsa 4,8 m in piano, + 0,67 m di tolleranza dopo il bordo, + 0,7 m di capsula); un dislivello in salita oltre l'altezza del salto (0,9 m) chiude il varco. Lo verifica `roofs_no_shortcut`.
+
+**`RooftopsLevel`.** Al `ready` della radice, dopo `LevelAttempt`, se nessuna sezione è stata chiesta entra in `roofs` (un punto di controllo nuovo, che scrive il salvataggio); all'avvio della sezione mette il giocatore sul marcatore. `FallZone.Fallen` → `LevelAttempt.Fail()`; `Caught` blocca le gambe. L'asse marcia di G0 (`CatPlank`) cade `CatSeconds` (1 s) dopo l'avvio della sezione, contati nel passo fisico del livello, a ogni tentativo (revisione 1 di M2.7). L'ingresso in `Finish` si annota nel segnale e `Finished` si solleva una volta nel passo fisico; `Reached` resta vero. Il salto non lo accende lo script del passo 3.
+
 ## 27. Diagnosi dei problemi
 
 ### 27.1 Errori frequenti
