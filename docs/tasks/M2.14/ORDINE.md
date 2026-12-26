@@ -52,6 +52,8 @@ Simulazione del PM sui collider reali; quota di mira: petto. **Il tempo di volo 
 - Due arcieri insieme su G1 lasciano 1,1 m²: **mai due sullo stesso riparo**.
 - Una freccia che incontra un muro, un tetto o un riparo ci resta piantata.
 
+> **Correzione del PM, 26 dicembre 2026, 19:30.** Le posizioni e le aree per G1, G2 e G3 qui sopra sono **sbagliate**: la simulazione non contava i muri delle case, e dalla strada la metà nord dei tetti è irraggiungibile (misura del Team Leader A nel motore). Arcieri ammessi anche a nord delle case (Z tra −14 e −18), sempre uno solo attivo per tetto. Per ogni tetto si sceglie, misurando, la postazione che raggiunge almeno il 60 % del percorso e lascia un riparo da almeno 4 m² entro 3 m dal percorso; a parità, volo più breve. Con questa condizione 1,2 s è ammesso. Le scelte finali stanno nel rapporto.
+
 ## 5. Numeri di partenza
 
 | Voce | Valore |
