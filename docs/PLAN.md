@@ -132,12 +132,12 @@ Avanzamento: **6 di 8 task chiusi**, circa 13½ giornate su 18½ stimate (M1.6 p
 | M2.2 · M2.3 | Regia · Prologo vestito | Ordini approvati, §4 da riscrivere dal PM; partono dopo l'approvazione dello stile M2.1 | 3 · 4 g | — | Team Leader C |
 | M2.7 | Fuga dai tetti: il percorso, senza nemici (G0–G5) | **Unito** il 26 dic 2026 (`50c8955`); playtest sulla milestone da fare | 4 g | 26 dic 2026 | Team Leader B sul PC-1; qualità 68 % del tempo (difetto dei banchi) |
 | M2.8 | La serva che dorme | Ordine da scrivere | 2 g | — | Gameplay (A), in parallelo con M2.7 |
-| M2.14 | Frecce, salute, arcieri, inseguitori, banco di G | Passi 1–5 **uniti** il 26 dic 2026 (`fc1e746`); verify completo, rapporto e misura sul PC da chiudere | 3½ g | — | Gameplay (A) |
+| M2.14 | Frecce, salute, arcieri, inseguitori, banco di G | **Unito** il 26 dic 2026 (`fc1e746`); playtest e misura sul PC da fare | 3½ g | 26 dic 2026 | Gameplay (A), in cloud |
 | M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino (G6–G8) | Bozza dell'ordine da approvare | 2 g | — | Livelli (B) |
 | M2.16 | Fogne, momento H | Storyboard e ordine da scrivere | 2 g | — | Livelli (B) |
 | M2.17 | Tetti che si leggono (D-57, D-58) | **Unito** il 26 dic 2026 (`3c859f8`); A6 sul PC | 1½ g | 26 dic 2026 | Resa (C), in cloud |
 
-Avanzamento: **11 task chiusi su 17** (M2.14–M2.16 aggiunti il 26 dicembre 2026 con D-47, M2.17 con D-57), circa 19 giornate; restano M2.2 e M2.3 (in attesa), M2.8, M2.14, M2.15, M2.16 (circa 16½ giornate, di cui 7 in attesa).
+Avanzamento: **12 task chiusi su 17** (M2.14–M2.16 aggiunti il 26 dicembre 2026 con D-47, M2.17 con D-57), circa 19 giornate; restano M2.2 e M2.3 (in attesa), M2.8, M2.15, M2.16 (circa 13 giornate, di cui 7 in attesa).
 
 ---
 

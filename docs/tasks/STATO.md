@@ -29,7 +29,7 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.3 | Prologo vestito e interni visibili | Resa | C | 2 | **Approvato** con la revisione 1 (copie solo ombra, luci di `shared/`, sagoma dal gruppo `player`); il PM riscrive §4.2–§4.4 prima di creare il task | Pianificato |
 | M2.7 | Fuga dai tetti: il percorso, senza nemici | Livelli | B | 2 | **Approvato** il 26 dicembre 2026, revisioni 1 e 2 | **Unito** il 26 dicembre 2026 (`50c8955`); giocato dal committente il 26 dicembre 2026: «non male», difficile (parecchie cadute), un po' ingenuo senza nemici, resa grafica lontana; video in arrivo |
 | M2.8 | La serva (P3) | Gameplay | A | 2 | **Da scrivere** | Pianificato |
-| M2.14 | Frecce, salute, arcieri, inseguitori | Gameplay | A | 2 | **Approvato** il 26 dicembre 2026, `task/m2.14-frecce-e-inseguitori` | Passi 1–5 **nella milestone** (`fc1e746`, 26 dicembre 2026, 20:48; controllo rapido del PM verde: 776 test, 358 controlli). Restano verify completo, rapporto, misura del riuso sul PC |
+| M2.14 | Frecce, salute, arcieri, inseguitori | Gameplay | A | 2 | **Approvato** il 26 dicembre 2026, `task/m2.14-frecce-e-inseguitori` | **Chiuso** il 26 dicembre 2026 (`cd72bfb`); playtest, `verify.ps1` e misura del riuso (A6) sul PC da fare |
 | M2.17 | Tetti che si leggono (solo resa) | Resa | C | 2 | Pronto, 26 dicembre 2026 (D-57), `task/m2.17-tetti-che-si-leggono` | **Chiuso** il 26 dicembre 2026 (`3c859f8`); A6 (tempo di fotogramma) da misurare sul PC |
 | M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Bozza** in `docs/tasks/M2.15/ORDINE.md`, da approvare | Pianificato, dopo M2.14, **non eseguire** |
 | M2.16 | Fogne, momento H | Livelli | B | 3 | **Da scrivere**, serve lo storyboard | Pianificato |
@@ -76,6 +76,7 @@ Un task si chiude quando il PM lo unisce nella milestone; da quel momento il suo
 
 | Task | Chiuso il | Merge nella milestone |
 |---|---|---|
+| M2.14 | 26 dicembre 2026 | `fc1e746` e `cd72bfb` (verify completo Linux verde del Team Leader A: 776 test, 1.087 controlli; controllo rapido del PM verde: 776 test, 358 controlli; strada, casa, trappola e cortile identici) |
 | M2.17 | 26 dicembre 2026 | `3c859f8` (verify completo Linux verde del Team Leader C su `f0371df`, che conteneva la milestone; controllo rapido del PM verde su `e8f05b5`: 746 test, 224 controlli; solo resa, partite identiche; resta A6 sul PC, scenario `roofs_frame_time`) |
 | M2.7 | 26 dicembre 2026 | `50c8955` (verify completo Windows verde del Team Leader B: 727 test, 881 controlli; controllo rapido Linux del PM verde sul merge, con gli scenari dei tetti, dell'abbaino e del salvataggio: 727 test, 290 controlli; codice identico a quello del task) |
 | M2.5 | 19 dicembre 2026 | `71b4fdc` (passi 0–10 e revisioni 1–4; controllo rapido di `qualita` verde su `0b65ac9`; verify completo del PM sulla milestone integrata con M2.13: rosso per 6 controlli di `save_resume_trap` e `save_cleared_at_end`, che davano per aperto l'abbaino senza forzare l'imposta; corretti dal PM in `1733652`, controllo rapido verde, verify completo Linux verde: 643 test, 685 controlli; partite Linux nuove di F e `interior_reference` rigenerata in `0b65ac9`) |

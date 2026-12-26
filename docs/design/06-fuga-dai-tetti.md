@@ -88,6 +88,8 @@ Tutti riescono a fuggire dai tetti. Il Topo di Tetto è un po' avvantaggiato, no
 
 ## 4. Le frecce
 
+> **Come è fatto davvero (M2.14, 26 dicembre 2026).** Quattro arcieri, uno per tetto da G1 a G4, anche dietro le case; mai due insieme. Prima freccia da 2 s, ricarica 2,5 s (3,5 a *principiante*), la corda parte quando il giocatore prende la via del tetto e la freccia non parte mentre è in volo. Gli inseguitori deviano verso chi vedono sullo stesso tetto. **Da rivedere:** il vantaggio del Topo di Tetto (D-54) non si misura ancora: 96 % contro 98 % degli altri.
+
 Traiettoria parabolica calcolata dal tempo di volo, senza motore fisico: v₀ = (bersaglio − arco − ½·g·T²) ÷ T, con g vettore di gravità. Con T = 1,0 s, da 14 m di distanza e 5,5 m più in basso, la freccia parte a 17 m/s con un angolo di 37°.
 
 | Tiro | Dove mira | Come si evita |
