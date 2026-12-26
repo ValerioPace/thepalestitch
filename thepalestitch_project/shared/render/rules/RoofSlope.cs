@@ -35,20 +35,29 @@ public readonly record struct RoofStrip(RoofSide Side, float Lo, float Hi, float
 }
 
 /// <summary>
-/// The shape of the drawn slope at the edge of the roofs (order M2.17 §2): the
-/// ground of the game stays flat, the tiles are drawn falling
-/// <see cref="Fall"/> metres over the <see cref="Width"/> of the band that makes
-/// the player slip. The same rules build the mesh (<see cref="RoofMesher"/>) and
+/// The shape of the drawn slope at the edge of the roofs (order M2.17 §2 and
+/// §5, revised by the client): the ground of the game stays flat, the tiles are
+/// drawn falling over the <see cref="Width"/> of the band that makes the player
+/// slip, gently at first and steeply by the edge, as every roof rat knows. The same rules build the mesh (<see cref="RoofMesher"/>) and
 /// lower the drawn body (<c>SlopeFooting</c>), so feet and tiles cannot
 /// disagree. Pure .NET, tested by <c>RoofDressingTests</c>.
 /// </summary>
 public static class RoofSlope
 {
-    /// <summary>Fall of the tiles from the flat roof to the edge, metres.</summary>
-    public const float Fall = 0.38f;
-
     /// <summary>Width of the strip, metres: the band of <c>SlipEdge</c> (Guide §26.20).</summary>
     public const float Width = 0.8f;
+
+    /// <summary>Distance from the edge where the slope breaks, metres.</summary>
+    public const float Break = 0.4f;
+
+    /// <summary>Pitch of the inner half of the strip and of the half by the edge, degrees.</summary>
+    public const float GentleDegrees = 15f, SteepDegrees = 40f;
+
+    /// <summary>Metres of fall per metre, inner and outer half.</summary>
+    public static readonly float Gentle = MathF.Tan(GentleDegrees * MathF.PI / 180f), Steep = MathF.Tan(SteepDegrees * MathF.PI / 180f);
+
+    /// <summary>Fall of the tiles from the flat roof to the edge, metres (0.44).</summary>
+    public static readonly float Fall = (Width - Break) * Gentle + Break * Steep;
 
     /// <summary>Mean height of the tiles over the slope line, metres: where the soles rest.</summary>
     public const float TileRest = 0.025f;
@@ -66,7 +75,19 @@ public static class RoofSlope
     public const int Stride = 7;
 
     /// <summary>Height of the slope line under the flat roof at a distance from the edge, metres (0 on the flat, <see cref="Fall"/> at the edge and beyond).</summary>
-    public static float Drop(float fromEdge) => Fall * (1f - Math.Clamp(fromEdge / Width, 0f, 1f));
+    public static float Drop(float fromEdge) => Line(MathF.Max(0f, fromEdge));
+
+    /// <summary>The same line continued beyond the edge, for the overhang of the last course.</summary>
+    public static float Line(float fromEdge) => fromEdge >= Width ? 0f
+        : fromEdge >= Break ? (Width - fromEdge) * Gentle
+        : (Width - Break) * Gentle + (Break - fromEdge) * Steep;
+
+    /// <summary>Pitch at a distance from the edge, radians, eased over 10 cm around the break.</summary>
+    public static float Pitch(float fromEdge)
+    {
+        float steep = Math.Clamp((Break + 0.05f - fromEdge) / 0.1f, 0f, 1f);
+        return (GentleDegrees + (SteepDegrees - GentleDegrees) * steep) * MathF.PI / 180f;
+    }
 
     /// <summary>
     /// How much lower than the flat roof the tiles are drawn under a point, and

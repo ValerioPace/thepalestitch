@@ -29,7 +29,7 @@ public partial class SlopeFooting : Node
     private const int AfterEverything = 1000;
 
     /// <summary>Fastest change of height of the drawn body, m/s: only the square ends of a strip reach it.</summary>
-    private const float MaxSpeed = 6f;
+    private const float MaxSpeed = 9f;
 
     /// <summary>Lift of the landing shadow over the slope line, metres: just over the highest tile.</summary>
     private const float ShadowLift = 0.06f;
@@ -38,7 +38,6 @@ public partial class SlopeFooting : Node
     public float Lowered { get; private set; }
 
     private RoofStrip[] _strips = System.Array.Empty<RoofStrip>();
-    private Basis[] _tilts = System.Array.Empty<Basis>();
     private PlayerController _player;
     private Node3D _shadow;
     private bool _tilted;
@@ -47,14 +46,6 @@ public partial class SlopeFooting : Node
     {
         ProcessPhysicsPriority = AfterEverything;
         _strips = RoofSlope.Unpack(Strips);
-        _tilts = new Basis[_strips.Length];
-        float angle = Mathf.Atan2(RoofSlope.Fall, RoofSlope.Width);
-        for (int i = 0; i < _strips.Length; i++)
-        {
-            RoofStrip s = _strips[i];
-            // Falling towards +Z is a turn around +X; towards +X, around −Z.
-            _tilts[i] = s.AlongX ? new Basis(Vector3.Right, angle * s.Outward) : new Basis(Vector3.Back, -angle * s.Outward);
-        }
     }
 
     public override void _PhysicsProcess(double delta)
@@ -95,7 +86,10 @@ public partial class SlopeFooting : Node
             return;
         }
         at.Y = _strips[strip].Top - drop + ShadowLift;
-        _shadow.GlobalTransform = new Transform3D(_tilts[strip], at);
+        // Falling towards +Z is a turn around +X; towards +X, around −Z.
+        RoofStrip s = _strips[strip];
+        float angle = RoofSlope.Pitch(s.FromEdge(at.X, at.Z)) * s.Outward;
+        _shadow.GlobalTransform = new Transform3D(s.AlongX ? new Basis(Vector3.Right, angle) : new Basis(Vector3.Back, -angle), at);
         _tilted = true;
     }
 }

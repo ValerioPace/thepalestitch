@@ -7,14 +7,15 @@ namespace ThePaleStitch.Render;
 
 /// <summary>
 /// The dressing of the graybox roofs, generated from code (M2.17, CR-068, D-20):
-/// slates on the flat part, courses of tiles falling to the edge, eaves and
-/// plain timber framing on the walls, stone courses on the cover, boards on the
-/// planks. It takes boxes and bands measured in the scene and gives flat-shaded
+/// sheets of lead (houses) or boards (farm buildings) on the flat top, courses
+/// of tiles or shingles falling to the edge ever more steeply, a wall plate on
+/// brackets under the eaves, timber framing over a stone ground floor, stone
+/// courses on the cover, wooden walkways where the planks rest. It takes boxes and bands measured in the scene and gives flat-shaded
 /// triangles with a colour per vertex: one mesh and one material per element.
 /// The same seed gives the same mesh.
 ///
 /// Two rules against the defects of the first trial (order §6): the flat part
-/// is one plane, slates told apart by tone and by a hair of tilt in the normal,
+/// is one plane, sheets and boards told apart by tone and by a hair of tilt in the normal,
 /// so nothing thinner than a pixel flickers in the distance; under the tiles
 /// lies a closed surface mitred at 45°, so no corner has a hole.
 /// Pure .NET (System.Numerics): <c>dev/kitgen/RoofKitGen</c> writes the files,
@@ -50,24 +51,39 @@ public static class RoofMesher
         public bool Contains(float x, float z) => x > X0 && x < X1 && z > Z0 && z < Z1;
     }
 
-    /// <summary>A building with a walkable roof: its plan, the height of the roof, the colour of its walls.</summary>
-    public readonly record struct Roof(Rect Plan, float Top, Vector3 Wall);
+    /// <summary>A building with a walkable roof: its plan and the height of the roof.</summary>
+    public readonly record struct Roof(Rect Plan, float Top);
+
+    /// <summary>
+    /// How a building is dressed: a house of the town (lead top, tiled edges,
+    /// stone below and timber framing above) or a farm building (boarded top,
+    /// shingled edges, weatherboards on a frame).
+    /// </summary>
+    public enum Style { House, Farm }
 
     /// <summary>What the boards of a plank look like.</summary>
     public enum BoardState { Sound, Rotten, Yielding }
 
     // Starting colours of the order (prova.py), sRGB.
-    private static readonly Vector3 Slate = new(0.165f, 0.16f, 0.155f);
     private static readonly Vector3 Tile = new(0.62f, 0.40f, 0.32f);
     private static readonly Vector3 Stone = new(0.27f, 0.255f, 0.24f);
     private static readonly Vector3 Timber = new(0.095f, 0.07f, 0.052f);
+    private static readonly Vector3 Lead = new(0.18f, 0.185f, 0.19f);
+    private static readonly Vector3 GreyBoard = new(0.185f, 0.165f, 0.145f);
+    private static readonly Vector3 Masonry = new(0.20f, 0.19f, 0.175f);
+    private static readonly Vector3 Plaster = new(0.25f, 0.235f, 0.21f);
+    private static readonly Vector3 Shingle = new(0.45f, 0.38f, 0.30f);
+    private static readonly Vector3 Walkway = new(0.30f, 0.23f, 0.15f);
 
-    private const int Courses = 3;
-    private const float TileWidth = 0.36f;
+    private const int Courses = 4;
+    private const float TileWidth = 0.36f, ShingleWidth = 0.22f;
     /// <summary>Height of the lower end of a tile over the slope line, and of its upper end.</summary>
     private const float TileLow = 0.045f, TileHigh = 0.005f;
     /// <summary>The row of ridge tiles where the slope begins: its width and height over the roof.</summary>
     private const float CrestWidth = 0.10f, CrestHeight = 0.01f;
+
+    /// <summary>Height of the ridge of a lead top over the game's flat, of a roll over the sheets, and of a walkway over the flat, metres.</summary>
+    public const float LeadRidge = 0.02f, RollHeight = 0.02f, WalkwayHeight = 0.03f;
 
     // ------------------------------------------------------------ measures
 
@@ -123,15 +139,24 @@ public static class RoofMesher
 
     // ------------------------------------------------------------ buildings
 
-    /// <summary>A building, in world coordinates: flat roof, slopes, walls.</summary>
-    public static MeshData Building(Roof roof, IReadOnlyList<Rect> bands, int seed)
+    /// <summary>
+    /// A building, in world coordinates: top, slopes, walls, and a walkway on
+    /// each of <paramref name="walkways"/> (where a plank rests on the roof).
+    /// </summary>
+    public static MeshData Building(Roof roof, IReadOnlyList<Rect> bands, IReadOnlyList<Rect> walkways, Style style, int seed)
     {
         var mesh = new MeshData();
         var random = new Random(seed);
         List<RoofStrip> strips = Strips(roof, bands);
-        foreach (Rect flat in FlatParts(roof.Plan, bands)) Slates(mesh, random, flat, roof.Top);
-        foreach (RoofStrip strip in strips) TileStrip(mesh, random, roof, strip);
-        foreach (RoofSide side in Enum.GetValues<RoofSide>()) WallSide(mesh, roof, side, strips);
+        List<Rect> flats = FlatParts(roof.Plan, bands);
+        for (int i = 0; i < flats.Count; i++)
+        {
+            if (style == Style.House) LeadSheets(mesh, random, flats[i], roof.Top, i == 0 ? LeadRidge : 0f);
+            else DeckBoards(mesh, random, flats[i], roof.Top);
+        }
+        foreach (Rect way in walkways) Boardwalk(mesh, random, way, roof);
+        foreach (RoofStrip strip in strips) TileStrip(mesh, random, roof, strip, style);
+        foreach (RoofSide side in Enum.GetValues<RoofSide>()) WallSide(mesh, random, roof, side, strips, style);
         return mesh;
     }
 
@@ -179,25 +204,91 @@ public static class RoofMesher
         }
     }
 
-    /// <summary>Slates in rows on one plane; under them a dark bed closes the hairlines between two rows.</summary>
-    private static void Slates(MeshData mesh, Random random, Rect r, float top)
+    /// <summary>
+    /// Sheets of lead between raised rolls that run down to the two long sides,
+    /// from a ridge barely hinted at; a lap every two metres or so.
+    /// </summary>
+    private static void LeadSheets(MeshData mesh, Random random, Rect r, float top, float ridge)
     {
-        Flat(mesh, r, top - 0.03f, Slate * 0.8f, Vector3.UnitY);
-        int rows = Math.Max(1, (int)MathF.Round((r.X1 - r.X0) / 0.6f));
-        float width = (r.X1 - r.X0) / rows;
-        for (int i = 0; i < rows; i++)
+        const float Half = 0.045f, Bed = 0.03f;
+        Flat(mesh, r, top - Bed, Lead * 0.7f, Vector3.UnitY);
+        bool ridgeX = r.X1 - r.X0 >= r.Z1 - r.Z0;
+        float a0 = ridgeX ? r.X0 : r.Z0, a1 = ridgeX ? r.X1 : r.Z1, c0 = ridgeX ? r.Z0 : r.X0, c1 = ridgeX ? r.Z1 : r.X1;
+        Vector3 P(float a, float y, float c) => ridgeX ? new Vector3(a, y, c) : new Vector3(c, y, a);
+        float mid = (c0 + c1) / 2f, half = mid - c0;
+        int bays = Math.Max(1, (int)MathF.Round((a1 - a0) / 0.8f));
+        float width = (a1 - a0) / bays;
+        foreach (float d in new[] { -1f, 1f })
         {
-            float x0 = r.X0 + i * width, x1 = i == rows - 1 ? r.X1 : x0 + width;
-            float z = r.Z0;
-            bool first = true;
-            while (z < r.Z1 - 1e-3f)
+            // From the ridge down to one long side. The normal leans more than the sheet: the hint of a ridge is in the light.
+            float Y(float down) => top + ridge * (1f - down / half);
+            Vector3 lean = P(0f, 0f, d) * (ridge > 0f ? 0.10f : 0f);
+            for (int i = 0; i < bays; i++)
             {
-                float length = first && i % 2 == 1 ? Range(random, 0.4f, 0.6f) : Range(random, 0.8f, 1.3f);
+                float lo = a0 + i * width, hi = i == bays - 1 ? a1 : lo + width, down = 0f;
+                bool first = i % 2 == 1;
+                while (down < half - 1e-3f)
+                {
+                    float length = first ? Range(random, 0.8f, 1.1f) : Range(random, 1.8f, 2.3f);
+                    first = false;
+                    float end = half - (down + length) < 0.6f ? half : down + length;
+                    var normal = Vector3.Normalize(Vector3.UnitY + lean + new Vector3(Range(random, -0.03f, 0.03f), 0f, Range(random, -0.03f, 0.03f)));
+                    int from = mesh.Normals.Count;
+                    Quad(mesh, P(lo, Y(down), mid + d * down), P(hi, Y(down), mid + d * down), P(hi, Y(end), mid + d * end), P(lo, Y(end), mid + d * end),
+                        Lead * (0.90f + 0.07f * random.Next(3)), Vector3.UnitY);
+                    for (int k = from; k < mesh.Normals.Count; k++) mesh.Normals[k] = normal;
+                    down = end;
+                }
+                if (i == 0) continue;
+                Vector3 bright = Lead * 1.5f, dark = Lead * 0.7f;
+                Vector3 T(float side, float down, float up) => P(lo + side * Half, Y(down) + up, mid + d * down);
+                Quad(mesh, T(-0.5f, 0f, RollHeight), T(0.5f, 0f, RollHeight), T(0.5f, half, RollHeight), T(-0.5f, half, RollHeight), bright, Vector3.UnitY);
+                Quad(mesh, T(-1f, 0f, 0f), T(-0.5f, 0f, RollHeight), T(-0.5f, half, RollHeight), T(-1f, half, 0f), dark, Vector3.UnitY - P(1f, 0f, 0f));
+                Quad(mesh, T(1f, 0f, 0f), T(0.5f, 0f, RollHeight), T(0.5f, half, RollHeight), T(1f, half, 0f), dark, Vector3.UnitY + P(1f, 0f, 0f));
+                Tri(mesh, T(-1f, half, 0f), T(1f, half, 0f), T(0f, half, RollHeight), dark, P(0f, 0f, d));
+            }
+        }
+        if (ridge <= 0f) return;
+        Vector3 q0 = P(a0, top, mid - 0.07f), q1 = P(a1, top + ridge + RollHeight, mid + 0.07f);
+        Cuboid(mesh, Vector3.Min(q0, q1), Vector3.Max(q0, q1), Lead * 1.5f, Lead * 0.8f);
+    }
+
+    /// <summary>A few boards from the edge inwards, on two bearers: where a plank rests.</summary>
+    private static void Boardwalk(MeshData mesh, Random random, Rect r, Roof roof)
+    {
+        // The boards point out of the roof: across the side they touch.
+        bool alongX = MathF.Abs(r.X0 - roof.Plan.X0) < 1e-3f || MathF.Abs(r.X1 - roof.Plan.X1) < 1e-3f;
+        float a0 = alongX ? r.X0 : r.Z0, a1 = alongX ? r.X1 : r.Z1, c0 = alongX ? r.Z0 : r.X0, c1 = alongX ? r.Z1 : r.X1;
+        Vector3 P(float a, float y, float c) => alongX ? new Vector3(a, y, c) : new Vector3(c, y, a);
+        Cuboid(mesh, new Vector3(r.X0, roof.Top, r.Z0), new Vector3(r.X1, roof.Top + 0.012f, r.Z1), Walkway * 0.35f, Walkway * 0.35f);
+        int boards = Math.Max(2, (int)MathF.Round((c1 - c0) / 0.26f));
+        for (int i = 0; i < boards; i++)
+        {
+            float lo = c0 + (c1 - c0) * i / boards + 0.012f, hi = c0 + (c1 - c0) * (i + 1) / boards - 0.012f;
+            Vector3 tone = Walkway * (0.85f + 0.1f * random.Next(3));
+            Cuboid(mesh, P(a0, roof.Top, lo), P(a1, roof.Top + WalkwayHeight, hi), tone, tone * 0.6f);
+        }
+    }
+
+    /// <summary>Weathered boards along the longer side, on one plane.</summary>
+    private static void DeckBoards(MeshData mesh, Random random, Rect r, float top)
+    {
+        Flat(mesh, r, top - 0.03f, GreyBoard * 0.6f, Vector3.UnitY);
+        bool alongX = r.X1 - r.X0 >= r.Z1 - r.Z0;
+        float a0 = alongX ? r.X0 : r.Z0, a1 = alongX ? r.X1 : r.Z1, c0 = alongX ? r.Z0 : r.X0, c1 = alongX ? r.Z1 : r.X1;
+        int boards = Math.Max(1, (int)MathF.Round((c1 - c0) / 0.26f));
+        float width = (c1 - c0) / boards;
+        for (int i = 0; i < boards; i++)
+        {
+            float lo = c0 + i * width, hi = i == boards - 1 ? c1 : lo + width, a = a0;
+            bool first = i % 2 == 1;
+            while (a < a1 - 1e-3f)
+            {
+                float length = first ? Range(random, 0.9f, 1.5f) : Range(random, 2.2f, 3.2f);
                 first = false;
-                float z1 = r.Z1 - (z + length) < 0.35f ? r.Z1 : z + length;
-                var normal = Vector3.Normalize(new Vector3(Range(random, -0.05f, 0.05f), 1f, Range(random, -0.05f, 0.05f)));
-                Flat(mesh, new Rect(x0, z, x1, z1), top, Slate * (0.92f + 0.07f * random.Next(3)), normal);
-                z = z1;
+                float end = a1 - (a + length) < 0.7f ? a1 : a + length;
+                Flat(mesh, alongX ? new Rect(a, lo, end, hi) : new Rect(lo, a, hi, end), top, GreyBoard * (0.78f + 0.11f * random.Next(4)), Vector3.UnitY);
+                a = end;
             }
         }
     }
@@ -215,9 +306,9 @@ public static class RoofMesher
     private static Vector3 AlongAxis(RoofStrip s) => s.AlongX ? Vector3.UnitX : Vector3.UnitZ;
 
     /// <summary>The slope line, continued beyond the edge for the overhang of the last course.</summary>
-    private static float Line(RoofStrip s, float fromEdge) => s.Top - RoofSlope.Fall * (1f - fromEdge / RoofSlope.Width);
+    private static float Line(RoofStrip s, float fromEdge) => s.Top - RoofSlope.Line(fromEdge);
 
-    private static void TileStrip(MeshData mesh, Random random, Roof roof, RoofStrip s)
+    private static void TileStrip(MeshData mesh, Random random, Roof roof, RoofStrip s, Style style)
     {
         const float W = RoofSlope.Width;
         const float Over = -0.04f;
@@ -225,20 +316,26 @@ public static class RoofMesher
         float Hi(float o) => s.Hi - (s.HipHi ? o : 0f);
         Vector3 outward = Out(s);
         Vector3 up = Vector3.UnitY + outward * 0.1f;
+        bool house = style == Style.House;
+        Vector3 cover = house ? Tile : Shingle;
+        float tileWidth = house ? TileWidth : ShingleWidth;
 
         // The closed bed: no hole at a corner or between two tiles.
-        Quad(mesh, At(s, Lo(0f), 0f, Line(s, 0f)), At(s, Hi(0f), 0f, Line(s, 0f)), At(s, Hi(W), W, s.Top), At(s, Lo(W), W, s.Top), Tile * 0.4f, up);
+        const float B = RoofSlope.Break;
+        Quad(mesh, At(s, Lo(0f), 0f, Line(s, 0f)), At(s, Hi(0f), 0f, Line(s, 0f)), At(s, Hi(B), B, Line(s, B)), At(s, Lo(B), B, Line(s, B)), cover * 0.4f, up);
+        Quad(mesh, At(s, Lo(B), B, Line(s, B)), At(s, Hi(B), B, Line(s, B)), At(s, Hi(W), W, s.Top), At(s, Lo(W), W, s.Top), cover * 0.4f, up);
 
         for (int course = 0; course < Courses; course++)
         {
             float o0 = course == 0 ? Over : course * W / Courses, o1 = (course + 1) * W / Courses;
             float y0 = Line(s, o0) + TileLow, y1 = Line(s, o1) + TileHigh;
             float foot = course == 0 ? y0 - 0.06f : Line(s, o0) + TileHigh - 0.01f;
-            for (float a = s.Lo - (course % 2 == 1 ? TileWidth / 2f : TileWidth); a < s.Hi + TileWidth; a += TileWidth)
+            for (float a = s.Lo - (course % 2 == 1 ? tileWidth / 2f : tileWidth); a < s.Hi + tileWidth; a += tileWidth)
             {
-                float a0 = MathF.Max(a, Lo(o0)), b0 = MathF.Min(a + TileWidth, Hi(o0));
-                float a1 = MathF.Max(a, Lo(o1)), b1 = MathF.Min(a + TileWidth, Hi(o1));
-                Vector3 tone = Tile * (0.72f + 0.14f * random.Next(5));
+                float a0 = MathF.Max(a, Lo(o0)), b0 = MathF.Min(a + tileWidth, Hi(o0));
+                float a1 = MathF.Max(a, Lo(o1)), b1 = MathF.Min(a + tileWidth, Hi(o1));
+                // Weathered darker below the break: the steeper half tells itself apart in grey too.
+                Vector3 tone = cover * (0.80f + 0.11f * random.Next(5)) * (o1 <= RoofSlope.Break + 1e-3f ? 0.68f : 1.08f);
                 if (b0 - a0 < 1e-3f) continue;
                 if (b1 < a1) a1 = b1 = a1 > Hi(o1) ? Hi(o1) : Lo(o1);
                 Quad(mesh, At(s, a0, o0, y0), At(s, b0, o0, y0), At(s, b1, o1, y1), At(s, a1, o1, y1), tone, up);
@@ -247,17 +344,18 @@ public static class RoofMesher
         }
         // The underside of the overhang.
         float under = Line(s, Over) + TileLow - 0.06f;
-        Quad(mesh, At(s, Lo(Over), Over, under), At(s, Hi(Over), Over, under), At(s, Hi(0f), 0f, under), At(s, Lo(0f), 0f, under), Tile * 0.3f, -Vector3.UnitY);
+        Quad(mesh, At(s, Lo(Over), Over, under), At(s, Hi(Over), Over, under), At(s, Hi(0f), 0f, under), At(s, Lo(0f), 0f, under), cover * 0.3f, -Vector3.UnitY);
 
-        // The crest: where the slope begins, readable also from behind.
+        // The crest: where the slope begins, readable also from behind. Lead is dressed over the first tiles.
+        Vector3 crestColor = house ? Lead * 1.7f : Shingle;
         float inner = W - CrestWidth, crest = s.Top + CrestHeight;
-        for (float a = s.Lo; a < s.Hi; a += TileWidth)
+        for (float a = s.Lo; a < s.Hi; a += tileWidth)
         {
-            float a0 = MathF.Max(a, Lo(inner)), b0 = MathF.Min(a + TileWidth, Hi(inner));
-            float a1 = MathF.Max(a, Lo(W)), b1 = MathF.Min(a + TileWidth, Hi(W));
+            float a0 = MathF.Max(a, Lo(inner)), b0 = MathF.Min(a + tileWidth, Hi(inner));
+            float a1 = MathF.Max(a, Lo(W)), b1 = MathF.Min(a + tileWidth, Hi(W));
             if (b0 - a0 < 1e-3f) continue;
             if (b1 < a1) a1 = b1 = a1 > Hi(W) ? Hi(W) : Lo(W);
-            Vector3 tone = Tile * (0.95f + 0.08f * random.Next(3));
+            Vector3 tone = crestColor * (0.95f + 0.08f * random.Next(3));
             Quad(mesh, At(s, a0, inner, crest), At(s, b0, inner, crest), At(s, b1, W, crest), At(s, a1, W, crest), tone, Vector3.UnitY);
             Quad(mesh, At(s, a0, inner, Line(s, inner)), At(s, b0, inner, Line(s, inner)), At(s, b0, inner, crest), At(s, a0, inner, crest), tone * 0.55f, outward);
             Quad(mesh, At(s, a1, W, s.Top), At(s, b1, W, s.Top), At(s, b1, W, crest), At(s, a1, W, crest), tone * 0.55f, -outward);
@@ -266,29 +364,39 @@ public static class RoofMesher
         // The hip tiles on the 45° lines; each corner belongs to its north or south strip.
         if (s.AlongX)
         {
-            if (s.HipLo) Hip(mesh, random, s, s.Lo, 1f);
-            if (s.HipHi) Hip(mesh, random, s, s.Hi, -1f);
+            if (s.HipLo) Hip(mesh, random, s, s.Lo, 1f, cover);
+            if (s.HipHi) Hip(mesh, random, s, s.Hi, -1f, cover);
         }
 
         // A square end: against the flat roof (a plank rests there) a cheek, at the end of the roof a gable.
         Rect p = roof.Plan;
         float first = s.AlongX ? p.X0 : p.Z0, last = s.AlongX ? p.X1 : p.Z1;
-        if (!s.HipLo) End(mesh, s, s.Lo, MathF.Abs(s.Lo - first) < 1e-3f, -1f, roof.Wall);
-        if (!s.HipHi) End(mesh, s, s.Hi, MathF.Abs(s.Hi - last) < 1e-3f, 1f, roof.Wall);
+        if (!s.HipLo) End(mesh, s, s.Lo, MathF.Abs(s.Lo - first) < 1e-3f, -1f, house ? Plaster : GreyBoard);
+        if (!s.HipHi) End(mesh, s, s.Hi, MathF.Abs(s.Hi - last) < 1e-3f, 1f, house ? Plaster : GreyBoard);
     }
 
     private static void End(MeshData mesh, RoofStrip s, float along, bool gable, float outwards, Vector3 wall)
     {
-        const float W = RoofSlope.Width;
+        const float W = RoofSlope.Width, B = RoofSlope.Break;
         Vector3 axis = AlongAxis(s) * outwards;
-        Vector3 low = At(s, along, 0f, Line(s, 0f)), high = At(s, along, W, s.Top);
-        if (gable) Tri(mesh, low, high, At(s, along, W, Line(s, 0f)), wall, axis);
-        else Tri(mesh, low, high, At(s, along, 0f, s.Top), Slate * 1.25f, -axis);
+        Vector3 low = At(s, along, 0f, Line(s, 0f)), knee = At(s, along, B, Line(s, B)), high = At(s, along, W, s.Top);
+        if (gable)
+        {
+            Vector3 foot = At(s, along, W, Line(s, 0f));
+            Tri(mesh, low, knee, foot, wall, axis);
+            Tri(mesh, knee, high, foot, wall, axis);
+        }
+        else
+        {
+            Vector3 corner = At(s, along, 0f, s.Top);
+            Tri(mesh, low, knee, corner, Walkway, -axis);
+            Tri(mesh, knee, high, corner, Walkway, -axis);
+        }
     }
 
-    private static void Hip(MeshData mesh, Random random, RoofStrip s, float corner, float inwards)
+    private static void Hip(MeshData mesh, Random random, RoofStrip s, float corner, float inwards, Vector3 cover)
     {
-        const int Pieces = 3;
+        const int Pieces = Courses;
         const float Half = 0.07f, Rise = 0.055f, Skirt = 0.02f;
         Vector3 side = Vector3.Normalize(AlongAxis(s) * inwards + Out(s)) * Half;
         Vector3 down = Vector3.Normalize(Out(s) - AlongAxis(s) * inwards);
@@ -298,7 +406,7 @@ public static class RoofMesher
             float o0 = i * RoofSlope.Width / Pieces - (i == 0 ? 0.03f : 0.02f), o1 = (i + 1) * RoofSlope.Width / Pieces;
             Vector3 a = At(s, corner + inwards * o0, o0, Line(s, o0) + Rise + 0.015f);
             Vector3 b = At(s, corner + inwards * o1, o1, Line(s, o1) + (i == Pieces - 1 ? CrestHeight + 0.01f : Rise));
-            Vector3 tone = Tile * (0.95f + 0.08f * random.Next(3));
+            Vector3 tone = cover * (0.95f + 0.08f * random.Next(3));
             Quad(mesh, a, b, b + side - lower, a + side - lower, tone, Vector3.UnitY + side);
             Quad(mesh, a, b, b - side - lower, a - side - lower, tone, Vector3.UnitY - side);
             Tri(mesh, a, a + side - lower, a - side - lower, tone * 0.55f, down);
@@ -307,7 +415,7 @@ public static class RoofMesher
 
     // ------------------------------------------------------------ walls
 
-    private static void WallSide(MeshData mesh, Roof roof, RoofSide side, IReadOnlyList<RoofStrip> strips)
+    private static void WallSide(MeshData mesh, Random random, Roof roof, RoofSide side, IReadOnlyList<RoofStrip> strips, Style style)
     {
         const float W = RoofSlope.Width;
         Rect p = roof.Plan;
@@ -316,7 +424,8 @@ public static class RoofMesher
         var s = new RoofStrip(side, alongX ? p.X0 : p.Z0, alongX ? p.X1 : p.Z1, edge, roof.Top, false, false);
         Vector3 outward = Out(s);
         float eave = roof.Top - RoofSlope.Fall;
-        Quad(mesh, At(s, s.Lo, 0f, 0f), At(s, s.Hi, 0f, 0f), At(s, s.Hi, 0f, eave), At(s, s.Lo, 0f, eave), roof.Wall, outward);
+        bool house = style == Style.House;
+        Vector3 infill = house ? Plaster : GreyBoard;
 
         // Above the eaves the wall goes on where no tiles fall: the landing of a plank, a side without tiles.
         var covered = strips.Where(t => t.Side == side).Select(t => (t.Lo, t.Hi)).ToList();
@@ -334,32 +443,79 @@ public static class RoofMesher
         {
             if (lo - from > 1e-3f)
             {
-                Quad(mesh, At(s, from, 0f, eave), At(s, lo, 0f, eave), At(s, lo, 0f, roof.Top), At(s, from, 0f, roof.Top), roof.Wall, outward);
-                Beam(mesh, s, from, lo, roof.Top - 0.27f, roof.Top - 0.11f, 0.03f);
+                Quad(mesh, At(s, from, 0f, eave), At(s, lo, 0f, eave), At(s, lo, 0f, roof.Top), At(s, from, 0f, roof.Top), infill, outward);
+                Beam(mesh, s, from, lo, roof.Top - 0.27f, roof.Top - 0.11f, 0.03f, Timber);
             }
             from = MathF.Max(from, hi);
         }
 
-        // Eaves board, middle rail, posts every two metres or so, a brace in the last bays.
         float length = s.Hi - s.Lo, rail = roof.Top * 0.5f;
-        Beam(mesh, s, s.Lo - WallRelief, s.Hi + WallRelief, eave - 0.19f, eave - 0.03f, WallRelief);
-        Beam(mesh, s, s.Lo, s.Hi, rail - 0.07f, rail + 0.07f, 0.03f);
         int bays = Math.Max(3, (int)MathF.Round(length / 2f));
-        float step = (length - 0.16f) / bays;
+        float step = (length - 0.16f) / bays, foot = house ? rail : 0f;
+        if (house)
+        {
+            // The ground floor in stone, the storey above in timber framing.
+            Ashlar(mesh, random, s, rail);
+            Quad(mesh, At(s, s.Lo, 0f, rail), At(s, s.Hi, 0f, rail), At(s, s.Hi, 0f, eave), At(s, s.Lo, 0f, eave), infill, outward);
+        }
+        else
+        {
+            int boards = Math.Max(4, (int)MathF.Round(length / 0.3f));
+            for (int i = 0; i < boards; i++)
+            {
+                float a = s.Lo + length * i / boards, b = s.Lo + length * (i + 1) / boards;
+                Quad(mesh, At(s, a, 0f, 0f), At(s, b, 0f, 0f), At(s, b, 0f, eave), At(s, a, 0f, eave), GreyBoard * (0.65f + 0.1f * random.Next(4)), outward);
+            }
+        }
+
+        // The wall plate that carries the eaves, on the posts and on brackets; the sill of the storey above.
+        Beam(mesh, s, s.Lo - WallRelief, s.Hi + WallRelief, eave - 0.21f, eave - 0.03f, WallRelief, Timber * 1.4f);
+        Beam(mesh, s, s.Lo - 0.03f, s.Hi + 0.03f, rail - 0.09f, rail + 0.09f, WallRelief, Timber * 1.2f);
+        int brackets = bays * 2;
+        for (int i = 0; i <= brackets; i++)
+        {
+            float c = s.Lo + 0.08f + step * i / 2f;
+            Beam(mesh, s, c - 0.06f, c + 0.06f, eave - 0.40f, eave - 0.21f, WallRelief, Timber * 1.4f);
+        }
         for (int i = 0; i <= bays; i++)
         {
             float c = s.Lo + 0.08f + step * i;
-            Beam(mesh, s, c - 0.08f, c + 0.08f, 0f, eave - 0.1f, 0.04f);
+            Beam(mesh, s, c - 0.08f, c + 0.08f, foot, eave - 0.1f, 0.04f, Timber);
         }
-        Brace(mesh, s, s.Lo + 0.12f, s.Lo + 0.08f + step, rail, eave - 0.1f);
-        Brace(mesh, s, s.Hi - 0.12f, s.Hi - 0.08f - step, rail, eave - 0.1f);
+        for (int i = 0; i < bays; i++)
+        {
+            // Wind braces, leaning out from the middle of the wall.
+            float a = s.Lo + 0.12f + step * i, b = a + step - 0.08f;
+            if (i * 2 < bays - 1) Brace(mesh, s, a, b, rail, eave - 0.2f);
+            else if (i * 2 > bays - 1) Brace(mesh, s, b, a, rail, eave - 0.2f);
+        }
     }
 
-    /// <summary>A timber on the face of a wall.</summary>
-    private static void Beam(MeshData mesh, RoofStrip s, float lo, float hi, float y0, float y1, float relief)
+    /// <summary>Courses of dressed stone on one plane, with lighter quoins at the corners.</summary>
+    private static void Ashlar(MeshData mesh, Random random, RoofStrip s, float eave)
+    {
+        int rows = Math.Max(2, (int)MathF.Round(eave / 0.42f));
+        for (int row = 0; row < rows; row++)
+        {
+            float y0 = eave * row / rows, y1 = eave * (row + 1) / rows, a = s.Lo;
+            float quoin = row % 2 == 0 ? 0.55f : 0.32f;
+            while (a < s.Hi - 1e-3f)
+            {
+                bool corner = a == s.Lo, last = a >= s.Hi - quoin - 1e-3f;
+                float b = corner ? a + quoin : last ? s.Hi : a + Range(random, 0.6f, 1.05f);
+                if (!corner && !last && s.Hi - quoin - b < 0.35f) b = s.Hi - quoin;
+                Quad(mesh, At(s, a, 0f, y0), At(s, b, 0f, y0), At(s, b, 0f, y1), At(s, a, 0f, y1),
+                    Masonry * (corner || last ? 1.3f : 0.82f + 0.12f * random.Next(4)), Out(s));
+                a = b;
+            }
+        }
+    }
+
+    /// <summary>A timber or a course of stone on the face of a wall.</summary>
+    private static void Beam(MeshData mesh, RoofStrip s, float lo, float hi, float y0, float y1, float relief, Vector3 color)
     {
         Vector3 a = At(s, lo, 0f, y0), b = At(s, hi, -relief, y1);
-        Cuboid(mesh, Vector3.Min(a, b), Vector3.Max(a, b), Timber, Timber);
+        Cuboid(mesh, Vector3.Min(a, b), Vector3.Max(a, b), color, color * 0.9f);
     }
 
     /// <summary>A slanted timber between two posts: only its face, a little behind the rail's.</summary>
@@ -454,7 +610,7 @@ public static class RoofMesher
 
     /// <summary>
     /// The boards of a plank inside its collider box (centred on the origin),
-    /// along its longer side. The vertex colours are greys up to white: the
+    /// along its longer side, under crosspieces flush with its top. The vertex colours are greys up to white: the
     /// material of the scene keeps the tint that tells the three kinds apart.
     /// </summary>
     public static MeshData Boards(Vector3 size, BoardState state, int seed)
@@ -465,17 +621,25 @@ public static class RoofMesher
         float length = alongX ? size.X : size.Z, width = alongX ? size.Z : size.X;
         int boards = Math.Clamp((int)MathF.Round(width / 0.3f), 3, 4);
         float each = width / boards;
-        const float Gap = 0.02f;
+        const float Gap = 0.02f, Cross = 0.015f;
         for (int i = 0; i < boards; i++)
         {
             float a = -width / 2f + i * each + (i > 0 ? Gap / 2f : 0f), b = -width / 2f + (i + 1) * each - (i < boards - 1 ? Gap / 2f : 0f);
             float Ragged() => state == BoardState.Rotten ? Range(random, 0f, 0.06f) : 0f;
             float l0 = -length / 2f + Ragged(), l1 = length / 2f - Ragged();
-            float top = size.Y / 2f - (i % 2 == 0 ? 0f : 0.012f);
+            float top = size.Y / 2f - Cross - (i % 2 == 0 ? 0f : 0.01f);
             Vector3 tone = Vector3.One * (i % 2 == 0 ? Range(random, 0.92f, 1f) : Range(random, 0.76f, 0.84f));
             Vector3 lo = alongX ? new Vector3(l0, -size.Y / 2f, a) : new Vector3(a, -size.Y / 2f, l0);
             Vector3 hi = alongX ? new Vector3(l1, top, b) : new Vector3(b, top, l1);
             Cuboid(mesh, lo, hi, tone, tone * 0.6f);
+        }
+        int crosses = Math.Max(2, (int)MathF.Round(length / 1.4f));
+        for (int i = 0; i < crosses; i++)
+        {
+            float c = -length / 2f + 0.25f + (length - 0.5f) * i / (crosses - 1);
+            Vector3 lo = alongX ? new Vector3(c - 0.05f, 0f, -width / 2f + 0.03f) : new Vector3(-width / 2f + 0.03f, 0f, c - 0.05f);
+            Vector3 hi = alongX ? new Vector3(c + 0.05f, size.Y / 2f, width / 2f - 0.03f) : new Vector3(width / 2f - 0.03f, size.Y / 2f, c + 0.05f);
+            Cuboid(mesh, lo, hi, Vector3.One * 0.62f, Vector3.One * 0.4f);
         }
         return mesh;
     }

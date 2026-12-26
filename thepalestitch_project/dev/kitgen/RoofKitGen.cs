@@ -34,6 +34,9 @@ public partial class RoofKitGen : Node
     public const string MaterialPath = "res://shared/render/roof_dressing.tres";
     private const string FootingScript = "res://shared/render/SlopeFooting.cs";
 
+    /// <summary>The farm buildings: boards and shingles; every other building is a house of the town.</summary>
+    private static readonly string[] Farm = { "BaleShed", "TitheBarn" };
+
     /// <summary>One element to draw: its mesh and where it stands.</summary>
     public sealed record Element(string Group, string Name, RoofMesher.MeshData Mesh, Vector3 Position);
 
@@ -55,7 +58,7 @@ public partial class RoofKitGen : Node
             ArrayMesh mesh = ToArrayMesh(e.Mesh);
             // The planks keep the materials of the scene: their tint is information.
             if (e.Group != "Planks") mesh.SurfaceSetMaterial(0, material);
-            Error saved = ResourceSaver.Save(mesh, MeshPath(e.Name), ResourceSaver.SaverFlags.Compress);
+            Error saved = ResourceSaver.Save(mesh, MeshPath(e), ResourceSaver.SaverFlags.Compress);
             if (saved != Error.Ok) failures++;
             triangles += e.Mesh.Triangles;
             GD.Print($"roofs: {e.Group}/{e.Name}: {e.Mesh.Triangles} triangles, {saved}");
@@ -67,7 +70,7 @@ public partial class RoofKitGen : Node
     }
 
     /// <summary>File of an element's mesh.</summary>
-    public static string MeshPath(string name) => $"{Folder}/{name.ToSnakeCase()}.res";
+    public static string MeshPath(Element e) => $"{Folder}/{(e.Group == "Cornice" ? "cornice_" : "")}{e.Name.ToSnakeCase()}.res";
 
     // ------------------------------------------------------------ measures
 
@@ -78,6 +81,7 @@ public partial class RoofKitGen : Node
         var strips = new List<RoofStrip>();
         List<SceneBox> visual = Boxes(VisualScene), game = Boxes(GameScene);
         List<SceneBox> bands = visual.Where(b => b.Path.StartsWith("Roofs/Edges/")).ToList();
+        List<SceneBox> planks = game.Where(b => IsChildOf(b, "Roofs/Planks")).ToList();
         int used = 0;
         foreach (SceneBox house in visual.Where(b => IsChildOf(b, "World") || IsChildOf(b, "Roofs")))
         {
@@ -86,11 +90,12 @@ public partial class RoofKitGen : Node
                 && b.Centre.X > lo.X && b.Centre.X < hi.X && b.Centre.Z > lo.Z && b.Centre.Z < hi.Z).ToList();
             if (own.Count == 0) continue;
             used += own.Count;
-            var roof = new RoofMesher.Roof(new RoofMesher.Rect(lo.X, lo.Z, hi.X, hi.Z), hi.Y, house.Color);
+            var roof = new RoofMesher.Roof(new RoofMesher.Rect(lo.X, lo.Z, hi.X, hi.Z), hi.Y);
             var rects = own.Select(b => new RoofMesher.Rect(b.Centre.X - b.Size.X / 2f, b.Centre.Z - b.Size.Z / 2f,
                 b.Centre.X + b.Size.X / 2f, b.Centre.Z + b.Size.Z / 2f)).ToList();
             strips.AddRange(RoofMesher.Strips(roof, rects));
-            elements.Add(new Element("Buildings", house.Name, RoofMesher.Building(roof, rects, seed + elements.Count), Vector3.Zero));
+            elements.Add(new Element("Buildings", house.Name, RoofMesher.Building(roof, rects,
+                planks.SelectMany(p => Walkways(p, roof)).ToList(), Farm.Contains(house.Name) ? RoofMesher.Style.Farm : RoofMesher.Style.House, seed + elements.Count), Vector3.Zero));
         }
         if (used != bands.Count) throw new InvalidOperationException($"{bands.Count - used} bands of tiles lie on no building");
 
@@ -101,7 +106,10 @@ public partial class RoofKitGen : Node
             elements.Add(new Element("Cover", cover.Name,
                 cover.Name.Contains("Ridge") ? RoofMesher.TileCover(size, own) : RoofMesher.StoneCover(size, own), cover.Centre));
         }
-        foreach (SceneBox plank in game.Where(b => IsChildOf(b, "Roofs/Planks")))
+        foreach (SceneBox cornice in game.Where(b => IsChildOf(b, "Roofs/Cornice")))
+            elements.Add(new Element("Cornice", cornice.Name,
+                RoofMesher.StoneCover(new Num.Vector3(cornice.Size.X, cornice.Size.Y, cornice.Size.Z), seed + elements.Count), cornice.Centre));
+        foreach (SceneBox plank in planks)
         {
             RoofMesher.BoardState state = plank.Hold < 0 ? RoofMesher.BoardState.Sound
                 : plank.Hold > 0 ? RoofMesher.BoardState.Yielding : RoofMesher.BoardState.Rotten;
@@ -111,8 +119,35 @@ public partial class RoofKitGen : Node
         return new Dressing(elements, strips);
     }
 
+    /// <summary>
+    /// Where a plank rests on a roof: as wide as the plank, from the edge to
+    /// just behind the strip of tiles it interrupts.
+    /// </summary>
+    private static IEnumerable<RoofMesher.Rect> Walkways(SceneBox plank, RoofMesher.Roof roof)
+    {
+        const float Depth = RoofSlope.Width + 0.1f, Near = 0.15f;
+        RoofMesher.Rect p = roof.Plan;
+        bool alongX = plank.Size.X >= plank.Size.Z;
+        float half = (alongX ? plank.Size.Z : plank.Size.X) / 2f;
+        Vector3 reach = alongX ? plank.Basis.X * (plank.Size.X / 2f) : plank.Basis.Z * (plank.Size.Z / 2f);
+        foreach (Vector3 end in new[] { plank.Centre - reach, plank.Centre + reach })
+        {
+            if (Mathf.Abs(end.Y - roof.Top) > 0.3f) continue;
+            if (alongX && end.Z > p.Z0 && end.Z < p.Z1)
+            {
+                if (Mathf.Abs(end.X - p.X0) < Near) yield return new RoofMesher.Rect(p.X0, end.Z - half, p.X0 + Depth, end.Z + half);
+                if (Mathf.Abs(end.X - p.X1) < Near) yield return new RoofMesher.Rect(p.X1 - Depth, end.Z - half, p.X1, end.Z + half);
+            }
+            if (!alongX && end.X > p.X0 && end.X < p.X1)
+            {
+                if (Mathf.Abs(end.Z - p.Z0) < Near) yield return new RoofMesher.Rect(end.X - half, p.Z0, end.X + half, p.Z0 + Depth);
+                if (Mathf.Abs(end.Z - p.Z1) < Near) yield return new RoofMesher.Rect(end.X - half, p.Z1 - Depth, end.X + half, p.Z1);
+            }
+        }
+    }
+
     /// <summary>A box of a scene: a mesh, a CSG box, or a static body with its <c>Shape</c>.</summary>
-    private sealed record SceneBox(string Path, Vector3 Centre, Vector3 Size, Num.Vector3 Color, double Hold)
+    private sealed record SceneBox(string Path, Vector3 Centre, Basis Basis, Vector3 Size, double Hold)
     {
         public string Name => Path[(Path.LastIndexOf('/') + 1)..];
     }
@@ -142,11 +177,8 @@ public partial class RoofKitGen : Node
             else if (nodes.TryGetValue(node + "/Shape", out var shape) && shape.TryGetValue("shape", out Variant s) && s.AsGodotObject() is BoxShape3D solid)
                 size = solid.Size;
             if (size is not { } measured) continue;
-            var color = new Num.Vector3(0.18f, 0.173f, 0.161f);
-            if (props.TryGetValue("surface_material_override/0", out Variant m) && m.AsGodotObject() is StandardMaterial3D material)
-                color = new Num.Vector3(material.AlbedoColor.R, material.AlbedoColor.G, material.AlbedoColor.B);
-            Vector3 centre = props.TryGetValue("transform", out Variant t) ? t.AsTransform3D().Origin : Vector3.Zero;
-            boxes.Add(new SceneBox(node, centre, measured, color, props.TryGetValue("HoldSeconds", out Variant hold) ? hold.AsDouble() : -1.0));
+            Transform3D at = props.TryGetValue("transform", out Variant t) ? t.AsTransform3D() : Transform3D.Identity;
+            boxes.Add(new SceneBox(node, at.Origin, at.Basis, measured, props.TryGetValue("HoldSeconds", out Variant hold) ? hold.AsDouble() : -1.0));
         }
         return boxes;
     }
@@ -172,10 +204,10 @@ public partial class RoofKitGen : Node
         var text = new StringBuilder("[gd_scene format=3]\n\n");
         text.Append($"[ext_resource type=\"Script\" path=\"{FootingScript}\" id=\"footing\"]\n");
         foreach (Element e in drawn)
-            text.Append($"[ext_resource type=\"ArrayMesh\" path=\"{MeshPath(e.Name)}\" id=\"{e.Name}\"]\n");
+            text.Append($"[ext_resource type=\"ArrayMesh\" path=\"{MeshPath(e)}\" id=\"{e.Name}\"]\n");
         text.Append("\n[node name=\"RooftopsDressing\" type=\"Node3D\"]\n");
         text.Append("editor_description = \"Dressing of the roofs (M2.17, generated by dev/kitgen/RoofKitGen: do not edit, run tools/kitgen/roofs again). Same names as the boxes it covers in rooftops_visual.tscn. The meshes of the planks are used by rooftops_visual.tscn itself, where RooftopsLevel hides them.\"\n");
-        foreach (string group in new[] { "Buildings", "Cover" })
+        foreach (string group in new[] { "Buildings", "Cover", "Cornice" })
         {
             text.Append($"\n[node name=\"{group}\" type=\"Node3D\" parent=\".\"]\n");
             foreach (Element e in drawn.Where(e => e.Group == group))

@@ -11,8 +11,8 @@ using Xunit;
 namespace ThePaleStitch.Tests;
 
 /// <summary>
-/// M2.17 (CR-068): the dressing of the roofs. The slope falls 0.38 m over the
-/// 0.8 m of the band, with no hole at the corners and nothing over the flat
+/// M2.17 (CR-068): the dressing of the roofs. The slope falls ever
+/// more steeply over the 0.8 m of the band, with no hole at the corners and nothing over the flat
 /// part; the cover fills its collider and sticks out 5 cm at most (A4); the
 /// feet stay within 5 cm of the drawn tiles and never jump (A5); the same seed
 /// gives the same mesh (G8).
@@ -20,7 +20,7 @@ namespace ThePaleStitch.Tests;
 public class RoofDressingTests
 {
     /// <summary>A roof like the inn's landing: tiles on three sides and on part of the fourth.</summary>
-    private static readonly RoofMesher.Roof House = new(new RoofMesher.Rect(5, -11, 15, -3), 5f, new Vector3(0.18f));
+    private static readonly RoofMesher.Roof House = new(new RoofMesher.Rect(5, -11, 15, -3), 5f);
 
     private static readonly RoofMesher.Rect[] Bands =
     {
@@ -29,6 +29,9 @@ public class RoofDressingTests
         new(5, -9, 5.8f, -4.8f),                                // west, short: no hip
         new(14.2f, -10.2f, 15, -3.8f),                          // east, whole: two hips
     };
+
+    /// <summary>The landing of the west side, where a plank rests.</summary>
+    private static readonly RoofMesher.Rect[] Walkways = { new(5, -10.2f, 5.9f, -9f) };
 
     private static List<RoofStrip> Strips => RoofMesher.Strips(House, Bands);
 
@@ -83,10 +86,12 @@ public class RoofDressingTests
         }
     }
 
-    [Fact]
-    public void The_tiles_fall_and_the_flat_part_is_never_covered()
+    [Theory]
+    [InlineData(RoofMesher.Style.House)]
+    [InlineData(RoofMesher.Style.Farm)]
+    public void The_tiles_fall_and_the_flat_part_is_never_covered(RoofMesher.Style style)
     {
-        RoofMesher.MeshData mesh = RoofMesher.Building(House, Bands, RoofMesher.DefaultSeed);
+        RoofMesher.MeshData mesh = RoofMesher.Building(House, Bands, Walkways, style, RoofMesher.DefaultSeed);
         var strips = Strips;
         var wrong = new List<string>();
         foreach (var (x, z) in Plan())
@@ -94,8 +99,8 @@ public class RoofDressingTests
             float height = HeightAt(mesh, x, z);
             float drop = RoofSlope.DropAt(strips, x, z, House.Top, out int strip);
             float line = House.Top - drop;
-            // On a strip: from the slope line to the ridge tiles of a hip. On the flat: the plane of the game.
-            bool ok = strip >= 0 ? height > line - 0.002f && height < line + 0.075f : MathF.Abs(height - House.Top) < 0.002f;
+            // On a strip: from the slope line to the ridge tiles of a hip. On the flat: the plane of the game, 4 cm of lead and walkway at most.
+            bool ok = strip >= 0 ? height > line - 0.002f && height < line + 0.075f : height > House.Top - 0.002f && height < House.Top + 0.041f;
             bool banded = Bands.Any(b => b.Contains(x, z));
             if (banded != strip >= 0) wrong.Add(FormattableString.Invariant($"({x:0.00}; {z:0.00}) slips {banded}, drawn as slope {strip >= 0}"));
             if (!ok) wrong.Add(FormattableString.Invariant($"({x:0.00}; {z:0.00}) height {height:0.000}, slope line {line:0.000}"));
@@ -104,17 +109,18 @@ public class RoofDressingTests
     }
 
     [Fact]
-    public void The_edge_is_38_centimetres_lower_than_the_roof()
+    public void The_slope_is_gentle_at_first_and_steep_by_the_edge()
     {
-        Assert.Equal(0.38f, RoofSlope.Drop(0f));
         Assert.Equal(0f, RoofSlope.Drop(0.8f));
-        Assert.Equal(0.38f, RoofSlope.DropAt(Strips, 10f, -11f, 5f, out _));
+        Assert.True(MathF.Abs(RoofSlope.Drop(0.4f) - 0.107f) < 0.001f, $"{RoofSlope.Drop(0.4f)} m at the break");
+        Assert.True(MathF.Abs(RoofSlope.Drop(0f) - 0.443f) < 0.001f, $"{RoofSlope.Drop(0f)} m at the edge");
+        Assert.Equal(RoofSlope.Fall, RoofSlope.DropAt(Strips, 10f, -11f, 5f, out _));
     }
 
     [Fact]
     public void Feet_stay_within_5_cm_of_the_drawn_tiles()
     {
-        RoofMesher.MeshData mesh = RoofMesher.Building(House, Bands, RoofMesher.DefaultSeed);
+        RoofMesher.MeshData mesh = RoofMesher.Building(House, Bands, Walkways, RoofMesher.Style.House, RoofMesher.DefaultSeed);
         var strips = Strips;
         (float Gap, float X, float Z) worst = default;
         foreach (var (x, z) in Plan())
@@ -134,7 +140,7 @@ public class RoofDressingTests
         for (float y = 5f; y < 6.5f; y += 0.01f)
         {
             float now = RoofSlope.Sink(strips, 10f, y, -3.1f);
-            Assert.True(now <= before + 1e-5f && before - now < 0.006f, $"{before} → {now} at {y}");
+            Assert.True(now <= before + 1e-5f && before - now < 0.01f, $"{before} → {now} at {y}");
             // The body never goes down while the player goes up.
             Assert.True(y - now >= height - before - 1e-5f, $"the body falls at {y}");
             (before, height) = (now, y);
@@ -142,7 +148,7 @@ public class RoofDressingTests
         Assert.Equal(0f, before);
         // Walking off the edge, and in the middle of the roof.
         for (float z = -3.8f; z < 0f; z += 0.01f)
-            Assert.True(MathF.Abs(RoofSlope.Sink(strips, 10f, 5f, z) - RoofSlope.Sink(strips, 10f, 5f, z + 0.01f)) < 0.006f, $"a step at {z}");
+            Assert.True(MathF.Abs(RoofSlope.Sink(strips, 10f, 5f, z) - RoofSlope.Sink(strips, 10f, 5f, z + 0.01f)) < 0.01f, $"a step at {z}");
         Assert.Equal(0f, RoofSlope.Sink(strips, 10f, 5f, -7f));
         Assert.Equal(0f, RoofSlope.Sink(strips, 10f, 0f, -3.1f));
     }
@@ -190,9 +196,9 @@ public class RoofDressingTests
     [Fact]
     public void The_same_seed_gives_the_same_mesh()
     {
-        var a = RoofMesher.Building(House, Bands, 7);
-        var b = RoofMesher.Building(House, Bands, 7);
-        var c = RoofMesher.Building(House, Bands, 8);
+        var a = RoofMesher.Building(House, Bands, Walkways, RoofMesher.Style.House, 7);
+        var b = RoofMesher.Building(House, Bands, Walkways, RoofMesher.Style.House, 7);
+        var c = RoofMesher.Building(House, Bands, Walkways, RoofMesher.Style.House, 8);
         Assert.True(a.Vertices.SequenceEqual(b.Vertices) && a.Colors.SequenceEqual(b.Colors), "the same seed differs");
         Assert.True(!a.Vertices.SequenceEqual(c.Vertices), "two seeds are equal");
     }
@@ -200,7 +206,7 @@ public class RoofDressingTests
     [Fact]
     public void Triangles_are_clockwise_seen_from_outside()
     {
-        RoofMesher.MeshData mesh = RoofMesher.Building(House, Bands, 7);
+        RoofMesher.MeshData mesh = RoofMesher.Building(House, Bands, Walkways, RoofMesher.Style.House, 7);
         int bad = 0;
         for (int i = 0; i < mesh.Vertices.Count; i += 3)
         {
