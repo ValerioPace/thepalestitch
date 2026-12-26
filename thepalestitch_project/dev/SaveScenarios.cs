@@ -34,8 +34,8 @@ public static partial class Scenarios
     /// <summary>Metres the player may be from a section marker after "Resume".</summary>
     private const float SaveMarkerTolerance = 0.1f;
 
-    /// <summary>Seconds from the dormer to the menu: 7 s of banner, the fade, a margin.</summary>
-    private const double SaveDormerToMenu = 8.5;
+    /// <summary>Seconds from the end of the roofs (G5) to the menu: 7 s of banner, the fade of 1.2 s, a margin (M2.7).</summary>
+    private const double SaveEndToMenu = 9.5;
 
     /// <summary>Where the merchant's door is picked (as in the prologue's wiring scenario).</summary>
     private static readonly Vector3 SaveAtMerchantDoor = new(22f, 0.05f, -6.6f);
@@ -396,58 +396,62 @@ public static partial class Scenarios
     // ------------------------------------------------ save_cleared_at_end
 
     /// <summary>
-    /// A6 (S2). From the trap, with a save of another scene in the slot, the
-    /// dormer leaves it alone; with a save of the prologue, the dormer deletes it,
-    /// and at the menu "Resume" is dark. With <c>--negative</c> the dormer is used
-    /// with the writing off (as in every other scenario): the file stays and the
-    /// checks must fail.
+    /// A6 (S2), with the new end of M2.7: the prologue ends on G5 of the roofs,
+    /// not at the dormer (the dormer keeps the slot: <c>roofs_resume</c>). On the
+    /// roofs, with a save of another scene in the slot, reaching G5 leaves it
+    /// alone; with the roofs' own save (written when they enter their section),
+    /// reaching G5 deletes it, the end banner shows, and at the menu "Resume" is
+    /// dark. With <c>--negative</c> G5 is reached with the writing off (as in
+    /// every other scenario): the file stays and the checks must fail.
     /// </summary>
     private static async Task SaveClearedAtEnd(ScenarioContext c)
     {
         if (!BeginSaveScenario(c, out SavedGameState state)) return;
         try
         {
-            // A save of another scene stays (the load itself does not write: writing off meanwhile).
+            // A save of another scene stays (the load itself writes nothing: writing off meanwhile).
             SaveStore.WritingEnabled = false;
-            PrologueLevel level = await LoadSection(c, "trap");
+            await c.Load(RooftopsLevel.ScenePath);
+            await c.Frames(6);
+            var roofs = c.Scene as RooftopsLevel;
+            c.Check("the roofs are loaded", roofs != null, c.Scene?.SceneFilePath);
+            if (roofs == null) return;
             SaveStore.WritingEnabled = true;
             SaveGame yard = PrologueSave("middle", 0) with { ScenePath = GroupYardScene };
             SaveStore.Write(yard);
             string yardJson = File.Exists(SlotOnDisk) ? File.ReadAllText(SlotOnDisk) : "";
-            FreezeGuards(c);
-            Put(c, AtDormer);
-            await c.Frames(4);
-            c.Check("the shutter gives", await ForceShutter(c, level));
-            level.GetNode<LevelExit>("House/Dormer").Interact(c.Player);
-            await c.Frames(2);
-            c.Check("the dormer ends the prologue", level.GetNode<LevelAttempt>("Attempt").Over);
+            PutOnRoof(c, RoofG5Inside);
+            await c.Frames(6);
+            c.Check("G5 ends the roofs", roofs.Reached && roofs.GetNode<LevelAttempt>("Attempt").Over);
             c.Check("a save of another scene stays", File.Exists(SlotOnDisk) && File.ReadAllText(SlotOnDisk) == yardJson);
 
-            // A save of the prologue goes.
-            SaveStore.WritingEnabled = false;
-            level = await LoadSection(c, "trap");
-            SaveStore.WritingEnabled = true;
-            SaveStore.Write(PrologueSave("trap", 1));
-            c.Check("the prologue's save is there before the dormer", File.Exists(SlotOnDisk));
-            FreezeGuards(c);
-            Put(c, AtDormer);
-            await c.Frames(4);
-            c.Check("the shutter gives again", await ForceShutter(c, level));
+            // The roofs' own save goes.
+            SaveStore.Delete();
+            await c.Load(RooftopsLevel.ScenePath);
+            await c.Frames(6);
+            roofs = c.Scene as RooftopsLevel;
+            bool read = SaveStore.TryLoad(out SaveGame own);
+            c.Check("the roofs wrote their save when they entered their section", read && own.ScenePath == RooftopsLevel.ScenePath && own.SectionId == RooftopsLevel.SectionRoofs,
+                read ? $"{own.ScenePath} · {own.SectionId}" : "none");
             if (ScenarioContext.Negative) SaveStore.WritingEnabled = false;
-            level.GetNode<LevelExit>("House/Dormer").Interact(c.Player);
-            await c.Frames(2);
+            PutOnRoof(c, RoofG5Inside);
+            await c.Frames(6);
             SaveStore.WritingEnabled = true;
-            c.Check("the dormer ends the prologue again", level.GetNode<LevelAttempt>("Attempt").Over);
-            c.Check("the prologue's save is gone", !File.Exists(SlotOnDisk));
+            c.Check("G5 ends the roofs again", roofs != null && roofs.Reached && roofs.GetNode<LevelAttempt>("Attempt").Over);
+            c.Check("the roofs' save is gone", !File.Exists(SlotOnDisk));
             c.Check("no temporary file is left", !File.Exists(SlotOnDisk + SaveStore.TempSuffix));
+            c.Check("the end banner shows", c.Hud != null && c.Hud.GetNode<Control>("%Banner").Visible
+                && c.Hud.GetNode<Label>("%BannerTitle").Text == "PROLOGUE_ROOFS_END_TITLE");
+            c.Check("the player is locked", c.Player.InputLocked);
 
-            await c.Wait(SaveDormerToMenu);
+            await c.Wait(SaveEndToMenu);
             bool atMenu = c.Scene?.SceneFilePath == Routes.MainMenu;
             c.Check("back to the menu after the end", atMenu, c.Scene?.SceneFilePath);
             c.Check("at the menu \"Resume\" is dark", atMenu && c.Scene.GetNode<Button>("%Continue").Disabled);
         }
         finally
         {
+            await SettleRouter(c);
             EndSaveScenario(state);
         }
     }
