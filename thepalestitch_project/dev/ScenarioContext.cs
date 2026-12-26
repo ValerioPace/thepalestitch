@@ -54,6 +54,7 @@ public sealed class ScenarioContext
     /// </summary>
     public async Task Load(string path, int seed = DefaultSeed)
     {
+        await SettleRouter();
         Core.Checkpoints.Clear();
         await LoadScene(path, seed);
     }
@@ -67,10 +68,25 @@ public sealed class ScenarioContext
     /// </summary>
     public async Task LoadAtSection(string path, string sectionId, int order, int seed = DefaultSeed)
     {
+        await SettleRouter();
         Core.Checkpoints.Clear();
         Core.Checkpoints.Reach(path, sectionId, order);
         LevelKit.LevelAttempt.RequestedSection = sectionId;
         await LoadScene(path, seed);
+    }
+
+    /// <summary>
+    /// Waits for the router's fade to end. A level that leaves through
+    /// <c>LevelAttempt.LeaveTo</c> (the dormer, M2.7) starts a transition that outlives
+    /// the level: a direct load now would be overtaken by the router, which frees
+    /// the bench's scene when the fade ends. Called before the checkpoint and the
+    /// section request are set, not in <c>LoadScene</c>: the level the router loads
+    /// meanwhile would consume the section request.
+    /// </summary>
+    private async Task SettleRouter()
+    {
+        while (Core.SceneRouter.Instance is { Busy: true })
+            await _host.ToSignal(Tree, SceneTree.SignalName.PhysicsFrame);
     }
 
     private async Task LoadScene(string path, int seed)
