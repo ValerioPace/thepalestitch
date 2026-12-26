@@ -23,6 +23,11 @@ namespace ThePaleStitch.LevelKit;
 /// after a contact and until the plank gives. What it looks like when broken is
 /// the level's (ADR-021: the visual scene listens to <see cref="Broke"/>).
 /// The number is written in the scene (G4): the default is a sound plank.
+///
+/// <see cref="Break"/> makes it give with no contact (M2.7: the rotten plank
+/// of the first roof, brought down by a cat a second after the arrival): the
+/// same break, in the next physics step, with the same single <see cref="Broke"/>,
+/// whatever its <see cref="HoldSeconds"/>.
 /// </summary>
 [GlobalClass]
 public partial class BreakablePlank : StaticBody3D
@@ -44,6 +49,9 @@ public partial class BreakablePlank : StaticBody3D
 
     /// <summary>Seconds since the first contact, summed in the physics step.</summary>
     public double SinceContact { get; private set; }
+
+    /// <summary>True once <see cref="Break"/> has been called and until the plank gives.</summary>
+    public bool BreakRequested { get; private set; }
 
     private Area3D _sensor;
 
@@ -85,15 +93,28 @@ public partial class BreakablePlank : StaticBody3D
         SetPhysicsProcess(true);
     }
 
+    /// <summary>
+    /// Makes the plank give with no contact, in the next physics step (G8: the
+    /// call may come from a timer, outside the step). Idempotent: once broken,
+    /// or already asked, it does nothing; <see cref="Broke"/> is raised once.
+    /// </summary>
+    public void Break()
+    {
+        if (Broken || BreakRequested) return;
+        BreakRequested = true;
+        SetPhysicsProcess(true);
+    }
+
     public override void _PhysicsProcess(double delta)
     {
-        SinceContact += delta;
-        if (!RoofRules.Breaks(HoldSeconds, Touched, SinceContact)) return;
+        if (Touched) SinceContact += delta;
+        if (!BreakRequested && !RoofRules.Breaks(HoldSeconds, Touched, SinceContact)) return;
+        BreakRequested = false;
         Broken = true;
         SetPhysicsProcess(false);
         CollisionLayer = 0;
         CollisionMask = 0;
-        _sensor.Monitoring = false;
+        if (_sensor != null) _sensor.Monitoring = false;
         Broke?.Invoke(this);
     }
 }
