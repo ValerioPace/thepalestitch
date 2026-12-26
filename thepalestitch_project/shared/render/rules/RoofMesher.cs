@@ -358,7 +358,7 @@ public static class RoofMesher
             Vector3 tone = crestColor * (0.95f + 0.08f * random.Next(3));
             Quad(mesh, At(s, a0, inner, crest), At(s, b0, inner, crest), At(s, b1, W, crest), At(s, a1, W, crest), tone, Vector3.UnitY);
             Quad(mesh, At(s, a0, inner, Line(s, inner)), At(s, b0, inner, Line(s, inner)), At(s, b0, inner, crest), At(s, a0, inner, crest), tone * 0.55f, outward);
-            Quad(mesh, At(s, a1, W, s.Top), At(s, b1, W, s.Top), At(s, b1, W, crest), At(s, a1, W, crest), tone * 0.55f, -outward);
+            Quad(mesh, At(s, a1, W, s.Top), At(s, b1, W, s.Top), At(s, b1, W, crest), At(s, a1, W, crest), tone, -outward);
         }
 
         // The hip tiles on the 45° lines; each corner belongs to its north or south strip.
@@ -403,7 +403,7 @@ public static class RoofMesher
         var lower = new Vector3(0f, Rise - Skirt, 0f);
         for (int i = 0; i < Pieces; i++)
         {
-            float o0 = i * RoofSlope.Width / Pieces - (i == 0 ? 0.03f : 0.02f), o1 = (i + 1) * RoofSlope.Width / Pieces;
+            float o0 = i * RoofSlope.Width / Pieces - (i == 0 ? 0f : 0.02f), o1 = (i + 1) * RoofSlope.Width / Pieces;
             Vector3 a = At(s, corner + inwards * o0, o0, Line(s, o0) + Rise + 0.015f);
             Vector3 b = At(s, corner + inwards * o1, o1, Line(s, o1) + (i == Pieces - 1 ? CrestHeight + 0.01f : Rise));
             Vector3 tone = cover * (0.95f + 0.08f * random.Next(3));

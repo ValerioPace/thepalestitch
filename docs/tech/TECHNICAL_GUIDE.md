@@ -2095,7 +2095,7 @@ La scena dei tetti è `levels/prologue/rooftops.tscn` (gioco) con `rooftops_visu
 **Aggiungere un tetto.**
 
 1. **Il blocco.** Sotto `Roofs` uno `StaticBody3D` con la sua `Shape` (scatola dal suolo alla quota del piano), e in `rooftops_visual.tscn` la mesh con lo stesso nome sotto `Roofs` (materiale `roof`), alla stessa posizione (§26.11). Una casa che esiste anche nella strada va invece sotto `World`, uguale nelle due scene.
-2. **Le tegole.** Sotto `Roofs/Edges` una `SlipEdge` per ogni bordo aperto: fascia di 0,8 m verso l'interno, da 0,3 m sotto il piano a 1 m sopra (scatola alta 1,3 m), `Outward` verso fuori, `MaxSpeed` 3, `InnerAcceleration` 1,5, `OuterAcceleration` 5,5, `process_physics_priority` −1. Le fasce nord e sud prendono tutta la larghezza, quelle ovest ed est stanno tra le due: agli angoli non si sovrappongono. Si interrompono dove poggia un'asse; nessuna fascia contro un muro o un cornicione. Nella scena visiva, una striscia `CSGBox3D` (materiale `tiles`) con lo stesso nome.
+2. **Le tegole.** Sotto `Roofs/Edges` una `SlipEdge` per ogni bordo aperto: fascia di 0,8 m verso l'interno, da 0,3 m sotto il piano a 1 m sopra (scatola alta 1,3 m), `Outward` verso fuori, `MaxSpeed` 3, `InnerAcceleration` 1,5, `OuterAcceleration` 5,5, `process_physics_priority` −1. Le fasce nord e sud prendono tutta la larghezza, quelle ovest ed est stanno tra le due: agli angoli non si sovrappongono. Si interrompono dove poggia un'asse; nessuna fascia contro un muro o un cornicione. Nella scena visiva, una striscia `CSGBox3D` (materiale `tiles`) con lo stesso nome. Da M2.17 le strisce sono nascoste e servono da misura: poi si rigenera la veste (§30.8).
 3. **Le assi.** Sotto `Roofs/Planks` un `BreakablePlank` (spessore 0,1 m) il cui piano superiore va **da bordo a bordo** (in salita, da quota a quota), con un `Sensor` (`Area3D`) figlio: una scatola alta 0,2 m appoggiata sull'asse, lunga quanto l'asse, così il conto parte quando la capsula tocca l'asse e non prima. `HoldSeconds` −1 solida, 0 marcia, 1,5 cedevole. Mesh con lo stesso nome sotto `Visual/Roofs/Planks` (materiali `plank_sound`, `plank_rotten`, `plank_yielding`): quando l'asse cede `RooftopsLevel` la nasconde.
 4. **La caduta.** Il tetto deve stare sopra 4,2 m (la cima di `FallZone`); se è più basso, allargare la zona non basta: è una scelta di design. Una cima della strada che sta sopra 4,2 e non è un tetto (il muretto `World/AlleyEnd`, 4,5 m) va coperta da una seconda forma della zona (`FallZone/AlleyEndTop`), altrimenti ci si lascia cadere sopra senza essere presi.
 5. **Le scorciatoie.** Per ogni coppia di tetti non collegata in avanti la distanza tra i bordi deve superare la portata massima del salto più gli aiuti (briefing del passo 3 di M2.7: di corsa 4,8 m in piano, + 0,67 m di tolleranza dopo il bordo, + 0,7 m di capsula); un dislivello in salita oltre l'altezza del salto (0,9 m) chiude il varco. Lo verifica `roofs_no_shortcut`.
@@ -2623,6 +2623,39 @@ Le mesh versionate sono quelle del seme 1 con 2 varianti: rigenerarle con un alt
 ```
 
 Nel cloud la lettura dei pixel si può lanciare come indicazione con `xvfb-run -a godot --rendering-driver opengl3 …` (renderer Compatibility su llvmpipe).
+
+### 30.8 La veste dei tetti (M2.17, CR-068)
+
+I tetti di `rooftops.tscn` si giocano su scatole e si vedono vestiti. Il terreno di gioco resta **piatto fino al bordo**; la falda è solo disegnata.
+
+| File | Che cosa |
+|---|---|
+| `shared/render/rules/RoofSlope.cs` | La forma della falda, pura: 0,8 m come la fascia di `SlipEdge`, 15° nei primi 0,4 m e 40° negli ultimi 0,4 m, 0,44 m di discesa. La usano sia le mesh sia i piedi |
+| `shared/render/rules/RoofMesher.cs` | Le mesh, pure, colore per vertice: `House` (piombo con giunti, tegole, pietra al piano terra e graticcio sopra) e `Farm` (assito, scandole, tavole su telaio); ripari in corsi di pietra, colmo caduto in tegole, passatoie sotto le assi, assi a tavole con traversi |
+| `dev/kitgen/RoofKitGen` | Misura le scene e scrive `levels/prologue/rooftops_dressing/*.res` e `rooftops_dressing_visual.tscn` |
+| `shared/render/SlopeFooting.cs` | I piedi sulla falda |
+
+**Dopo aver spostato una casa, una fascia, un riparo o un'asse** si rigenera e si committano i file cambiati:
+
+```bash
+tools/kitgen/roofs.sh                                                        # Linux
+powershell -ExecutionPolicy Bypass -File tools\kitgen\roofs.ps1              # Windows
+```
+
+- **Misure.** Case e fasce si leggono dalle scatole di `rooftops_visual.tscn`, che restano nella scena **nascoste** (`visible = false`): `HarrowmereMapTests` continua a confrontarle con la strada. Ripari, cornicione e assi si leggono dai collider di `rooftops.tscn`. Nessuna posizione è scritta nel generatore; una fascia che non sta sul bordo di un tetto, o larga diversamente da 0,8 m, è un errore.
+- **Ingombro.** Pareti e ripari hanno la pianta e l'altezza del loro collider; travi, gronde e cimase sporgono al massimo 5 cm. La sommità sta entro 4 cm sopra il piano di gioco.
+- **Assi.** La mesh di ogni asse è assegnata al nodo di `Visual/Roofs/Planks`, che `RooftopsLevel` nasconde quando cede. I colori dei vertici sono grigi: la tinta (sana, marcia, cedevole) resta nei materiali della scena.
+- **Piedi sulla falda.** `SlopeFooting` abbassa il corpo disegnato (`PlayerController.Visual`, solo la quota) e l'ombra d'atterraggio. A terra i piedi stanno sulle tegole entro 5 cm; in aria l'abbassamento sfuma con la quota e si annulla a 0,85 m. Non tocca corpo, velocità, sensori, punti del corpo né testa. Gira nel **passo fisico**, dopo tutti: i due nodi sono interpolati dalla fisica e il giocatore riscrive l'ombra a ogni passo; in `_Process` l'ombra salterebbe tra le due quote quando un frame contiene più passi. Vale solo per il giocatore.
+
+| Scenario | Criterio | Che cosa controlla |
+|---|---|---|
+| `roofs_dressing_matches_scenes` | A4 | Mesh salvate uguali a una nuova generazione; piante, altezze e sporgenze contro i collider; ogni `SlipEdge` disegnata come falda nella sua direzione |
+| `roofs_feet_follow_the_tiles` | A5, R5 | Cinque percorsi sulle tegole di G1, camminando e saltando: suole entro 5 cm, nessuno scatto, posizioni e velocità identiche a quelle senza `SlopeFooting`. Con `--negative` deve fallire |
+| `roofs_frame_time` | A6 | Con finestra: tempo di fotogramma con la veste e con le scatole grigie, nello stesso posto. Senza finestra lascia solo una nota |
+
+```powershell
+& $env:GODOT --disable-vsync --path thepalestitch_project res://dev/ScenarioRunner.tscn -- --scenario=roofs_frame_time --report=verify-report
+```
 
 ## Glossario
 
