@@ -148,4 +148,4 @@ Perché la quota supera il 35 %: il difetto dei banchi emerso solo nel verify co
 
 ## 11. Risposta del committente
 
-**Il salto è piacevole?** Sì: il committente lo ha trovato piacevole (26 dicembre 2026). Gli altri punti del §7 restano aperti.
+**In attesa.** Una prima risposta («il salto è piacevole») era nata da un malinteso: il 26 dicembre 2026 il committente ha precisato di non aver capito la domanda e di voler giocare solo la milestone. Il giudizio sul salto si raccoglie dopo il playtest sulla milestone (nota del PM).

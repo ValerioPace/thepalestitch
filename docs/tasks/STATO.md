@@ -27,7 +27,7 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.1 | Lookdev procedurale | Resa | C | 2 (D-39) | **Approvato** con le revisioni 2, 3 e 4, `task/m2.1-lookdev-procedurale` | **Chiuso** il 13 dicembre 2026 (`113d452`); **stile da approvare** sul PC (scena `LookdevAlley`, A2 con finestra, A5) prima di M2.3 |
 | M2.2 | Regia di base | Resa | C | 2 | **Approvato** con la revisione 1 (cartello come intermezzo, `GamePause`); il PM riscrive §4.3 e §4.5 prima di creare il task | Pianificato |
 | M2.3 | Prologo vestito e interni visibili | Resa | C | 2 | **Approvato** con la revisione 1 (copie solo ombra, luci di `shared/`, sagoma dal gruppo `player`); il PM riscrive §4.2–§4.4 prima di creare il task | Pianificato |
-| M2.7 | Fuga dai tetti: il percorso, senza nemici | Livelli | B | 2 | **Approvato** il 26 dicembre 2026, `task/m2.7-fuga-dai-tetti` | **In esecuzione** appena il committente attiva il Team Leader |
+| M2.7 | Fuga dai tetti: il percorso, senza nemici | Livelli | B | 2 | **Approvato** il 26 dicembre 2026, revisioni 1 e 2 | **Unito** il 26 dicembre 2026 (`50c8955`); **playtest del committente sulla milestone da fare**: decide l'avvio di M2.14 |
 | M2.8 | La serva (P3) | Gameplay | A | 2 | **Da scrivere** | Pianificato |
 | M2.14 | Frecce, salute, arcieri, inseguitori | Gameplay | A | 2 | **Da scrivere** dopo il playtest di M2.7 | Pianificato |
 | M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Da scrivere** | Pianificato |
@@ -43,6 +43,8 @@ Decisioni prese il 13 dicembre 2026: S-A…S-F della [verifica complessiva](../V
 **26 dicembre 2026.** Approvati i Design n. 6 e n. 7 (D-47…D-52). Avvio di M2.7: `git fetch origin && git switch task/m2.7-fuga-dai-tetti`, poi `docs/tasks/M2.7/ORDINE.md` dal passo 1. Avviato dal committente su Claude Code lo stesso giorno; passo 1 rivisto dal PM.
 
 Regole che valgono per ogni ordine di M2: controllo rapido e banco in due tempi (D-37, `CLAUDE.md` §5); **ADR-022** (cambi di scena solo dal router; dati globali residenti con `ResidentResources.Keep`; nessun globale che tiene oggetti di scena); ADR-021 (scena di gioco e scena visiva separate); un cambio di partite alla volta (piano §3).
+
+**Playtest (committente, 26 dicembre 2026, D-55).** Il committente gioca e valuta **solo la milestone**, quando è mergiabile. Nessun Team Leader gli chiede di provare un branch di task o `sub/…`: consegna al PM, che unisce e poi lo invita a giocare. Una domanda di gusto («è piacevole?») si fa solo dopo.
 
 ## 2. Ordini di sincronizzazione
 
@@ -70,6 +72,7 @@ Un task si chiude quando il PM lo unisce nella milestone; da quel momento il suo
 
 | Task | Chiuso il | Merge nella milestone |
 |---|---|---|
+| M2.7 | 26 dicembre 2026 | `50c8955` (verify completo Windows verde del Team Leader B: 727 test, 881 controlli; controllo rapido Linux del PM verde sul merge, con gli scenari dei tetti, dell'abbaino e del salvataggio: 727 test, 290 controlli; codice identico a quello del task) |
 | M2.5 | 19 dicembre 2026 | `71b4fdc` (passi 0–10 e revisioni 1–4; controllo rapido di `qualita` verde su `0b65ac9`; verify completo del PM sulla milestone integrata con M2.13: rosso per 6 controlli di `save_resume_trap` e `save_cleared_at_end`, che davano per aperto l'abbaino senza forzare l'imposta; corretti dal PM in `1733652`, controllo rapido verde, verify completo Linux verde: 643 test, 685 controlli; partite Linux nuove di F e `interior_reference` rigenerata in `0b65ac9`) |
 | M2.13 | 19 dicembre 2026 | `ed8cd49` (passi 1–2 e S-9; controllo rapido di `qualita` verde; nessun file di gioco né partita toccati) |
 | M2.12 | 16 dicembre 2026 | merge «M2.12» (verify Windows verde del Team Leader D su PC-1: 602 test, 575 controlli; controllo rapido del PM su Linux verde sulla milestone integrata con `save_*` e gli scenari di M2.11; conflitti solo nei blocchi di `Scenarios.cs` e nella Guida, ricetta del salvataggio rinumerata §26.17; `section_start_is_deterministic` instabile dopo `playability_reference` nello stesso processo: difetto noto della milestone, verde da solo) |

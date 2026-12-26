@@ -94,7 +94,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-047 | Atmosfera ed effetti visivi | CR | P3 | M | Aperta |
 | CR-048 | Budget di rendering e livelli di qualità | CR | P2 | S | Decisione richiesta (D-28) |
 | CR-049 | Regressione visiva con immagini di riferimento | CR | P3 | S | Aperta |
-| CR-050 | Salto, tegole, assi e discesa sui tetti | CR | P1 | M | Aperta (ordine M2.7 approvato) |
+| CR-050 | Salto, tegole, assi e discesa sui tetti | CR | P1 | M | In verifica (M2.7; grondaia in M2.15) |
 | CR-051 | Economia e debito del capitolo 1 | CR | P2 | L | Aperta |
 | CR-052 | Dialoghi con scelte e conseguenze | CR | P2 | L | Aperta |
 | CR-053 | Notorietà e civili che riconoscono il protagonista | CR | P2 | M | Aperta |
@@ -107,7 +107,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-060 | La trappola F come prova vera | CR | P2 | M | Aperta (iterazione del prologo) |
 | CR-061 | Scenari indipendenti dalla lingua del sistema (cultura invariante nel `ScenarioRunner`) | CR | P3 | XS | Aperta |
 | CR-062 | Suoni sintetizzati residenti per tutto il gioco (ADR-022) | CR | P4 | S | Aperta |
-| CR-063 | Salute e fatica | CR | P1 | M | Aperta (fatica in M2.7) |
+| CR-063 | Salute e fatica | CR | P1 | M | In corso (fatica in verifica, M2.7; salute in M2.14) |
 | CR-064 | Frecce, arcieri e inseguitori | CR | P1 | M | Aperta |
 | CR-065 | Le fogne, momento H | CR | P2 | M | Aperta |
 | CR-066 | Il prologo definitivo: corpi, animazioni, interni, luce, testi | CR | P1 | XL | Aperta (dopo la bozza completa) |
