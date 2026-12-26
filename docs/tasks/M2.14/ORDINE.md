@@ -1,0 +1,92 @@
+# Ordine di lavoro M2.14 · Fuga dai tetti: frecce, salute, inseguitori
+
+| | |
+|---|---|
+| Stato | **Bozza del PM**, 26 dicembre 2026. Si approva dopo aver visto il video di gioco del committente su M2.7; **non si esegue ancora** |
+| Milestone | M2 · Il prologo completo |
+| Voci | CR-064, CR-063 (salute), CR-059 (certificazione del riuso delle frecce) |
+| Decisioni | D-47, D-48, D-49, D-51, D-54, D-55; D-09, D-37; [Design n. 6](../../design/06-fuga-dai-tetti.md) §3 bis, §4, §4 bis, §5 |
+| Branch | `task/m2.14-frecce-e-inseguitori`, creato dal PM all'approvazione |
+| Corsia | **Gameplay** · Team Leader A |
+| Tipo | **Cambio di gameplay solo nei tetti**; strada, casa, trappola e cortile identici |
+| Stima | 3½ giornate |
+
+## 1. Obiettivo
+
+Riempire i tetti vuoti. Il committente ha giocato M2.7: «non male», difficile, ma ingenuo, perché nulla minaccia chi corre. Frecce, inseguitori e salute danno una ragione a ogni scelta già presente: riparo, zig-zag, fiato.
+
+**Vincolo nuovo.** Il committente è caduto parecchie volte **senza nemici**. Le frecce si aggiungono a un percorso già duro, e il prologo è il tutorial. Prima si alleggerisce la base (passo 1), poi si aggiunge la minaccia. La difficoltà deve venire dalle guardie, non dai bordi.
+
+## 2. Che cosa vedrà il committente
+
+Frecce che salgono dalla strada con una scia chiara e un segno a terra; il personaggio colpito che barcolla; il filo della salute che si strappa; due lanterne che escono dall'abbaino e si avvicinano; guardie che corrono in strada; chi si ferma allo scoperto o corre dritto viene colpito.
+
+## 3. Passi
+
+| # | Passo | Agente | Contenuto |
+|---|---|---|---|
+| 1 | Base più leale | `kit-di-livello` | Asse cedevole da 1,5 a 1,8 s: il margine di corsa passa da 0,15 a 0,45 s, al passo cede ancora. Colombaia spostata (§4). Altre modifiche solo dalla revisione che segue il video |
+| 2 | Regole pure | `gameplay-ia` | `ArrowRules` (lancio, posizione al tempo t, mira d'anticipo), `HealthRules`, con test |
+| 3 | Frecce e arcieri | `gameplay-ia` | `ArrowPool`, `ArcherPost`, spartiti in `.tres`; guardie in strada su percorsi scritti |
+| 4 | Salute, barcollamento, HUD | `gameplay-ia` | Filo che si strappa; Strangolatore ×0,5 sul barcollamento |
+| 5 | Inseguitori | `gameplay-ia` | Due lanterne su percorso scritto, senza navigazione |
+| 6 | Banco di G, certificazione | `qualita` | §6 |
+
+Passi in sequenza; il 4 e il 5 in parallelo se i file sono disgiunti.
+
+## 4. Linee di tiro, provate sulla scena di M2.7
+
+Simulazione del PM sui collider reali; quota di mira: petto. **Il tempo di volo decide se un riparo ripara**: una freccia lenta ricade dall'alto e lo scavalca.
+
+| Arciere | Posizione (X · Z) | Batte | Volo | Riparo e area protetta in piedi |
+|---|---|---|---|---|
+| Strada est | 11 · 1,5 | G1 | 1,0 s | Argano, 5,8 m² |
+| Strada di mezzo | −1 · 2 | G2 | 1,0 s | Comignoli, 11–16 m² ciascuno |
+| Strada ovest | −16 · 2 | G3 | 1,0 s | Colmo crollato, 10,9 m² |
+| Vicolo dietro il granaio | −24 · −25 | G4, poi G5 | 0,8 s | Colombaia **spostata**, 5,8 m² |
+
+- **Colombaia:** dov'è oggi protegge al massimo 1,3 m², e ingrandirla non basta (1,7 m²). Va messa sul lato ovest di G4, tra l'arciere e il tetto: centro (−17,6; −20,4), 0,8 × 2,0 × 2,0 m. Protegge 5,8 m² attorno a (−15,9; −19,1) e lascia liberi l'arrivo del salto e l'asse. Metà di G4 resta comunque battuta.
+- Il terreno della scena finisce a Z = −24: va esteso di almeno 2 m verso nord per l'arciere del vicolo.
+- Ogni riparo obbligatorio protegge almeno 4 m²: lo controlla uno scenario.
+- Volo a 1,2 s vietato dove c'è un riparo obbligatorio: argano e colmo perdono metà dell'area o più.
+- Due arcieri insieme su G1 lasciano 1,1 m²: **mai due sullo stesso riparo**.
+- Una freccia che incontra un muro, un tetto o un riparo ci resta piantata.
+
+## 5. Numeri di partenza
+
+| Voce | Valore |
+|---|---|
+| Colpo a segno | entro 0,45 m dal corpo |
+| Imprecisione | 0,15 m, dal seme |
+| Preavviso | corda 0,5 s prima, segno a terra per tutto il volo |
+| Ricarica | 3 s, 4 s a *principiante* |
+| Danno | 60 su 100; 40 a *principiante* |
+| Barcollamento | 0,5 s: comandi ridotti, non bloccati |
+| Prima freccia | non prima di 3 s dall'inizio di `roofs` |
+| Personaggio in ombra | mira all'ultimo punto in cui è stato visto |
+| Inseguitori | partono dopo 12 s (16 a *principiante*), 4 m/s, presa a 1,2 m |
+| Frecce riusate | insieme fisso creato con la scena, prese in ordine; le più vecchie piantate si riusano per prime |
+
+D-05 sospesa solo in questa scena (D-49). Numeri nei `.tres` (G4), tutto nel passo fisico (G8).
+
+## 6. Misure e criteri
+
+| # | Criterio |
+|---|---|
+| A1 | `verify` verde; strada, casa, trappola, cortile identici |
+| A2 | Riferimento ≥ 80 % su 50 semi **per ogni mestiere**; scarto tra il migliore e il peggiore ≤ 10 punti (D-54) |
+| A3 | Negligenti ≤ 10 %: corsa dritta senza ripari, fermo allo scoperto, corsa senza riprendere fiato |
+| A4 | Ogni riparo obbligatorio protegge almeno 4 m² dal suo arciere |
+| A5 | Ogni freccia a segno ha avuto corda e segno a terra visibili prima |
+| A6 | Riuso certificato secondo CR-059: byte creati per passo, picchi, freccia riusata uguale a una nuova, insieme esaurito senza errori; misura sul PC di riferimento |
+| A7 | Ripartenza ancora sotto 2 s |
+
+**Giocatore umano.** Il giocatore automatico di M2.7 riusciva 10 volte su 10 dove il committente è caduto parecchie volte: il banco da solo non misura questa difficoltà. Il riferimento di questa sezione ha **0,25 s di ritardo** sulle reazioni e 0,3 m di errore sui punti di salto.
+
+## 7. Quando fermarsi
+
+Un mestiere sotto l'80 % senza un ritocco previsto dall'ordine; un riparo che non protegge; una partita fuori dai tetti che cambia; il riuso che non passa la certificazione.
+
+## 8. Consegna
+
+Al PM, mai al committente (D-55): il playtest si fa sulla milestone dopo il merge.
