@@ -1120,8 +1120,9 @@ Escludere il corpo colpito e ripetere serve a contare **corpi** diversi: un muro
 | Ghiaia | ×1,60 | metà strada e cortile |
 | Assi che scricchiolano (`CreakingWood`) | ×1,60 | centro dei tre gradini consumati della scala del mercante (M2.4, S4) |
 | Assi lungo il muro (`WallWood`) | ×0,70 | lato del muro della scala del mercante (M2.4, S4) |
+| Tegole (`Tiles`) | ×1,00 | tutto ciò che sta sopra 4,2 m nella scena dei tetti, assi comprese (M2.14): il rumore è quello del selciato, cambia solo la scritta |
 
-I due valori di M2.4 stanno **in coda** a `SurfaceType`: le scene salvano la superficie come numero, e i valori esistenti non si spostano. Le chiavi del nome sull'HUD sono `SURFACE_CREAKINGWOOD` e `SURFACE_WALLWOOD`.
+I valori di M2.4 e `Tiles` di M2.14 stanno **in coda** a `SurfaceType`: le scene salvano la superficie come numero, e i valori esistenti non si spostano. Le chiavi del nome sull'HUD sono `SURFACE_CREAKINGWOOD`, `SURFACE_WALLWOOD` e `SURFACE_TILES`.
 
 Ogni `SurfaceZone` è un'`Area3D` sul layer 5 che guarda solo il giocatore. Quando il giocatore entra o esce, la zona lo avvisa (`EnterSurface`/`ExitSurface`); il giocatore tiene la lista delle zone in cui si trova. Se le zone si sovrappongono vince quella con la **priorità** più alta (proprietà `Priority` di `Area3D` nell'Inspector): così la passerella di assi copre la ghiaia del cortile.
 
@@ -1188,7 +1189,7 @@ Fin qui «suono» voleva dire il **rumore di gioco**: il `NoiseBus` e i suoi rag
 
 | Generatore | Che cosa fa | Chiavi |
 |---|---|---|
-| `Footstep` | rumore filtrato a impulso (tacco e suola), colpo grave (`Body`), grana (`Grain`) | `step_cobble`, `step_straw`, `step_gravel`, `step_wood`, `step_mud`, `step_wallwood` |
+| `Footstep` | rumore filtrato a impulso (tacco e suola), colpo grave (`Body`), grana (`Grain`) | `step_cobble`, `step_straw`, `step_gravel`, `step_wood`, `step_mud`, `step_wallwood`, `step_tiles` (uguale a `step_cobble`) |
 | `CreakingStep` | passo sordo più un cigolio a frequenza che scivola (`Pitch` → `PitchEnd`) | `step_creakingwood` |
 | `Bell` | parziali non armoniche con decadimento lungo; un rintocco per giro, **in anello** | `bell_toll` |
 | `Scrape` | rumore in banda stretta (`Pitch`) con tremolio (`Grain`) | `lock_scrape` |

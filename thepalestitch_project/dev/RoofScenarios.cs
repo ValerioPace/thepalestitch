@@ -312,6 +312,8 @@ public static partial class Scenarios
                     outcomes.Add(await RoofReferenceRun(c, trade, ScenarioContext.DefaultSeed + i, ScenarioContext.Negative));
                 int reached = outcomes.Count(o => o.Reached);
                 RoofOutcome first = outcomes[0];
+                c.Check($"{trade}: the ground of the roofs is tiles, as loud as cobbles (M2.14)",
+                    c.Player.CurrentSurface == SurfaceType.Tiles && SurfaceZone.Loudness(SurfaceType.Tiles) == SurfaceZone.Loudness(SurfaceType.Cobble), $"{c.Player.CurrentSurface}");
                 c.Check($"{trade}: the reference reaches G5 {runs} times out of {runs}", reached == runs,
                     FormattableString.Invariant($"{reached}/{runs}; first: {first.Story}"));
                 double contactMax = outcomes.Where(o => o.PlankContact >= 0).Select(o => o.PlankContact).DefaultIfEmpty(-1).Max();
