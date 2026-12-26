@@ -159,6 +159,11 @@ public static partial class Scenarios
         new("roofs_resume", "CR-050, CR-006, A6", RoofsResume),
         new("jump_is_off_in_the_street", "CR-050, A8", JumpIsOffInTheStreet),
         // end M2.7
+        // M2.17
+        new("roofs_dressing_matches_scenes", "CR-068, A4", RoofsDressingMatchesScenes),
+        new("roofs_feet_follow_the_tiles", "CR-068, A5, R5", RoofsFeetFollowTheTiles),
+        new("roofs_frame_time", "CR-068, A6 (window)", RoofsFrameTime),
+        // end M2.17
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).
