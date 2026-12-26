@@ -6,43 +6,49 @@ namespace ThePaleStitch.Tests;
 /// <summary>
 /// M2.7 (CR-050): the pure rules of the roofs (<see cref="RoofRules"/>), the
 /// drift of the tiles at an edge and the hold of a plank. Scene values of the
-/// Design n. 6: drift 3 m/s over 1 s; planks sound (negative), rotten (0) and
+/// Design n. 6: drift up to 3 m/s, pulled 1.5 to 5.5 m/s² (M2.14, step 1c); planks sound (negative), rotten (0) and
 /// giving (1.5 s).
 /// </summary>
 public class LevelKitRoofTests
 {
     [Theory]
-    [InlineData(0.0, 3f, 1f, 0f)]
-    [InlineData(0.25, 3f, 1f, 0.75f)]
-    [InlineData(0.5, 3f, 1f, 1.5f)]
-    [InlineData(1.0, 3f, 1f, 3f)]
-    [InlineData(4.0, 3f, 1f, 3f)]
-    [InlineData(-1.0, 3f, 1f, 0f)]
-    public void The_drift_grows_from_zero_to_the_top_speed_over_the_ramp(double seconds, float max, float ramp, float expected) =>
-        Assert.Equal(expected, RoofRules.SlipSpeed(seconds, max, ramp), 4);
-
-    [Theory]
-    [InlineData(0.0, 3f, 0f, 3f)]
-    [InlineData(0.0, 3f, -1f, 3f)]
-    [InlineData(0.5, -3f, 1f, 0f)]
-    [InlineData(0.5, 0f, 1f, 0f)]
-    public void A_ramp_of_zero_is_the_top_speed_at_once_and_a_negative_top_is_none(double seconds, float max, float ramp, float expected) =>
-        Assert.Equal(expected, RoofRules.SlipSpeed(seconds, max, ramp), 4);
+    [InlineData(-0.3f, 1.5f)]    // the feet are in the band before the centre
+    [InlineData(0f, 1.5f)]
+    [InlineData(0.4f, 3.5f)]
+    [InlineData(0.8f, 5.5f)]
+    [InlineData(1.0f, 5.5f)]     // past the edge
+    public void The_tiles_pull_harder_the_nearer_the_edge(float depth, float expected) =>
+        Assert.Equal(expected, RoofRules.SlipAcceleration(depth, 0.8f, 1.5f, 5.5f), 4);
 
     [Fact]
-    public void Summed_in_the_physics_step_the_drift_is_full_after_the_ramp()
+    public void A_band_of_no_width_pulls_as_its_edge() =>
+        Assert.Equal(5.5f, RoofRules.SlipAcceleration(0f, 0f, 1.5f, 5.5f), 4);
+
+    [Theory]
+    [InlineData(0f, 3f, 3f, 0.5f, 1.5f)]
+    [InlineData(2.9f, 5.5f, 3f, 0.5f, 3f)]
+    [InlineData(1f, -2f, 3f, 0.5f, 1f)]    // never backwards
+    [InlineData(0f, 3f, -3f, 0.5f, 0f)]
+    public void The_drift_gathers_the_pull_up_to_the_top_speed(float speed, float pull, float max, float dt, float expected) =>
+        Assert.Equal(expected, RoofRules.SlipSpeed(speed, pull, max, dt), 4);
+
+    /// <summary>The figures of step 1c, standing still at 60 steps a second: gentler at the inner side, harsher on the brink.</summary>
+    [Theory]
+    [InlineData(0.80f, 0.88)]
+    [InlineData(0.55f, 0.59)]
+    [InlineData(0.30f, 0.38)]
+    public void Standing_still_the_edge_is_reached_in_the_ordered_time(float fromEdge, double expected)
     {
-        // 144 steps per second, the step's time added before the rule is asked.
-        double t = 0.0;
-        float first = 0f, speed = 0f;
-        for (int step = 1; step <= 144; step++)
+        const float width = 0.8f, dt = 1f / 60f;
+        float depth = width - fromEdge, speed = 0f;
+        int steps = 0;
+        while (depth < width && steps < 600)
         {
-            t += 1.0 / 144.0;
-            speed = RoofRules.SlipSpeed(t, 3f, 1f);
-            if (step == 1) first = speed;
+            speed = RoofRules.SlipSpeed(speed, RoofRules.SlipAcceleration(depth, width, 1.5f, 5.5f), 3f, dt);
+            depth += speed * dt;
+            steps++;
         }
-        Assert.True(first > 0f && first < 0.05f, $"first step {first}");
-        Assert.Equal(3f, speed, 3);
+        Assert.True(System.Math.Abs(steps * dt - expected) <= 0.02, $"{steps * dt:0.000} s, expected {expected}");
     }
 
     [Fact]
