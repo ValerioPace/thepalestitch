@@ -235,6 +235,7 @@ mesh = SubResource("houseeast_mesh")
 surface_material_override/0 = SubResource("wall")
 
 [node name="MerchantHouse" type="MeshInstance3D" parent="World"]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 3.5, -12)
 mesh = SubResource("merchanthouse_mesh")
 surface_material_override/0 = SubResource("merchant")

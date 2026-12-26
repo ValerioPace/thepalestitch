@@ -37,6 +37,9 @@ public partial class RoofKitGen : Node
     /// <summary>The farm buildings: boards and shingles; every other building is a house of the town.</summary>
     private static readonly string[] Farm = { "BaleShed", "TitheBarn" };
 
+    /// <summary>Buildings nobody walks on: the scene has no bands for them, the tiles go all round and no foot needs their strips.</summary>
+    private static readonly string[] Unwalked = { "MerchantHouse" };
+
     /// <summary>One element to draw: its mesh and where it stands.</summary>
     public sealed record Element(string Group, string Name, RoofMesher.MeshData Mesh, Vector3 Position);
 
@@ -115,6 +118,20 @@ public partial class RoofKitGen : Node
                 : plank.Hold > 0 ? RoofMesher.BoardState.Yielding : RoofMesher.BoardState.Rotten;
             elements.Add(new Element("Planks", plank.Name,
                 RoofMesher.Boards(new Num.Vector3(plank.Size.X, plank.Size.Y, plank.Size.Z), state, seed + elements.Count), plank.Centre));
+        }
+        // Last, so that the seeds of the others do not depend on them.
+        foreach (SceneBox house in visual.Where(b => IsChildOf(b, "World") && Unwalked.Contains(b.Name)))
+        {
+            Vector3 lo = house.Centre - house.Size / 2f, hi = house.Centre + house.Size / 2f;
+            const float W = RoofSlope.Width;
+            var round = new List<RoofMesher.Rect>
+            {
+                new(lo.X, lo.Z, hi.X, lo.Z + W), new(lo.X, hi.Z - W, hi.X, hi.Z),
+                new(lo.X, lo.Z + W, lo.X + W, hi.Z - W), new(hi.X - W, lo.Z + W, hi.X, hi.Z - W),
+            };
+            var roof = new RoofMesher.Roof(new RoofMesher.Rect(lo.X, lo.Z, hi.X, hi.Z), hi.Y);
+            elements.Add(new Element("Buildings", house.Name,
+                RoofMesher.Building(roof, round, new List<RoofMesher.Rect>(), RoofMesher.Style.House, seed + elements.Count), Vector3.Zero));
         }
         return new Dressing(elements, strips);
     }
