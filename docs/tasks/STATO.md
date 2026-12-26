@@ -40,7 +40,7 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 
 Decisioni prese il 13 dicembre 2026: S-A…S-F della [verifica complessiva](../VERIFICA-2026-12-12.md) tutte come raccomandate (**D-39…D-44** nel Piano §4), con le revisioni degli ordini della Resa. Nessuna decisione aperta blocca la scrittura degli ordini. Approvati tutti gli ordini scritti (13 dicembre 2026, sera): in esecuzione M2.9 (A) e M2.1 (C), pronto M2.10 (B), M2.5 dopo M2.9; da scrivere M2.7 e M2.8; prima di M2.2 e M2.3 il PM riscrive i loro §4; gli ordini della Resa si riallineano alle revisioni prima del merge di M2.4.
 
-**26 dicembre 2026.** Approvati i Design n. 6 e n. 7 (D-47…D-52). Avvio di M2.7: `git fetch origin && git switch task/m2.7-fuga-dai-tetti`, poi `docs/tasks/M2.7/ORDINE.md` dal passo 1. Nessun ordine di sincronizzazione aperto per M2.7.
+**26 dicembre 2026.** Approvati i Design n. 6 e n. 7 (D-47…D-52). Avvio di M2.7: `git fetch origin && git switch task/m2.7-fuga-dai-tetti`, poi `docs/tasks/M2.7/ORDINE.md` dal passo 1. Avviato dal committente su Claude Code lo stesso giorno; passo 1 rivisto dal PM.
 
 Regole che valgono per ogni ordine di M2: controllo rapido e banco in due tempi (D-37, `CLAUDE.md` §5); **ADR-022** (cambi di scena solo dal router; dati globali residenti con `ResidentResources.Keep`; nessun globale che tiene oggetti di scena); ADR-021 (scena di gioco e scena visiva separate); un cambio di partite alla volta (piano §3).
 
@@ -50,6 +50,7 @@ Ogni ordine ha un numero, un destinatario e un modo di confermarlo. Il Team Lead
 
 | # | Data | Per | Che cosa fare | Conferma |
 |---|---|---|---|---|
+| S-10 | 26 dic 2026 | M2.7 | Leggere la **revisione 1** di `docs/tasks/M2.7/REVISIONI.md` (asse d'esempio che crolla da sola, `RequestedSection` legata alla scena) prima dei passi 3 e 4. Nessun merge della milestone necessario: si legge con `git show origin/milestone/m2-prologo-completo:docs/tasks/M2.7/REVISIONI.md` | Nel rapporto |
 | S-1 | 13 dic 2026 | M2.6 | Passi 1–2 di M2.4 nella milestone (`3eec9c3`, contratto `LevelAttempt`/`LevelSection`): `git merge --no-ff origin/milestone/m2-prologo-completo` nel task dopo i passi 1–2 di M2.6, poi passo 3 | Hash nel rapporto |
 | S-5 | 13 dic 2026 | M2.5 | Prima di unire il passo 0 nel task: `git merge --no-ff origin/milestone/m2-prologo-completo` (M2.1 e M2.10 uniti: il nodo `Audio` è già in fondo a `thepalestitch_prologue.tscn`, tieni entrambe le aggiunte; `DoorLeaf.Opened` è ascoltato da `SoundBoard`, non cambiarne il contratto) | Hash nel rapporto |
 | S-9 | 16 dic 2026 | M2.5 e M2.13 | Prima di unire nel task il prossimo passo: `git merge --no-ff origin/milestone/m2-prologo-completo` (M2.11 e M2.12 uniti: `RoofReveal` con il taglio, salvataggio su disco, una riga in `LevelAttempt.End()`, `strings.csv` e `.translation` rigenerati, ricette §26.16 e §26.17 della Guida); nei conflitti di `Scenarios.cs` e della Guida tenere entrambe le parti | Hash nel rapporto |
