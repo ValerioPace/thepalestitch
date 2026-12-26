@@ -23,6 +23,16 @@ Stato del progetto: Godot 4.7.2 .NET, C#, rendering Forward+, mondo 3D con camer
 
 Il titolo acquista così un doppio senso: è il marchio dell'antagonista ed è la cicatrice del protagonista.
 
+### 1.1 Capacità che si rivelano, e perché nel prologo non si uccide
+
+Visione del committente, 26 dicembre 2026 (D-52).
+
+- **Le capacità non si acquistano, si rivelano.** Il giocatore ne scopre di nuove man mano; il protagonista le possedeva già, ma le circostanze non le richiedevano.
+- **Nel prologo la guardia non si uccide per una ragione precisa.** Nessuno deve vedere il protagonista: se fosse riconosciuto e preso, si potrebbe risalire al committente dell'incarico.
+- **Quel committente si rivelerà** molto più balordo e più infido del protagonista.
+
+La condizione «che nessuno ti veda» è parte della trappola (proposta del PM, approvata). Sembra prudenza, ma toglie al protagonista ogni testimone: il mercante era già morto prima che lui entrasse, e nessuno potrà dirlo.
+
 ---
 
 ## 2. Flusso delle schermate

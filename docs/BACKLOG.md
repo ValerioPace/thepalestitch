@@ -94,7 +94,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-047 | Atmosfera ed effetti visivi | CR | P3 | M | Aperta |
 | CR-048 | Budget di rendering e livelli di qualità | CR | P2 | S | Decisione richiesta (D-28) |
 | CR-049 | Regressione visiva con immagini di riferimento | CR | P3 | S | Aperta |
-| CR-050 | Arrampicata e salti contestuali | CR | P2 | M | Aperta |
+| CR-050 | Salto, tegole, assi e discesa sui tetti | CR | P1 | M | Aperta (ordine M2.7 approvato) |
 | CR-051 | Economia e debito del capitolo 1 | CR | P2 | L | Aperta |
 | CR-052 | Dialoghi con scelte e conseguenze | CR | P2 | L | Aperta |
 | CR-053 | Notorietà e civili che riconoscono il protagonista | CR | P2 | M | Aperta |
@@ -107,6 +107,9 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-060 | La trappola F come prova vera | CR | P2 | M | Aperta (iterazione del prologo) |
 | CR-061 | Scenari indipendenti dalla lingua del sistema (cultura invariante nel `ScenarioRunner`) | CR | P3 | XS | Aperta |
 | CR-062 | Suoni sintetizzati residenti per tutto il gioco (ADR-022) | CR | P4 | S | Aperta |
+| CR-063 | Salute e fatica | CR | P1 | M | Aperta (fatica in M2.7) |
+| CR-064 | Frecce, arcieri e inseguitori | CR | P1 | M | Aperta |
+| CR-065 | Le fogne, momento H | CR | P2 | M | Aperta |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | In corso (dati e profili fatti in M1.6; resta il menu) |
@@ -1095,15 +1098,39 @@ Voci aggiunte l'8 dicembre 2026 dal piano del [Design n. 2](design/02-resa-grafi
 
 ## CR — Interni del prologo
 
-### CR-050 · Arrampicata e salti contestuali
+### CR-050 · Salto, tegole, assi e discesa sui tetti
 
 | Tipo | Priorità | Stima | Milestone | Agente | Origine |
 |---|---|---|---|---|---|
 | CR | P2 | M | M2 (fetta P2 del Design n. 4) | `kit-di-livello` per i punti nel kit, `gameplay-ia` per l'azione del giocatore | D-11, 8 dicembre 2026 ([Design n. 4](design/04-prologo-interni.md) §3, momento G) |
 
-**Proposta.** Punti di presa e di salto segnati nel kit di livello (`ClimbPoint`, con destinazione e durata); azione «interagisci» uguale per tutti i mestieri, perché il prologo deve funzionare per tutti; il Topo di Tetto la esegue più in fretta e con meno rumore (prima dote del catalogo che agisce sul gioco, CR-018). Si salta solo dai punti segnati: nessuna caduta mortale. Durante l'azione la visibilità è neutra (D-03) e il rumore è un evento `Impact` sul `NoiseBus`.
+**Riscritta il 26 dicembre 2026 (D-47).** Salto fisico con tasto dedicato (Spazio), acceso solo dove il livello lo dichiara; tegole che scivolano ai bordi; assi solide, cedevoli e marce; caduta mortale con ripartenza rapida; discesa lenta dalla grondaia con il grasso. Progetto e numeri nel [Design n. 6](design/06-fuga-dai-tetti.md). I punti contestuali (`ClimbPoint`) e la dote del Topo di Tetto si riprendono nel capitolo 1.
 
-**Criteri di accettazione.** Nel prologo la fuga dall'abbaino ai tetti a nord si fa solo dai punti segnati; la mappa di raggiungibilità dei tetti coincide con quella progettata; il percorso di riferimento della sezione dei tetti rispetta D-09.
+**Criteri di accettazione.** Nessuna scorciatoia tra i tetti oltre ai varchi previsti; assi riconoscibili a vista; dalla morte al controllo meno di 2 s; strada identica seme per seme (M2.7). Grondaia e chiusino in M2.15.
+
+### CR-063 · Salute e fatica
+
+| Tipo | Priorità | Stima | Milestone | Origine |
+|---|---|---|---|---|
+| CR | P1 | M | M2 (fatica in M2.7, salute in M2.14) | D-48 |
+
+**Criteri di accettazione.** Numeri in risorse, regole pure con test; indicatori visibili solo quando non sono pieni; strada identica seme per seme.
+
+### CR-064 · Frecce, arcieri e inseguitori
+
+| Tipo | Priorità | Stima | Milestone | Origine |
+|---|---|---|---|---|
+| CR | P1 | M | M2 (M2.14) | D-47, D-49, D-51 |
+
+**Criteri di accettazione.** Tiro d'anticipo, di scarica e di sbarramento come nel Design n. 6 §4; insieme fisso di frecce certificato secondo CR-059 sul PC di riferimento; banco di G con D-09.
+
+### CR-065 · Le fogne, momento H
+
+| Tipo | Priorità | Stima | Milestone | Origine |
+|---|---|---|---|---|
+| CR | P2 | M | M2 (M2.16) | D-47 |
+
+**Criteri di accettazione.** Da dettagliare con lo storyboard: tratto breve, «falsamente tranquillo», fino al titolo del capitolo 1.
 
 ## CR — Capitolo 1 «Il debito»
 

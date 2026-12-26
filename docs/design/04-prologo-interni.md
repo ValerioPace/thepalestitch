@@ -97,6 +97,8 @@ Perimetro: tutto ciò che non è in pianta **non si costruisce**. La mappa di ra
 
 ### G · I tetti
 
+> **Superato** il 26 dicembre 2026 dal [Design n. 6](06-fuga-dai-tetti.md) (D-47): fuga verso ovest, salto con tasto dedicato, cadute mortali, frecce, grondaia, chiusino. Il testo qui sotto resta come storia.
+
 | | |
 |---|---|
 | Insegna | Arrampicata e salti a punti segnati; la luna come nemica |

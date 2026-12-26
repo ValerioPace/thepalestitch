@@ -27,8 +27,11 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.1 | Lookdev procedurale | Resa | C | 2 (D-39) | **Approvato** con le revisioni 2, 3 e 4, `task/m2.1-lookdev-procedurale` | **Chiuso** il 13 dicembre 2026 (`113d452`); **stile da approvare** sul PC (scena `LookdevAlley`, A2 con finestra, A5) prima di M2.3 |
 | M2.2 | Regia di base | Resa | C | 2 | **Approvato** con la revisione 1 (cartello come intermezzo, `GamePause`); il PM riscrive §4.3 e §4.5 prima di creare il task | Pianificato |
 | M2.3 | Prologo vestito e interni visibili | Resa | C | 2 | **Approvato** con la revisione 1 (copie solo ombra, luci di `shared/`, sagoma dal gruppo `player`); il PM riscrive §4.2–§4.4 prima di creare il task | Pianificato |
-| M2.7 | Tetti e arrampicata (P2) | Livelli | B | 2 | **Da scrivere** | Pianificato |
+| M2.7 | Fuga dai tetti: il percorso, senza nemici | Livelli | B | 2 | **Approvato** il 26 dicembre 2026, `task/m2.7-fuga-dai-tetti` | **In esecuzione** appena il committente attiva il Team Leader |
 | M2.8 | La serva (P3) | Gameplay | A | 2 | **Da scrivere** | Pianificato |
+| M2.14 | Frecce, salute, arcieri, inseguitori | Gameplay | A | 2 | **Da scrivere** dopo il playtest di M2.7 | Pianificato |
+| M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Da scrivere** | Pianificato |
+| M2.16 | Fogne, momento H | Livelli | B | 3 | **Da scrivere**, serve lo storyboard | Pianificato |
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.9-sensi-su-piu-piani` | **Chiuso** il 13 dicembre 2026 (`0f239fc`); playtest da fare |
 | M2.10 | Suono minimo | Livelli | B | 1–2, dopo M2.4 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.10-suono-minimo` | **Chiuso** il 13 dicembre 2026 (`3c459ea`); ascolto in cuffia sul PC da fare |
 | M2.11 | Interni visibili in graybox (piani che si scoperchiano, sagoma) | Resa | C | 1 | **Approvato** il 16 dicembre 2026 (S1 approvata), `task/m2.11-interni-visibili` | **Chiuso** il 16 dicembre 2026 (`7610e13`); muri interni da decidere (D-1 del rapporto); aspetto da guardare sul PC |
@@ -36,6 +39,8 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.13 | Muri a zoccolo negli interni (0,3 m) | Resa | C | 1 | **Approvato** il 16 dicembre 2026, `task/m2.13-muri-a-zoccolo` | **Chiuso** il 19 dicembre 2026 (`ed8cd49`); pavimento nascosto medio 28,5 %; aspetto da guardare sul PC |
 
 Decisioni prese il 13 dicembre 2026: S-A…S-F della [verifica complessiva](../VERIFICA-2026-12-12.md) tutte come raccomandate (**D-39…D-44** nel Piano §4), con le revisioni degli ordini della Resa. Nessuna decisione aperta blocca la scrittura degli ordini. Approvati tutti gli ordini scritti (13 dicembre 2026, sera): in esecuzione M2.9 (A) e M2.1 (C), pronto M2.10 (B), M2.5 dopo M2.9; da scrivere M2.7 e M2.8; prima di M2.2 e M2.3 il PM riscrive i loro §4; gli ordini della Resa si riallineano alle revisioni prima del merge di M2.4.
+
+**26 dicembre 2026.** Approvati i Design n. 6 e n. 7 (D-47…D-52). Avvio di M2.7: `git fetch origin && git switch task/m2.7-fuga-dai-tetti`, poi `docs/tasks/M2.7/ORDINE.md` dal passo 1. Nessun ordine di sincronizzazione aperto per M2.7.
 
 Regole che valgono per ogni ordine di M2: controllo rapido e banco in due tempi (D-37, `CLAUDE.md` §5); **ADR-022** (cambi di scena solo dal router; dati globali residenti con `ResidentResources.Keep`; nessun globale che tiene oggetti di scena); ADR-021 (scena di gioco e scena visiva separate); un cambio di partite alla volta (piano §3).
 

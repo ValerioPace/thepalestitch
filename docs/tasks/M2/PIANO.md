@@ -26,6 +26,8 @@ All'apertura di M2 questo piano passa nel Piano §3 e gli ordini approvati diven
 
 Totale circa 29 giornate di lavoro. Con D-39 (la resa parte appena la casa è nella milestone) **circa 14–15 giornate di calendario**: M2.9 e M2.10 stanno nei giorni in cui A e B sarebbero fermi, e il gameplay del prologo completo si gioca dopo circa 7 giornate. CR-002 (suono che gira gli angoli) passa a M4 (D-40).
 
+> **Aggiornamento del 26 dicembre 2026 (D-47).** M2.7 è ridefinito: fuga dai tetti senza nemici, 4 g. Nuovi M2.14 (frecce, salute, arcieri, inseguitori, 3½ g), M2.15 (grondaia, Banchi delle Erbe, chiusino, 2 g), M2.16 (fogne, 2 g). Ordine: M2.7 con M2.8 in parallelo; dopo il playtest di M2.7, M2.14 e M2.15; poi M2.16. La scheda di M2.7 qui sotto è superata dal suo [ordine](../M2.7/ORDINE.md) e dal [Design n. 6 §8](../../design/06-fuga-dai-tetti.md).
+
 ## 2. Schede dei task di Livelli, Gameplay e Piattaforma
 
 Si scrivono per intero dopo l'approvazione di questo piano. Qui il contenuto e i contratti, perché le corsie non si pestino.

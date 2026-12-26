@@ -116,7 +116,7 @@ Stati di un task: **Da fare** → **In corso** → **In verifica** (consegnato, 
 Avanzamento: **6 di 8 task chiusi**, circa 13½ giornate su 18½ stimate (M1.6 passa da 3 a 4 giornate, D-22; M1.8 da 2 a 2½ per la scena visiva separata). Pausa prima di M1.6: vedi il [Briefing](BRIEFING.md). Prima di M1.6, impianto del Team Leader (`task/m1-impianto-team-leader`), unito alla milestone il 28 novembre 2026.
 
 
-**M2 · Il prologo completo** — aggiornato al 19 dicembre 2026 (piano in [`tasks/M2/PIANO.md`](tasks/M2/PIANO.md), stato in `docs/tasks/STATO.md` della milestone)
+**M2 · Il prologo completo** — aggiornato al 26 dicembre 2026 (piano in [`tasks/M2/PIANO.md`](tasks/M2/PIANO.md), stato in `docs/tasks/STATO.md` della milestone)
 
 | Task | Titolo | Stato | Stima | Consegna | Note |
 |---|---|---|---|---|---|
@@ -130,9 +130,13 @@ Avanzamento: **6 di 8 task chiusi**, circa 13½ giornate su 18½ stimate (M1.6 p
 | M2.13 | Muri a zoccolo negli interni | **Unito** il 19 dic 2026 (`ed8cd49`) | ½ g | 16 dic 2026 | Pavimento nascosto 94 % → 28,5 % |
 | M2.5 | Trappola (F) e banco per sezioni | **Unito** il 19 dic 2026 (`71b4fdc`); partite Windows da registrare | 3 g → 5 g | 16 dic 2026 | Quattro revisioni (FIX-020, imposta forzata, guardie vicine, scena di tensione); la prova vera è CR-060 |
 | M2.2 · M2.3 | Regia · Prologo vestito | Ordini approvati, §4 da riscrivere dal PM; partono dopo l'approvazione dello stile M2.1 | 3 · 4 g | — | Team Leader C |
-| M2.7 · M2.8 | Tetti · Serva | Ordini da scrivere | 3 · 2 g | — | Fase 2 |
+| M2.7 | Fuga dai tetti: il percorso, senza nemici (G0–G5) | **Ordine approvato** il 26 dic 2026, pronto a partire | 4 g | — | Livelli (B); si gioca prima di avviare M2.14 |
+| M2.8 | La serva che dorme | Ordine da scrivere | 2 g | — | Gameplay (A), in parallelo con M2.7 |
+| M2.14 | Frecce, salute, arcieri, inseguitori, banco di G | Ordine da scrivere dopo il playtest di M2.7 | 3½ g | — | Gameplay (A) |
+| M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino (G6–G8) | Ordine da scrivere | 2 g | — | Livelli (B) |
+| M2.16 | Fogne, momento H | Storyboard e ordine da scrivere | 2 g | — | Livelli (B) |
 
-Avanzamento: **9 task chiusi su 13** (M2.11–M2.13 aggiunti), circa 19 giornate; restano M2.2, M2.3, M2.7, M2.8 (circa 12 giornate).
+Avanzamento: **9 task chiusi su 16** (M2.14–M2.16 aggiunti il 26 dicembre 2026 con D-47), circa 19 giornate; restano M2.2, M2.3, M2.7, M2.8, M2.14, M2.15, M2.16 (circa 20½ giornate).
 
 ---
 
@@ -563,6 +567,12 @@ D-16, D-17, D-18, D-19 e D-21 sono state prese il 28 novembre 2026 con le raccom
 | D-44 | Versione di Godot (S-F) | **4.7.2 per tutto M2**; la 4.8.x si valuta all'apertura di M3, dalla 4.8.1, come modifica fondamentale (partite da rigenerare) | 13 dicembre 2026 |
 | D-45 | Piattaforma e postazioni di lavoro | **.NET 10 (`net10.0`, C# 14) sulla piattaforma target: Windows desktop.** Tolta la destinazione Android `net9.0`. Linux serve solo alla verifica del PM nel cloud, non è un target. Il committente potrà usare un **secondo PC Windows** identico (Godot 4.7.2 .NET, .NET SDK 10.0.405), in **uso alternato** con il primo perché in luoghi diversi, ciascuno con Claude Code: lo stato vive solo nel repository (lavoro in corso sempre pushato sul suo `sub/…` prima di lasciare un PC), il registro dei turni indica il PC, e le partite Windows si confrontano una volta tra i due PC prima di usare il secondo | 13 dicembre 2026 |
 | D-46 | Salvataggio su disco dei punti di controllo | **Anticipato da M6 a M2, a cominciare dal prologo** (committente: «se sono riuscito a scassinare la serratura non devo ricominciare per forza daccapo»): l'ultimo punto di controllo raggiunto si scrive su disco e «Riprendi» nel menu riparte da lì; resta D-12, nessun salvataggio libero. Supera la parte «file JSON in M6» di D-41. Ordine M2.12, Team Leader D sul PC del committente | 16 dicembre 2026 |
+| D-47 | Fuga dai tetti (momento G) e fogne (H) | [Design n. 6](design/06-fuga-dai-tetti.md): verso ovest, salto con **Spazio** attivo solo sui tetti, cadute mortali, tegole che scivolano, assi, grondaia con il grasso, chiusino; punti di controllo `roofs`, `gutter`, `drain`; fogne subito dopo, in M2. Supera il momento G di D-11 e i salti contestuali | 26 dicembre 2026 |
+| D-48 | Salute e fatica | Due sistemi di tutto il gioco, visibili solo quando non sono pieni. Prima freccia: ferisce e fa barcollare; seconda: uccide. Nerbo aumenta la fatica. Se le partite della strada cambiano, ci si ferma e si decide | 26 dicembre 2026 |
+| D-49 | Eccezione a D-05 | Sui tetti essere visti in luce non è game over: si perde per caduta, frecce o cattura. Vale solo nel momento G | 26 dicembre 2026 |
+| D-50 | Topologia di Harrowmere | [Design n. 7](design/07-harrowmere.md): quartieri, case con un nome, un solo sistema di coordinate; gilda dei ladri nascosta dietro il rigattiere, con le tacche incise come guida sui tetti | 26 dicembre 2026 |
+| D-51 | Riuso delle frecce (object pooling) | Adottato: insieme fisso di frecce, parabola calcolata da formula, schemi di tiro come dati. Misurato nel cloud; certificazione di CR-059 sul PC in M2.14 | 26 dicembre 2026 |
+| D-52 | Capacità che si rivelano | Le capacità non si acquistano: emergono quando le circostanze le chiedono. Nel prologo non si uccide per non essere riconosciuti ([Design n. 1 §1.1](design/01-prologo-video-schermate.md)) | 26 dicembre 2026 |
 | — | Ordini della corsia Resa | Approvate come raccomandate: M2.1 revisioni 2 e 3; M2.2 S3 (`ScriptedBeat` in `shared/cinematics/`), S4 (testi del cartello del §8) e revisione (cartello come intermezzo del cambio di scena, contratto `GamePause`); M2.3 S2 (soglia decorativa 1,0), S3 (tolleranza 2 %/10 %), S4 (niente sagome delle guardie ai piani coperti) e revisione (copie «solo ombra», `LightCoherenceTests` anche su `shared/`, ombre obbligatorie per le luci di gioco, sagoma dal gruppo `player`) | 13 dicembre 2026 |
 | D-37 | Costo della qualità | Verifica a due livelli (controllo rapido a ogni passo, `verify` completo una volta per task); banco in due tempi (30 semi appaiati, 50 nella zona grigia, nell'accettazione dei cambi di gameplay, alla chiusura delle milestone e tra piattaforme); «prima» del banco riusato dal registro di `STATO.md` §5; Opus solo per la verifica indipendente finale; tempi divisi tra produzione e qualità, obiettivo qualità < 35 % del tempo dei subagenti. Motivo: in M1.6 la qualità ha preso il 56 % del tempo e il 48 % dei token dei subagenti. Regole in `CLAUDE.md` §5; in vigore per M1.7 e M1.8 con S-5 e S-6 | 12 dicembre 2026 |
 
