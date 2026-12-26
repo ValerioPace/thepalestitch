@@ -86,6 +86,8 @@ Il Team Leader C veste i tetti in parallelo ([M2.17](../M2.17/ORDINE.md)). Dopo 
 
 D-05 sospesa solo in questa scena (D-49). Numeri nei `.tres` (G4), tutto nel passo fisico (G8).
 
+> **Taratura finale (PM, 26 dicembre 2026, 20:45).** Con i numeri qui sopra chi correva dritto passava sempre. Ora la corda parte quando il giocatore prende la via del tetto, la prima freccia arriva da 2 s, la ricarica è 2,5 s (3,5 a *principiante*); l'arciere trattiene la freccia finché il giocatore è in volo. Gli inseguitori deviano verso chi vedono sullo stesso tetto, solo sulla sommità. Il barcollamento toglie la corsa, non gli altri comandi.
+
 ## 6. Misure e criteri
 
 | # | Criterio |

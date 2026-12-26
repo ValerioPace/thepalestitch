@@ -18,6 +18,9 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Scenari dei tetti (`roofs_*`, `jump_is_off_in_the_street`) e `HarrowmereMapTests`, che tiene uguali strada e tetti (M2.7, D-50).
 - **I tetti si leggono** (M2.17, CR-068, D-57, D-58): sommità in piombo o in assito, falda di tegole più ripida verso il bordo, pietra e graticcio, assi a tavole; generati da codice (`tools/kitgen/roofs`), collider invariati. Piedi e ombra seguono la falda (`SlopeFooting`).
 - Superficie «Tegole» sui tetti, con il rumore del selciato (M2.14).
+- **Frecce sui tetti** (M2.14, CR-064, D-49, D-51): quattro arcieri tirano d'anticipo, con corda, scia e segno a terra; i ripari fermano le frecce, che si piantano. Insieme fisso di 24 frecce riusate.
+- **Salute** (M2.14, CR-063, D-48): la prima freccia ferisce e fa barcollare, la seconda uccide; il filo della salute compare solo da feriti.
+- **Inseguitori** (M2.14, CR-064): due guardie con la lanterna escono dall'abbaino, rallentano se ti perdono di vista, deviano se ti vedono sullo stesso tetto.
 - **Casa del mercante in graybox** (P1, M2.4, CR-003, CR-014 parte 2): tre piani, sottotetto e tetto; contratto di sezione `LevelSection` e `LevelAttempt` (ADR-023).
 - **Punti di controllo** (M2.6, CR-006, D-12, ADR-024): ogni sezione dichiarata è un punto di ripartenza in memoria; dopo una cattura si riparte dall'ultimo raggiunto.
 - **Salvataggio su disco e «Riprendi»** (M2.12, CR-006, D-46): il punto di controllo e il personaggio si scrivono su disco in modo atomico; «Riprendi» nel menu riparte da lì; un salvataggio non valido si ignora; la fine del prologo lo cancella.
