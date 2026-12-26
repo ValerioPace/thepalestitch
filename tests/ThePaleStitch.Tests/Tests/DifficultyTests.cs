@@ -58,7 +58,7 @@ public class DifficultyTests
     [InlineData("SweepScale", 0.8, 1.0)]
     [InlineData("ScriptedGraceScale", 1.5, 1.5)]
     [InlineData("HeldWorkScale", 1.2, 1.2)]
-    [InlineData("ArrowReloadScale", 1.333333, 1.333333)]
+    [InlineData("ArrowReloadScale", 1.4, 1.4)]
     [InlineData("ArrowDamageScale", 0.666667, 0.666667)]
     [InlineData("PursuitDelayScale", 1.333333, 1.333333)]
     public void Novice_is_the_documented_one(string factor, double start, double end) =>

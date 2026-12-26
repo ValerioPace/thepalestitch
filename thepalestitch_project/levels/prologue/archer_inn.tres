@@ -6,3 +6,4 @@
 script = ExtResource("1_script")
 FlightSeconds = 1.2
 Zones = Array[Rect2]([Rect2(-7, -11, 10, 8)])
+Approaches = Array[Rect2]([Rect2(3, -10.3, 2, 1.4)])

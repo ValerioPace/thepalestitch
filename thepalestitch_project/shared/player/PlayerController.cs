@@ -250,6 +250,7 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
     public Vector3 Crown => GlobalPosition + Vector3.Up * (_bodyHeight * (Crouched ? PerceptionRules.CrouchScale : 1f));
     public Vector3 Chest => BodyPointWorld(PerceptionRules.ChestIndex);
     public Vector3 Motion => Velocity;
+    public bool InAir => Airborne;
     /// <summary>The light on the chest alone decides, not garb or stance: in shadow is a place (Design n. 6 §4).</summary>
     public bool InShadow => _sensor.PointLight(PerceptionRules.ChestIndex) < PerceptionRules.LitAt;
 

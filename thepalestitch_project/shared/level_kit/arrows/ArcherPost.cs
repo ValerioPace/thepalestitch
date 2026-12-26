@@ -12,7 +12,9 @@ namespace ThePaleStitch.LevelKit;
 /// <see cref="Score"/> he draws, in sight, then looses where the man will be if
 /// he keeps going; if the man is in shadow, where he last saw him. Never seen,
 /// he does not loose. If the man leaves his ground while the bow is drawn he
-/// lowers it: the next archer has him now.
+/// lowers it: the next archer has him now. He draws already when the man takes
+/// the way onto his ground (<see cref="ArcherScoreDef.Approaches"/>), but holds the
+/// arrow while the man is in the air: whoever lands can still turn.
 ///
 /// He is not an actor: no senses, no states, no alarm (D-05 is off on the
 /// roofs, D-49). The clock runs in the physics step (G8), the error of the hand
@@ -98,13 +100,13 @@ public partial class ArcherPost : Node3D
             _lastSeen = _target.Chest;
         }
 
-        bool mine = Score.Covers(_target.Feet);
+        bool mine = Score.Covers(_target.Feet) || Score.Approached(_target.Feet);
         if (_drawing)
         {
             if (!mine) { SetDrawing(false); return; }
             Face(_target.Feet);
             _draw -= dt;
-            if (_draw <= 0f) Loose(seen);
+            if (_draw <= 0f && !_target.InAir) Loose(seen);
             return;
         }
         if (!mine || !_seenOnce) return;
@@ -120,6 +122,7 @@ public partial class ArcherPost : Node3D
         Num aim = seen
             ? ArrowRules.Lead(ToNum(_target.Chest), ToNum(_target.Motion), Score.FlightSeconds)
             : ToNum(_lastSeen);
+        aim.Y = _pool.ChestOver(new Vector3(aim.X, aim.Y, aim.Z));
         aim = ArrowRules.Scatter(aim, _pool.Arrow.Scatter, _random.NextSingle(), _random.NextSingle());
         // Refused only with every arrow in flight: he tries again after a reload.
         if (_pool.Loose(_bow.GlobalPosition, new Vector3(aim.X, aim.Y, aim.Z), Score.FlightSeconds)) Loosed?.Invoke(this);

@@ -198,7 +198,7 @@ public static partial class Scenarios
     /// </summary>
     private sealed class ArrowWatch : IDisposable
     {
-        public sealed record Shot(string Archer, double DrawnAt, double LoosedAt, Vector3 Aim)
+        public sealed record Shot(string Archer, double DrawnAt, double LoosedAt, Vector3 Aim, float Flight)
         {
             public double EndedAt = -1;
             public bool Struck;
@@ -232,7 +232,7 @@ public static partial class Scenarios
         private void OnLoosed(int i) => _last = i;
         private void OnArcherLoosed(ArcherPost archer)
         {
-            var shot = new Shot(archer.Name, _drawn.GetValueOrDefault(archer, -1), _now(), Pool.AimOf(_last));
+            var shot = new Shot(archer.Name, _drawn.GetValueOrDefault(archer, -1), _now(), Pool.AimOf(_last), archer.Score.FlightSeconds);
             Shots.Add(shot);
             _flying[_last] = shot;
         }
@@ -281,8 +281,8 @@ public static partial class Scenarios
     /// <summary>
     /// M2.14 §5, A5. Whoever stands in the open on the drapers' roof is hit by
     /// the first arrow and killed by the second (the third at novice); the first
-    /// never leaves before 3 s; every arrow has the bow drawn half a second and
-    /// the mark for its whole flight; arrows leave every 3 s (4 at novice).
+    /// never leaves before 2 s; every arrow has the bow drawn half a second and
+    /// the mark for its whole flight; arrows leave every 2.5 s (3.5 at novice).
     /// Whoever steps aside when the mark appears, a quarter of a second late,
     /// is not hit. With <c>--negative</c> the man in the open steps aside and the
     /// other stands: the checks must fail.
@@ -296,16 +296,16 @@ public static partial class Scenarios
             {
                 DevDifficulty.Set(grade, 0f);
                 int kills = grade == "novice" ? 3 : 2;
-                double reload = grade == "novice" ? 4.0 : 3.0;
+                double reload = grade == "novice" ? 3.5 : 2.5;
                 (RoofBot bot, List<ArrowWatch.Shot> shots, double clock0) = await Shooting(c, "cutpurse", ScenarioContext.Negative, 20.0);
                 var struck = shots.Where(s => s.Struck).ToList();
                 c.Check($"{grade}: whoever stands in the open dies at arrow {kills}", bot.Fell && struck.Count == kills && bot.Player.HealthValue <= 0f,
                     FormattableString.Invariant($"{struck.Count} of {shots.Count} arrows struck, health {bot.Player.HealthValue:0}, lost at {bot.FellAt:0.00} s"));
-                c.Check($"{grade}: the first arrow never leaves before 3 s", shots.Count > 0 && shots[0].LoosedAt + clock0 >= 2.99,
+                c.Check($"{grade}: the first arrow never leaves before 2 s", shots.Count > 0 && shots[0].LoosedAt + clock0 >= 1.99,
                     shots.Count > 0 ? FormattableString.Invariant($"{shots[0].LoosedAt + clock0:0.00} s of the section") : "none");
                 bool rhythm = shots.Count > 1;
                 for (int i = 1; i < shots.Count; i++) rhythm &= Math.Abs(shots[i].LoosedAt - shots[i - 1].LoosedAt - reload) < 0.05;
-                c.Check($"{grade}: an arrow every {reload:0} s", rhythm, string.Join(", ", shots.Select(s => FormattableString.Invariant($"{s.LoosedAt:0.00}"))));
+                c.Check($"{grade}: an arrow every {FormattableString.Invariant($"{reload:0.0}")} s", rhythm, string.Join(", ", shots.Select(s => FormattableString.Invariant($"{s.LoosedAt:0.00}"))));
                 CheckWarned(c, $"{grade}, standing", shots);
             }
             DevDifficulty.Reset();
@@ -395,7 +395,8 @@ public static partial class Scenarios
     /// at 4 m/s while they see him, at 2 m/s with the lanterns up a second after
     /// they lost him, and again at 4 as soon as they see him; within 1.2 m he is
     /// taken and the roofs start again. Whoever stays behind a cover is always
-    /// found: they never pass him by. Their path keeps to the flat tops, on the
+    /// found: they never pass him by; whoever stands in the open on their roof
+    /// makes them leave the path and is taken. Their path keeps to the flat tops, on the
     /// tiles only where they jump or take a plank. With <c>--negative</c> the
     /// pursuit is off: the checks must fail.
     /// </summary>
@@ -458,6 +459,26 @@ public static partial class Scenarios
                 while (bot.Time < 60.0 && !bot.Over) await bot.Tick();
                 c.Check($"behind the {name} for good: taken", bot.Fell && pursuit.Travelled < pursuit.RouteLength + 0.01f,
                     FormattableString.Invariant($"taken at {bot.FellAt:0.0} s, after {pursuit.Travelled:0.0} of {pursuit.RouteLength:0.0} m"));
+            }
+
+            // Whoever stands in the open away from the path is seen, and they go for him.
+            foreach ((string name, Vector2 p) in new[] { ("G1, south side", new Vector2(12f, -4.6f)), ("G2, south side", new Vector2(0f, -4.6f)), ("G3, north side", new Vector2(-16f, -9.4f)) })
+            {
+                RooftopsLevel level = await LoadRoofs(c, "cutpurse", threats: true);
+                QuietArchers(level);
+                var pursuit = level.GetNode<RoofPursuit>("Pursuit");
+                if (ScenarioContext.Negative) pursuit.ProcessMode = Node.ProcessModeEnum.Disabled;
+                var bot = new RoofBot(c, level);
+                PutOnRoof(c, OnRoof(c, p.X, p.Y));
+                bool left = false, trod = false;
+                while (bot.Time < 60.0 && !bot.Over)
+                {
+                    await bot.Tick();
+                    left |= pursuit.Chasing;
+                    if (pursuit.Chasing && OnTiles(level, pursuit.GetNode<Node3D>("First").GlobalPosition)) trod = true;
+                }
+                c.Check($"in the open on {name}: they leave the path and take him, off the tiles", bot.Fell && left && !trod,
+                    FormattableString.Invariant($"taken at {bot.FellAt:0.0} s, after {pursuit.Travelled:0.0} m of path, left it {left}, on the tiles {trod}"));
             }
 
             // The path: on the tiles only next to a gap or a plank.

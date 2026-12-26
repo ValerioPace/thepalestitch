@@ -1021,6 +1021,7 @@ editor_description = "The chase (order M2.14 §5): two men of the watch with lan
 script = ExtResource("pursuit")
 Def = ExtResource("pursuit_def")
 RoutePath = NodePath("Route")
+EdgesPath = NodePath("../Roofs/Edges")
 
 [node name="Route" type="Node3D" parent="Pursuit"]
 script = ExtResource("route")

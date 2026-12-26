@@ -155,6 +155,14 @@ public partial class ArrowPool : Node3D
         return true;
     }
 
+    /// <summary>Height of the target's chest once he is at a point: over the ground there, or as now where there is none (a gap).</summary>
+    public float ChestOver(Vector3 aim)
+    {
+        if (Target == null) return aim.Y;
+        float chest = Target.Chest.Y - Target.Feet.Y;
+        return Meet(aim + Vector3.Up * chest, aim + Vector3.Down * GroundSearch) ? _ray.GetCollisionPoint().Y + chest : aim.Y;
+    }
+
     /// <summary>The mark lies on the ground under the aim; over a gap, at the height of the feet of whoever would be there.</summary>
     private void PlaceMark(int i, Vector3 aim)
     {

@@ -23,13 +23,24 @@ public partial class ArcherScoreDef : Resource
     /// </summary>
     [Export] public Godot.Collections.Array<Rect2> Zones { get; set; }
 
+    /// <summary>
+    /// The ways onto his ground, the gap or the plank before it, same rectangles:
+    /// when his man takes one the archer draws (PM, M2.14, lever a).
+    /// </summary>
+    [Export] public Godot.Collections.Array<Rect2> Approaches { get; set; }
+
     /// <summary>Whether a point falls in one of the zones.</summary>
-    public bool Covers(Vector3 point)
+    public bool Covers(Vector3 point) => Holds(Zones, point);
+
+    /// <summary>Whether a point falls in one of the ways onto the zones.</summary>
+    public bool Approached(Vector3 point) => Holds(Approaches, point);
+
+    private static bool Holds(Godot.Collections.Array<Rect2> areas, Vector3 point)
     {
         var flat = new Vector2(point.X, point.Z);
-        int n = Zones?.Count ?? 0;
+        int n = areas?.Count ?? 0;
         for (int i = 0; i < n; i++)
-            if (Zones[i].HasPoint(flat)) return true;
+            if (areas[i].HasPoint(flat)) return true;
         return false;
     }
 }

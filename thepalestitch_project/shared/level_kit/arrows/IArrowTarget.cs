@@ -17,6 +17,8 @@ public interface IArrowTarget
     Vector3 Chest { get; }
     /// <summary>His velocity, m/s.</summary>
     Vector3 Motion { get; }
+    /// <summary>Whether he is in the air of a jump: no arrow leaves for a man who cannot turn.</summary>
+    bool InAir { get; }
     /// <summary>Whether his chest is out of the light: the archer cannot follow him and aims where he last saw him.</summary>
     bool InShadow { get; }
     /// <summary>An arrow struck: health lost, points, and the seconds of stagger before the trade's factor.</summary>
