@@ -145,3 +145,7 @@ Documentazione: Guida §8.5, §18.1, §18.5–§18.7, §23, §23.2, §23.4, §24
 | **Quota qualità** | | | | **68 %** del tempo · **42 %** dei token | obiettivo < 35 % |
 
 Perché la quota supera il 35 %: il difetto dei banchi emerso solo nel verify completo è costato la diagnosi (2b, 39 min), la correzione (2c) e un secondo verify completo (18 min); il passo 5 è per metà produzione (sette scenari nuovi e il test della mappa); il verify completo su Windows dura ora quasi 19 min. Senza il difetto la quota sarebbe stata circa il 45 % del tempo. La proposta (a) del §7 lo avrebbe intercettato in un controllo rapido.
+
+## 11. Risposta del committente
+
+**Il salto è piacevole?** Sì: il committente lo ha trovato piacevole (26 dicembre 2026). Gli altri punti del §7 restano aperti.
