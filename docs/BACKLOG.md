@@ -112,7 +112,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-065 | Le fogne, momento H | CR | P2 | M | Aperta |
 | CR-066 | Il prologo definitivo: corpi, animazioni, interni, luce, testi | CR | P1 | XL | Aperta (dopo la bozza completa) |
 | CR-067 | Capacità che si rivelano, per mestiere | CR | P2 | L | Aperta (motivi da discutere) |
-| CR-068 | Tetti che si leggono | CR | P1 | S | Aperta (M2.17, ordine pronto) |
+| CR-068 | Tetti che si leggono | CR | P1 | S | In verifica (M2.17; A6 sul PC) |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | In corso (dati e profili fatti in M1.6; resta il menu) |
