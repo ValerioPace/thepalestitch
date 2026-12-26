@@ -418,12 +418,13 @@ Il codice non controlla mai un tasto specifico. Chiede lo stato di un'**azione**
 |---|---|---|
 | `move_forward`, `move_back`, `move_left`, `move_right` | WASD, frecce | `PlayerController`; `move_back` esce anche dalla serratura |
 | `sneak` | C, Ctrl — **una pressione attiva, una disattiva** | `PlayerController` |
-| `run` | Shift | `PlayerController` |
+| `run` | Shift — senza fiato si va al passo (§18.6) | `PlayerController` |
+| `jump` | Spazio — **solo dove il livello accende il salto** (i tetti, M2.7); altrove non fa nulla | `PlayerController` (§18.5) |
 | `interact` | E | `PlayerController`, `PrologueLevel` |
 | `camera_rotate_left`, `camera_rotate_right` | Q, R | `CameraRig` |
 | `toggle_view` | V | `CameraRig` |
 | `pause` | Esc | `PauseMenu` |
-| `skip` | Spazio, Invio, Esc | `Boot`, `IntroCinematic` |
+| `skip` | Spazio, Invio, Esc | `Boot`, `IntroCinematic` (nessun livello lo legge: Spazio non entra in conflitto con `jump`) |
 | `debug_overlay` | F3 (solo build di debug) | `DebugOverlay` (§27.2) |
 
 Le domande più comuni all'input:
@@ -855,7 +856,7 @@ Vector3 direction = new Vector3(input.X, 0f, input.Y).Rotated(Vector3.Up, yaw);
 
 Il vettore 2D diventa un vettore 3D orizzontale (Y del 2D → Z del 3D, perché avanti è −Z), poi viene ruotato attorno all'asse verticale dello yaw della camera (45° all'avvio).
 
-**3. Scegliere l'andatura**, in ordine di priorità: input bloccato da un'azione → *Immobile* (`Busy`); Shift tenuto premuto → *Di corsa*; furtivo attivato → *Furtivo*; altrimenti *Al passo*.
+**3. Scegliere l'andatura**, in ordine di priorità: input bloccato da un'azione → *Immobile* (`Busy`); Shift tenuto premuto → *Di corsa* (*Al passo* se senza fiato, §18.6); furtivo attivato → *Furtivo*; altrimenti *Al passo*.
 
 Il furtivo è un **interruttore** (CR-022): `_UnhandledInput` inverte `SneakToggled` a ogni pressione di C o Ctrl. Non dipende dal tasto tenuto premuto, quindi resta attivo finché il giocatore non preme di nuovo. La corsa, invece, si tiene: è un'azione consapevole e rischiosa, e al rilascio di Shift torna l'andatura scelta (decisione D-04). Durante un'azione l'andatura diventa *Immobile*, ma `SneakToggled` non cambia: finita l'azione il personaggio torna com'era.
 
@@ -869,11 +870,13 @@ Il furtivo è un **interruttore** (CR-022): `_UnhandledInput` inverte `SneakTogg
 
 Le componenti orizzontali della velocità si avvicinano a quella voluta con `MoveToward` a 14 m/s² (§5.2). Quella verticale è zero a terra, altrimenti aumenta con la gravità del progetto (9,8 m/s²).
 
-**5. Muovere.** `MoveAndSlide()` sposta il corpo e lo fa scivolare lungo i muri.
+**4 bis. Saltare** (solo con `JumpEnabled`, §18.5): se il salto parte, la velocità verticale diventa la spinta.
+
+**5. Muovere.** `MoveAndSlide()` sposta il corpo e lo fa scivolare lungo i muri. Sulle tegole al bordo la deriva ricevuta da `SetSlip` (§26.19) si somma alla velocità orizzontale solo per questo movimento e poi si toglie: non entra nella velocità che accelera e frena. Senza deriva il passo è identico a prima di M2.7. Dopo il movimento, l'atterraggio di un salto (§18.5).
 
 **6. Orientare il corpo.** Se la velocità orizzontale supera 0,3 m/s, il nodo `Visual` (non il corpo fisico) ruota verso la direzione di marcia con lo yaw calcolato da `Atan2(-vx, -vz)` (§6.4) e smorzamento k = 12. In furtivo il modello si abbassa all'82 % dell'altezza.
 
-**7. Passi, visibilità, interazione** (paragrafi seguenti).
+**7. Passi, fiato, visibilità, interazione, ombra d'atterraggio** (paragrafi seguenti).
 
 ### 18.2 I passi e il rumore
 
@@ -907,6 +910,49 @@ Visibility = clamp(Exposure × VisibilityMultiplier × fattoreAndatura, 0, 1)
 ### 18.4 L'interazione
 
 `InteractProbe` è un'`Area3D` sferica di 1,6 m attorno al giocatore che guarda solo il layer 4 (oggetti interattivi). A ogni passo fisico `UpdateFocus` sceglie, tra le aree sovrapposte di tipo `Interactable` abilitate, la più vicina. Quando arriva la pressione di `interact` (in `_UnhandledInput`), il giocatore chiama `Focus.Interact(this)`, che emette il segnale `Interacted`. Chi deve reagire è collegato a quel segnale: per la porta del prologo è la porta stessa (`LockInteraction`, §23.3), che avvia lo scasso.
+
+### 18.5 Il salto (M2.7, CR-050)
+
+Spazio salta **solo dove il livello accende** `PlayerController.JumpEnabled` (spento per difetto; lo accende `RooftopsLevel`): in strada aprirebbe scorciatoie e cambierebbe le partite di riferimento. Spento, il tasto non viene neppure letto e l'ombra resta nascosta. I numeri sono in `shared/player/jump.tres` (`JumpDef`, residente, ADR-022), la logica in `JumpRules`.
+
+| Voce | Valore |
+|---|---|
+| Spinta (`Push`) | 4,2 m/s, cioè 0,9 m d'altezza con la gravità di 9,8 m/s² |
+| Tolleranza dopo il bordo (`CoyoteSeconds`) | 0,12 s |
+| Tolleranza prima di toccare terra (`BufferSeconds`) | 0,12 s |
+| Rumore d'atterraggio (`LandingNoise`) | 6 m, `NoiseKind.Impact`, × il fattore del mestiere (§18.7) |
+
+Due timer, avanzati nel passo fisico: da quanto i piedi hanno lasciato terra (zero a terra) e da quanto è stato premuto Spazio (zero nel passo della pressione, `IsActionJustPressed`). Il salto parte se entrambi sono entro la loro tolleranza e l'input non è bloccato; poi tutti e due tornano a «mai», così una pressione dà un salto e non c'è un secondo salto nel tempo di tolleranza. Il controllo in aria è quello di terra (accelerazione di 14 m/s²). Un salto costa 8 di fiato. L'atterraggio di un salto (il corpo ha lasciato terra e la ritocca) emette il rumore d'impatto; le cadute senza salto non lo emettono. Portate: furtivo 1,4 m, al passo 2,7 m, di corsa 4,8 m in piano (Design n. 6 §3).
+
+**Ombra d'atterraggio.** Con il salto acceso un disco scuro (`LandingShadow.tscn`, solo presentazione, `top_level`) sta sul primo corpo del layer `world` sotto i piedi. Lo trova il nodo `GroundRay` (`RayCast3D` spento), aggiornato dal giocatore con `ForceRaycastUpdate()` dopo il movimento: nessuna query costruita, nessuna allocazione. Un'asse crollata perde il layer e l'ombra passa sotto.
+
+### 18.6 Il fiato (M2.7, CR-063, D-48)
+
+Il fiato vale **ovunque**, anche in strada, e pesa solo a zero. Numeri in `shared/player/stamina.tres` (`StaminaDef`, residente), regola in `StaminaRules`, avanzata dal giocatore nel suo passo fisico dopo i passi.
+
+| Voce | Valore |
+|---|---|
+| Massimo | 85 + 5 × Nerbo (`CharacterProfile.Sinew`): 95 Tagliaborse e Avvelenatore, 100 Strangolatore, 105 Topo di Tetto |
+| Di corsa e in movimento (> 0,3 m/s) | −14 al secondo |
+| Salto | −8 |
+| Al passo in movimento | +5 al secondo |
+| Furtivo, fermo, *Immobile* | +14 al secondo |
+| A zero | Senza fiato (`Exhausted`): Shift tenuto va al passo finché il fiato non torna a 30 |
+
+Da pieno si corre circa 6,8 s (Tagliaborse). Nelle partite di riferimento la corsa continua più lunga è 3,7 s (misura del passo 0 di M2.7): il fiato non arriva mai a zero e le partite restano identiche. Il giocatore pubblica `GameEvents.StaminaChanged(valore, massimo)` solo quando uno dei due cambia; l'HUD mostra il filo (§24.1). Stato esposto: `StaminaValue`, `StaminaMax`, `Exhausted`, `SecondWindUsed`.
+
+### 18.7 Il mestiere sui tetti (M2.7, D-54)
+
+Una sola risorsa, `shared/player/trade_traits.tres` (`TradeTraitsDef`, residente), con una tabella per numero e l'Id del mestiere come chiave; un Id mancante è un errore nel log. Spinta, portata del salto e velocità sono uguali per tutti.
+
+| Mestiere | Scivolo delle tegole (`SlipScale`) | Tenuta delle assi cedevoli (`PlankHoldScale`) | Rumore d'atterraggio (`LandingNoiseScale`) | Secondo fiato (`SecondWind`) |
+|---|---|---|---|---|
+| Topo di Tetto (`roofrat`) | ×0,75 | ×1 | ×0,6 | — |
+| Tagliaborse (`cutpurse`) | ×1 | ×1,2 | ×0,85 | — |
+| Strangolatore (`garrotter`) | ×1 | ×1 | ×1 | — |
+| Avvelenatore (`poisoner`) | ×1 | ×1 | ×1 | 40, una volta per tentativo |
+
+Il giocatore moltiplica la deriva ricevuta da `SetSlip` e il rumore d'atterraggio; espone `IRoofWalker.PlankHoldFactor`, che `BreakablePlank` usa per l'asse cedevole toccata per prima (§26.19). Il secondo fiato (`StaminaRules.TakesSecondWind`): la prima volta che il fiato arriva a zero torna subito a 40, senza restare senza fiato; il tentativo successivo nasce con una scena nuova, quindi lo riavrà.
 
 ---
 
@@ -1572,7 +1618,7 @@ Fra più grida arrivate nello stesso passo conta la più vicina udibile.
 
 **Codice:** `levels/prologue/PrologueLevel.cs`, componenti in `shared/level_kit/`. **Scene:** `levels/prologue/thepalestitch_prologue.tscn` (il gioco) e `levels/prologue/prologue_visual.tscn` (la resa, istanziata come `Visual`: §23.5).
 
-Da M1.8 (CR-014) il prologo è una **composizione** di componenti del kit di livello (Architettura §13.8): ronda, nascondigli, campana, suggerimenti, obiettivo e serratura sono nodi della scena con le loro proprietà nell'Inspector. `PrologueLevel` è solo il **collegamento**: gira gli eventi C# dei componenti all'HUD e alla camera, e decide quando il livello finisce. Non ha `_Process`. Da M2.4 il **ciclo del tentativo** (seme, azzeramento della maschera, cottura della navigazione, allarme e ripartenza, sezioni) è il componente `LevelAttempt` (nodo `Attempt`, §23.2, ADR-023), lo stesso del cortile `GroupYard`.
+Da M1.8 (CR-014) il prologo è una **composizione** di componenti del kit di livello (Architettura §13.8): ronda, nascondigli, campana, suggerimenti, obiettivo e serratura sono nodi della scena con le loro proprietà nell'Inspector. `PrologueLevel` è solo il **collegamento**: gira gli eventi C# dei componenti all'HUD e alla camera, e decide quando il livello finisce. Da M2.7 il prologo non finisce più all'abbaino: l'abbaino porta ai **tetti** (`rooftops.tscn`, §26.20) con `LevelAttempt.LeaveTo`, e la fine provvisoria del graybox è l'arrivo sulla bottega del candelaio (G5). Non ha `_Process`. Da M2.4 il **ciclo del tentativo** (seme, azzeramento della maschera, cottura della navigazione, allarme e ripartenza, sezioni) è il componente `LevelAttempt` (nodo `Attempt`, §23.2, ADR-023), lo stesso del cortile `GroupYard`.
 
 **La trappola (momento F, M2.5).** Alla fine del momento E (dal vivo) e alla ripartenza dal punto di controllo `trap`, `PrologueLevel` applica lo stesso stato di inizio della sezione: candela spenta, testa girata, porta dello studio aperta, abbaino attivo e obiettivo «esci dall'abbaino» (M2.4); in più `SpringTheTrap()` mette la campana **a martello** (`Bell.Hammer()`, §21.4) e chiama `Trap/Arrival.Arrive(ScriptedGraceScale)` con il fattore della difficoltà risolto (§22.8). `Trap/Arrival` è un `TimedArrival` (§26.18) con `Seconds` 20 e `WarnBefore` 5 (S2), `process_physics_priority` 1: a 15 s (25 s a *principiante*) solleva `Warned` e il livello mostra il sottotitolo `TRAP_SHOUT_DOOR` per `ShoutSeconds` (4 s); a 20 s (30 s) istanzia `levels/prologue/trap_guards.tscn`, cioè `TrapGuardA` (23,6; 0; −10,6) e `TrapGuardB` (25,75; 0; −9,4) (archetipo `watchman.tres`, `StartsHunting`, ronda vuota) **al piede della scala**, nel fondaco (revisione 3: la prima meta della caccia, il nascondiglio più vicino in pianta, è lo studio al primo piano; il nascondiglio del piede della scala è tolto), che entrano in caccia sui nascondigli di `Trap/HuntPoints` e si gridano (§22.9). Prima della sezione la scena non contiene le guardie della trappola: la strada non può cambiare. **L'imposta dell'abbaino (revisione 2).** Dopo il momento E l'abbaino è chiuso dall'imposta (`World/MerchantHouse/First/Chamber/DormerShutter`, un `DoorLeaf`): va **forzata** con `House/DormerForce`, un `LockInteraction` con `WorkSeconds` 5 (× `HeldWorkScale` della difficoltà: 6 s a *principiante*, 5 a *normale*, 4 a *difficile*), `NoiseEvery` 1 s e `NoiseRadius` 20 m (rumore `Tool` nel passo fisico, mascherato dalla campana come ogni rumore). Mentre si forza il giocatore è fermo, l'HUD mostra la barra e `HINT_FORCE_SHUTTER`; `move_back` lascia e il lavoro fatto resta. Quando cede, l'imposta si apre e `House/Dormer` diventa l'uscita. Le guardie della trappola, se sentono, vanno a guardare con il comportamento di sempre (indagine). Con 20 m e la campana a martello il rumore arriva alla cima della scala, al corridoio e alla cucina; al piano terra lontano dalla scala no (servirebbero circa 250 m attraverso tre muri e il solaio). Alla cattura o all'uscita dall'abbaino `EndMatch` ferma anche l'arrivo e la forzatura. La guardia della strada resta dov'è (dal vivo) o al suo inizio (ripartenza).
 
@@ -1623,12 +1669,14 @@ Il ciclo di un tentativo vive nel componente `LevelAttempt` (`shared/level_kit/`
 | `_EnterTree` | `RunSeed.Begin()` (un seme per tentativo, D-10); iscrizione a `GameEvents.AlarmRaised`; legge e azzera `RequestedSection` | — |
 | `_Ready` della radice | — | recupera i nodi dai `NodePath`, si iscrive agli eventi dei componenti, a `ViewChanged` del rig e a `Attempt.Caught`; mostra l'obiettivo (l'`ObjectiveTracker` l'ha impostato nel proprio `_Ready`, che viene prima) |
 | segnale `ready` della radice (dopo ogni `_Ready`) | `NoiseBus.Reset()` (la maschera statica non resta dalla partita prima); cottura della mesh di navigazione (§22.6, CR-056); se c'era una sezione richiesta, `SectionStarted(id)` | su `SectionStarted`: mette il giocatore sul marcatore e applica lo stato della sezione (dal passo 6 di M2.4) |
-| allarme | `Over`, evento `Caught(attore)` una volta per tentativo, poi `SceneRouter.Restart()` dopo `RestartSeconds` (4 s) con un `Timer` figlio (FIX-014) | su `Caught`: §23.4 |
+| allarme, o `Fail()` (M2.7) | `Over`, evento `Caught(attore)` una volta per tentativo (`null` dopo `Fail()`), poi `SceneRouter.Restart(RestartFade)` dopo `RestartSeconds` (4 s) con un `Timer` figlio (FIX-014); `RestartFade` per difetto 0,7 s, la dissolvenza di sempre | su `Caught`: §23.4 |
 | `_ExitTree` | disiscrizione, `NoiseBus.Reset()` | disiscrizioni |
 
 La campana parte da sola: il primo rintocco è a `Every × FirstAt` = 16 s.
 
-**Sezioni (G-3).** Una sezione è uno **stato di inizio dichiarato**: un `LevelSection` (`Marker3D` con `Id`) figlio del nodo `SectionsPath`, nell'ordine di gioco. Il livello dichiara l'inizio di una sezione con `EnterSection(id)` (proprietà `Section`, evento `SectionStarted`); per far partire il prossimo tentativo da una sezione si imposta `LevelAttempt.RequestedSection` (solo una stringa, ADR-022) prima di caricare il livello: `LevelAttempt` la legge e la azzera in `_EnterTree` ed emette `SectionStarted(id)` dopo il `_Ready`. Una sezione richiesta che non esiste è un errore nel log. Quando impostare `RequestedSection` (punti di controllo) lo decide M2.6. `End()` chiude il tentativo senza ripartenza: le catture non contano più (serratura aperta, abbaino).
+**Sezioni (G-3).** Una sezione è uno **stato di inizio dichiarato**: un `LevelSection` (`Marker3D` con `Id`) figlio del nodo `SectionsPath`, nell'ordine di gioco. Il livello dichiara l'inizio di una sezione con `EnterSection(id)` (proprietà `Section`, evento `SectionStarted`); per far partire il prossimo tentativo da una sezione si imposta `LevelAttempt.RequestedSection` (solo una stringa, ADR-022) prima di caricare il livello: `LevelAttempt` la legge e la azzera in `_EnterTree` ed emette `SectionStarted(id)` dopo il `_Ready`. **Vale solo per la sua scena (M2.7, revisione 1.2).** Accanto alla sezione c'è `LevelAttempt.RequestedScene`, che imposta solo `LeaveTo`: un livello caricato da un'altra scena ignora la richiesta, e la richiesta si azzera comunque. Chi imposta solo `RequestedSection` (scenari, banchi) azzera anche la scena: la richiesta vale per qualsiasi livello si carichi, come prima. La decisione è la regola pura `SectionRules.StartSection(sezione, scena chiesta, scena, punto tenuto)`, con test in `LevelAttemptContractTests`: così un `LeaveTo` rimasto senza arrivo (il router ha eseguito un'altra richiesta durante la dissolvenza) non fa partire il prossimo livello da una sezione che non ha, né scrive un errore nel log. Una sezione richiesta che non esiste è un errore nel log. Quando impostare `RequestedSection` (punti di controllo) lo decide M2.6. `End()` chiude il tentativo senza ripartenza: le catture non contano più (serratura aperta, abbaino).
+
+**Perdere senza attore, passare a un'altra scena (M2.7, CR-050).** `Fail()` chiude il tentativo come un allarme, ma senza attore: stesso `Over`, stesso `Caught` (con `null`: chi lo ascolta non deve leggere l'attore), stessa ripartenza dal punto di controllo tenuto, dopo `RestartSeconds` e con `RestartFade` (nei tetti 0,5 s e una dissolvenza breve, nella scena). Dopo la fine del tentativo non fa nulla. `LeaveTo(scena, sezione, dissolvenza)` chiude il tentativo per proseguire in un'altra scena della stessa partita (l'abbaino → i tetti): imposta `RequestedSection` e `RequestedScene` e passa da `SceneRouter.GoTo`; restituisce `false` e non fa nulla se il tentativo è già finito o la scena è vuota. **Non cancella il salvataggio**, a differenza di `End()`: fino all'arrivo il file tiene l'ultimo punto di controllo della scena che si lascia, e chi chiude il gioco durante la dissolvenza riprende da lì. Il router chiama `Checkpoints.SceneChanging(nuova scena)`, che dimentica il punto della scena lasciata; la scena d'arrivo, al `ready`, entra nella sezione richiesta, `EnterSection` → `Checkpoints.Reach` (la memoria è vuota, quindi è un inizio nuovo anche all'ordine 0) → `Checkpoints.Reached` → `SaveStore` sovrascrive lo slot (§26.17). La sezione richiesta deve esistere sotto `SectionsPath` della scena d'arrivo: se manca è un errore nel log e il salvataggio resta quello della scena lasciata. `End()` resta per la fine della partita: cancella lo slot se è della sua scena.
 
 ### 23.3 L'ordine nel passo fisico e la serratura
 
@@ -1672,13 +1720,13 @@ Chi scassina è un `ILockpicker` (il giocatore): la serratura non conosce né il
 | Serratura aperta (`Opened`) | Da M2.4 il prologo **non finisce**: uscita dalla prima persona, `DoorOpened`, serratura ferma, `World/Door` (`DoorLeaf`) aperta, suggerimenti della strada sospesi, obiettivo «sali allo studio», sezione `house`. La campana continua |
 | Buco della serratura (`House/Keyhole`, `PeepHole`) | `Started`: comandi bloccati, vignetta (`Hud.SetFirstPerson`), suggerimento `HINT_KEYHOLE`; `Ended` (V o S): comandi restituiti, buco disattivato, **porta dello studio aperta**, obiettivo «prendi il registro» |
 | Registro (`House/Ledger`) | Momento E: guardie (`Watchman.Group`) e campana con `ProcessMode` disabilitato (S5, niente `SceneTree.Paused`), prima persona scritta sul marcatore `Merchant/Ledger`, pagina `LEDGER_PAGE` con `{nickname}` sostituito dal soprannome tradotto per `PageSeconds` (6 s), poi la testa a blocco (`Visual/…/Study/MerchantHead`) gira verso il personaggio in `HeadTurnSeconds` (1,5 s) e alla fine la candela si spegne (`Visible = false`: fuori dal `LightSensor`). Una `Tween` nel passo fisico. Poi tutto riparte, abbaino attivo, obiettivo «esci dall'abbaino», sezione `trap` |
-| Abbaino (`House/Dormer`, `LevelExit`) | `Attempt.End()`, campana ferma, maschera azzerata, giocatore bloccato, banner di fine, dopo 7 s ritorno al menu |
+| Abbaino (`House/Dormer`, `LevelExit`) | Da M2.7: campana, arrivo e forzatura fermi, maschera azzerata, giocatore bloccato, poi `Attempt.LeaveTo(RooftopsLevel.ScenePath, "roofs", RoofsFade)` (0,7 s per metà dissolvenza): si passa ai tetti senza banner e senza menu, e il salvataggio non si cancella (lo sovrascrive l'ingresso nella sezione `roofs`, §26.17). Fino a M2.6 era `Attempt.End()`, banner di fine e menu dopo 7 s |
 | Avvio da sezione (`SectionStarted` al caricamento) | Giocatore sul marcatore; `house`: lo stato di dopo la serratura; `trap`: in più porta dello studio aperta, buco e registro spenti, testa girata, candela spenta, abbaino attivo |
 | Allarme (`Attempt.Caught` → `OnCaught`) | `LockInteraction.Stop()` (nessun altro tentativo, nessun evento), uscita dalla prima persona, giocatore bloccato, campana ferma, maschera azzerata, banner "Visto"; dopo 4 s `LevelAttempt` fa ricominciare il livello da capo |
 
 Alla serratura aperta il livello chiama `Attempt.End()`: un allarme successivo non è più una cattura. In entrambi i casi il flag `_over` impedisce che i due eventi si sovrappongano; la campana si ferma (`SetPhysicsProcess(false)`) e i suggerimenti restano sospesi, come quando si fermava il vecchio `_Process` del livello.
 
-I ritardi di 4 e 7 secondi usano un `Timer` **figlio della scena** (metodo `After` del livello per i 7 s, di `LevelAttempt` per i 4 s), non un timer dell'albero: se nel frattempo il giocatore esce al menu, il timer muore con il livello. Prima (FIX-014, trovato dal banco di scenari) il prologo si ricaricava da solo sopra il menu.
+I ritardi usano un `Timer` **figlio della scena** (metodo `After` di `LevelAttempt` per i 4 s della ripartenza; da M2.7 i 7 s del banner di fine stanno nell'`After` di `RooftopsLevel`, §26.20), non un timer dell'albero: se nel frattempo il giocatore esce al menu, il timer muore con il livello. Prima (FIX-014, trovato dal banco di scenari) il prologo si ricaricava da solo sopra il menu.
 
 **Contratto con `dev/`.** Banco e scenari usano `DoorOpened`, `BellRinging`, `SecondsToBell` (delegati alla campana) e i nodi `World`, `World/AlleyEnd/Shape`, `Surfaces/AlleyMud/Shape`, `SearchPoints/AlleyDeep`, `MerchantDoor` (come `Interactable`), `Attempt` (come `LevelAttempt`), `Hud`: non si rinominano. Gli scenari provocano la cattura con `GameEvents.Alarm(guardia)`, come una guardia vera.
 
@@ -1715,6 +1763,7 @@ Dal 28 novembre 2026 (M1.5, CR-010) l'HUD **non conosce né il giocatore né le 
 |---|---|---|
 | Occhio, barra del rumore, andatura, superficie, prompt "[E] Forza la serratura" | `GameEvents.PlayerChanged`: il giocatore pubblica a ogni passo fisico visibilità, rumore, chiave dell'andatura, della superficie e dell'azione a portata (vuota se bloccato) | memorizzato all'evento, mostrato a ogni frame |
 | `?` / `!` in alto | `GameEvents.SuspicionChanged` (ogni attore, quando cambia), `AlarmRaised`, `ActorLeft` | il sospetto più alto tra gli attori noti |
+| Filo del fiato (`Breath`, uno `StitchLine` senza animazione): più corto e più sottile man mano che il fiato cala, nascosto quando è pieno (M2.7) | `GameEvents.StaminaChanged` | memorizzato all'evento, ridisegnato solo quando cambia |
 | Obiettivo, suggerimento, barra di progresso, campana, vignettatura, banner | metodi chiamati da `PrologueLevel` | su comando |
 
 Gli eventi sono statici: l'HUD si iscrive in `_EnterTree` e si disiscrive in `_ExitTree`, altrimenti un HUD di un livello già chiuso continuerebbe a ricevere. Lo scenario `hud_follows_game_events` controlla che occhio, andatura, prompt e `!` seguano il gioco.
@@ -2006,8 +2055,9 @@ Un solo slot, `user://saves/slot1.json` (su Windows `%APPDATA%\Godot\app_userdat
 1. **Chi scrive.** `Checkpoints.Reach` solleva l'evento statico `Checkpoints.Reached(SectionStart)` solo quando il punto tenuto **cambia** (sezione successiva o altra scena). La ripartenza dalla stessa sezione, una sezione precedente e `Checkpoints.Restore` non lo sollevano. `Core.SaveStore` (classe statica, non un autoload) è l'unico iscritto: lo aggancia `GameState` in `_EnterTree` (`SaveStore.Attach`, idempotente) e lo sgancia in `_ExitTree`. A ogni `Reached` costruisce un `SaveGame` (profilo, percorso della `DifficultyDef`, progressione, versione del gioco, ora UTC; **nessun seme**, D-10) e lo scrive in modo atomico: file `slot1.json.tmp` nella stessa cartella, poi rinomina sopra lo slot. Un errore di disco si stampa con `GD.Print` e non ferma il gioco.
 2. **Chi legge.** `SaveStore.TryLoad(out SaveGame)`: file assente, illeggibile, di altra versione, con id di mestiere/costume/tintura (della tintura si controlla che appartenga al costume)/volto sconosciuti, con una difficoltà che non è un `.tres` di `shared/core/difficulty/` o con una scena che non esiste → «nessun salvataggio», senza eccezioni e senza righe `ERROR`/`WARNING` nel log.
 3. **«Riprendi».** Il menu accende `%Continue` solo se `TryLoad` riesce e gli dà il focus (altrimenti va su «Nuovo incarico»). Premuto: `GameState.ApplySave` (profilo, difficoltà con `GD.Load`, residente per ADR-022, progressione), `Checkpoints.Clear` + `Checkpoints.Restore`, poi `SceneRouter.GoTo(scena)`. Il router chiama `Checkpoints.SceneChanging` con la stessa scena e il punto resta; `LevelAttempt` riparte dalla sezione come dopo una cattura e la sua `EnterSection` non solleva `Reached` (stesso ordine): nessuna riscrittura. «Nuovo incarico» non cancella il file: lo sostituisce il primo punto nuovo (S1).
-4. **La riga del luogo (S3).** Sotto «Riprendi» la `Label` `%ContinuePlace` mostra la chiave `SAVE_PLACE_<SECTIONID>` (id della sezione in maiuscolo); se la chiave non ha traduzione la riga resta nascosta. Una sezione nuova di un livello che deve comparire nel menu vuole la sua chiave in `strings.csv` (blocco dopo `MENU_QUIT`). Il menu non conosce i livelli (G5).
-5. **Fine del livello (S2).** `LevelAttempt.End()` chiama `SaveStore.LevelFinished(scena)`: se lo slot appartiene a quella scena si cancella. Nel prologo `End()` lo chiama solo l'abbaino.
+4. **La riga del luogo (S3).** Sotto «Riprendi» la `Label` `%ContinuePlace` mostra la chiave `SAVE_PLACE_<SECTIONID>` (id della sezione in maiuscolo); se la chiave non ha traduzione la riga resta nascosta. Una sezione nuova di un livello che deve comparire nel menu vuole la sua chiave in `strings.csv` (blocco dopo `MENU_QUIT`; quella dei tetti, `SAVE_PLACE_ROOFS`, sta nel blocco dei tetti in fondo al file). Il menu non conosce i livelli (G5).
+5. **Fine del livello (S2).** `LevelAttempt.End()` chiama `SaveStore.LevelFinished(scena)`: se lo slot appartiene a quella scena si cancella. Fino a M2.6 nel prologo `End()` lo chiamava l'abbaino; da M2.7 lo chiama l'arrivo sulla bottega del candelaio (G5) nei tetti, che cancella lo slot dei tetti: la fine del prologo cancella il salvataggio.
+   **Livello in più scene (M2.7).** Per passare a un'altra scena della stessa partita si usa `LevelAttempt.LeaveTo(scena, sezione, dissolvenza)`, non `End()`: il file non si cancella, e la sezione della scena d'arrivo, entrata al caricamento, lo sovrascrive (§23.2). Il salvataggio non manca mai durante il passaggio.
 6. **Che cosa non si fa.** Niente altri campi nel `SaveGame` senza una decisione del committente; niente scritture fuori dall'evento; niente `PushWarning`/`PushError` per un file cattivo.
 
 ### 26.18 Far arrivare attori dopo un tempo (`TimedArrival`, M2.5)
@@ -2017,6 +2067,50 @@ Un solo slot, `user://saves/slot1.json` (su Windows `%APPDATA%\Godot\app_userdat
 3. **La chiamata.** Lo script del livello chiama `Arrive(scale)` con il `ScriptedGraceScale` della difficoltà (§22.8): da quel passo il conto avanza nel passo fisico; a `Seconds × scale − WarnBefore` arriva `Warned`, a `Seconds × scale` gli attori diventano figli del nodo e arriva `Arrived(istanza)` (tempi in `ArrivalRules`). Una volta per tentativo; una seconda chiamata non fa nulla. Il kit non conosce gli attori: istanzia e basta.
 4. **Ingressi scaglionati** (M2.5, revisione 3): con `StaggerMax` > 0 ogni figlio diretto della scena degli arrivi entra per conto suo, da 0 a `StaggerMax` secondi dopo l'arrivo, con il ritardo estratto da `RunSeed.For(nome + ".Entry")` (cambia con il seme, uguale a parità di seme). `Arrived` arriva all'ora scritta; `Entered(nodo)` per ogni attore quando entra. Nella trappola `StaggerMax` è 3 s.
 5. **Niente pool** (Architettura §13.11, regola 6): pochi attori, una volta.
+
+### 26.19 Tegole, assi e cadute sui tetti (M2.7, CR-050)
+
+I componenti dei tetti stanno in `shared/level_kit/` e vedono del giocatore solo `IRoofWalker` (G5): `void SetSlip(Vector3 velocity)`, una velocità esterna in m/s, assi del mondo, che il giocatore somma alla sua nel proprio passo fisico; `Vector3.Zero` = nessuna. Tutte le aree si mettono da sole sul layer `interactables` con maschera `player`, non monitorabili (come `TutorialTrigger`). Regole pure in `RoofRules`. I numeri stanno nella scena (G4): i valori per difetto del C# non fanno nulla.
+
+1. **Tegole al bordo (`SlipEdge`, `Area3D`).** Una fascia lungo il bordo (0,8 m nel Design n. 6) con `Outward` (direzione verso fuori, assi del mondo, conta solo la parte orizzontale, normalizzata; zero è un errore nel log), `MaxSpeed` (3 m/s) e `RampSeconds` (1 s). Per ogni `IRoofWalker` dentro, a ogni passo fisico somma il tempo del passo e chiama `SetSlip(Outward × RoofRules.SlipSpeed(t))`: la deriva cresce in linea retta da 0 a `MaxSpeed` in `RampSeconds`, poi resta; uscendo chiama `SetSlip(Vector3.Zero)` e la rampa ricomincia da 0 al prossimo ingresso. `process_physics_priority` più bassa di quella del giocatore (per esempio −1), così il giocatore si muove con la deriva del passo corrente (§23.3). Interrompere la fascia dove poggiano le assi; dove due fasce si sovrappongono vince l'ultima che gira nel passo: meglio non sovrapporle.
+2. **Assi (`BreakablePlank`, `StaticBody3D` sul layer `world`).** `HoldSeconds`: negativo (difetto −1) = solida, non cede mai; 0 = marcia, cede nel primo passo fisico dopo il contatto; positivo = cedevole, cede `HoldSeconds` × `PlankHoldFactor` di chi la tocca per primo (D-54, §18.7; la tenuta che vale è `Hold`) dopo il **primo** contatto (il conto non si ferma se si scende). Il contatto lo vede un'`Area3D` figlia, il sensore (la prima `Area3D` figlia, o `SensorPath`): una scatola sottile sopra l'asse, che il codice mette su `interactables`/`player`. Quando cede, nel passo fisico, l'asse toglie il proprio layer e la propria maschera (niente più collisione per il giocatore, le guardie, i raggi della vista e del suono) e solleva l'evento C# `Broke(asse)`, una volta. Nessuna casualità. L'aspetto (asse rotta, asse che cade) è della scena visiva (ADR-021), collegato dal livello a `Broke`. **Crollo a tempo:** `Break()` fa cedere l'asse senza contatto, qualunque sia `HoldSeconds`, nel passo fisico successivo alla chiamata (che può venire da un timer), con lo stesso `Broke` una sola volta; è idempotente. Nei tetti l'asse marcia di G0, quella del gatto (Design n. 6), la fa crollare `RooftopsLevel` 1 s dopo l'arrivo con un timer figlio del livello, come `LevelAttempt.After`.
+3. **Caduta (`FallZone`, `Area3D`).** Un volume sotto i tetti (a quota 4,2 nel Design n. 6): quando vi entra un `IRoofWalker` solleva `Fallen(corpo)`, una volta, nel passo fisico. Il livello lo collega a `LevelAttempt.Fail()` (§23.2).
+4. **Il giocatore** implementa `IRoofWalker` sul suo `CharacterBody3D` (il corpo che entra nelle aree) e somma la velocità ricevuta, × il fattore del mestiere, alla propria nel suo passo fisico senza integrarla (§18.1 punto 5); l'ultimo valore resta finché non arriva il successivo. `PlankHoldFactor` è il fattore delle assi cedevoli del mestiere (§18.7). Il livello accende il salto con `JumpEnabled = true` (§18.5).
+
+### 26.20 Un tetto nella scena dei tetti (M2.7, CR-050)
+
+La scena dei tetti è `levels/prologue/rooftops.tscn` (gioco) con `rooftops_visual.tscn` (resa, nodo `Visual`, ADR-021) e lo script `RooftopsLevel.cs`. Coordinate del prologo, quote del piano calpestabile.
+
+| Nodo | Che cos'è |
+|---|---|
+| `Attempt` (primo figlio) | `LevelAttempt`: `SectionsPath` `../Sections`, `RestartSeconds` 0,5, `RestartFade` 0,25; `NavRegionPath` punta a `World`, che è un `Node3D` (nessuna guardia, nessuna cottura) |
+| `World` | La città della strada, **stessi nomi, trasformazioni e forme** di `thepalestitch_prologue.tscn` (case, legnaia, vicolo, muri del cortile, parapetto, carretto, casse, barili, suolo); `MerchantHouse` è un solo blocco 10 × 7 × 8 con il corpo in (22; 0; −12) come nel prologo e la forma alzata di 3,5 m. Si sposta solo insieme alla strada (`HarrowmereMapTests`) |
+| `Roofs` | Ciò che hanno solo i tetti: `BaleShed` (G0), `TitheBarn` (G4), `Chandlery` (G5), `MarketGround`; `Cover/*` (ripari); `Cornice/*` (cornicione della locanda); `Planks/*` (`BreakablePlank` con il `Sensor`); `Edges/*` (`SlipEdge`) |
+| `FallZone` | `FallZone`, tutto ciò che sta sotto quota 4,2 |
+| `Finish` | `Area3D` su G5: `RooftopsLevel.Finished` |
+| `Torches`, `Moon` | Come nella strada (stessi nomi e numeri) |
+| `Sections/Roofs` | `LevelSection` `roofs` all'uscita dell'abbaino (16,2; 4,4; −15) |
+
+**Aggiungere un tetto.**
+
+1. **Il blocco.** Sotto `Roofs` uno `StaticBody3D` con la sua `Shape` (scatola dal suolo alla quota del piano), e in `rooftops_visual.tscn` la mesh con lo stesso nome sotto `Roofs` (materiale `roof`), alla stessa posizione (§26.11). Una casa che esiste anche nella strada va invece sotto `World`, uguale nelle due scene.
+2. **Le tegole.** Sotto `Roofs/Edges` una `SlipEdge` per ogni bordo aperto: fascia di 0,8 m verso l'interno, da 0,3 m sotto il piano a 1 m sopra (scatola alta 1,3 m), `Outward` verso fuori, `MaxSpeed` 3, `RampSeconds` 1, `process_physics_priority` −1. Le fasce nord e sud prendono tutta la larghezza, quelle ovest ed est stanno tra le due: agli angoli non si sovrappongono. Si interrompono dove poggia un'asse; nessuna fascia contro un muro o un cornicione. Nella scena visiva, una striscia `CSGBox3D` (materiale `tiles`) con lo stesso nome.
+3. **Le assi.** Sotto `Roofs/Planks` un `BreakablePlank` (spessore 0,1 m) il cui piano superiore va **da bordo a bordo** (in salita, da quota a quota), con un `Sensor` (`Area3D`) figlio: una scatola alta 0,2 m appoggiata sull'asse, lunga quanto l'asse, così il conto parte quando la capsula tocca l'asse e non prima. `HoldSeconds` −1 solida, 0 marcia, 1,5 cedevole. Mesh con lo stesso nome sotto `Visual/Roofs/Planks` (materiali `plank_sound`, `plank_rotten`, `plank_yielding`): quando l'asse cede `RooftopsLevel` la nasconde.
+4. **La caduta.** Il tetto deve stare sopra 4,2 m (la cima di `FallZone`); se è più basso, allargare la zona non basta: è una scelta di design. Una cima della strada che sta sopra 4,2 e non è un tetto (il muretto `World/AlleyEnd`, 4,5 m) va coperta da una seconda forma della zona (`FallZone/AlleyEndTop`), altrimenti ci si lascia cadere sopra senza essere presi.
+5. **Le scorciatoie.** Per ogni coppia di tetti non collegata in avanti la distanza tra i bordi deve superare la portata massima del salto più gli aiuti (briefing del passo 3 di M2.7: di corsa 4,8 m in piano, + 0,67 m di tolleranza dopo il bordo, + 0,7 m di capsula); un dislivello in salita oltre l'altezza del salto (0,9 m) chiude il varco. Lo verifica `roofs_no_shortcut`.
+
+**`RooftopsLevel`.** Al `ready` della radice, dopo `LevelAttempt`, se nessuna sezione è stata chiesta entra in `roofs` (un punto di controllo nuovo, che scrive il salvataggio); all'avvio della sezione mette il giocatore sul marcatore. `FallZone.Fallen` → `LevelAttempt.Fail()`; `Caught` blocca le gambe. L'asse marcia di G0 (`CatPlank`) cade `CatSeconds` (1 s) dopo l'avvio della sezione, contati nel passo fisico del livello, a ogni tentativo (revisione 1 di M2.7). L'ingresso in `Finish` si annota nel segnale e `Finished` si solleva una volta nel passo fisico; `Reached` resta vero. Da M2.7 (passo 4) `RooftopsLevel` è anche il collegamento con il resto della partita:
+
+| Che cosa | Come |
+|---|---|
+| Arrivo dall'abbaino | Il prologo chiama `LevelAttempt.LeaveTo(RooftopsLevel.ScenePath, RooftopsLevel.SectionRoofs, …)`: le due costanti stanno nello script dei tetti, perché `levels/` non vede `frontend/Routes` (G5). La sezione chiesta vale solo per questa scena (§23.2) |
+| Salto | `_Ready` accende `PlayerController.JumpEnabled`: i tetti sono l'unico posto dove Spazio fa qualcosa |
+| Obiettivo | `Hud.SetObjective("PROLOGUE_OBJ_ROOFS")` in `_Ready` (la scena non ha un `ObjectiveTracker`: un solo obiettivo) |
+| Suggerimenti | `HINT_JUMP` a ogni avvio della sezione `roofs` (anche dopo una caduta), per `HintSeconds` (8 s, come un `TutorialTrigger`); `HINT_BREATH` la prima volta in un tentativo che il giocatore resta senza fiato (`GameEvents.StaminaChanged` con `PlayerController.Exhausted`; iscrizione in `_EnterTree`, disiscrizione in `_ExitTree`). Niente `TutorialTrigger` nella scena: li mostra lo script |
+| Caduta | `FallZone.Fallen` → `Fail()`: niente banner «visto», solo le gambe bloccate; `LevelAttempt` riparte dai tetti dopo 0,5 s |
+| Fine provvisoria (G5) | Nel passo fisico, dopo `Finished`: `Attempt.End()` (cancella lo slot dei tetti), gambe bloccate, banner `PROLOGUE_ROOFS_END_TITLE`/`_BODY`, dopo `EndSeconds` (7 s) `SceneRouter.GoHome(EndFade)` (1,2 s): lo stesso meccanismo del vecchio finale dell'abbaino |
+
+**Collegare un tetto o una scena nuova della stessa partita.** (1) La scena d'arrivo dichiara la sua sezione con un `LevelSection` sotto `SectionsPath` e la costante pubblica del percorso nel proprio script; (2) chi parte chiama `LeaveTo(percorso, sezione, dissolvenza)`, mai `End()`; (3) i testi nuovi (obiettivo, suggerimenti, `SAVE_PLACE_<SEZIONE>` per la riga di «Riprendi», banner) vanno in `strings.csv` in inglese e italiano con i prefissi controllati da `LocalizationTests` (`PROLOGUE_`, `HINT_`), poi si reimporta il progetto per rigenerare `strings.en.translation` e `strings.it.translation` (§26.6) e si committano anche quelli.
 
 ## 27. Diagnosi dei problemi
 
@@ -2168,6 +2262,7 @@ Coprono il codice **puro**, senza Godot: le cartelle `shared/rules/` e `shared/l
 | `LocalizationTests` | CSV completo, chiavi uniche, segnaposto coerenti, nessuna chiave usata nel codice e mancante nel CSV |
 | `LevelAttemptContractTests` | M2.4, A3: `PrologueLevel` e `GroupYard` non chiamano `RunSeed.Begin`, `NoiseBus.Reset`, `BakeNavigationMesh`, `Restart` né `AlarmRaised`; nel kit e nei livelli solo `LevelAttempt` chiama `RunSeed.Begin`; nelle loro scene `Attempt` è il primo figlio della radice |
 | `LevelKitModuleTests`, `MerchantHouseGridTests` | M2.4, A7: misure dei moduli (definizione, scena, §4.3); la casa del mercante sulla griglia di D-24 e dentro il blocco di prima |
+| `HarrowmereMapTests` | M2.7, A7: case, muri e arredi di `World/` (trasformazione del corpo e della `Shape`, misura della scatola), torce e luna (posizione e luce) uguali in `thepalestitch_prologue.tscn` e `rooftops.tscn`, mesh e fiamme uguali nelle due scene visive; la casa del mercante sui tetti è un blocco con l'ingombro dei moduli (17…27 · 0…7 · −16…−8). Due test provano che una casa spostata, ridimensionata o mancante e una torcia spostata vengono riconosciute |
 
 Si eseguono da soli con `dotnet run --project tests/ThePaleStitch.Tests`, eventualmente con un filtro (`-- Hearing`). Il progetto usa un esecutore minimo con la stessa sintassi di xUnit (`[Fact]`, `[Theory]`, `Assert`), perché l'ambiente di sviluppo di Claude non può scaricare pacchetti NuGet. Passare a xUnit vero, con la CI, significa cancellare la cartella `Framework/` e aggiungere tre pacchetti.
 
@@ -2224,7 +2319,7 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `keyhole_is_only_a_look` | A9 | Due partite allo stesso seme dalla sezione `house`, con e senza 3 s al buco della serratura: guardia e campana identiche; durante lo sguardo la camera è `KeyholeView`, comandi bloccati, nessun rumore; V restituisce la vista e apre la porta dello studio. Con `--negative` lo sguardo fa rumore |
 | `ledger_names_the_alias` | A10 | Pagina del registro in inglese e italiano con due soprannomi: contiene il soprannome tradotto e nessuna `{`. Con `--negative` la pagina è la traduzione grezza |
 | `merchant_turns_his_head` | S5, A11 | Presa del registro: momento in corso, pagina con il soprannome, comandi bloccati; guardia identica all'inizio e alla fine del momento; testa che gira mentre la candela brucia, poi candela spenta (invisibile: fuori dal sensore) e testa verso il personaggio; sezione `trap`, abbaino attivo, comandi restituiti, guardia che riparte. Con `--negative` la guardia viene risvegliata durante il momento |
-| `dormer_ends_the_prologue` | CR-014, A12 | Dalla sezione `house` l'abbaino non fa nulla; dalla `trap` chiude il tentativo, blocca il giocatore, una cattura dopo non conta, e dopo il ritardo si torna al menu |
+| `dormer_ends_the_prologue` | CR-014, A12, M2.7 | Dalla sezione `house` l'abbaino non fa nulla; dalla `trap`, forzata l'imposta, chiude il tentativo della casa, blocca il giocatore, nessun cartello, una cattura dopo non conta, e il router porta ai **tetti** (non al menu), che partono dalla sezione `roofs` con il salto acceso |
 | `house_section_starts_declared` | G-3, A5 | Avvio da `house` e da `trap`: sezione, giocatore sul marcatore, ingresso aperto, candela e porta dello studio come dichiarato, richiesta usata una volta; stesso seme, stessa storia dopo 5 s. Con `--negative` il secondo avvio ha un altro seme |
 | `interior_playability_reference` | S2, A14 | Percorso di riferimento della casa (D–E) dalla sezione `house` all'abbaino, lungo il muro della scala, con buco della serratura e registro; partite di riferimento `interior_reference`. Non si giudica D-09 (S2): si controlla che ogni partita arrivi all'abbaino |
 | `sound_steps_follow_surface` | CR-007, A4 | In `SoundSmoke` (`SoundBoard` senza livello né attori): un passo per ognuna delle sette superfici con la chiave giusta (`step_<superficie>`) e il volume del suo raggio (`20·log10(r / 9 m)`); furtivo < passo < corsa, corsa sui ciottoli a 0 dB; sotto la campana (maschera 0,8) lo stesso passo è più basso del suo raggio mascherato; otto passi non creano nodi |
@@ -2232,6 +2327,18 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `sound_lock_and_door` | CR-007, A6 | Scasso con un `ILockpicker` senza corpo: un raschio per ogni rumore `Tool`, nel punto del rumore; uno scatto all'apertura; un cigolio alla prima apertura della `DoorLeaf`, nessuno alla seconda |
 | `sound_shout_and_alarm` | CR-007, A6 | Un grido per ogni rumore `Voice`, nel punto del rumore, sul bus `Voice`; un accordo per due allarmi dello stesso tentativo, sul bus `Music`; nient'altro suona |
 | `sound_survives_scene_reload` | ADR-022, A8 | Menu → prologo → cattura → menu, due volte: ogni prologo ha il suo `Audio` e un accordo, ogni `SoundBoard` è liberato con la scena; il «leaked at exit» lo giudica il `verify`. Annota tempo di caricamento e di sintesi (budget 50 ms, S2) |
+
+**Gli scenari dei tetti** (M2.7, `dev/RoofScenarios.cs`, blocco `// M2.7` di `Scenarios.cs`, ognuno con `--negative`). Un giocatore automatico (`RoofBot`) usa gli input veri (movimento, Shift, Spazio) un passo fisico alla volta; una caduta è `LevelAttempt.Caught` con attore `null`, l'arrivo `RooftopsLevel.Reached`. Ogni prova carica i tetti da capo con il mestiere scelto (`GameState.CommitProfile`, rimesso nel `finally`) e, prima di caricare, aspetta che il router abbia finito (`SettleRouter`): gli scenari caricano le scene direttamente, fuori dalla coda del router, e una ripartenza o un passaggio in corso sostituirebbe la scena dello scenario.
+
+| Scenario | Copre | Che cosa verifica |
+|---|---|---|
+| `roofs_reference` | CR-050, D-54, A3 | Percorso G0–G5 (salto su G1, asse solida, salto del vicolo, rincorsa verso G4, asse cedevole di corsa), riposo prima delle due rincorse lunghe; 10 semi (`--runs`) per ciascuno dei quattro mestieri: riescono tutti, stessa storia seme per seme. Annota il tempo sull'asse cedevole contro la sua tenuta (1,35 s contro 1,5 s; 1,8 s al Tagliaborse). Con `--negative` l'asse cedevole si fa al passo |
+| `roofs_careless` | CR-050, A3 | Per ogni mestiere: asse marcia, asse cedevole al passo, fermo sulle tegole a 0,4 m dal bordo, salto di 4 m al passo: tutti cadono. Con `--negative` fanno la cosa giusta |
+| `roofs_trades` | D-54, revisione 2 | Fermo sulle tegole del bordo sud di G1 con il centro a 0,55 m dal bordo, reazione dopo 0,70 s (torna indietro al passo): il Topo di Tetto resta, lo Strangolatore cade (e con lui Tagliaborse e Avvelenatore, deriva × 1). L'asse cedevole al passo cede per tutti, con tenuta 1,5 s (1,8 s al Tagliaborse). Correndo fino al primo esaurimento l'Avvelenatore continua a correre (secondo fiato a 40), gli altri vanno al passo. Annota la finestra della distanza dal bordo in cui i due si distinguono. Con `--negative` tutti giocano da Topo di Tetto e l'asse si fa di corsa |
+| `roofs_no_shortcut` | CR-050, D-54, A4 | Per ogni mestiere: per ogni coppia di tetti non collegata in avanti (più G1 → G2 sopra il cornicione, G4 → G5 senza asse, il tetto del mercante) la distanza tra i bordi supera la portata massima stimata larga (corsa × (volo + tolleranza del bordo) + un diametro della capsula), o il dislivello supera l'apice di 0,90 m; letti dalla scena e dal giocatore. Il bot prova G1 → G2 di corsa fuori dalle assi (cinque corsie, tre punti di stacco) e non sta mai su G2; il muretto del vicolo è una caduta (passo 3b); dopo il crollo dell'asse marcia il varco del cornicione (+1,0 m) non si scavalca (caso dello spigolo, §8 dell'ordine). Con `--negative` la portata raddoppia e il bot usa l'asse solida |
+| `roofs_restart_time` | CR-050, A5 | Dal passo in cui il giocatore lascia G0 (il tetto più basso) o G2 (il più alto) al primo passo con i comandi liberi sul marcatore dei tetti nuovi: sotto 2 s (0,95 s e 1,38 s in tempo simulato; il caricamento headless non costa tempo simulato). Annota dove va il tempo. Con `--negative` il ritardo della ripartenza è 3 s |
+| `roofs_resume` | CR-050, CR-006, A6 | Dalla `trap` con la scrittura accesa e il salvataggio della trappola: abbaino, e a ogni passo fisico del passaggio lo slot c'è ed è leggibile (prima del prologo, poi dei tetti, una scrittura); poi menu da capo: «Riprendi» acceso, riga «I tetti di Woolgate» / «The roofs of Woolgate»; premuto, i tetti partono dalla sezione `roofs`, sul marcatore, con il salto acceso, il mestiere salvato e nessuna scrittura. Con `--negative` la scrittura resta spenta |
+| `jump_is_off_in_the_street` | CR-050, A8 | In strada (inizio del prologo), nella casa e nella trappola Spazio non fa nulla: salto spento, nessun salto contato, piedi a terra; il controllo: sui tetti lo stesso tasto salta. Con `--negative` il salto si accende nel prologo |
 
 Con `--negative` gli scenari `sound_*` tolgono il `SoundBoard` prima dei controlli: falliscono tutti. Nel `verify` headless il driver audio è fittizio: gli scenari provano il cablaggio, non l'ascolto.
 
@@ -2421,7 +2528,7 @@ Lo scenario `scene_reload_survives_gc` apre di proposito la finestra del GC (thr
 
 All'avvio `ScenarioRunner` punta `SaveStore.Folder` su `ScenarioRunner.SaveFolder` (`user://saves-scenarios/`), ne cancella i file e spegne `SaveStore.WritingEnabled`; **prima di ogni scenario** rimette cartella e interruttore spento. Con l'interruttore spento lo store non scrive né cancella (legge sì): banco e partite di riferimento non scrivono mai, e il menu negli scenari trova «Riprendi» spento come prima. Uno scenario del salvataggio accende `SaveStore.WritingEnabled = true` da sé, lavora su `SaveStore.SlotPath` (globalizzato con `ProjectSettings.GlobalizePath`) e può contare le scritture con `SaveStore.Writes`.
 
-**Gli scenari del salvataggio** (`dev/SaveScenarios.cs`, blocco `// M2.12` di `Scenarios.cs`, ognuno con `--negative`): `save_written_at_checkpoint` (una scrittura alla serratura aperta, nessuna al caricamento, per tick o alla ripartenza), `save_resume_from_menu` e `save_resume_trap` («Riprendi» con la riga del luogo, sezione e marcatore, profilo, difficoltà e progressione rimessi, nessuna scrittura), `save_ignored_when_invalid` (otto file non validi: «Riprendi» spento, nessuna eccezione), `save_cleared_at_end` (l'abbaino cancella il salvataggio del prologo e non quello di un'altra scena), `scenarios_never_touch_player_save`. Ogni scenario che scrive controlla prima che la cartella sia quella degli scenari (altrimenti non tocca il disco), poi in chiusura svuota lo slot, rispegne la scrittura e rimette profilo, difficoltà e progressione. L'ultimo confronta la cartella del giocatore (`user://saves/`: nomi, dimensioni, date e SHA-256, **solo letti**) con la fotografia presa al primo uso della lista degli scenari, cioè prima di ogni scenario del processo: la cartella reale del giocatore non si crea né si scrive mai, neppure per provarne il controllo.
+**Gli scenari del salvataggio** (`dev/SaveScenarios.cs`, blocco `// M2.12` di `Scenarios.cs`, ognuno con `--negative`): `save_written_at_checkpoint` (una scrittura alla serratura aperta, nessuna al caricamento, per tick o alla ripartenza), `save_resume_from_menu` e `save_resume_trap` («Riprendi» con la riga del luogo, sezione e marcatore, profilo, difficoltà e progressione rimessi, nessuna scrittura), `save_ignored_when_invalid` (otto file non validi: «Riprendi» spento, nessuna eccezione), `save_cleared_at_end` (da M2.7 il prologo finisce su G5 dei tetti: G5 cancella il salvataggio dei tetti e non quello di un'altra scena, mostra il cartello finale e torna al menu con «Riprendi» spento; l'abbaino il salvataggio lo lascia, `roofs_resume`), `scenarios_never_touch_player_save`. Ogni scenario che scrive controlla prima che la cartella sia quella degli scenari (altrimenti non tocca il disco), poi in chiusura svuota lo slot, rispegne la scrittura e rimette profilo, difficoltà e progressione. L'ultimo confronta la cartella del giocatore (`user://saves/`: nomi, dimensioni, date e SHA-256, **solo letti**) con la fotografia presa al primo uso della lista degli scenari, cioè prima di ogni scenario del processo: la cartella reale del giocatore non si crea né si scrive mai, neppure per provarne il controllo.
 
 ## 30. Resa: il tratteggio guidato dalla luce
 

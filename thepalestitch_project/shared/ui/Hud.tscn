@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://shared/ui/LightGem.cs" id="2_gem"]
 [ext_resource type="Script" path="res://shared/ui/PauseMenu.cs" id="3_pause"]
 [ext_resource type="Shader" path="res://shared/ui/shaders/first_person_vignette.gdshader" id="4_vignette"]
+[ext_resource type="Script" path="res://shared/ui/StitchLine.cs" id="5_stitch"]
 
 [sub_resource type="ShaderMaterial" id="vignette_material"]
 shader = ExtResource("4_vignette")
@@ -124,6 +125,31 @@ auto_translate_mode = 2
 theme_type_variation = &"HintLabel"
 text = "[E]  ..."
 horizontal_alignment = 1
+
+[node name="Breath" type="Control" parent="Root"]
+visible = false
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -180.0
+offset_top = -206.0
+offset_right = 180.0
+offset_bottom = -180.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("5_stitch")
+Stitches = 17
+StitchHeight = 14.0
+ThreadWidth = 2.5
+AutoPlay = false
+Seed = 4111
+Progress = 1.0
+editor_description = "The breath (M2.7, CR-063): a sewn thread that thins and runs short as the breath goes. Shown only while the breath is not full."
 
 [node name="Bottom" type="HBoxContainer" parent="Root"]
 layout_mode = 1

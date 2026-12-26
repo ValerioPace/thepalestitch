@@ -26,6 +26,13 @@ public static class GameEvents
 
     public static event Action<PlayerStatus> PlayerChanged;
 
+    /// <summary>
+    /// The player's breath changed (M2.7, CR-063, D-48): value and most, in
+    /// points. Raised only when one of the two changes, not every step; the HUD
+    /// shows the thinning thread while the value is below the most.
+    /// </summary>
+    public static event Action<float, float> StaminaChanged;
+
     /// <summary>An actor's suspicion changed (0..1).</summary>
     public static event Action<Node, float> SuspicionChanged;
 
@@ -42,6 +49,7 @@ public static class GameEvents
     public static event Action<Node> ActorLeft;
 
     public static void Player(in PlayerStatus status) => PlayerChanged?.Invoke(status);
+    public static void Stamina(float value, float max) => StaminaChanged?.Invoke(value, max);
     public static void Suspicion(Node actor, float value) => SuspicionChanged?.Invoke(actor, value);
     public static void AlertLevel(Node actor, AlertLevel level) => AlertLevelChanged?.Invoke(actor, level);
     public static void Alarm(Node actor) => AlarmRaised?.Invoke(actor);

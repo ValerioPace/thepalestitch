@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StaminaDef" format=3]
+
+[ext_resource type="Script" path="res://shared/player/StaminaDef.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+BaseMax = 85.0
+MaxPerSinew = 5.0
+RunCostPerSecond = 14.0
+JumpCost = 8.0
+WalkGainPerSecond = 5.0
+RestGainPerSecond = 14.0
+RecoverAt = 30.0

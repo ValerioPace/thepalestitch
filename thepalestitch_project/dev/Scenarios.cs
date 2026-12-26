@@ -149,6 +149,15 @@ public static partial class Scenarios
         new("save_cleared_at_end", "CR-006, S2, A6", SaveClearedAtEnd),
         new("scenarios_never_touch_player_save", "D-46, A7", ScenariosNeverTouchPlayerSave),
         // end M2.12
+        // M2.7
+        new("roofs_reference", "CR-050, D-54, A3", RoofsReference),
+        new("roofs_careless", "CR-050, A3", RoofsCareless),
+        new("roofs_trades", "D-54, revision 2", RoofsTrades),
+        new("roofs_no_shortcut", "CR-050, D-54, A4", RoofsNoShortcut),
+        new("roofs_restart_time", "CR-050, A5", RoofsRestartTime),
+        new("roofs_resume", "CR-050, CR-006, A6", RoofsResume),
+        new("jump_is_off_in_the_street", "CR-050, A8", JumpIsOffInTheStreet),
+        // end M2.7
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).

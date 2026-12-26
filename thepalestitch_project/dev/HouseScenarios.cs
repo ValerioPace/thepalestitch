@@ -398,10 +398,12 @@ public static partial class Scenarios
     // ------------------------------------------------ dormer_ends_the_prologue
 
     /// <summary>
-    /// A12. Before moment E the dormer does nothing; from the "trap" section it
-    /// ends the prologue: the attempt is over, the banner shows, and the menu
-    /// comes after the delay. With <c>--negative</c> the dormer is used in the
-    /// "house" section only: the checks must fail.
+    /// A12, with the new end of M2.7. Before moment E the dormer does nothing;
+    /// from the "trap" section, once the shutter gives, it ends the attempt in
+    /// the house: the player is locked, no banner shows, a catch after it
+    /// counts for nothing, and the router leads to the roofs (not to the menu),
+    /// which start in their section with the jump on. With <c>--negative</c>
+    /// the dormer is used in the "house" section only: the checks must fail.
     /// </summary>
     private static async Task DormerEndsThePrologue(ScenarioContext c)
     {
@@ -429,11 +431,21 @@ public static partial class Scenarios
             await c.Frames(2);
         }
         var attempt = level.GetNode<LevelAttempt>("Attempt");
+        int caught = 0;
+        attempt.Caught += _ => caught++;
         c.Check("the attempt is over", attempt.Over);
         c.Check("the player is locked", c.Player.InputLocked);
-        GameEvents.Alarm(c.Guard);   // a catch after the end counts for nothing
-        await c.Wait(8.5);
-        c.Check("back to the menu after the end", c.Scene?.SceneFilePath == Routes.MainMenu, c.Scene?.SceneFilePath);
+        c.Check("no banner shows (the prologue goes on)", c.Hud != null && !c.Hud.GetNode<Control>("%Banner").Visible);
+        GameEvents.Alarm(c.Guard);   // a catch during the passage counts for nothing
+        await c.Frames(2);
+        c.Check("a catch after the dormer counts for nothing", caught == 0);
+        bool onRoofs = await AwaitScene(c, RooftopsLevel.ScenePath);
+        c.Check("the dormer leads to the roofs, not to the menu", onRoofs, c.Scene?.SceneFilePath);
+        await SettleRouter(c);
+        await c.Frames(6);
+        var roofsAttempt = c.Scene?.GetNodeOrNull<LevelAttempt>("Attempt");
+        c.Check("the roofs start in their section, with the jump on", onRoofs && roofsAttempt?.Section == RooftopsLevel.SectionRoofs && c.Player is { JumpEnabled: true },
+            $"'{roofsAttempt?.Section}'");
     }
 
     /// <summary>Forces the dormer shutter (M2.5, revision 2) holding the interact action; true once it gives, within 10 s.</summary>
