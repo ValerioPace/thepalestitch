@@ -1120,7 +1120,7 @@ Escludere il corpo colpito e ripetere serve a contare **corpi** diversi: un muro
 | Ghiaia | ×1,60 | metà strada e cortile |
 | Assi che scricchiolano (`CreakingWood`) | ×1,60 | centro dei tre gradini consumati della scala del mercante (M2.4, S4) |
 | Assi lungo il muro (`WallWood`) | ×0,70 | lato del muro della scala del mercante (M2.4, S4) |
-| Tegole (`Tiles`) | ×1,00 | tutto ciò che sta sopra 4,2 m nella scena dei tetti, assi comprese (M2.14): il rumore è quello del selciato, cambia solo la scritta |
+| Tegole (`Tiles`) | ×1,00 | tutto ciò che sta sopra 4,2 m nella scena dei tetti (M2.14): il rumore è quello del selciato, cambia solo la scritta. Le assi hanno una zona loro, a priorità più alta: `Wood` quella solida e quella del gatto, `CreakingWood` la marcia e la cedevole; la zona sparisce con l'asse che si rompe |
 
 I valori di M2.4 e `Tiles` di M2.14 stanno **in coda** a `SurfaceType`: le scene salvano la superficie come numero, e i valori esistenti non si spostano. Le chiavi del nome sull'HUD sono `SURFACE_CREAKINGWOOD`, `SURFACE_WALLWOOD` e `SURFACE_TILES`.
 

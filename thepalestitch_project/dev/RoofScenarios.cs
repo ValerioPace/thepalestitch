@@ -333,6 +333,50 @@ public static partial class Scenarios
         }
     }
 
+    // ------------------------------------------------ roofs_planks_are_wood
+
+    /// <summary>
+    /// M2.14, step 1b: the planks are wood and are heard as wood over the tiles
+    /// (planks 1.25 where they hold, creaking boards 1.60 where they give), and
+    /// the wood goes with the plank that breaks. With <c>--negative</c> the
+    /// zones are switched off first: the checks must fail.
+    /// </summary>
+    private static async Task RoofsPlanksAreWood(ScenarioContext c)
+    {
+        foreach ((string name, SurfaceType wood) in new[]
+        {
+            ("CatPlank", SurfaceType.Wood), ("SoundPlank", SurfaceType.Wood),
+            ("RottenPlank", SurfaceType.CreakingWood), ("YieldingPlank", SurfaceType.CreakingWood),
+        })
+        {
+            RooftopsLevel level = await LoadRoofs(c, GameState.Instance.Profile.TradeId);
+            c.Check($"{name}: the roofs are loaded", level != null);
+            if (level == null) return;
+            PlayerController p = c.Player;
+            float tiles = p.FootstepRadius();
+            BreakablePlank plank = RoofPlank(level, name);
+            var zone = plank.GetNode<SurfaceZone>("Surface");
+            if (ScenarioContext.Negative) zone.Monitoring = false;
+            var box = (BoxShape3D)plank.GetNode<CollisionShape3D>("Shape").Shape;
+            PutOnRoof(c, plank.GlobalPosition + plank.GlobalBasis.Y * (box.Size.Y / 2f + 0.02f));
+            SurfaceType heard = SurfaceType.Tiles;
+            float radius = 0f;
+            for (int i = 0; i < 6 && heard != wood; i++)
+            {
+                await c.Frames(1);
+                heard = p.CurrentSurface;
+                radius = p.FootstepRadius();
+            }
+            c.Check($"{name}: underfoot it is {wood}, not tiles", heard == wood, $"{heard}");
+            c.Check(FormattableString.Invariant($"{name}: heard {SurfaceZone.Loudness(wood):0.00} times as far as tiles"),
+                Mathf.Abs(radius - tiles * SurfaceZone.Loudness(wood)) < 0.01f, FormattableString.Invariant($"{radius:0.00} m against {tiles:0.00} m"));
+            plank.Break();
+            await c.Frames(4);
+            c.Check($"{name}: broken, the wood is gone with it", plank.Broken && p.CurrentSurface == SurfaceType.Tiles && !zone.HasOverlappingBodies(), $"{p.CurrentSurface}");
+        }
+        await SettleRouter(c);
+    }
+
     // ------------------------------------------------ roofs_careless
 
     /// <summary>

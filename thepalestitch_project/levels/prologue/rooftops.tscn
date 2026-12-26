@@ -456,7 +456,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 6.3, -3.4)
 shape = SubResource("cornicesouth_shape")
 
 [node name="Planks" type="Node3D" parent="Roofs"]
-editor_description = "BreakablePlank: HoldSeconds < 0 sound, 0 rotten, > 0 yielding. CatPlank is brought down by RooftopsLevel CatSeconds after the start of the roofs section. Each has a Sensor (Area3D) on top: layer and mask are set by the code."
+editor_description = "BreakablePlank: HoldSeconds < 0 sound, 0 rotten, > 0 yielding. CatPlank is brought down by RooftopsLevel CatSeconds after the start of the roofs section. Each has a Sensor (Area3D) on top: layer and mask are set by the code. Surface is the wood underfoot: planks (1.25) where it is sound or new, creaking boards (1.60) where it gives; it goes with the plank."
 
 [node name="CatPlank" type="StaticBody3D" parent="Roofs/Planks"]
 transform = Transform3D(1, 0, 0, 0, 0.857493, 0.514496, 0, -0.514496, 0.857493, 12.4, 4.567125, -11.624275)
@@ -470,6 +470,18 @@ shape = SubResource("catplank_shape")
 monitorable = false
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/CatPlank/Sensor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("catplank_sensor")
+
+[node name="Surface" type="Area3D" parent="Roofs/Planks/CatPlank"]
+collision_layer = 16
+collision_mask = 2
+monitorable = false
+priority = 1
+script = ExtResource("surface")
+Surface = 3
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/CatPlank/Surface"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 shape = SubResource("catplank_sensor")
 
@@ -488,6 +500,18 @@ monitorable = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 shape = SubResource("soundplank_sensor")
 
+[node name="Surface" type="Area3D" parent="Roofs/Planks/SoundPlank"]
+collision_layer = 16
+collision_mask = 2
+monitorable = false
+priority = 1
+script = ExtResource("surface")
+Surface = 3
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/SoundPlank/Surface"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("soundplank_sensor")
+
 [node name="RottenPlank" type="StaticBody3D" parent="Roofs/Planks"]
 transform = Transform3D(0.894427, 0.447214, 0, -0.447214, 0.894427, 0, 0, 0, 1, 3.977639, 5.455279, -4.3)
 script = ExtResource("plank")
@@ -503,6 +527,18 @@ monitorable = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 shape = SubResource("rottenplank_sensor")
 
+[node name="Surface" type="Area3D" parent="Roofs/Planks/RottenPlank"]
+collision_layer = 16
+collision_mask = 2
+monitorable = false
+priority = 1
+script = ExtResource("surface")
+Surface = 5
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/RottenPlank/Surface"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("rottenplank_sensor")
+
 [node name="YieldingPlank" type="StaticBody3D" parent="Roofs/Planks"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 4.95, -18.5)
 script = ExtResource("plank")
@@ -515,6 +551,18 @@ shape = SubResource("yieldingplank_shape")
 monitorable = false
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/YieldingPlank/Sensor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("yieldingplank_sensor")
+
+[node name="Surface" type="Area3D" parent="Roofs/Planks/YieldingPlank"]
+collision_layer = 16
+collision_mask = 2
+monitorable = false
+priority = 1
+script = ExtResource("surface")
+Surface = 5
+
+[node name="Shape" type="CollisionShape3D" parent="Roofs/Planks/YieldingPlank/Surface"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 shape = SubResource("yieldingplank_sensor")
 
@@ -797,7 +845,7 @@ RampSeconds = 1.0
 shape = SubResource("g5eastsouth_band")
 
 [node name="Tiles" type="Area3D" parent="."]
-editor_description = "Everything underfoot above 4.2 m is roof tiles (M2.14 §5 bis): same footstep noise as cobbles, only the HUD says it."
+editor_description = "Everything underfoot above 4.2 m is roof tiles (M2.14 §5 bis), as loud as cobbles. The planks have their own zone, of wood, with a higher priority."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 7.2, -4)
 collision_layer = 16
 collision_mask = 2
