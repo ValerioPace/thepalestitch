@@ -108,10 +108,11 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-061 | Scenari indipendenti dalla lingua del sistema (cultura invariante nel `ScenarioRunner`) | CR | P3 | XS | Aperta |
 | CR-062 | Suoni sintetizzati residenti per tutto il gioco (ADR-022) | CR | P4 | S | Aperta |
 | CR-063 | Salute e fatica | CR | P1 | M | In corso (fatica in verifica, M2.7; salute in M2.14) |
-| CR-064 | Frecce, arcieri e inseguitori | CR | P1 | M | Aperta |
+| CR-064 | Frecce, arcieri e inseguitori | CR | P1 | M | In corso (M2.14) |
 | CR-065 | Le fogne, momento H | CR | P2 | M | Aperta |
 | CR-066 | Il prologo definitivo: corpi, animazioni, interni, luce, testi | CR | P1 | XL | Aperta (dopo la bozza completa) |
 | CR-067 | Capacità che si rivelano, per mestiere | CR | P2 | L | Aperta (motivi da discutere) |
+| CR-068 | Tetti che si leggono | CR | P1 | S | Aperta (M2.17, ordine pronto) |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | In corso (dati e profili fatti in M1.6; resta il menu) |
@@ -1155,6 +1156,16 @@ Voci aggiunte l'8 dicembre 2026 dal piano del [Design n. 2](design/02-resa-grafi
 **Primo caso** (D-54): la fuga dai tetti, dove ogni mestiere ha un suo momento ([Design n. 6 §3 bis](design/06-fuga-dai-tetti.md)). Regola da estendere: in ogni situazione un mestiere è un poco avvantaggiato, e nessuno è escluso.
 
 **Criteri di accettazione.** Nessuna capacità assente senza un motivo che il giocatore possa capire; lo stesso momento si gioca in modo riconoscibilmente diverso con due mestieri diversi.
+
+### CR-068 · Tetti che si leggono
+
+| Tipo | Priorità | Impegno | Milestone | Origine |
+|---|---|---|---|---|
+| CR | P1 | S | M2 (M2.17) | Playtest del 26 dicembre 2026, D-57 |
+
+Gli spioventi si distinguevano solo dal colore. Falde inclinate, gronde, comignoli e assi leggibili, senza toccare il terreno di gioco.
+
+**Accettazione.** Criteri A1–A7 dell'[ordine M2.17](tasks/M2.17/ORDINE.md): partite identiche, falda riconoscibile anche in scala di grigi e nelle quattro rotazioni, piedi appoggiati.
 
 ## CR — Capitolo 1 «Il debito»
 

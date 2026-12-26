@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Stato | **Bozza del PM**, 26 dicembre 2026. Aggiornata dopo i commenti del committente su M2.7 (D-56). **Non si esegue prima dell'approvazione** |
+| Stato | **Approvato** dal committente il 26 dicembre 2026, compresi gli inseguitori che rallentano quando ti perdono di vista |
 | Milestone | M2 · Il prologo completo |
 | Voci | CR-064, CR-063 (salute), CR-059 (certificazione del riuso delle frecce) |
 | Decisioni | D-47, D-48, D-49, D-51, D-54, D-55; D-09, D-37; [Design n. 6](../../design/06-fuga-dai-tetti.md) §3 bis, §4, §4 bis, §5 |
-| Branch | `task/m2.14-frecce-e-inseguitori`, creato dal PM all'approvazione |
+| Branch | `task/m2.14-frecce-e-inseguitori`, creato dal PM dalla milestone |
 | Corsia | **Gameplay** · Team Leader A |
 | Tipo | **Cambio di gameplay solo nei tetti**; strada, casa, trappola e cortile identici |
 | Stima | 3½ giornate |
@@ -25,7 +25,7 @@ Frecce che salgono dalla strada con una scia chiara e un segno a terra; il perso
 
 | # | Passo | Agente | Contenuto |
 |---|---|---|---|
-| 1 | Ripari e terreno | `kit-di-livello` | Colombaia spostata e terreno esteso (§4). Nessun'altra modifica al percorso |
+| 1 | Ripari e terreno | `kit-di-livello` | Colombaia spostata e terreno esteso (§4), nelle due scene (gioco e visiva). Superficie «Tegole» (§5 bis). Nessun'altra modifica al percorso. **Consegnato da solo e subito al PM**: M2.17 lo aspetta (§5 ter) |
 | 2 | Regole pure | `gameplay-ia` | `ArrowRules` (lancio, posizione al tempo t, mira d'anticipo), `HealthRules`, con test |
 | 3 | Frecce e arcieri | `gameplay-ia` | `ArrowPool`, `ArcherPost`, spartiti in `.tres`; guardie in strada su percorsi scritti |
 | 4 | Salute, barcollamento, HUD | `gameplay-ia` | Filo che si strappa; Strangolatore ×0,5 sul barcollamento |
@@ -69,6 +69,14 @@ Simulazione del PM sui collider reali; quota di mira: petto. **Il tempo di volo 
 | Frecce riusate | insieme fisso creato con la scena, prese in ordine; le più vecchie piantate si riusano per prime |
 
 **Fiato e nascondigli.** Il percorso è lungo circa 73 m: gli inseguitori sarebbero alla bottega dopo 30 s (34 a *principiante*), il giocatore automatico ci mette 22 s riposando. Restano circa 8 s da spendere: bastano per tre soste brevi dietro i ripari, non per aspettare. Nascondersi ne fa guadagnare altri, perché li rallenta, ma non li ferma. Nessun suggerimento nuovo a schermo oltre a quello del fiato già presente.
+
+### 5 bis. Superficie «Tegole»
+
+Sui tetti l'HUD scrive «Selciato», perché il terreno senza zona vale selciato. Aggiungere `SurfaceType.Tiles` in fondo all'elenco, chiave `SURFACE_TILES` (Tegole / Roof tiles), con **lo stesso rumore del selciato (1,00)**: cambia solo la scritta.
+
+### 5 ter. Convivenza con M2.17
+
+Il Team Leader C veste i tetti in parallelo ([M2.17](../M2.17/ORDINE.md)). Dopo il passo 1 `rooftops_visual.tscn` è suo: non lo si tocca più. Restano di M2.14 `rooftops.tscn`, `RooftopsLevel.cs`, `PlayerController.cs` e HUD. Appena il passo 1 è verificato e unito nel task, avvisare il PM con il push: il PM lo porta nella milestone e scrive S-12.
 
 D-05 sospesa solo in questa scena (D-49). Numeri nei `.tres` (G4), tutto nel passo fisico (G8).
 
