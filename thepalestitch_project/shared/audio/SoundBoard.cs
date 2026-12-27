@@ -212,6 +212,12 @@ public partial class SoundBoard : Node
         Play(AlarmKey);
     }
 
+    /// <summary>
+    /// Plays the sound called <paramref name="key"/> for the level script, for what happens
+    /// only in that level (M2.16: the thread's bell, the flood); nothing if the bank has none.
+    /// </summary>
+    public void Cue(string key) => Play(key);
+
     // ---- Playing --------------------------------------------------------------
 
     private void Step(float radius)

@@ -54,4 +54,4 @@ Il chiusino non chiude più il gioco: si scende nel Canale, si cammina fino alla
 
 - Dalla scena dei tetti non passano né ferite né fiato: nel Canale si arriva interi, come già dall'abbaino ai tetti.
 - Il collider della diga la rende un muro alto 2,2 m; ciò che sta dietro non si raggiunge ancora.
-- Un controllo di `save_ignored_when_invalid` è fallito una volta su quattro. Sospetto, non provato: i worktree della stessa macchina scrivono nella stessa cartella `user://saves-scenarios/`. Con una cartella dati separata (`XDG_DATA_HOME`) è verde.
+- Un controllo di `save_ignored_when_invalid` è fallito una volta su cinque. Sospetto, non provato: i worktree della stessa macchina scrivono nella stessa cartella `user://saves-scenarios/`. Con una cartella dati separata (`XDG_DATA_HOME`) è verde.

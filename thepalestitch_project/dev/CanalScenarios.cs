@@ -243,7 +243,7 @@ public static partial class Scenarios
         for (int i = 1; i < CanalNodes.Length; i++)
         {
             float leg = ScenarioContext.Flat(CanalNodes[i - 1].At, CanalNodes[i].At);
-            float side = i % 2 == 1 ? 1f : -1f, middle = walked + leg * (i == 4 ? 0.6f : 0.5f);
+            float side = i % 2 == 1 ? -1f : 1f, middle = walked + leg * (i >= 3 ? 0.62f : 0.5f);
             walked += leg;
             PutInCanal(c, way.Beside(middle, 0.8f * side));
             await c.Frames(6);

@@ -169,3 +169,6 @@ SAVE_PLACE_BASIN,"The channel · under the infirmary","Il Canale · sotto l'infe
 SAVE_PLACE_SLUICE,"The channel · the dam","Il Canale · la diga"
 PROLOGUE_DAM_END_TITLE,"The Dam","La diga"
 PROLOGUE_DAM_END_BODY,"The boards give, the water goes. Beyond, air, and the smell of the river. Here the graybox ends.","Le tavole cedono, l'acqua se ne va. Oltre, aria, e l'odore del fiume. Qui finisce il graybox."
+PROMPT_RING,"Hold on to the ring","Aggrappati all'anello"
+HINT_RING,"The water is coming. Hold {interact} at an iron ring.","Arriva l'acqua. Tieni premuto {interact} a un anello di ferro."
+PROLOGUE_SHOUT_GRATE,"Down there! In the water!","Laggiù! Nell'acqua!"

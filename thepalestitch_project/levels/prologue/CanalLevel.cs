@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using ThePaleStitch.Audio;
 using ThePaleStitch.Core;
 using ThePaleStitch.LevelKit;
 using ThePaleStitch.Player;
@@ -20,6 +21,12 @@ namespace ThePaleStitch.Levels.Prologue;
 /// <item>the sections <c>basin</c> (H2) and <c>sluice</c> (H4) start with a
 /// <see cref="Checkpoint"/>; at load the player goes to the marker;</item>
 /// <item>nobody jumps down here (D-47);</item>
+/// <item>a thread pulled (<see cref="TripWire"/>) lets the water go
+/// (<see cref="FloodWave"/>); whoever holds a ring (<see cref="HoldRing"/>) is
+/// spared, the others are carried back to the node before. The first time the water is heard, and only then, the HUD
+/// names the rings; the threads are never named;</item>
+/// <item>rotten boards cover a pit (<see cref="MudPit"/>), on the water side only;</item>
+/// <item>the watch passes over two gratings (<see cref="GratePatrol"/>): seen there, somebody shouts;</item>
 /// <item>the dam gives to a plain lock of the kit until M2.19
 /// (<see cref="LockInteraction"/>). Open, it raises <see cref="Finished"/> once:
 /// the provisional end of the graybox. The attempt ends
@@ -35,6 +42,26 @@ public partial class CanalLevel : Node3D
     [Export] public NodePath AttemptPath;
     /// <summary>The provisional lock of the dam, at the end of the channel.</summary>
     [Export] public NodePath DamPath;
+    /// <summary>Node whose <see cref="TripWire"/> children are the threads; the visual scene has a node of the same name for each.</summary>
+    [Export] public NodePath ThreadsPath;
+    /// <summary>Node whose <see cref="HoldRing"/> children are the rings.</summary>
+    [Export] public NodePath RingsPath;
+    [Export] public NodePath FloodPath;
+    [Export] public NodePath PitPath;
+    /// <summary>Node whose <see cref="GratePatrol"/> children are the gratings the watch passes over.</summary>
+    [Export] public NodePath PatrolsPath;
+    /// <summary>The <see cref="SoundBoard"/> of the channel.</summary>
+    [Export] public NodePath SoundPath;
+    /// <summary>The visual scene: threads, boards, flood.</summary>
+    [Export] public NodePath VisualPath;
+    /// <summary>Seconds the hint of the rings stays on screen: the rumble and the surge.</summary>
+    [Export] public float RingSeconds = 5f;
+    /// <summary>Seconds a shout stays on screen.</summary>
+    [Export] public float ShoutSeconds = 3f;
+    /// <summary>How high the flood stands over the floor at its fullest, metres (presentation).</summary>
+    [Export] public float FloodHeight = 0.95f;
+    /// <summary>How deep he sinks in the pit, metres (presentation).</summary>
+    [Export] public float PitDepth = 0.85f;
     /// <summary>Seconds the end banner stays before the menu.</summary>
     [Export] public double EndSeconds = 7.0;
     /// <summary>Seconds of each half of the fade to the menu after the end banner.</summary>
@@ -52,6 +79,11 @@ public partial class CanalLevel : Node3D
     private const string ObjectiveWater = "PROLOGUE_OBJ_CANAL";
     private const string ObjectiveDam = "PROLOGUE_OBJ_DAM";
     private const string HintDam = "HINT_DAM";
+    private const string HintRing = "HINT_RING";
+    private const string ShoutAtTheGrate = "PROLOGUE_SHOUT_GRATE";
+    private const string BellCue = "thread_bell", FloodCue = "flood", ShoutCue = SoundBoard.ShoutKey;
+    /// <summary>How fast he sinks and climbs, 1/s (presentation).</summary>
+    private const float SinkRate = 9f;
     private const string EndTitle = "PROLOGUE_DAM_END_TITLE";
     private const string EndBody = "PROLOGUE_DAM_END_BODY";
 
@@ -60,6 +92,15 @@ public partial class CanalLevel : Node3D
     private Hud _hud;
     private LevelAttempt _attempt;
     private LockInteraction _dam;
+    private Node _threads;
+    private Node _rings;
+    private FloodWave _flood;
+    private MudPit _pit;
+    private Node _patrols;
+    private SoundBoard _sound;
+    private Node3D _visual;
+    private Node3D _sheet;
+    private bool _ringTold;
     private bool _loading;
 
     /// <summary>Raised once, in the physics step the dam gives.</summary>
@@ -83,6 +124,23 @@ public partial class CanalLevel : Node3D
         _dam.Progress += OnWork;
         _dam.Cancelled += OnDamLeft;
         _dam.Opened += OnDamOpened;
+        _threads = GetNode(ThreadsPath);
+        _rings = GetNode(RingsPath);
+        _flood = GetNode<FloodWave>(FloodPath);
+        _pit = GetNode<MudPit>(PitPath);
+        _patrols = GetNode(PatrolsPath);
+        _sound = GetNodeOrNull<SoundBoard>(SoundPath);
+        _visual = GetNodeOrNull<Node3D>(VisualPath);
+        _sheet = _visual?.GetNodeOrNull<Node3D>("Flood");
+        ForEach<TripWire>(_threads, t => t.Rang += OnThreadPulled);
+        ForEach<HoldRing>(_rings, r => { r.Grabbed += OnRingHeld; r.LetGo += OnRingLeft; });
+        ForEach<GratePatrol>(_patrols, g => { g.Spotted += OnSeenAtTheGrate; g.Watch(_player); });
+        _flood.Watch(_player);
+        _flood.Rumbled += OnWaterHeard;
+        _flood.Swept += OnSwept;
+        _flood.PutDown += OnPutDown;
+        _pit.Fell += OnFellIn;
+        _pit.Out += OnClimbedOut;
         _player.JumpEnabled = false;
 
         // LevelAttempt connected to the root's ready in its _EnterTree, before
@@ -106,6 +164,20 @@ public partial class CanalLevel : Node3D
             _dam.Cancelled -= OnDamLeft;
             _dam.Opened -= OnDamOpened;
         }
+        if (_threads != null) ForEach<TripWire>(_threads, t => t.Rang -= OnThreadPulled);
+        if (_rings != null) ForEach<HoldRing>(_rings, r => { r.Grabbed -= OnRingHeld; r.LetGo -= OnRingLeft; });
+        if (_patrols != null) ForEach<GratePatrol>(_patrols, g => g.Spotted -= OnSeenAtTheGrate);
+        if (_flood != null)
+        {
+            _flood.Rumbled -= OnWaterHeard;
+            _flood.Swept -= OnSwept;
+            _flood.PutDown -= OnPutDown;
+        }
+        if (_pit != null)
+        {
+            _pit.Fell -= OnFellIn;
+            _pit.Out -= OnClimbedOut;
+        }
     }
 
     /// <summary>Every node is ready: with no section asked for, the channel starts its own.</summary>
@@ -126,6 +198,94 @@ public partial class CanalLevel : Node3D
             if (_rig != null) _rig.GlobalPosition = marker.GlobalPosition;
         }
         _hud?.SetObjective(id == SectionSluice ? ObjectiveDam : ObjectiveWater);
+    }
+
+    private static void ForEach<T>(Node parent, Action<T> action) where T : Node
+    {
+        foreach (Node child in parent.GetChildren())
+            if (child is T found) action(found);
+    }
+
+    // ------------------------------------------------ the dangers
+
+    /// <summary>What is seen of the water and of the man in the mud (presentation only).</summary>
+    public override void _Process(double delta)
+    {
+        if (_sheet != null)
+        {
+            _sheet.Visible = _flood.Level > 0f;
+            _sheet.Position = Vector3.Up * (FloodHeight * _flood.Level);
+        }
+        float sink = _pit.Inside != null && !_attempt.Over ? -PitDepth : 0f;
+        Vector3 body = _player.Visual.Position;
+        if (body.Y != sink) _player.Visual.Position = body with { Y = Mathf.Abs(body.Y - sink) < 0.005f ? sink : Mathf.Lerp(body.Y, sink, 1f - Mathf.Exp(-SinkRate * (float)delta)) };
+    }
+
+    /// <summary>The bell rings, the thread is down, the water comes.</summary>
+    private void OnThreadPulled(TripWire thread)
+    {
+        if (_visual?.GetNodeOrNull<Node3D>($"Threads/{thread.Name}/Linen") is { } linen) linen.Visible = false;
+        _sound?.Cue(BellCue);
+        _flood.Release();
+    }
+
+    private void OnWaterHeard()
+    {
+        _sound?.Cue(FloodCue);
+        if (_ringTold) return;
+        _ringTold = true;
+        _hud?.Notify(HintRing, RingSeconds);
+    }
+
+    private void OnRingHeld()
+    {
+        _player.InputLocked = true;
+        _flood.Holding = true;
+    }
+
+    private void OnRingLeft()
+    {
+        _player.InputLocked = false;
+        _flood.Holding = false;
+    }
+
+    /// <summary>The water has him: torn from the dam, over boards and threads without touching them.</summary>
+    private void OnSwept()
+    {
+        _dam.TearAway();
+        _player.InputLocked = true;
+        Afloat(true);
+    }
+
+    private void OnPutDown()
+    {
+        _player.InputLocked = false;
+        Afloat(false);
+    }
+
+    private void Afloat(bool on)
+    {
+        _pit.Drowned = on;
+        ForEach<TripWire>(_threads, t => t.Slack = on);
+    }
+
+    private void OnFellIn()
+    {
+        if (_visual?.GetNodeOrNull<Node3D>("Pit/Boards") is { } boards) boards.Visible = false;
+        _player.InputLocked = true;
+        _flood.Wedged = true;
+    }
+
+    private void OnClimbedOut()
+    {
+        _player.InputLocked = false;
+        _flood.Wedged = false;
+    }
+
+    private void OnSeenAtTheGrate(GratePatrol grate)
+    {
+        _sound?.Cue(ShoutCue);
+        _hud?.Notify(ShoutAtTheGrate, ShoutSeconds);
     }
 
     // ------------------------------------------------ the dam
@@ -182,6 +342,11 @@ public partial class CanalLevel : Node3D
     {
         if (_rig is { FirstPerson: true }) _rig.ExitFirstPerson();
         _player.InputLocked = true;
+        _flood.Stop();
+        _pit.Stop();
+        ForEach<HoldRing>(_rings, r => r.Stop());
+        ForEach<TripWire>(_threads, t => t.Slack = true);
+        ForEach<GratePatrol>(_patrols, g => g.Watch(null));
     }
 
     /// <summary>Runs <paramref name="action"/> later, unless the level is gone by then (FIX-014).</summary>
