@@ -9,6 +9,7 @@ using ThePaleStitch.Frontend;
 using ThePaleStitch.LevelKit;
 using ThePaleStitch.Levels.Prologue;
 using ThePaleStitch.Player;
+using ThePaleStitch.Render;
 
 namespace ThePaleStitch.Dev;
 
@@ -125,7 +126,7 @@ public static partial class Scenarios
     // ------------------------------------------------ canal_man_is_seen
 
     /// <summary>
-    /// A2. At every node, end and middle of a stretch, in the four turns of the
+    /// A2. At every node and end, and every metre and a half of every stretch, in the four turns of the
     /// view, no mesh that is drawn stands between the camera and the man's
     /// head, chest or feet (a pane of glass counts as nothing: the walls lifted
     /// away). Run it with a window and <c>--write-movie</c> to look at the pictures: a second for each turn.
@@ -145,33 +146,61 @@ public static partial class Scenarios
         for (int i = 1; i < CanalNodes.Length; i++)
             places.Add(($"{CanalNodes[i - 1].Name}-{CanalNodes[i].Name}", CanalNodes[i - 1].At.Lerp(CanalNodes[i].At, 0.5f)));
         places.AddRange(CanalEnds);
+        // Walked all along, not only at the joints: every metre and a half of every stretch.
+        if (!OS.GetCmdlineUserArgs().Contains("--slow"))
+            for (int i = 0; i < CanalStretches.Length; i++)
+            {
+                (string name, Vector3 a, Vector3 b) = CanalStretches[i];
+                int steps = Mathf.CeilToInt(ScenarioContext.Flat(a, b) / 1.5f);
+                for (int k = 1; k < steps; k++) places.Add((FormattableString.Invariant($"{name}, {k * 1.5f:0.0} m"), a.Lerp(b, (float)k / steps)));
+            }
         // Beside the walls too, where a plinth could hide the feet.
         Vector3[] around = { Vector3.Zero, new(0.9f, 0f, 0f), new(-0.9f, 0f, 0f), new(0f, 0f, 0.9f), new(0f, 0f, -0.9f) };
         bool quick = !OS.GetCmdlineUserArgs().Contains("--slow");
         c.Player.InputLocked = true;
         await c.Wait(0.5);
+        level.GetNode<MudPit>("Pit").Drowned = true;
+        foreach (Node thread in level.GetNode("Threads").GetChildren()) ((TripWire)thread).Slack = true;
+        int looks = 0;
+        var covered = new List<string>();
         foreach ((string name, Vector3 at) in places)
         {
             var hidden = new List<string>();
-            PutInCanal(c, at);
-            for (int turn = 0; turn < 4; turn++)
+            foreach (Vector3 aside in quick ? around : new[] { Vector3.Zero })
             {
-                CameraRig.Current.TurnTo(45f + 90f * turn, atOnce: true);
-                CameraRig.Current.GlobalPosition = at;
-                await c.Wait(quick ? 0.05 : 1.0);
-                Vector3 back = level.GetViewport().GetCamera3D().GlobalBasis.Z;
-                foreach (Vector3 aside in around)
+                Vector3 feet = at + aside;
+                if (!StandsFree(c, feet)) continue;
+                PutInCanal(c, feet);
+                await c.Wait(0.45);   // the stretches around him have come up
+                for (int turn = 0; turn < 4; turn++)
                 {
-                    Vector3 feet = at + aside;
-                    if (!StandsFree(c, feet)) continue;
+                    CameraRig.Current.TurnTo(45f + 90f * turn, atOnce: true);
+                    CameraRig.Current.GlobalPosition = feet;
+                    await c.Wait(quick ? 0.16 : 1.0);
+                    Vector3 back = level.GetViewport().GetCamera3D().GlobalBasis.Z;
+                    looks++;
                     foreach (float height in new[] { 0.15f, 1f, 1.6f })
                         if (DrawnBetween(level.GetNode("Visual"), feet + Vector3.Up * height, back) is { } mesh)
-                            hidden.Add(FormattableString.Invariant($"{45 + 90 * turn}°, {height:0.0} m: {mesh}"));
+                            hidden.Add(FormattableString.Invariant($"({feet.X:0.0}; {feet.Z:0.0}) {45 + 90 * turn}°, {height:0.0} m: {mesh}"));
                 }
             }
-            c.Check($"{name}: seen in the four turns", hidden.Count == 0, string.Join("; ", hidden.Distinct().Take(4)));
+            if (CanalNodes.Concat(CanalEnds).Any(n => n.Name == name)) c.Check($"{name}: seen in the four turns", hidden.Count == 0, string.Join("; ", hidden.Distinct().Take(4)));
+            else covered.AddRange(hidden);
         }
+        c.Check("all along the stretches: seen in the four turns", covered.Count == 0, $"{looks} looks, {covered.Count} covered: {string.Join("; ", covered.Take(6))}");
     }
+
+    /// <summary>Every stretch, from joint to joint.</summary>
+    private static readonly (string Name, Vector3 A, Vector3 B)[] CanalStretches =
+    {
+        ("H0-H1", new(-55f, CanalFloor, -13f), new(-66f, CanalFloor, -4f)), ("H1-H2", new(-66f, CanalFloor, -4f), new(-74f, CanalFloor, 8f)),
+        ("H2-H3", new(-74f, CanalFloor, 8f), new(-84f, CanalFloor, 14f)), ("H3-H4", new(-84f, CanalFloor, 14f), new(-94f, CanalFloor, 22f)),
+        ("church", new(-55f, CanalFloor, -13f), new(-46f, CanalFloor, -19f)), ("kitchen", new(-66f, CanalFloor, -4f), new(-62f, CanalFloor, -20f)),
+        ("infirmary", new(-74f, CanalFloor, 8f), new(-58f, CanalFloor, 2f)), ("infirmary, far", new(-58f, CanalFloor, 2f), new(-46f, CanalFloor, 2f)),
+        ("pipes 1", new(-66f, CanalFloor, -4f), new(-80f, CanalFloor, -6f)), ("pipes 2", new(-80f, CanalFloor, -6f), new(-86f, CanalFloor, 4f)),
+        ("pipes 3", new(-86f, CanalFloor, 4f), new(-84f, CanalFloor, 14f)), ("pipes 4", new(-80f, CanalFloor, -6f), new(-90f, CanalFloor, -10f)),
+        ("pipes 5", new(-74f, CanalFloor, 8f), new(-62f, CanalFloor, 12f)), ("pipes 6", new(-62f, CanalFloor, 12f), new(-60f, CanalFloor, 22f)),
+    };
 
     /// <summary>Whether a man can stand there: no wall within his girth.</summary>
     private static bool StandsFree(ScenarioContext c, Vector3 feet)
@@ -196,6 +225,9 @@ public static partial class Scenarios
                 if (MeetsSlab(slab, a, b)) return $"{drawn.GetParent().Name}/{drawn.Name}";
                 continue;
             }
+            if (drawn.Name == "Linen") continue;   // two centimetres of thread hide nobody
+            // A face of one side is not there for a camera behind it.
+            if (drawn is MeshInstance3D { Mesh: QuadMesh } && drawn.GlobalBasis.Z.Dot(towards) <= 0f) continue;
             if (drawn.GetAabb().IntersectsSegment(a, b)) return $"{drawn.GetParent().Name}/{drawn.Name}";
         }
         return null;
@@ -224,6 +256,48 @@ public static partial class Scenarios
             if (!Clip(outward.Dot(new Vector2(a.X, a.Y) - plan[i]), outward.Dot(new Vector2(way.X, way.Y)))) return false;
         }
         return true;
+    }
+
+    // ------------------------------------------------ canal_shows_only_here
+
+    /// <summary>
+    /// Revision 2. In a stretch he sees it and its two joints; at a fork every
+    /// stretch that starts there and nothing beyond; the rest comes and goes in
+    /// 0.4 s; in first person all is there. The game's lights never go out. With <c>--negative</c>
+    /// everything always shows: the checks must fail.
+    /// </summary>
+    private static async Task CanalShowsOnlyHere(ScenarioContext c)
+    {
+        CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal);
+        if (level == null) { c.Check("the channel is loaded", false); return; }
+        var reveal = level.GetNode<StretchReveal>("Visual/Stretches");
+        if (ScenarioContext.Negative) reveal.Joints.Clear();
+        string[] all = reveal.GetChildren().Select(n => n.Name.ToString()).ToArray();
+        int lights = level.GetNode("Moonlight").GetChildren().OfType<Light3D>().Count(l => l.IsVisibleInTree());
+        foreach (Node grate in level.GetNode("Patrols").GetChildren()) ((GratePatrol)grate).Watch(null);
+        foreach ((string here, Vector3 at, string[] shown) in new[]
+        {
+            ("H2", CanalNodes[2].At, new[] { "H2", "Main1", "Main2", "InfirmaryA", "PipeE", "Niche" }),
+            ("Main1", CanalNodes[1].At.Lerp(CanalNodes[2].At, 0.5f), new[] { "Main1", "H1", "H2" }),
+            ("H1", CanalNodes[1].At, new[] { "H1", "Main0", "Main1", "Kitchen", "PipeA" }),
+            ("PipeE", CanalNodes[2].At.Lerp(new Vector3(-62f, CanalFloor, 12f), 0.5f), new[] { "PipeE", "H2", "PipeBend3" }),
+            ("H4", CanalNodes[4].At, new[] { "H4", "Main3" }),
+        })
+        {
+            PutInCanal(c, at);
+            await c.Wait(0.2);
+            bool fading = shown.Concat(all).Any(n => reveal.ShownOf(n) is > 0.05f and < 0.95f);
+            await c.Wait(0.4);
+            string[] now = all.Where(n => reveal.ShownOf(n) > 0f).ToArray();
+            c.Check($"from {here} he sees {string.Join(", ", shown)} and no more", reveal.Here == here && now.ToHashSet().SetEquals(shown) && now.All(n => reveal.ShownOf(n) == 1f), $"{reveal.Here}: {string.Join(", ", now)}");
+            c.Check($"to {here} it fades, it does not jump", fading);
+        }
+        CameraRig.Current.EnterFirstPerson(null, false);
+        await c.Frames(6);
+        c.Check("in first person everything is there", all.All(n => reveal.ShownOf(n) == 1f) && level.GetNode<GeometryInstance3D>("Visual/High/Vault").Transparency == 0f);
+        CameraRig.Current.ExitFirstPerson();
+        await c.Wait(0.6);
+        c.Check("no light of the game has gone out", level.GetNode("Moonlight").GetChildren().OfType<Light3D>().Count(l => l.IsVisibleInTree()) == lights && lights == 17, $"{lights}");
     }
 
     // ------------------------------------------------ canal_water
