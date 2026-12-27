@@ -99,6 +99,17 @@ public partial class CameraRig : Node3D
     }
 
     /// <summary>
+    /// Turns the isometric view to a yaw, as the keys of the camera do (M2.15:
+    /// the level shows what is behind a house); <paramref name="atOnce"/> is for
+    /// a level that starts with it. The player can turn it again as he likes.
+    /// </summary>
+    public void TurnTo(float yawDegrees, bool atOnce = false)
+    {
+        _targetYaw = Mathf.DegToRad(yawDegrees);
+        if (atOnce) Rotation = new Vector3(0f, _targetYaw, 0f);
+    }
+
+    /// <summary>
     /// Cut to the character's eyes. With <paramref name="lookAt"/> the head starts
     /// turned to that point. A scripted view can only be closed by code.
     /// </summary>
