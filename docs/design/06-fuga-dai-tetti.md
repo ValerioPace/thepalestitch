@@ -14,6 +14,8 @@ Documento di design n. 6 del 26 dicembre 2026. **Approvato** dal committente il 
 | M2.7 stimato 3 giornate di piano | Quattro task, 11½ giornate di piano (§8) | Frecce, inseguitori, salute, fatica, grondaia, vicoli e fogne sono lavoro nuovo |
 | Nessuna salute, corsa senza limiti | Barra della salute e fatica (§4 bis) | Sono sistemi di tutto il gioco, non solo dei tetti |
 
+> **Superato il 27 dicembre 2026 (D-60)** per il finale: niente taverna, si finisce in cella. Vedi [Design n. 9](09-fogne-e-fiume.md).
+
 **Continuità con il capitolo 1.** La fuga riesce, l'arresto avviene tre notti dopo in taverna: nessuna contraddizione. Il finale del capitolo 1 è però già una fuga per le fogne. **[proposta]** Farne un richiamo: nel prologo un tratto breve e quasi vuoto del condotto di scolo dell'abbazia; nel capitolo 1 lo stesso condotto, con i cani, fino alla foce. In un borgo del 1352 il «tombino» è un chiusino di pietra con l'anello di ferro.
 
 **Perché salta solo adesso.** Il protagonista ha sempre saputo saltare, correre a perdifiato e incassare un colpo: in strada non gli serviva ([Design n. 1 §1.1](01-prologo-video-schermate.md)). Ogni capacità si presenta nel momento in cui le circostanze la chiedono, con una riga di suggerimento e un primo uso facile, mai con uno «sblocco».

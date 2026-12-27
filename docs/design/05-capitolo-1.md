@@ -10,6 +10,8 @@ Documenti collegati: [Design n. 1 §1](01-prologo-video-schermate.md) (premessa)
 
 ## 1. Il ponte dal prologo [proposta]
 
+> **Cambiato dal committente il 27 dicembre 2026 (D-60).** Il prologo finisce con la resa sul fiume e il risveglio **in cella**: il capitolo si apre lì. L'arresto in taverna, qui sotto, si conserva per un'altra fuga più avanti. Dettagli nel [Design n. 9](09-fogne-e-fiume.md), da approvare.
+
 Il prologo finisce nelle fogne, dopo la fuga dai tetti, con il titolo del capitolo 1 (D-47, [Design n. 6](06-fuga-dai-tetti.md)). Luoghi e quartieri nel [Design n. 7](07-harrowmere.md). Il capitolo si apre **tre notti dopo**: la città ha già un colpevole. Il registro con il soprannome del giocatore è finito nelle mani della ronda; un ricettatore lo riconosce e lo vende per una taglia. Arresto in una taverna (sequenza scritta, non giocata come sconfitta). In cella, la condanna è certa: la forca per i morti cuciti.
 
 **Lo strozzino** compra il suo rilascio corrompendo il carceriere. Ora il protagonista gli deve una cifra impossibile, e la città lo crede libero per errore: la ronda lo cerca ancora, a bassa intensità. È la prima conseguenza del tradimento, ed è anche la leva di gioco del capitolo.
