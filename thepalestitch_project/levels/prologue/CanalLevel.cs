@@ -42,7 +42,7 @@ public partial class CanalLevel : Node3D
     [Export] public NodePath AttemptPath;
     /// <summary>The provisional lock of the dam, at the end of the channel.</summary>
     [Export] public NodePath DamPath;
-    /// <summary>Node whose <see cref="TripWire"/> children are the threads; the visual scene has a node of the same name for each.</summary>
+    /// <summary>Node whose <see cref="TripWire"/> children are the threads; the visual scene has a node of the same name for each, in its stretch.</summary>
     [Export] public NodePath ThreadsPath;
     /// <summary>Node whose <see cref="HoldRing"/> children are the rings.</summary>
     [Export] public NodePath RingsPath;
@@ -224,7 +224,7 @@ public partial class CanalLevel : Node3D
     /// <summary>The bell rings, the thread is down, the water comes.</summary>
     private void OnThreadPulled(TripWire thread)
     {
-        if (_visual?.GetNodeOrNull<Node3D>($"Threads/{thread.Name}/Linen") is { } linen) linen.Visible = false;
+        if (_visual?.FindChild(thread.Name, owned: false)?.GetNodeOrNull<Node3D>("Linen") is { } linen) linen.Visible = false;
         _sound?.Cue(BellCue);
         _flood.Release();
     }
@@ -271,7 +271,7 @@ public partial class CanalLevel : Node3D
 
     private void OnFellIn()
     {
-        if (_visual?.GetNodeOrNull<Node3D>("Pit/Boards") is { } boards) boards.Visible = false;
+        if (_visual?.FindChild("Boards", owned: false) is Node3D boards) boards.Visible = false;
         _player.InputLocked = true;
         _flood.Wedged = true;
     }

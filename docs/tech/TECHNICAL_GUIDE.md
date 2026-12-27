@@ -2177,7 +2177,14 @@ La scena è `levels/prologue/canal.tscn` (gioco) con `canal_visual.tscn` (resa, 
 | `Rats/*`, `StickNiche` | Marcatori per il passo 5 (S-14) |
 | `Sections/*` | `canal` (H0), `basin` (H2), `sluice` (H4) |
 
-**Che cosa si vede.** `Visual/Plinth` è il muro tagliato a 0,3 m, sempre visibile. `Visual/High` (muri interi, volta, tavole alte della diga) è sollevato da un solo `RoofReveal` grande quanto la scena: sparisce nella vista dall'alto e torna in prima persona. Chi aggiunge un muro lo mette in tre posti: `World`, `Plinth`, `High`. Prova: `canal_man_is_seen`, che con `--slow` e `--write-movie` mostra ogni luogo nelle quattro rotazioni, un secondo ciascuna.
+**Che cosa si vede (revisione 2).** Sotto `Visual/Stretches` ogni tratto e ogni nodo ha il suo gruppo: pavimento (`Floor`), acqua, marciapiede, zoccoli e le cose che ci stanno dentro.
+
+- **Solo dove si è.** `StretchReveal` legge dal `Floor` in quale gruppo sta il giocatore. In un tratto si vedono lui e i suoi capi; a un nodo tutti i tratti che lo toccano. Gli altri sfumano in 0,4 s. `Joints` dice quali nodi stanno ai capi di ogni tratto. Luci e collider non cambiano.
+- **Muri alti sul lato lontano.** Ogni muro ha uno zoccolo di 0,3 m e una faccia `…Face` di 2,2 m, un `QuadMesh` a una sola faccia: girato verso la camera si vede, di spalle no. Una faccia che finirebbe comunque davanti al giocatore sfuma finché ci sta. I corsi di pietra li disegna `stone_courses.gdshader`.
+- **L'acqua dice la strada.** `running_water.gdshader`: strisce chiare che scorrono verso `flow`, un vettore in pianta scritto su ogni specchio d'acqua.
+- **In prima persona** si vede tutto; `Visual/High` rimette la volta e la diga alta (un `RoofReveal` grande quanto la scena).
+
+Chi aggiunge un muro lo mette in `World` e, nel gruppo del suo tratto, come zoccolo e come faccia. Prove: `canal_shows_only_here` e `canal_man_is_seen`; quest'ultimo, con `--slow` e `--write-movie`, mostra ogni luogo nelle quattro rotazioni, un secondo ciascuna.
 
 **I rischi (passo 2).** Componenti del kit senza IA, con i numeri nella scena e le regole pure in `CanalRules`.
 
@@ -2431,7 +2438,8 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `rats_behave` · `rats_without_staff` | M2.20, A2 | Preavviso prima di ogni morso, due alla volta, due angoli fuori vista, guinzaglio e ritorno, gradino, 0 byte per passo; chi corre si salva, chi sta fermo muore |
 | `melee_rats` · `melee_is_deterministic` | M2.20, A3, A7, G8 | Cinque ratti nel corridoio: chi guarda i preavvisi e chi clicca a caso, per mestiere (`--runs`, `--trade=`, `--from=`, `--stories`); si giudica da 50 semi |
 | `canal_is_closed` | M2.16, A5 | Ogni nodo, ramo e cunicolo si raggiunge e se ne torna; con la vasca chiusa la diga non si raggiunge; chi spinge contro i muri non esce |
-| `canal_man_is_seen` | M2.16, A2 | In diciotto luoghi, quattro rotazioni, cinque posti e tre altezze del corpo: nessuna mesh disegnata tra lui e la camera |
+| `canal_man_is_seen` | M2.16, A2 | Ogni nodo, ogni capo e ogni metro e mezzo dei tratti, anche contro i muri, in quattro rotazioni e a tre altezze: niente di disegnato tra lui e la camera |
+| `canal_shows_only_here` | M2.16, revisione 2 | Da cinque luoghi si vedono solo i tratti giusti, con la sfumatura; tutto in prima persona; nessuna luce di gioco spenta |
 | `canal_water` | M2.16 | Acqua ×1,5 da un lato e pietra dall'altro in ogni tratto; luce sotto una grata, buio tra due |
 | `canal_dam` | M2.16 | Dal chiusino al Canale con il salvataggio; la diga in 4 s anche in due volte; fine, slot cancellato, menu |
 | `canal_resume` | M2.16, A7 | «Riprendi» da ogni sezione, ripartenza sotto 2 s |

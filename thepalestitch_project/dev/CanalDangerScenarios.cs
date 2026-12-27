@@ -67,7 +67,7 @@ public static partial class Scenarios
                 WrittenRoute way = CanalWay(level);
                 var thread = level.GetNode<TripWire>($"Threads/{name}");
                 var flood = level.GetNode<FloodWave>("Flood");
-                var linen = level.GetNode<Node3D>($"Visual/Threads/{name}/Linen");
+                var linen = (Node3D)level.GetNode("Visual").FindChild(name, owned: false).GetNode("Linen");
                 float at = way.Nearest(thread.GlobalPosition, out _);
                 int rang = 0;
                 thread.Rang += _ => rang++;
@@ -75,6 +75,7 @@ public static partial class Scenarios
                 await c.Frames(4);
                 bool creeps = how == "creeping" || how == "straightening up over it";
                 if (creeps && !ScenarioContext.Negative) await c.Tap(InputActions.Sneak);
+                await c.Wait(0.1);
                 bool seen = linen.IsVisibleInTree();
                 if (how == "straightening up over it")
                 {
@@ -292,7 +293,7 @@ public static partial class Scenarios
         }
         StopInCanal();
         c.Check("on the boards: through, 30 of health, out in 3 s on the walkway", fell >= 0 && Math.Abs(up - fell - 3.0) < 0.06 && c.Player.HealthMax - c.Player.HealthValue == hole.Damage
-            && ScenarioContext.Flat(c.Player.GlobalPosition, channel.Beside(33.6f, -0.8f)) < 0.3f && !c.Player.InputLocked && !deep.GetNode<Node3D>("Visual/Pit/Boards").Visible,
+            && ScenarioContext.Flat(c.Player.GlobalPosition, channel.Beside(33.6f, -0.8f)) < 0.3f && !c.Player.InputLocked && !((Node3D)deep.GetNode("Visual").FindChild("Boards", owned: false)).Visible,
             FormattableString.Invariant($"{up - fell:0.00} s, {c.Player.HealthMax - c.Player.HealthValue} points"));
         PutInCanal(c, channel.Beside(31.2f, 0.6f));
         await c.Frames(4);
