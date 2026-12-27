@@ -16,24 +16,63 @@ namespace ThePaleStitch.Dev;
 /// the archers and the pursuers, played by a man, not by a machine. He reacts
 /// <see cref="RoofReaction"/> late and misses the take-off points by up to
 /// <see cref="TakeOffError"/> (order M2.14 §6). The careless ones each forget
-/// one thing: the covers, moving at all, the breath.
+/// one thing: the covers, moving at all, the breath. The imprecise one (M2.18,
+/// D-59) plays the reference with slower, less exact hands (<see cref="Imprecise"/>):
+/// there the trades tell apart. Every rest is in points of breath, the same for
+/// every trade: whoever has more breath does not wait longer for it.
 /// </summary>
 public static partial class Scenarios
 {
     /// <summary>How far a person's take-off may be from the point he wants, metres (order §6).</summary>
     private const float TakeOffError = 0.3f;
 
-    /// <summary>He sets off from a cover only this soon after an arrow has left: then he has almost a whole reload.</summary>
-    private const double FreshArrow = 0.9;
+    /// <summary>He sets off from a cover only within this time of having noticed that an arrow has left: then he has almost a whole reload.</summary>
+    private const double FreshArrow = 0.65;
 
-    /// <summary>Breath a man in the open waits for before a long run-up, as a share of the most.</summary>
-    private const float OpenBreath = 0.4f;
+    // Breath waited for, points (M2.18 §3): the shares of M2.14 taken on 95, the cutpurse's most.
+    private const float HoistBreath = 0.9f * 95f, ChimneyBreath = 0.8f * 95f, RidgeBreath = 0.8f * 95f, DovecoteBreath = 0.35f * 95f;
+
+    /// <summary>Breath a man in the open waits for before a long run-up, points.</summary>
+    private const float OpenBreath = 0.4f * 95f;
 
     /// <summary>From this far he walks to a place he means to stop at, metres.</summary>
     private const float SlowDown = 1.3f;
 
     /// <summary>He keeps this far from a mark when the arrow lands, metres.</summary>
     private const float MarkNear = 1.3f;
+
+    /// <summary>
+    /// The hands of who plays: how late he reacts (seconds), how far from the
+    /// wanted point he takes off (metres, at most), and whether he goes and
+    /// looks at the gap before a jump (<see cref="Fugitive.Look"/>).
+    /// </summary>
+    private readonly record struct Hands(double Reaction, float Error, bool Looks);
+
+    /// <summary>The man of the reference (order M2.14 §6).</summary>
+    private static readonly Hands Precise = new(RoofReaction, TakeOffError, false);
+
+    /// <summary>
+    /// The imprecise player (order M2.18 §3). Reaction and error were chosen once, on
+    /// 27 December 2026, before measuring the trades one by one: with the traits of M2.14, on other
+    /// seeds than the bench (<c>--from=1000</c>), looking only at the mean of the four trades
+    /// (69 %, wanted 60–85 %). They are not to be touched to favour a trade.
+    /// </summary>
+    private static readonly Hands Imprecise = new(0.5, 0.5f, true);
+
+    /// <summary>From a walk he stops in this space, metres (3.2 m/s, 14 m/s²).</summary>
+    private const float Braking = 0.4f;
+
+    /// <summary>Run-up the imprecise player takes from where the tiles begin, metres: enough to reach the run.</summary>
+    private const float RunUp = 1.6f;
+
+    /// <summary>Seeds a trade from which the lead of the Roof-rat is judged (order M2.18, A3).</summary>
+    private const int ImpreciseRuns = 100;
+
+    /// <summary>Seeds a trade from which the Roof-rat may not be under the others in the reference (order M2.18, A2).</summary>
+    private const int ReferenceRuns = 50;
+
+    /// <summary>With the lanterns this near he stops for nothing, metres.</summary>
+    private const float TooNear = 6f;
 
     private enum FlightWay
     {
@@ -60,6 +99,7 @@ public static partial class Scenarios
         private readonly RoofPursuit _pursuit;
         private readonly Random _hand;
         private readonly bool _answers;
+        private readonly Hands _hands;
         private int _known;
         private double _answerAt = double.PositiveInfinity;
         private ArrowWatch.Shot _threat;
@@ -76,17 +116,18 @@ public static partial class Scenarios
         /// <summary>Least distance between the pursuers and him, metres.</summary>
         public float Slack { get; private set; } = float.PositiveInfinity;
 
-        public Fugitive(ScenarioContext c, RoofBot bot, ArrowWatch watch, int seed, bool answers)
+        public Fugitive(ScenarioContext c, RoofBot bot, ArrowWatch watch, int seed, bool answers, Hands hands)
         {
             _c = c;
             Bot = bot;
             _watch = watch;
             _answers = answers;
+            _hands = hands;
             _hand = new Random(unchecked(seed * 7919 + 17));
             _pursuit = bot.Level.GetNode<RoofPursuit>("Pursuit");
         }
 
-        private float Error() => (_hand.NextSingle() * 2f - 1f) * TakeOffError;
+        private float Error() => (_hand.NextSingle() * 2f - 1f) * _hands.Error;
 
         /// <summary>A step of the game, with everything he keeps an eye on.</summary>
         private async Task Tick()
@@ -98,12 +139,12 @@ public static partial class Scenarios
             if (!_wasInAir && Bot.Player.Airborne) _leftAt = Bot.Time;
             _wasInAir = Bot.Player.Airborne;
             if (Bot.Player.WoundCount > wounds && (_wasInAir || Bot.Time - _landedAt < 0.3)
-                && _watch.Shots.LastOrDefault(s => s.Struck) is { } hit && _leftAt - hit.LoosedAt < RoofReaction) Unfair++;
+                && _watch.Shots.LastOrDefault(s => s.Struck) is { } hit && _leftAt - hit.LoosedAt < _hands.Reaction) Unfair++;
             if (_watch.Shots.Count > _known)
             {
                 _known = _watch.Shots.Count;
                 _threat = _watch.Shots[^1];
-                _answerAt = Bot.Time + RoofReaction;
+                _answerAt = Bot.Time + _hands.Reaction;
             }
             if (_pursuit.Running && !Bot.Over)
                 foreach (Node child in _pursuit.GetChildren())
@@ -146,6 +187,7 @@ public static partial class Scenarios
                 PlayerController p = Bot.Player;
                 bool landed = jumped && !p.Airborne && p.IsOnFloor();
                 if (landed && Bot.Near(point, within)) break;
+                run |= _hands.Looks && Near(TooNear);   // the reference keeps its written pace, to be compared with M2.14
                 float answer = jumpWhen == null && landed ? Answer(point, run) : -1f;
                 if (answer >= 0f && _answered != _threat) { _answered = _threat; Turns++; }
                 if (answer == 0f)
@@ -170,19 +212,19 @@ public static partial class Scenarios
         }
 
         /// <summary>
-        /// Behind a cover: gets his breath back up to <paramref name="breath"/> (a
-        /// share of the most), then waits for an arrow to leave and goes a quarter of a second later.
+        /// Behind a cover: gets his breath back up to <paramref name="breath"/>
+        /// points, then waits for an arrow to leave and goes as soon as he has noticed it.
         /// He does not wait for ever: with the lanterns within <paramref name="flee"/> metres he goes.
         /// </summary>
-        public async Task Rest(float breath, float flee = 6f)
+        public async Task Rest(float breath, float flee = TooNear)
         {
             Bot.Stop();
             double limit = Bot.Time + 9.0;
             while (!Bot.Over && Bot.Time < limit)
             {
-                bool rested = Bot.Player.StaminaValue >= Bot.Player.StaminaMax * breath;
+                bool rested = Bot.Player.StaminaValue >= breath;
                 double since = _watch.Shots.Count > 0 ? Bot.Time - _watch.Shots[^1].LoosedAt : double.PositiveInfinity;
-                if (rested && since >= RoofReaction && since <= FreshArrow) break;
+                if (rested && since >= _hands.Reaction && since <= _hands.Reaction + FreshArrow) break;
                 if (Near(flee)) break;
                 await Tick();
             }
@@ -196,11 +238,27 @@ public static partial class Scenarios
             return false;
         }
 
-        /// <summary>Stands where he is until he has this share of his breath.</summary>
-        public async Task<bool> Breathe(float share)
+        /// <summary>
+        /// Gets ready for one of the two long jumps (the alley, the 4 m gap). The reference goes to <paramref name="runUp"/>. The imprecise player
+        /// walks up to the gap to look at it: he means to stop where the tiles begin
+        /// (<paramref name="tiles"/>, on the way <paramref name="outward"/>), misses by his
+        /// error, and only after his reaction sees where his feet are and runs back for
+        /// his run-up. When the error goes outward he is on the tiles. With the lanterns
+        /// upon him he does not stop to look.
+        /// </summary>
+        public async Task<bool> GetReady(Vector3 runUp, Vector3 tiles, Vector3 outward, bool run, bool stops = false)
+        {
+            if (!_hands.Looks || Near(TooNear)) return await Go(runUp, run, stops: stops);
+            bool ok = await Go(tiles + outward * Error(), false, within: Braking);
+            await Stand(_hands.Reaction);
+            return ok && await Go(tiles - outward * RunUp, true, within: Braking);
+        }
+
+        /// <summary>Stands where he is until he has this much breath, points.</summary>
+        public async Task<bool> Breathe(float breath)
         {
             Bot.Stop();
-            while (!Bot.Over && Bot.Player.StaminaValue < Bot.Player.StaminaMax * share) await Tick();
+            while (!Bot.Over && Bot.Player.StaminaValue < breath) await Tick();
             return !Bot.Over;
         }
 
@@ -219,7 +277,7 @@ public static partial class Scenarios
     private static readonly Vector2 OpenOnG3 = new(-13f, -5.2f), OpenOnG4 = new(-17f, -16.8f);
 
     /// <summary>One flight G0–G5 with the street awake.</summary>
-    private static async Task<Flight> Flee(ScenarioContext c, string trade, int seed, FlightWay way)
+    private static async Task<Flight> Flee(ScenarioContext c, string trade, int seed, FlightWay way, Hands hands)
     {
         RooftopsLevel level = await LoadRoofs(c, trade, seed, threats: true);
         var bot = new RoofBot(c, level);
@@ -228,7 +286,7 @@ public static partial class Scenarios
         bool always = way != FlightWay.Covers;
         bool rests = way == FlightWay.Covers;
         if (OS.GetCmdlineUserArgs().Contains("--no-archers")) QuietArchers(level);   // the control: what the arrows change
-        var man = new Fugitive(c, bot, watch, seed, covers);
+        var man = new Fugitive(c, bot, watch, seed, covers, hands);
         Vector3 At(float x, float z) => OnRoof(c, x, z);
         Vector3 Behind(Vector2 p) => At(p.X, p.Y);
         try
@@ -245,7 +303,7 @@ public static partial class Scenarios
             {
                 ok = ok && await man.Go(Behind(BehindHoist), true, stops: true);
                 bot.Log("behind the hoist");
-                if (ok && rests) await man.Rest(0.9f);
+                if (ok && rests) await man.Rest(HoistBreath);
             }
             ok = ok && await man.Go(At(6.4f, -9.6f), always || bot.Player.StaminaValue > 60f);
             ok = ok && await man.Go(At(2.4f, -9.6f), always);
@@ -256,8 +314,8 @@ public static partial class Scenarios
                 ok = ok && await man.Go(At(-3.7f, -6.8f), true);
                 ok = ok && await man.Go(Behind(BehindChimney), true, stops: true);
                 bot.Log("behind the chimney");
-                if (ok && rests) await man.Rest(0.8f);
-                ok = ok && await man.Go(At(-3.8f, -5.6f), always);
+                if (ok && rests) await man.Rest(ChimneyBreath);
+                ok = ok && await man.GetReady(At(-3.8f, -5.6f), At(-6.2f, -5.6f), Vector3.Left, always);
             }
             else
             {
@@ -271,17 +329,17 @@ public static partial class Scenarios
                 ok = ok && await man.Go(At(-14.9f, -5.6f), true);
                 ok = ok && await man.Go(Behind(BehindRidge), true, stops: true);
                 bot.Log("behind the ridge");
-                if (ok && rests) await man.Rest(0.8f);
+                if (ok && rests) await man.Rest(RidgeBreath);
             }
             if (way == FlightWay.Straight) ok = ok && await man.Go(At(OpenOnG3.X, OpenOnG3.Y), true, stops: true) && await man.Breathe(OpenBreath);
-            ok = ok && await man.Go(At(-17.4f, -7.4f), always, stops: true);
+            ok = ok && await man.GetReady(At(-17.4f, -7.4f), At(-17.4f, -10.2f), Vector3.Forward, always, stops: true);
             ok = ok && await man.Go(At(-17.3f, -16.8f), true, e => p => p.GlobalPosition.Z <= -10.7f + e, within: 1.0f);
             bot.Log("G4");
             if (covers)
             {
                 ok = ok && await man.Go(Behind(BehindDovecote), true, stops: true);
                 bot.Log("behind the dovecote");
-                if (ok && rests) await man.Rest(0.35f);
+                if (ok && rests) await man.Rest(DovecoteBreath);
             }
             if (way == FlightWay.Straight) ok = ok && await man.Go(At(OpenOnG4.X, OpenOnG4.Y), true, stops: true) && await man.Breathe(OpenBreath);
             ok = ok && await man.Go(At(-15.4f, -18.5f), always, stops: true);
@@ -295,7 +353,7 @@ public static partial class Scenarios
         string end = level.Reached && !bot.Fell ? "reached"
             : !bot.Fell ? "stopped"
             : bot.Player.HealthValue <= 0f ? "arrows"
-            : man.Slack <= 1.25f ? "taken"
+            : man.Slack <= 1.35f ? "taken"
             : "fell";
         bot.Log(end);
         return new Flight(trade, seed, way, end == "reached", end, bot.Time, bot.Player.WoundCount, bot.Player.StaminaValue, watch.Shots, man.Slack, man.Turns, man.Unfair, bot.Story);
@@ -304,13 +362,13 @@ public static partial class Scenarios
     /// <summary>Share of flights reached.</summary>
     private static float Rate(List<Flight> flights) => flights.Count == 0 ? 0f : (float)flights.Count(f => f.Reached) / flights.Count;
 
-    private static async Task<List<Flight>> FleeAll(ScenarioContext c, string trade, FlightWay way, int runs)
+    private static async Task<List<Flight>> FleeAll(ScenarioContext c, string trade, FlightWay way, int runs, Hands? hands = null)
     {
         var flights = new List<Flight>();
-        for (int i = 0; i < runs; i++) flights.Add(await Flee(c, trade, ScenarioContext.DefaultSeed + i, way));
-        c.Note(FormattableString.Invariant($"{way}, {trade}: {flights.Count(f => f.Reached)}/{runs}, {string.Join(", ", flights.GroupBy(f => f.End).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()}"))}; {flights.Average(f => f.Seconds):0.0} s, {flights.Average(f => f.Wounds):0.00} wounds, {flights.Average(f => f.Turns):0.0} turns for a mark, {flights.Sum(f => f.Unfair)} unfair, nearest lantern {flights.Min(f => f.Slack):0.0} m"));
+        for (int i = 0; i < runs; i++) flights.Add(await Flee(c, trade, ScenarioContext.DefaultSeed + FirstRun() + i, way, hands ?? Precise));
+        c.Note(FormattableString.Invariant($"{way}{(hands is { Looks: true } ? ", imprecise" : "")}, {trade}: {flights.Count(f => f.Reached)}/{runs}, {string.Join(", ", flights.GroupBy(f => f.End).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()}"))}; {flights.Average(f => f.Seconds):0.0} s, {flights.Average(f => f.Wounds):0.00} wounds, {flights.Average(f => f.Turns):0.0} turns for a mark, {flights.Sum(f => f.Unfair)} unfair, nearest lantern {flights.Min(f => f.Slack):0.0} m"));
         bool stories = OS.GetCmdlineUserArgs().Contains("--stories");
-        foreach (Flight f in flights.Where(f => stories || f.Reached != (way == FlightWay.Covers)).Take(2)) c.Note($"  seed {f.Seed}: {f.Story} | {string.Join(", ", f.Shots.Select(s => FormattableString.Invariant($"{s.Archer[6..]} {s.LoosedAt:0.0} at ({s.Aim.X:0.0}; {s.Aim.Z:0.0}){(s.Struck ? " STRUCK" : "")}")))}");
+        foreach (Flight f in flights.Where(f => stories || f.Reached != (way == FlightWay.Covers)).Take(stories ? flights.Count : 2)) c.Note($"  seed {f.Seed}: {f.Story} | {string.Join(", ", f.Shots.Select(s => FormattableString.Invariant($"{s.Archer[6..]} {s.LoosedAt:0.0} at ({s.Aim.X:0.0}; {s.Aim.Z:0.0}){(s.Struck ? " STRUCK" : "")}")))}");
         return flights;
     }
 
@@ -318,7 +376,7 @@ public static partial class Scenarios
     /// A2, D-54, A5. The reference flight for every trade: at least 80 % reach
     /// the chandler's shop, the best trade no more than 10 points over the worst,
     /// and every arrow that struck had been announced. <c>--runs</c>: 10, 30 or
-    /// 50 seeds; <c>--trade=</c> plays one trade only (to split a long bench).
+    /// 50 seeds (from <see cref="ReferenceRuns"/> also: the Roof-rat not under the others, D-59); <c>--trade=</c> plays one trade only (to split a long bench).
     /// With <c>--negative</c> the man never answers and never hides: the checks must fail.
     /// </summary>
     private static async Task RoofsFlightReference(ScenarioContext c)
@@ -336,6 +394,8 @@ public static partial class Scenarios
                 c.Check($"{trade}: no arrow that could not be avoided, in the air or within 0.3 s of landing", flights.Sum(f => f.Unfair) == 0, $"{flights.Sum(f => f.Unfair)} wounds");
                 CheckWarned(c, $"flight, {trade}", flights.SelectMany(f => f.Shots.Where(s => s.EndedAt >= 0)).ToList());
             }
+            if (rates.Count == RoofTrades.Length && Runs() >= ReferenceRuns)
+                c.Check("the Roof-rat is not under the others (D-59)", rates[0] >= rates.Max(), string.Join(", ", rates.Select(r => FormattableString.Invariant($"{r * 100:0} %"))));
             if (rates.Count > 1)
                 c.Check("best and worst trade within 10 points (D-54)", rates.Max() - rates.Min() <= 0.1001f, FormattableString.Invariant($"{(rates.Max() - rates.Min()) * 100:0} points"));
         }
@@ -372,6 +432,54 @@ public static partial class Scenarios
             GameState.Instance.CommitProfile(before);
             await SettleRouter(c);
         }
+    }
+
+    /// <summary>
+    /// M2.18 A3, D-54, D-59. The imprecise player, every trade on the same seeds: a
+    /// mean of 60–85 %, the Roof-rat first and 3 to 10 points over the mean of the
+    /// other three. Judged from <see cref="ImpreciseRuns"/> seeds a trade
+    /// (<c>--runs=100</c>, about five minutes): with fewer, as in the verify, chance is larger than
+    /// the lead and the rates are only written down. With <c>--negative</c>
+    /// every trade is played as the Roof-rat: the lead must fail.
+    /// </summary>
+    private static async Task RoofsFlightImprecise(ScenarioContext c)
+    {
+        CharacterProfile before = GameState.Instance.Profile.Clone();
+        try
+        {
+            var rates = new Dictionary<string, float>();
+            foreach (string trade in FlightTrades())
+            {
+                List<Flight> flights = await FleeAll(c, ScenarioContext.Negative ? "roofrat" : trade, FlightWay.Covers, Runs(), Imprecise);
+                rates[trade] = Rate(flights) * 100f;
+                CheckWarned(c, $"imprecise flight, {trade}", flights.SelectMany(f => f.Shots.Where(s => s.EndedAt >= 0)).ToList());
+            }
+            if (rates.Count < RoofTrades.Length) return;
+            float mean = rates.Values.Average();
+            float others = rates.Where(r => r.Key != "roofrat").Average(r => r.Value);
+            float lead = rates["roofrat"] - others;
+            string all = FormattableString.Invariant($"mean {mean:0.0} %, Roof-rat {rates["roofrat"]:0.0} %, the others {others:0.0} %: {lead:+0.0;-0.0} points");
+            if (Runs() < ImpreciseRuns)
+            {
+                c.Note($"imprecise: {all}; not judged under {ImpreciseRuns} seeds a trade");
+                return;
+            }
+            c.Check("imprecise: the mean of the trades is 60 to 85 %", mean is >= 60f and <= 85f, all);
+            c.Check("imprecise: the Roof-rat is first (D-59)", rates.All(r => r.Key == "roofrat" || r.Value < rates["roofrat"]), string.Join(", ", rates.Select(r => FormattableString.Invariant($"{r.Key} {r.Value:0.0} %"))));
+            c.Check("imprecise: the Roof-rat is 3 to 10 points over the mean of the others (D-54, D-59)", lead is >= 2.999f and <= 10.001f, all);
+        }
+        finally
+        {
+            GameState.Instance.CommitProfile(before);
+            await SettleRouter(c);
+        }
+    }
+
+    /// <summary>Seeds skipped before the first one of the bench: <c>--from=</c>, to try something on seeds that are not those of the measure.</summary>
+    private static int FirstRun()
+    {
+        string arg = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--from=", StringComparison.Ordinal));
+        return arg == null ? 0 : arg["--from=".Length..].ToInt();
     }
 
     /// <summary>The trades of the bench, or the one of <c>--trade=</c>.</summary>
