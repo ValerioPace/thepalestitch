@@ -53,6 +53,7 @@ public static partial class Scenarios
         int answers = 0, known = 0;
         double answerAt = double.PositiveInfinity, atDrain = -1;
         ArrowWatch.Shot threat = null, answered = null;
+        double reaction = OS.GetCmdlineUserArgs().Contains("--late") ? 0.5 : RoofReaction;
         bool answersMarks = way is MarketWay.Careful or MarketWay.Stands;
 
         async Task Tick()
@@ -64,7 +65,7 @@ public static partial class Scenarios
             {
                 known = watch.Shots.Count;
                 threat = watch.Shots[^1];
-                answerAt = bot.Time + RoofReaction;
+                answerAt = bot.Time + reaction;
             }
             if (guards.Running && !bot.Over)
                 foreach (Node child in guards.GetChildren())
@@ -182,7 +183,7 @@ public static partial class Scenarios
     /// A2, A4, D-54. From the foot of the gutter to the open drain: every trade
     /// gets away at least 80 % of the times, the best no more than 10 points over
     /// the worst; whoever stops at the corner is never struck by its arrow and has
-    /// 3.5 s before the next; every arrow is announced. <c>--runs</c>, <c>--trade=</c> as for the roofs.
+    /// 3.5 s before the next; every arrow is announced. <c>--runs</c>, <c>--trade=</c> as for the roofs; <c>--late</c> doubles his reaction to 0.5 s (a measure, not a criterion).
     /// With <c>--negative</c> he never stops: the checks must fail.
     /// </summary>
     private static async Task MarketReference(ScenarioContext c)
