@@ -36,7 +36,7 @@ Resta da fare: Backlog con CR-014 e FIX-007 *In corso* (M1.8) e CR-034, CR-035 *
 
 ## Prossima azione
 
-**27 dicembre 2026, 23:00.** Via del committente allo sviluppo **fino a domattina**. Nel cloud, avviati dal PM: M2.8 (A, `/home/claude/wt/a`), [M2.16](tasks/M2.16/ORDINE.md) (B, `wt/b`), [M2.20](tasks/M2.20/ORDINE.md) (C, `wt/c`). F1–F6 del Design n. 9 come raccomandate, correggibili. **PM:** al passo 2 di M2.20 unirlo nella milestone ed emettere **S-14** per M2.16; scrivere M2.19 e M2.21. **Dopo la bozza (D-61):** restyling completo del prologo per gli investitori, riferimenti *Out of This World* e *Thief*.
+**27 dicembre 2026, 23:00.** Via del committente allo sviluppo **fino a domattina**. Nel cloud, avviati dal PM: M2.8 (A, `/home/claude/wt/a`), [M2.16](tasks/M2.16/ORDINE.md) (B, `wt/b`), [M2.20](tasks/M2.20/ORDINE.md) (C, `wt/c`). F1–F6 del Design n. 9 come raccomandate, correggibili. **PM:** al passo 2 di M2.20 unirlo nella milestone ed emettere **S-14** per M2.16; ordini M2.19 e M2.21 pronti. **Dopo la bozza (D-61, [Design n. 10](design/10-restyling-e-investitori.md), da discutere):** restyling completo del prologo per gli investitori, riferimenti *Out of This World* e *Thief*.
 
 **27 dicembre 2026, 22:45.** Il committente approva [M2.8](tasks/M2.8/ORDINE.md): Team Leader A nel cloud, avviato dal PM. Detta il finale del prologo (**D-60**): Canale, ratti, bastone, cerchio delle guardie, resa, cella. **Studio da approvare:** [Design n. 9](design/09-fogne-e-fiume.md), sei scelte F1–F6. Playtest del committente in arrivo. Con il sì: ordini M2.16 (B) e M2.20 (A) in parallelo, poi M2.19 e M2.21.
 
