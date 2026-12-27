@@ -183,6 +183,9 @@ public static partial class Scenarios
         new("roofs_feet_follow_the_tiles", "CR-068, A5, R5", RoofsFeetFollowTheTiles),
         new("roofs_frame_time", "CR-068, A6 (window)", RoofsFrameTime),
         // end M2.17
+        // M2.8
+        new("sleeper_bed_hears", "CR-003, CR-036, A3", SleeperBedHears),
+        // end M2.8
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).
