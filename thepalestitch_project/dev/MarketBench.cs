@@ -215,16 +215,22 @@ public static partial class Scenarios
 
     // ------------------------------------------------ market_careless
 
-    /// <summary>A3. The careless crossings: each gets away at most 10 % of the times. With <c>--negative</c> they are careful: the checks must fail.</summary>
+    /// <summary>
+    /// A3. The careless crossings: each gets away at most 10 % of the times. A share near 10 % is not judged on
+    /// 10 seeds (S-13): 50 unless <c>--runs</c> says more. Without <c>--trade=</c> only two trades: here the
+    /// others play step by step as the cutpurse, the garrotter alone staggers less. With <c>--negative</c> they are careful: the checks must fail.
+    /// </summary>
     private static async Task MarketCareless(ScenarioContext c)
     {
         CharacterProfile before = GameState.Instance.Profile.Clone();
         try
         {
+            string[] trades = FlightTrades().Length == 1 ? FlightTrades() : new[] { "cutpurse", "garrotter" };
+            int runs = Mathf.Max(50, Runs());
             foreach (MarketWay way in new[] { MarketWay.NoStop, MarketWay.Straight, MarketWay.Stands })
-                foreach (string trade in FlightTrades())
+                foreach (string trade in trades)
                 {
-                    List<Crossing> all = await CrossAll(c, trade, ScenarioContext.Negative ? MarketWay.Careful : way, Runs());
+                    List<Crossing> all = await CrossAll(c, trade, ScenarioContext.Negative ? MarketWay.Careful : way, runs);
                     float rate = (float)all.Count(f => f.Reached) / all.Count;
                     c.Check($"{way}, {trade}: gets away at most 10 % of the times (D-09)", rate <= 0.1001f, FormattableString.Invariant($"{rate * 100:0} %"));
                 }

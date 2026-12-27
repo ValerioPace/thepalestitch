@@ -419,7 +419,11 @@ public partial class RooftopsLevel : Node3D
     }
 
     /// <summary>The arrow of the corner has left: the others cover the stalls, after the seconds he has free.</summary>
-    private void OnCornerSpent() => ArmTheStalls(FreeSeconds);
+    private void OnCornerSpent()
+    {
+        _hud?.Dismiss(HintCorner);
+        ArmTheStalls(FreeSeconds);
+    }
 
     /// <summary>He did not stop and it struck him: the free seconds were for whoever stops.</summary>
     private void OnCornerStruck() => ArmTheStalls(0f);

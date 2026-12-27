@@ -247,11 +247,23 @@ public static partial class Scenarios
             shot.ManAtEnd = Pool.Target?.Feet ?? Vector3.Zero;
         }
 
+        /// <summary>Whether something of the world lies over the mark: shown, but nobody sees it (M2.15, found by looking at the game).</summary>
+        private bool Buried(Vector3 mark)
+        {
+            var query = PhysicsRayQueryParameters3D.Create(mark + Vector3.Up * 0.3f, mark, PhysicsLayers.OccluderMask);
+            using Godot.Collections.Dictionary over = Pool.GetWorld3D().DirectSpaceState.IntersectRay(query);
+            var inside = PhysicsRayQueryParameters3D.Create(mark, mark + Vector3.Up * 4f, PhysicsLayers.OccluderMask);
+            inside.HitBackFaces = true;
+            inside.HitFromInside = true;
+            using Godot.Collections.Dictionary under = Pool.GetWorld3D().DirectSpaceState.IntersectRay(inside);
+            return over.Count > 0 || under.Count > 0;
+        }
+
         /// <summary>Call it after every physics step: the marks of the arrows in flight must be there.</summary>
         public void Tick()
         {
             foreach ((int i, Shot shot) in _flying)
-                if (!Pool.MarkShown(i) || !Pool.ArrowShown(i)) shot.MarkAlways = false;
+                if (!Pool.MarkShown(i) || !Pool.ArrowShown(i) || Buried(Pool.MarkPosition(i))) shot.MarkAlways = false;
         }
 
         public void Dispose()
@@ -620,7 +632,7 @@ public static partial class Scenarios
         archer.StandDown();
         c.Check("an archer creates no memory", bytes == 0 && pool.LoosedCount - loosed >= 15, $"{bytes} bytes in {steps} steps, {pool.LoosedCount - loosed} arrows");
         c.Note(FormattableString.Invariant($"archer and arrows: mean {mean * 1000:0.0} µs, worst {worst * 1000:0.0} µs per step"));
-        PutOnRoof(c, OnRoof(c, -31f, -18f));
+        PutOnRoof(c, new Vector3(-37f, 0.05f, -10f));   // on the ground behind the stalls: out of their reach, or taking him would be measured too
         pursuit.Begin(c.Player, 0f);
         (bytes, mean, worst) = Measure(steps, _ => pursuit._PhysicsProcess(dt));
         c.Check("the pursuers create no memory", bytes == 0 && pursuit.Travelled > 1f, $"{bytes} bytes in {steps} steps");

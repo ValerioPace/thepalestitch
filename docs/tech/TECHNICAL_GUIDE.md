@@ -2382,7 +2382,7 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `market_drain` | M2.15 | Tre secondi in tutto, anche in due volte; `Finished` una volta |
 | `market_archers` | M2.15, A4 | Ogni arciere batte almeno l'80 % della sua corsia; nessuna freccia colpisce sulla grondaia né chi si ferma all'angolo. `--sweep` prova altre postazioni |
 | `market_watch` | M2.15, A6 | Asse degli inseguitori, grido, guardie a 8 s, nessun angolo dove nascondersi, chiusino sempre in tempo |
-| `market_reference` · `market_careless` | M2.15, D-09, A2, A3 | Da `gutter` alla fine, 10 semi per mestiere (`--runs`, `--trade=`, `--stories`). Negligenti: non si ferma all'angolo; corre dritto senza guardare i segni; fermo allo scoperto |
+| `market_reference` · `market_careless` | M2.15, D-09, A2, A3 | Da `gutter` alla fine, 10 semi per mestiere il riferimento, 50 i negligenti (`--runs`, `--from=`, `--trade=`, `--stories`; `--late` reagisce in 0,5 s). Negligenti: non si ferma all'angolo; corre dritto senza guardare i segni; fermo allo scoperto |
 | `market_trades` | M2.15, D-54 | Grasso, grondaia e chiusino misurati con ogni mestiere |
 | `market_whole_flight` | M2.15, D-09 | Dall'abbaino ai piedi della grondaia, con arcieri e inseguitori alle spalle |
 | `market_resume` | M2.15, A6, A7 | «Riprendi» da `gutter` e `drain`, ripartenza sotto 2 s |

@@ -149,7 +149,7 @@ public static partial class Scenarios
         CharacterProfile before = GameState.Instance.Profile.Clone();
         try
         {
-            RooftopsLevel level = await LoadRoofs(c, "cutpurse");
+            RooftopsLevel level = await LoadRoofs(c, "roofrat");
             var bot = new RoofBot(c, level) { ToTheDrain = true };
             var pot = level.GetNode<PickupItem>("Market/Grease");
             var gutter = level.GetNode<SlideDescent>("Market/Gutter");

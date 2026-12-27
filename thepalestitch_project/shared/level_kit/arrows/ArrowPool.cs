@@ -171,7 +171,8 @@ public partial class ArrowPool : Node3D
     private void PlaceMark(int i, Vector3 aim)
     {
         float chest = Target != null ? Target.Chest.Y - Target.Feet.Y : 0f;
-        Vector3 at = Meet(aim, aim + Vector3.Down * GroundSearch) ? _ray.GetCollisionPoint() : aim + Vector3.Down * chest;
+        // An aim on the ground itself (M2.15, the lanes) is met only from above.
+        Vector3 at = Meet(aim, aim + Vector3.Down * GroundSearch) || Meet(aim + Vector3.Up * chest, aim + Vector3.Down * GroundSearch) ? _ray.GetCollisionPoint() : aim + Vector3.Down * chest;
         _marks[i].GlobalPosition = at + Vector3.Up * MarkLift;
         _marks[i].Visible = true;
         _marks[i].ResetPhysicsInterpolation();
