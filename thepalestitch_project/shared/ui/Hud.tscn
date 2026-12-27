@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://shared/ui/PauseMenu.cs" id="3_pause"]
 [ext_resource type="Shader" path="res://shared/ui/shaders/first_person_vignette.gdshader" id="4_vignette"]
 [ext_resource type="Script" path="res://shared/ui/StitchLine.cs" id="5_stitch"]
+[ext_resource type="Script" path="res://shared/ui/StaffMark.cs" id="6_staff"]
 
 [sub_resource type="ShaderMaterial" id="vignette_material"]
 shader = ExtResource("4_vignette")
@@ -176,6 +177,25 @@ AutoPlay = false
 Seed = 1352
 Progress = 1.0
 editor_description = "The health (M2.14, CR-063): a seam that tears at every wound and leaves the wound open. Shown only once he is wounded."
+
+[node name="Staff" type="Control" parent="Root"]
+visible = false
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 290.0
+offset_top = -150.0
+offset_right = 350.0
+offset_bottom = -60.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("6_staff")
+editor_description = "The staff in hand (M2.20, CR-070): shown only while he holds it."
 
 [node name="Bottom" type="HBoxContainer" parent="Root"]
 layout_mode = 1

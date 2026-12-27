@@ -71,7 +71,7 @@ public class PlayerDataTests
         var trades = Regex.Matches(catalog, @"new\(""(\w+)"",\s+new\[\]").Select(m => m.Groups[1].Value).ToList();
         Assert.Equal(4, trades.Count);
         string text = File.ReadAllText(Path.Combine(Folder, "trade_traits.tres"));
-        foreach (string table in new[] { "SlipScale", "PlankHoldScale", "LandingNoiseScale", "SecondWind", "StaggerScale", "JumpCostScale", "RoofRestScale", "GreaseHoldScale", "DescentTimeScale", "DrainWorkScale" })
+        foreach (string table in new[] { "SlipScale", "PlankHoldScale", "LandingNoiseScale", "SecondWind", "StaggerScale", "JumpCostScale", "RoofRestScale", "GreaseHoldScale", "DescentTimeScale", "DrainWorkScale", "StaffRecoverScale", "StepCostScale", "ManBlowWeight", "BiteScale" })
             foreach (string trade in trades)
                 TableValue(text, table, trade);
     }
@@ -89,6 +89,20 @@ public class PlayerDataTests
         Assert.Equal(drain, 3.0 * TableValue(text, "DrainWorkScale", trade), 3);
     }
 
+    [Theory]   // ORDINE M2.20 §2: 0.45 s open after a blow, 8 of breath a step, blows a man (3), a bite of 12
+    [InlineData("cutpurse", 0.3375, 8.0, 3, 12.0)]
+    [InlineData("garrotter", 0.45, 8.0, 2, 12.0)]
+    [InlineData("poisoner", 0.45, 8.0, 3, 7.2)]
+    [InlineData("roofrat", 0.45, 4.0, 3, 12.0)]
+    public void Each_trade_has_a_moment_in_the_fight(string trade, double open, double step, int blows, double bite)
+    {
+        string text = File.ReadAllText(Path.Combine(Folder, "trade_traits.tres"));
+        Assert.Equal(open, 0.45 * TableValue(text, "StaffRecoverScale", trade), 4);
+        Assert.Equal(step, 8.0 * TableValue(text, "StepCostScale", trade), 4);
+        Assert.Equal(blows, (int)System.Math.Ceiling(3.0 / TableValue(text, "ManBlowWeight", trade)));
+        Assert.Equal(bite, 12.0 * TableValue(text, "BiteScale", trade), 4);
+    }
+
     /// <summary>The value of <paramref name="trade"/> in the dictionary <paramref name="table"/> of a .tres.</summary>
     private static double TableValue(string tres, string table, string trade)
     {
@@ -103,6 +117,7 @@ public class PlayerDataTests
     [InlineData("jump.tres")]
     [InlineData("stamina.tres")]
     [InlineData("trade_traits.tres")]
+    [InlineData("staff.tres")]
     public void The_player_scene_uses_the_data(string file)
     {
         string scene = File.ReadAllText(Path.Combine(Folder, "Player.tscn"));
@@ -112,7 +127,7 @@ public class PlayerDataTests
     [Fact]
     public void The_data_classes_have_no_defaults_and_stay_resident()
     {
-        foreach (string file in new[] { "JumpDef.cs", "StaminaDef.cs", "TradeTraitsDef.cs" })
+        foreach (string file in new[] { "JumpDef.cs", "StaminaDef.cs", "TradeTraitsDef.cs", "StaffDef.cs" })
         {
             string code = File.ReadAllText(Path.Combine(Folder, file));
             Assert.True(!Regex.IsMatch(code, @"\[Export\][^\n]*=\s*[-\d]"), $"{file} has a default number (G4)");
