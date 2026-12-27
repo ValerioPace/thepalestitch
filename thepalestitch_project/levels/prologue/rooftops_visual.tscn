@@ -611,6 +611,9 @@ size = Vector3(0.2, 0.6, 0.12)
 [sub_resource type="BoxMesh" id="market_yarn4_mesh"]
 size = Vector3(0.2, 0.6, 0.12)
 
+[sub_resource type="BoxMesh" id="watch_plank_mesh"]
+size = Vector3(7.8, 0.08, 0.5)
+
 [node name="RooftopsVisual" type="Node3D"]
 
 [node name="Environment" type="WorldEnvironment" parent="."]
@@ -1695,6 +1698,13 @@ surface_material_override/0 = SubResource("linen")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.4, 5.85, -22.35)
 mesh = SubResource("market_yarn4_mesh")
 surface_material_override/0 = SubResource("linen")
+
+[node name="WatchPlank" type="MeshInstance3D" parent="Market"]
+editor_description = "The board the watch lays from G4 to G5 (M2.15, PM): a look only, shown by RooftopsLevel. Nobody can go back over it."
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 4.96, -18.5)
+mesh = SubResource("watch_plank_mesh")
+surface_material_override/0 = SubResource("planks")
 
 [node name="SilhouetteApplier" type="Node" parent="."]
 editor_description = "M2.11, D-01: the player's silhouette through walls (silhouette.tres as material overlay on his meshes)."

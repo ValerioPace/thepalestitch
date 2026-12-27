@@ -32,6 +32,14 @@
 [ext_resource type="Resource" path="res://levels/prologue/archer_inn.tres" id="score_inn"]
 [ext_resource type="Resource" path="res://levels/prologue/archer_fripperer.tres" id="score_fripperer"]
 [ext_resource type="Resource" path="res://levels/prologue/archer_barn.tres" id="score_barn"]
+[ext_resource type="Script" path="res://shared/level_kit/arrows/LaneArcher.cs" id="lane"]
+[ext_resource type="Script" path="res://shared/level_kit/arrows/BarrageArcher.cs" id="barrage"]
+[ext_resource type="Resource" path="res://shared/level_kit/arrows/lane_reading.tres" id="lane_reading"]
+[ext_resource type="Resource" path="res://levels/prologue/archer_corner.tres" id="score_corner"]
+[ext_resource type="Resource" path="res://levels/prologue/archer_stalls.tres" id="score_stalls"]
+[ext_resource type="Resource" path="res://levels/prologue/archer_cross.tres" id="score_cross"]
+[ext_resource type="Resource" path="res://levels/prologue/archer_drain.tres" id="score_drain"]
+[ext_resource type="Resource" path="res://levels/prologue/pursuit_market.tres" id="pursuit_market"]
 
 [sub_resource type="SphereShape3D" id="grease_shape"]
 radius = 0.3
@@ -371,6 +379,10 @@ DrainPath = NodePath("Market/Drain")
 ArrowsPath = NodePath("Arrows")
 ArchersPath = NodePath("Archers")
 PursuitPath = NodePath("Pursuit")
+MarketArchersPath = NodePath("MarketArchers")
+MarketWatchPath = NodePath("MarketWatch")
+VisualBridgePath = NodePath("Visual/Market/WatchPlank")
+LastPlankPath = NodePath("Roofs/Planks/YieldingPlank")
 
 [node name="Attempt" type="Node" parent="."]
 editor_description = "No navigation on the roofs (no guards): NavRegionPath points at World, a plain Node3D, so nothing is baked."
@@ -1261,6 +1273,29 @@ Size = Vector3(5, 2, 2.4)
 PlayerPath = NodePath("../../Player")
 AttemptPath = NodePath("../../Attempt")
 
+[node name="Way" type="Node3D" parent="Market"]
+editor_description = "The middle of the lane, from the foot of the gutter to the drain (M2.15): the archers of the market lead along it."
+script = ExtResource("route")
+Loop = false
+
+[node name="P1" type="Marker3D" parent="Market/Way"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.5, 0, -17)
+
+[node name="P2" type="Marker3D" parent="Market/Way"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41, 0, -17)
+
+[node name="P3" type="Marker3D" parent="Market/Way"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41, 0, -8)
+
+[node name="P4" type="Marker3D" parent="Market/Way"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 0, -8)
+
+[node name="P5" type="Marker3D" parent="Market/Way"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 0, -13)
+
+[node name="P6" type="Marker3D" parent="Market/Way"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56, 0, -13)
+
 [node name="Tiles" type="Area3D" parent="."]
 editor_description = "Everything underfoot above 4.2 m is roof tiles (M2.14 §5 bis), as loud as cobbles. The planks have their own zone, of wood, with a higher priority."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 7.2, -4)
@@ -1395,12 +1430,89 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 
 [node name="Visual" parent="Archers/ArcherLane" instance=ExtResource("archer_visual")]
 
+[node name="MarketArchers" type="Node3D" parent="."]
+editor_description = "The archers of the market (order M2.15 §2): Corner beside the gutter and once past the corner, then, 3.5 s later, Stalls, Cross and Drain, never two on the same ground (archer_*.tres)."
+
+[node name="Corner" type="Node3D" parent="MarketArchers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41, 0, -4.5)
+script = ExtResource("barrage")
+Score = ExtResource("score_corner")
+PoolPath = NodePath("../../Arrows")
+BowPath = NodePath("Bow")
+DrawnPath = NodePath("Visual/Drawn")
+WayPath = NodePath("../../Market/Way")
+Reading = ExtResource("lane_reading")
+WarningsPath = NodePath("Warnings")
+WarnFirst = 1.3
+WarnEvery = 2.2
+
+[node name="Bow" type="Marker3D" parent="MarketArchers/Corner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+
+[node name="Visual" parent="MarketArchers/Corner" instance=ExtResource("archer_visual")]
+
+[node name="Warnings" type="Node3D" parent="MarketArchers/Corner"]
+editor_description = "Where his arrows stick in the wall of the shop while the man goes down: under him to the south, then over his head."
+
+[node name="W1" type="Marker3D" parent="MarketArchers/Corner/Warnings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.05, 2.6, -11.15)
+
+[node name="W2" type="Marker3D" parent="MarketArchers/Corner/Warnings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.05, 3.9, -12.7)
+
+[node name="Stalls" type="Node3D" parent="MarketArchers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53, 0, -8)
+script = ExtResource("lane")
+Score = ExtResource("score_stalls")
+PoolPath = NodePath("../../Arrows")
+BowPath = NodePath("Bow")
+DrawnPath = NodePath("Visual/Drawn")
+WayPath = NodePath("../../Market/Way")
+Reading = ExtResource("lane_reading")
+
+[node name="Bow" type="Marker3D" parent="MarketArchers/Stalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+
+[node name="Visual" parent="MarketArchers/Stalls" instance=ExtResource("archer_visual")]
+
+[node name="Cross" type="Node3D" parent="MarketArchers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 0, -17.5)
+script = ExtResource("lane")
+Score = ExtResource("score_cross")
+PoolPath = NodePath("../../Arrows")
+BowPath = NodePath("Bow")
+DrawnPath = NodePath("Visual/Drawn")
+WayPath = NodePath("../../Market/Way")
+Reading = ExtResource("lane_reading")
+
+[node name="Bow" type="Marker3D" parent="MarketArchers/Cross"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+
+[node name="Visual" parent="MarketArchers/Cross" instance=ExtResource("archer_visual")]
+
+[node name="Drain" type="Node3D" parent="MarketArchers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.5, 0, -16.5)
+script = ExtResource("lane")
+Score = ExtResource("score_drain")
+PoolPath = NodePath("../../Arrows")
+BowPath = NodePath("Bow")
+DrawnPath = NodePath("Visual/Drawn")
+WayPath = NodePath("../../Market/Way")
+Reading = ExtResource("lane_reading")
+
+[node name="Bow" type="Marker3D" parent="MarketArchers/Drain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+
+[node name="Visual" parent="MarketArchers/Drain" instance=ExtResource("archer_visual")]
+
 [node name="Pursuit" type="Node3D" parent="."]
-editor_description = "The chase (order M2.14 §5): two men of the watch with lanterns, out of the dormer after 12 s, along Route. The route keeps to the flat tops, off the tiles except at the jumps, and passes behind the cover of every roof: hiding slows them down, it does not send them past. It ends at the giving plank, which is gone after the player."
+editor_description = "The chase (order M2.14 §5): two men of the watch with lanterns, out of the dormer after 12 s, along Route. The route keeps to the flat tops, off the tiles except at the jumps, and passes behind the cover of every roof: hiding slows them down, it does not send them past. The giving plank is gone after the player: they stop a second on the edge, lay one of their own, and go on over the chandler's roof to the gutter (M2.15)."
 script = ExtResource("pursuit")
 Def = ExtResource("pursuit_def")
 RoutePath = NodePath("Route")
 EdgesPath = NodePath("../Roofs/Edges")
+BridgePath = NodePath("Route/P21")
+BridgeSeconds = 1.0
 
 [node name="Route" type="Node3D" parent="Pursuit"]
 script = ExtResource("route")
@@ -1469,10 +1581,57 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3, 5, -19)
 [node name="P21" type="Marker3D" parent="Pursuit/Route"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.7, 5, -18.5)
 
+[node name="P22" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 5, -18.5)
+
+[node name="P23" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.7, 5, -17)
+
 [node name="First" parent="Pursuit" instance=ExtResource("bearer")]
 LightCounts = true
 
 [node name="Second" parent="Pursuit" instance=ExtResource("bearer")]
+LightCounts = true
+
+[node name="MarketWatch" type="Node3D" parent="."]
+editor_description = "Two men of the watch on the ground (order M2.15 §3): from behind the shop, over the cart of the lane 8 s after the man is at the foot of the gutter, then along the lane to the drain. Never off the path."
+script = ExtResource("pursuit")
+Def = ExtResource("pursuit_market")
+RoutePath = NodePath("Route")
+KeepsToPath = true
+
+[node name="Route" type="Node3D" parent="MarketWatch"]
+script = ExtResource("route")
+Loop = false
+
+[node name="P1" type="Marker3D" parent="MarketWatch/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, -24.6)
+
+[node name="P2" type="Marker3D" parent="MarketWatch/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.3, 0, -24.6)
+
+[node name="P3" type="Marker3D" parent="MarketWatch/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.3, 0, -17)
+
+[node name="P4" type="Marker3D" parent="MarketWatch/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41, 0, -17)
+
+[node name="P5" type="Marker3D" parent="MarketWatch/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41, 0, -8)
+
+[node name="P6" type="Marker3D" parent="MarketWatch/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 0, -8)
+
+[node name="P7" type="Marker3D" parent="MarketWatch/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 0, -13)
+
+[node name="P8" type="Marker3D" parent="MarketWatch/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56, 0, -13)
+
+[node name="First" parent="MarketWatch" instance=ExtResource("bearer")]
+LightCounts = true
+
+[node name="Second" parent="MarketWatch" instance=ExtResource("bearer")]
 LightCounts = true
 
 [node name="Street" type="Node3D" parent="."]

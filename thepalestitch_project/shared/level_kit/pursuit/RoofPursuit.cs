@@ -19,6 +19,13 @@ namespace ThePaleStitch.LevelKit;
 /// meanwhile the others wait on the path. When he no longer sees him there, he
 /// goes back to the nearest point ahead on the path.
 ///
+/// From M2.15: where a plank they need is gone (<see cref="BridgePath"/>) they
+/// stop, lay one of their own (<see cref="Bridged"/>) and cross on it. The man
+/// who has gone down the gutter cannot be taken any more (<see cref="LetGo"/>):
+/// they run on to the end of the path (<see cref="AtTheEnd"/>). On the ground
+/// (<see cref="KeepsToPath"/>) they never leave the path, and
+/// <see cref="BeginBehind"/> puts them at a given time from its end.
+///
 /// The path gives the plan; the height is that of the roof under them, read
 /// from the colliders, or of the path over a gap. Everything runs in the
 /// physics step (G8), with no randomness and no allocation.
@@ -32,6 +39,21 @@ public partial class RoofPursuit : Node3D
 
     /// <summary>Node whose <see cref="SlipEdge"/> children are the tiles they keep off.</summary>
     [Export] public NodePath EdgesPath;
+
+    /// <summary>The point of the path where a missing plank stops them; empty = none.</summary>
+    [Export] public NodePath BridgePath;
+    /// <summary>Seconds to lay a plank of their own.</summary>
+    [Export] public float BridgeSeconds;
+    /// <summary>They never leave the path to go straight for him.</summary>
+    [Export] public bool KeepsToPath;
+
+    /// <summary>The plank they counted on is gone: they must lay their own.</summary>
+    public bool BridgeGone { get; set; }
+
+    /// <summary>They have laid their plank.</summary>
+    public event Action Bridged;
+    /// <summary>The first of them is at the end of the path, once.</summary>
+    public event Action AtTheEnd;
 
     /// <summary>One of them reached the man.</summary>
     public event Action Caught;
@@ -59,6 +81,11 @@ public partial class RoofPursuit : Node3D
     private float _clock;
     private float _delay;
     private float _unseen;
+    private float _bridgeAt = float.PositiveInfinity;
+    private float _laying;
+    private bool _bridged;
+    private bool _ended;
+    private bool _letGo;
 
     /// <summary>Metres the first of them has run.</summary>
     public float Travelled { get; private set; }
@@ -87,6 +114,7 @@ public partial class RoofPursuit : Node3D
             return;
         }
         _route = new WrittenRoute(route.Points);
+        if (BridgePath != null && !BridgePath.IsEmpty && GetNodeOrNull<Node3D>(BridgePath) is { } bridge) _bridgeAt = _route.Nearest(bridge.GlobalPosition, out _);
         _at = new Vector3[_men.Count];
         _off = new bool[_men.Count];
         if (GetNodeOrNull(EdgesPath) is { } edges)
@@ -100,11 +128,29 @@ public partial class RoofPursuit : Node3D
     public void Begin(IArrowTarget target, float delayScale)
     {
         if (_route == null) return;
+        Start(target, Def.DelaySeconds * delayScale, 0f);
+    }
+
+    /// <summary>They are already on their way: at the end of the path in <paramref name="seconds"/>, at a run (M2.15).</summary>
+    public void BeginBehind(IArrowTarget target, float seconds)
+    {
+        if (_route == null) return;
+        (float travelled, float delay) = PursuitRules.Lead(_route.Length, Def.CatchRadius, Def.RunSpeed, seconds);
+        Start(target, delay, travelled);
+    }
+
+    /// <summary>He is out of their reach for good: they run on to the end of the path and take nobody.</summary>
+    public void LetGo() => _letGo = true;
+
+    private void Start(IArrowTarget target, float delay, float travelled)
+    {
         _target = target;
-        _delay = Def.DelaySeconds * delayScale;
+        _delay = delay;
         _clock = 0f;
         _unseen = 0f;
-        Travelled = 0f;
+        Travelled = travelled;
+        _laying = 0f;
+        _bridged = _ended = _letGo = false;
         Running = Sees = Lost = Chasing = _chased = false;
         Array.Clear(_off);
         foreach (LanternBearer man in _men) man.Visible = false;
@@ -124,7 +170,7 @@ public partial class RoofPursuit : Node3D
             Running = true;
             SetOut?.Invoke();
         }
-        else if (!Chasing) Travelled = PursuitRules.Advance(Travelled, PursuitRules.Speed(Lost, Def.RunSpeed, Def.SearchSpeed), dt, _route.Length);
+        else if (!Chasing) Advance(dt);
 
         float speed = PursuitRules.Speed(Lost, Def.RunSpeed, Def.SearchSpeed);
         Rid hisRoof = RoofUnder(_target.Feet);
@@ -140,7 +186,7 @@ public partial class RoofPursuit : Node3D
             Vector3 feet = arrived ? _at[i] : place;
             bool sees = arrived && !Blocked(man.Eyes, _target.Chest);
             Sees |= sees;
-            if (sees && hisRoof.IsValid && RoofUnder(feet) == hisRoof && Towards(feet, _target.Feet, speed * dt) is { } nearer)
+            if (sees && !KeepsToPath && !_letGo && hisRoof.IsValid && RoofUnder(feet) == hisRoof && Towards(feet, _target.Feet, speed * dt) is { } nearer)
             {
                 heading = Flat(_target.Feet - feet).Normalized();
                 feet = nearer;
@@ -163,7 +209,7 @@ public partial class RoofPursuit : Node3D
                 man.Visible = true;
                 man.ResetPhysicsInterpolation();
             }
-            if (feet.DistanceTo(_target.Feet) <= Def.CatchRadius)
+            if (!_letGo && feet.DistanceTo(_target.Feet) <= Def.CatchRadius)
             {
                 Halt();
                 Caught?.Invoke();
@@ -174,6 +220,25 @@ public partial class RoofPursuit : Node3D
         Chasing = _chased = chasing;
         _unseen = PursuitRules.Unseen(_unseen, Sees, dt);
         Lost = PursuitRules.Lost(_unseen, Def.LostAfterSeconds);
+    }
+
+    /// <summary>On along the path; at a gap with no plank they stop to lay theirs.</summary>
+    private void Advance(float dt)
+    {
+        float to = PursuitRules.Advance(Travelled, PursuitRules.Speed(Lost, Def.RunSpeed, Def.SearchSpeed), dt, _route.Length);
+        if (BridgeGone && !_bridged && Travelled <= _bridgeAt && to >= _bridgeAt)
+        {
+            Travelled = _bridgeAt;
+            _laying += dt;
+            if (_laying < BridgeSeconds) return;
+            _bridged = true;
+            Bridged?.Invoke();
+            return;
+        }
+        Travelled = to;
+        if (_ended || Travelled < _route.Length) return;
+        _ended = true;
+        AtTheEnd?.Invoke();
     }
 
     /// <summary>A step straight towards a point of the same roof; null if it would leave the roof or tread on the tiles.</summary>

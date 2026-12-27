@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ArcherScoreDef" format=3]
+
+[ext_resource type="Script" path="res://shared/level_kit/arrows/ArcherScoreDef.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+FlightSeconds = 0.8
+Zones = Array[Rect2]([Rect2(-49.2, -11.8, 2.4, 5)])
+Approaches = Array[Rect2]([Rect2(-46.8, -9.2, 3.1, 2.4)])

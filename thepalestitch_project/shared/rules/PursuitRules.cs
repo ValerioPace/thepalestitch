@@ -24,6 +24,18 @@ public static class PursuitRules
         Math.Clamp(travelled + speed * dt, travelled, MathF.Max(travelled, length));
 
     /// <summary>
+    /// A start that leaves a man at the end of the path <paramref name="lead"/>
+    /// seconds before they are on him (M2.15, the checkpoint at the drain): the
+    /// metres already run and the seconds still to wait. They are on him
+    /// <paramref name="reach"/> metres before the end.
+    /// </summary>
+    public static (float Travelled, float Delay) Lead(float length, float reach, float speed, float lead)
+    {
+        float run = MathF.Max(0f, length - reach), covers = MathF.Max(0f, speed * lead);
+        return covers <= run ? (run - covers, 0f) : (0f, lead - run / speed);
+    }
+
+    /// <summary>
     /// Where <paramref name="travelled"/> metres fall on a path: the leg and
     /// the share of it, from the metres at which each point stands
     /// (<paramref name="marks"/>, growing, the first is 0).

@@ -203,6 +203,8 @@ public static partial class Scenarios
             public double EndedAt = -1;
             public bool Struck;
             public bool MarkAlways = true;
+            /// <summary>Where the target was when it left and when it ended (to read a bench).</summary>
+            public Vector3 ManAtStart, ManAtEnd;
         }
 
         public readonly List<Shot> Shots = new();
@@ -219,7 +221,7 @@ public static partial class Scenarios
             Pool = level.GetNode<ArrowPool>("Arrows");
             Pool.Loosed += OnLoosed;
             Pool.Ended += OnEnded;
-            foreach (Node child in level.GetNode("Archers").GetChildren())
+            foreach (Node child in level.GetNode("Archers").GetChildren().Concat(level.GetNode("MarketArchers").GetChildren()))
                 if (child is ArcherPost archer)
                 {
                     archer.Drawn += OnDrawn;
@@ -233,6 +235,7 @@ public static partial class Scenarios
         private void OnArcherLoosed(ArcherPost archer)
         {
             var shot = new Shot(archer.Name, _drawn.GetValueOrDefault(archer, -1), _now(), Pool.AimOf(_last), archer.Score.FlightSeconds);
+            shot.ManAtStart = Pool.Target?.Feet ?? Vector3.Zero;
             Shots.Add(shot);
             _flying[_last] = shot;
         }
@@ -241,6 +244,7 @@ public static partial class Scenarios
             if (!_flying.Remove(i, out Shot shot)) return;
             shot.EndedAt = _now();
             shot.Struck = struck;
+            shot.ManAtEnd = Pool.Target?.Feet ?? Vector3.Zero;
         }
 
         /// <summary>Call it after every physics step: the marks of the arrows in flight must be there.</summary>

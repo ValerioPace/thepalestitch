@@ -29,6 +29,12 @@ public partial class ArcherScoreDef : Resource
     /// </summary>
     [Export] public Godot.Collections.Array<Rect2> Approaches { get; set; }
 
+    /// <summary>For a <see cref="BarrageArcher"/>: below this speed, m/s, his man counts as stopped.</summary>
+    [Export] public float HaltSpeed { get; set; }
+
+    /// <summary>For a <see cref="BarrageArcher"/>: how far in front of a stopped man the arrow falls, metres along the lane.</summary>
+    [Export] public float HaltAhead { get; set; }
+
     /// <summary>Whether a point falls in one of the zones.</summary>
     public bool Covers(Vector3 point) => Holds(Zones, point);
 

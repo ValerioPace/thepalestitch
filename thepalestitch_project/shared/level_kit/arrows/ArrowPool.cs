@@ -74,6 +74,9 @@ public partial class ArrowPool : Node3D
     public int LoosedCount { get; private set; }
     public int RefusedCount { get; private set; }
 
+    /// <summary>Place in the set of the last arrow loosed; −1 = none yet.</summary>
+    public int LastLoosed { get; private set; } = -1;
+
     /// <summary>State of an arrow for the scenarios: aim, start, launch velocity, position now, seconds of flight.</summary>
     public Vector3 AimOf(int i) => _flights[i].Aim;
     public Vector3 FromOf(int i) => _flights[i].From;
@@ -146,6 +149,7 @@ public partial class ArrowPool : Node3D
         };
         _state[i] = ArrowRules.Flying;
         _flying++;
+        LastLoosed = i;
         LoosedCount++;
         Show(i, _flights[i].Launch, inFlight: true);
         _arrows[i].ResetPhysicsInterpolation();

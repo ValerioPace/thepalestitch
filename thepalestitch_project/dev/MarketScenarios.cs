@@ -174,6 +174,9 @@ public static partial class Scenarios
                 RoofBot.Interact(false);
                 await bot.Tick();
                 c.Check("the grease takes half a second of the held action", pot.IsTaken && Math.Abs(took - 0.5) < 0.06 && !p.InputLocked, FormattableString.Invariant($"{took:0.000} s"));
+                await c.Frames(12);
+                c.Check("with the grease in hand the refusal is off the screen", c.Hud.VisibleHintKey != "PROLOGUE_GUTTER_WET", c.Hud.VisibleHintKey);
+                c.Hud.Notify("PROLOGUE_GUTTER_WET", 30f);   // whatever is still written when he takes hold
                 c.Check("the pot is empty to the eye", !level.GetNode<Node3D>("Visual/Market/Grease").Visible);
             }
 
@@ -184,6 +187,7 @@ public static partial class Scenarios
             await bot.Tick();
             RoofBot.Interact(false);
             double taken = -1, top = -1, down = -1;
+            bool wetGoingDown = false;
             float fastest = 0f, last = p.GlobalPosition.Y;
             for (int i = 0; i < 480 && down < 0 && !bot.Fell; i++)
             {
@@ -193,8 +197,10 @@ public static partial class Scenarios
                 if (taken >= 0 && top < 0 && y < 4.99f) top = bot.Time;
                 if (top >= 0) fastest = Mathf.Max(fastest, (last - y) / (float)ScenarioContext.Step);
                 last = y;
+                wetGoingDown |= top >= 0 && c.Hud.VisibleHintKey == "PROLOGUE_GUTTER_WET";
                 if (taken >= 0 && gutter.Rider == null) down = bot.Time;
             }
+            c.Check("nor is it there on the way down", !wetGoingDown);
             c.Check("he goes down in 4.7 s", down > 0 && Math.Abs(down - top - 4.67) < 0.1, FormattableString.Invariant($"over the edge {top - taken:0.00} s, down {down - top:0.00} s"));
             c.Check("he goes down evenly, 1.07 m/s", down > 0 && Mathf.Abs(fastest - 1.07f) < 0.05f, FormattableString.Invariant($"{fastest:0.00} m/s at most"));
             await bot.Stand(0.5);
