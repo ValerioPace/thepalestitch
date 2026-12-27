@@ -11,7 +11,8 @@ namespace ThePaleStitch.Levels.Prologue;
 /// <summary>
 /// The roofs of Woolgate, moment G of the prologue in graybox (M2.7, CR-050,
 /// Design n. 6 and n. 7): from the dormer of the merchant's house (G0) to the
-/// chandler's shop (G5). From M2.14 the watch shoots and gives chase. The city under the roofs is the
+/// chandler's shop (G5), and from M2.15 down its gutter, through the herb stalls
+/// to the drain (G6–G8). From M2.14 the watch shoots and gives chase. The city under the roofs is the
 /// street's, with the same names, positions and sizes (HarrowmereMapTests).
 ///
 /// Like <see cref="PrologueLevel"/> it holds no mechanics of its own: tiles
@@ -30,12 +31,19 @@ namespace ThePaleStitch.Levels.Prologue;
 /// (revision 1.1 of the order): a cat runs across it;</item>
 /// <item>a plank that gives hides its mesh of the same name in the visual
 /// scene (ADR-021);</item>
-/// <item>reaching G5 raises <see cref="Finished"/> once: the provisional end of
-/// the graybox. The attempt ends (<see cref="LevelAttempt.End"/>, which deletes
-/// the save: the prologue is over, S2 of M2.12), the end banner shows and the
-/// game goes home after <see cref="EndSeconds"/>, as the dormer did before M2.7;</item>
+/// <item>on the chandler's roof (<see cref="Reached"/>) the pot of grease
+/// (<see cref="PickupItem"/>) greases the gutter (<see cref="SlideDescent"/>).
+/// Going down he is no fallen man (<see cref="FallZone.Spared"/>), the view
+/// turns to the market; at the foot the section <c>gutter</c> starts and the
+/// jump is off (D-47: on the ground nobody jumps);</item>
+/// <item>the drain has its own section <c>drain</c> (<see cref="Checkpoint"/>)
+/// and is forced like a lock (<see cref="LockInteraction"/>). Open, it raises
+/// <see cref="Finished"/> once: the provisional end of the graybox. The attempt
+/// ends (<see cref="LevelAttempt.End"/>, which deletes the save: the prologue is
+/// over, S2 of M2.12), the end banner shows and the game goes home after
+/// <see cref="EndSeconds"/>, as the dormer did before M2.7;</item>
 /// <item>the jump is switched on (<see cref="PlayerController.JumpEnabled"/>):
-/// the roofs are the only place where Space does anything;</item>
+/// down to the foot of the gutter the roofs are the only place where Space does anything;</item>
 /// <item>the HUD shows the objective, the jump hint at every start of the
 /// section and the breath hint the first time the player is out of breath
 /// in an attempt (<see cref="GameEvents.StaminaChanged"/>).</item>
@@ -65,8 +73,18 @@ public partial class RooftopsLevel : Node3D
     [Export] public NodePath CatPlankPath;
     /// <summary>Seconds from the start of the section to the fall of the cat's plank, counted in the physics step.</summary>
     [Export] public double CatSeconds = 1.0;
-    /// <summary>The <see cref="Area3D"/> on G5 that ends the graybox.</summary>
+    /// <summary>The <see cref="Area3D"/> on G5: he has reached the chandler's shop.</summary>
     [Export] public NodePath FinishPath;
+    /// <summary>The pot of grease on G5 (M2.15).</summary>
+    [Export] public NodePath GreasePath;
+    /// <summary>The look of the grease in the visual scene, gone once taken.</summary>
+    [Export] public NodePath VisualGreasePath;
+    /// <summary>The gutter of G5 (M2.15).</summary>
+    [Export] public NodePath GutterPath;
+    /// <summary>The drain of the market (M2.15).</summary>
+    [Export] public NodePath DrainPath;
+    /// <summary>Yaw of the view from the gutter on, degrees: the west side of the shop, the corner and the stalls (PM, M2.15).</summary>
+    [Export] public float MarketYawDegrees = -45f;
     /// <summary>The arrows of the scene (M2.14).</summary>
     [Export] public NodePath ArrowsPath;
     /// <summary>Node whose <see cref="ArcherPost"/> children are the archers of the street.</summary>
@@ -75,6 +93,8 @@ public partial class RooftopsLevel : Node3D
     [Export] public NodePath PursuitPath;
     /// <summary>Seconds a hint of the roofs (jump, breath) stays on screen.</summary>
     [Export] public float HintSeconds = 8f;
+    /// <summary>Seconds the gutter's refusal stays on screen (M2.15).</summary>
+    [Export] public float WetSeconds = 3f;
     /// <summary>Seconds the end banner stays before the menu, as the dormer's did before M2.7.</summary>
     [Export] public double EndSeconds = 7.0;
     /// <summary>Seconds of each half of the fade to the menu after the end banner.</summary>
@@ -82,14 +102,25 @@ public partial class RooftopsLevel : Node3D
 
     /// <summary>The scene of the roofs, for the level that leads here (the dormer of the prologue).</summary>
     public const string ScenePath = "res://levels/prologue/rooftops.tscn";
-    /// <summary>The section of the roofs: the only one, at the dormer's exit (G0).</summary>
+    /// <summary>The section of the roofs, at the dormer's exit (G0).</summary>
     public const string SectionRoofs = "roofs";
+    /// <summary>The section of the market, at the foot of the gutter (G6).</summary>
+    public const string SectionGutter = "gutter";
+    /// <summary>The section of the drain (G8).</summary>
+    public const string SectionDrain = "drain";
 
     private const string Objective = "PROLOGUE_OBJ_ROOFS";
+    private const string ObjectiveGrease = "PROLOGUE_OBJ_GREASE";
+    private const string ObjectiveGutter = "PROLOGUE_OBJ_GUTTER";
+    private const string ObjectiveMarket = "PROLOGUE_OBJ_MARKET";
+    private const string ObjectiveDrain = "PROLOGUE_OBJ_DRAIN";
+    private const string GutterWet = "PROLOGUE_GUTTER_WET";
+    private const string HintCorner = "HINT_CORNER";
+    private const string HintDrain = "HINT_FORCE_DRAIN";
     private const string HintJump = "HINT_JUMP";
     private const string HintBreath = "HINT_BREATH";
-    private const string EndTitle = "PROLOGUE_ROOFS_END_TITLE";
-    private const string EndBody = "PROLOGUE_ROOFS_END_BODY";
+    private const string EndTitle = "PROLOGUE_DRAIN_END_TITLE";
+    private const string EndBody = "PROLOGUE_DRAIN_END_BODY";
 
     private PlayerController _player;
     private CameraRig _rig;
@@ -107,14 +138,20 @@ public partial class RooftopsLevel : Node3D
     private bool _loading;
     private bool _catArmed;
     private double _catClock;
-    private bool _finishEntered;
+    private PickupItem _grease;
+    private Node3D _visualGrease;
+    private SlideDescent _gutter;
+    private LockInteraction _drain;
     private bool _breathShown;
 
-    /// <summary>Raised once, in the physics step after the player enters the finish on G5.</summary>
+    /// <summary>Raised once, in the physics step the drain gives.</summary>
     public event Action Finished;
 
-    /// <summary>True once <see cref="Finished"/> has been raised.</summary>
+    /// <summary>True once the player has been on the chandler's roof (G5) in this attempt.</summary>
     public bool Reached { get; private set; }
+
+    /// <summary>True once <see cref="Finished"/> has been raised: the flight is over, he got away.</summary>
+    public bool Escaped { get; private set; }
 
     /// <summary>The cat's plank of G0 (for the scenarios).</summary>
     public BreakablePlank CatPlank => _catPlank;
@@ -145,7 +182,22 @@ public partial class RooftopsLevel : Node3D
         _attempt.Caught += OnCaught;
         _attempt.SectionStarted += OnSectionStarted;
         _fall.Fallen += OnFallen;
-        _finish.BodyEntered += OnFinishEntered;
+        _finish.BodyEntered += OnShopReached;
+        _grease = GetNode<PickupItem>(GreasePath);
+        _visualGrease = GetNodeOrNull<Node3D>(VisualGreasePath);
+        _gutter = GetNode<SlideDescent>(GutterPath);
+        _drain = GetNode<LockInteraction>(DrainPath);
+        _grease.Started += OnGreaseStarted;
+        _grease.Progress += OnWork;
+        _grease.Cancelled += OnGreaseLeft;
+        _grease.Taken += OnGreaseTaken;
+        _gutter.Refused += OnGutterRefused;
+        _gutter.Started += OnDescentStarted;
+        _gutter.Landed += OnDescentLanded;
+        _drain.Started += OnDrainStarted;
+        _drain.Progress += OnWork;
+        _drain.Cancelled += OnDrainLeft;
+        _drain.Opened += OnDrainOpened;
         ForEachPlank(p => p.Broke += OnPlankBroke);
 
         _player.JumpEnabled = true;
@@ -168,7 +220,27 @@ public partial class RooftopsLevel : Node3D
         }
         if (_fall != null) _fall.Fallen -= OnFallen;
         if (_pursuit != null) _pursuit.Caught -= OnTaken;
-        if (_finish != null) _finish.BodyEntered -= OnFinishEntered;
+        if (_finish != null) _finish.BodyEntered -= OnShopReached;
+        if (_grease != null)
+        {
+            _grease.Started -= OnGreaseStarted;
+            _grease.Progress -= OnWork;
+            _grease.Cancelled -= OnGreaseLeft;
+            _grease.Taken -= OnGreaseTaken;
+        }
+        if (_gutter != null)
+        {
+            _gutter.Refused -= OnGutterRefused;
+            _gutter.Started -= OnDescentStarted;
+            _gutter.Landed -= OnDescentLanded;
+        }
+        if (_drain != null)
+        {
+            _drain.Started -= OnDrainStarted;
+            _drain.Progress -= OnWork;
+            _drain.Cancelled -= OnDrainLeft;
+            _drain.Opened -= OnDrainOpened;
+        }
         if (_planks != null) ForEachPlank(p => p.Broke -= OnPlankBroke);
     }
 
@@ -227,6 +299,7 @@ public partial class RooftopsLevel : Node3D
             _player.ResetPhysicsInterpolation();
             if (_rig != null) _rig.GlobalPosition = marker.GlobalPosition;
         }
+        if (id is SectionGutter or SectionDrain) OnTheGround(id);
         if (id == SectionRoofs) _hud?.Notify(HintJump, HintSeconds);
         if (id == SectionRoofs) RaiseTheStreet();
         if (id == SectionRoofs && !_catArmed && _catPlank != null)
@@ -237,30 +310,107 @@ public partial class RooftopsLevel : Node3D
         }
     }
 
-    /// <summary>The cat's clock and the finish, in the physics step (G8).</summary>
+    /// <summary>The cat's clock, in the physics step (G8).</summary>
     public override void _PhysicsProcess(double delta)
     {
-        if (_catArmed)
-        {
-            _catClock += delta;
-            if (_catClock >= CatSeconds)
-            {
-                _catArmed = false;
-                _catPlank.Break();
-            }
-        }
-        if (_finishEntered)
-        {
-            _finishEntered = false;
-            Reached = true;
-            Finished?.Invoke();
-            EndTheGraybox();
-        }
-        if (!_catArmed && !_finishEntered) SetPhysicsProcess(false);
+        _catClock += delta;
+        if (_catClock < CatSeconds) return;
+        _catArmed = false;
+        _catPlank.Break();
+        SetPhysicsProcess(false);
+    }
+
+    // ------------------------------------------------ G5–G8 (M2.15)
+
+    /// <summary>The market, at its two sections: no jump, the view from the west, what to do.</summary>
+    private void OnTheGround(string id)
+    {
+        _player.JumpEnabled = false;
+        _fall.Spared = null;
+        _rig?.TurnTo(MarketYawDegrees, atOnce: _loading);
+        _hud?.SetObjective(id == SectionGutter ? ObjectiveMarket : ObjectiveDrain);
+        if (id == SectionGutter) _hud?.Notify(HintCorner, HintSeconds);
+    }
+
+    /// <summary>He is on the chandler's roof: now the grease.</summary>
+    private void OnShopReached(Node3D body)
+    {
+        if (body != _player || Reached || _attempt.Over) return;
+        Reached = true;
+        if (!_grease.IsTaken) _hud?.SetObjective(ObjectiveGrease);
+    }
+
+    private void OnGreaseStarted()
+    {
+        _player.InputLocked = true;
+        _hud?.SetProgress(0f);
+    }
+
+    private void OnGreaseLeft()
+    {
+        _player.InputLocked = false;
+        _hud?.SetProgress(-1f);
+    }
+
+    /// <summary>The pot is empty, the hands are greased: the gutter holds him now.</summary>
+    private void OnGreaseTaken()
+    {
+        OnGreaseLeft();
+        if (_visualGrease != null) _visualGrease.Visible = false;
+        _gutter.Greased = true;
+        _hud?.SetObjective(ObjectiveGutter);
+    }
+
+    /// <summary>The bar of a held work: the grease, the drain.</summary>
+    private void OnWork(float fraction) => _hud?.SetProgress(fraction);
+
+    private void OnGutterRefused() => _hud?.Notify(GutterWet, WetSeconds);
+
+    /// <summary>He holds on: from here nobody can take him from above, and it is no fall. He faces the wall.</summary>
+    private void OnDescentStarted(CharacterBody3D body)
+    {
+        _player.InputLocked = true;
+        _player.JumpEnabled = false;
+        _player.Visual.Rotation = new Vector3(0f, -Mathf.Pi / 2f, 0f);
+        _fall.Spared = body;
+        _rig?.TurnTo(MarketYawDegrees);
+        _pursuit?.Halt();
+    }
+
+    private void OnDescentLanded(CharacterBody3D body)
+    {
+        if (_attempt.Over) return;
+        _player.InputLocked = false;
+        _attempt.EnterSection(SectionGutter);
+    }
+
+    private void OnDrainStarted()
+    {
+        _player.InputLocked = true;
+        _hud?.SetContextHint(HintDrain);
+        _hud?.SetProgress(_drain.Fraction);
+    }
+
+    /// <summary>He lets go: the work done stays.</summary>
+    private void OnDrainLeft()
+    {
+        _player.InputLocked = false;
+        _hud?.SetContextHint("");
+        _hud?.SetProgress(-1f);
+    }
+
+    /// <summary>The cover gives, in the physics step: he is away.</summary>
+    private void OnDrainOpened()
+    {
+        if (_attempt.Over) return;
+        _hud?.SetProgress(-1f);
+        Escaped = true;
+        Finished?.Invoke();
+        EndTheGraybox();
     }
 
     /// <summary>
-    /// G5 reached: the provisional end of the graybox (M2.7). The attempt ends
+    /// The drain is open: the provisional end of the graybox (M2.7, on the drain from M2.15). The attempt ends
     /// and the save is deleted, the legs stop, the banner shows, then the menu.
     /// </summary>
     private void EndTheGraybox()
@@ -301,15 +451,10 @@ public partial class RooftopsLevel : Node3D
     {
         if (_rig is { FirstPerson: true }) _rig.ExitFirstPerson();
         _player.InputLocked = true;
+        _grease.Stop();
+        _gutter.Stop();
+        _drain.Stop();
         CalmTheStreet();
-    }
-
-    /// <summary>The player reached G5: noted here, raised in the physics step.</summary>
-    private void OnFinishEntered(Node3D body)
-    {
-        if (body != _player || Reached || _finishEntered || _attempt.Over) return;
-        _finishEntered = true;
-        SetPhysicsProcess(true);
     }
 
     /// <summary>A plank gave: its mesh in the visual scene goes with it.</summary>

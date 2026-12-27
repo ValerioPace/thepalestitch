@@ -166,6 +166,9 @@ public static partial class Scenarios
         // M2.15
         new("market_is_closed", "M2.15, CR-050, A5", MarketIsClosed),
         new("market_falls_kill", "M2.15, CR-050, A5", MarketFallsKill),
+        new("market_descent", "M2.15, CR-050, D-47, A5", MarketDescent),
+        new("market_drain", "M2.15, CR-050", MarketDrainScenario),
+        new("market_resume", "M2.15, CR-050, CR-006, A6, A7", MarketResume),
         new("jump_is_off_in_the_street", "CR-050, A8", JumpIsOffInTheStreet),
         // end M2.7
         // M2.17
