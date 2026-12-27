@@ -155,6 +155,7 @@ public static partial class Scenarios
         new("roofs_planks_are_wood", "M2.14, CR-064", RoofsPlanksAreWood),
         new("roofs_trades", "D-54, revision 2", RoofsTrades),
         new("roofs_flight_reference", "M2.14, CR-064, D-09, D-54, A2", RoofsFlightReference),
+        new("roofs_flight_imprecise", "M2.18, D-54, D-59, A3", RoofsFlightImprecise),
         new("roofs_flight_careless", "M2.14, CR-064, D-09, A3", RoofsFlightCareless),
         new("roofs_cover", "M2.14, CR-064, A4", RoofsCover),
         new("roofs_arrows", "M2.14, CR-064, CR-063, A5", RoofsArrows),
