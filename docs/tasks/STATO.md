@@ -59,6 +59,7 @@ Ogni ordine ha un numero, un destinatario e un modo di confermarlo. Il Team Lead
 
 | # | Data | Per | Che cosa fare | Conferma |
 |---|---|---|---|---|
+| S-14 | 28 dic 2026 | M2.16 | Passi 1–2 di M2.20 nella milestone: `git merge --no-ff origin/milestone/m2-prologo-completo` nel task prima del passo successivo a quello in corso, poi il passo 5 (bastone, 3 + 5 ratti; ricetta nella Guida §26.23). Le tane di H1 stanno **davanti** a chi arriva, ai due lati del bivio: ci si passa in mezzo | Hash nel rapporto |
 | S-13 | 27 dic 2026 | M2.15 | M2.18 nella milestone (`151245a`): `git merge --no-ff origin/milestone/m2-prologo-completo` nel task, poi i vantaggi di mestiere del §4. Riposi del banco in **punti** di fiato, uguali per tutti; la corsa dritta si giudica a **200 semi** | Hash nel rapporto |
 | S-12 | 26 dic 2026 | M2.17 | Passo 1 di M2.14 nella milestone (`082626c`): `git merge --no-ff origin/milestone/m2-prologo-completo` nel task, poi passo 2. Da ora `rooftops_visual.tscn` è di M2.17 | Hash nel rapporto |
 | S-11 | 26 dic 2026 | M2.7 | Leggere la **revisione 2** di `docs/tasks/M2.7/REVISIONI.md` (il mestiere si sente sui tetti, D-54) **prima di consegnare il passo 2**; se è già consegnato, passo 2b | Nel rapporto |
