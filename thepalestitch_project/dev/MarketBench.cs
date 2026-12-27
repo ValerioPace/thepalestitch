@@ -397,7 +397,7 @@ public static partial class Scenarios
             }
 
             // Stopped at the corner, at eight places.
-            int struck = 0, loosed = 0;
+            int struck = 0, loosed = 0, still = 0;
             float near = float.PositiveInfinity, far = 0f;
             foreach (Vector3 at in new Vector3[]
             {
@@ -419,6 +419,7 @@ public static partial class Scenarios
                         watch.Tick();
                     }
                     bot.Stop();
+                    if (c.Hud.VisibleHintKey == "HINT_CORNER") still++;
                     loosed += watch.Shots.Count;
                     struck += c.Player.WoundCount;
                     if (watch.Shots.Count == 0) continue;
@@ -427,6 +428,7 @@ public static partial class Scenarios
                     far = Mathf.Max(far, off);
                 }
             c.Check("stopped at the corner, anywhere: the arrow comes and never strikes (A4)", loosed == 32 && struck == 0, $"{loosed} arrows, {struck} struck");
+            c.Check("once the arrow has left, its warning is off the screen", still == 0, $"{still} times still there");
             c.Check("it falls in front of him, 1.2 to 4.5 m off", near >= 1.2f && far <= 4.5f, FormattableString.Invariant($"{near:0.00} to {far:0.00} m"));
         }
         finally
