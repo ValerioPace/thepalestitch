@@ -277,7 +277,7 @@ public static partial class Scenarios
     private static readonly Vector2 OpenOnG3 = new(-13f, -5.2f), OpenOnG4 = new(-17f, -16.8f);
 
     /// <summary>One flight G0–G5 with the street awake.</summary>
-    private static async Task<Flight> Flee(ScenarioContext c, string trade, int seed, FlightWay way, Hands hands)
+    private static async Task<Flight> Flee(ScenarioContext c, string trade, int seed, FlightWay way, Hands hands, bool down = false)
     {
         RooftopsLevel level = await LoadRoofs(c, trade, seed, threats: true);
         var bot = new RoofBot(c, level);
@@ -345,12 +345,29 @@ public static partial class Scenarios
             ok = ok && await man.Go(At(-15.4f, -18.5f), always, stops: true);
             ok = ok && await man.Go(At(-31f, -18.5f), true, e => p => false, within: 0.3f);
             if (!bot.Over) await man.Stand(1.0);
+            if (down && level.Reached && !bot.Fell)
+            {
+                // On the chandler's roof with the lanterns behind him (M2.15): the grease, the gutter.
+                bot.ToTheDrain = true;
+                bot.Log("G5");
+                ok = await man.Go(At(AtGrease.X, AtGrease.Z), true, stops: true);
+                RoofBot.Interact(true);
+                for (int i = 0; i < 90 && ok && !bot.Over && !level.GetNode<PickupItem>("Market/Grease").IsTaken; i++) await man.Stand(ScenarioContext.Step);
+                RoofBot.Interact(false);
+                bot.Log("the grease");
+                ok = ok && await man.Go(At(AtGutter.X, AtGutter.Z), true, stops: true);
+                RoofBot.Interact(true);
+                await man.Stand(0.1);
+                RoofBot.Interact(false);
+                bot.Log("the gutter");
+                for (int i = 0; i < 420 && !bot.Over && bot.Attempt.Section != RooftopsLevel.SectionGutter; i++) await man.Stand(ScenarioContext.Step);
+            }
         }
         finally
         {
             bot.Stop();
         }
-        string end = level.Reached && !bot.Fell ? "reached"
+        string end = level.Reached && !bot.Fell && (!down || bot.Attempt.Section == RooftopsLevel.SectionGutter) ? "reached"
             : !bot.Fell ? "stopped"
             : bot.Player.HealthValue <= 0f ? "arrows"
             : man.Slack <= 1.35f ? "taken"

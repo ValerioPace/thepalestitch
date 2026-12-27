@@ -51,7 +51,14 @@ namespace ThePaleStitch.Levels.Prologue;
 /// player from the start of the section, with the difficulty's factors; dead
 /// (<see cref="GameEvents.HealthChanged"/> at zero), the attempt is lost;</item>
 /// <item>the pursuers (<see cref="RoofPursuit"/>, M2.14) set out from the dormer
-/// after their delay: if they reach him the attempt is lost.</item>
+/// after their delay: if they reach him the attempt is lost. Where the last
+/// plank fell they lay their own; once he hangs on the gutter they can only
+/// shout from the edge (M2.15);</item>
+/// <item>in the market the archer of the corner (<see cref="BarrageArcher"/>)
+/// has one arrow; <see cref="FreeSeconds"/> later (at once, if it struck) the others
+/// (<see cref="LaneArcher"/>) cover the stalls. Two men of the watch come in
+/// behind him (<c>MarketWatch</c>); starting again from the drain they are
+/// <see cref="DrainLeadSeconds"/> away.</item>
 /// </list>
 /// The dormer of the prologue comes here with <see cref="LevelAttempt.LeaveTo"/>
 /// (<see cref="ScenePath"/>, <see cref="SectionRoofs"/>).
@@ -91,6 +98,18 @@ public partial class RooftopsLevel : Node3D
     [Export] public NodePath ArchersPath;
     /// <summary>The pursuers on the roofs (M2.14).</summary>
     [Export] public NodePath PursuitPath;
+    /// <summary>Node whose <see cref="ArcherPost"/> children are the archers of the market (M2.15).</summary>
+    [Export] public NodePath MarketArchersPath;
+    /// <summary>The two men of the watch on the ground (M2.15).</summary>
+    [Export] public NodePath MarketWatchPath;
+    /// <summary>The look of the board the pursuers lay, in the visual scene.</summary>
+    [Export] public NodePath VisualBridgePath;
+    /// <summary>The plank whose fall they answer with their own.</summary>
+    [Export] public NodePath LastPlankPath;
+    /// <summary>Seconds from the arrow of the corner to the next one in the market (order M2.15 §2).</summary>
+    [Export] public float FreeSeconds = 3.5f;
+    /// <summary>Seconds the watch is away from the drain when the attempt starts there (order M2.15 §3).</summary>
+    [Export] public float DrainLeadSeconds = 8f;
     /// <summary>Seconds a hint of the roofs (jump, breath) stays on screen.</summary>
     [Export] public float HintSeconds = 8f;
     /// <summary>Seconds the gutter's refusal stays on screen (M2.15).</summary>
@@ -115,6 +134,7 @@ public partial class RooftopsLevel : Node3D
     private const string ObjectiveMarket = "PROLOGUE_OBJ_MARKET";
     private const string ObjectiveDrain = "PROLOGUE_OBJ_DRAIN";
     private const string GutterWet = "PROLOGUE_GUTTER_WET";
+    private const string ShoutFromTheRoof = "PROLOGUE_SHOUT_ROOFS";
     private const string HintCorner = "HINT_CORNER";
     private const string HintDrain = "HINT_FORCE_DRAIN";
     private const string HintJump = "HINT_JUMP";
@@ -134,6 +154,11 @@ public partial class RooftopsLevel : Node3D
     private ArrowPool _arrows;
     private Node _archers;
     private RoofPursuit _pursuit;
+    private Node _marketArchers;
+    private BarrageArcher _corner;
+    private RoofPursuit _marketWatch;
+    private Node3D _visualBridge;
+    private Node _lastPlank;
 
     private bool _loading;
     private bool _catArmed;
@@ -177,7 +202,23 @@ public partial class RooftopsLevel : Node3D
         _arrows = GetNodeOrNull<ArrowPool>(ArrowsPath);
         _archers = GetNodeOrNull(ArchersPath);
         _pursuit = GetNodeOrNull<RoofPursuit>(PursuitPath);
-        if (_pursuit != null) _pursuit.Caught += OnTaken;
+        if (_pursuit != null)
+        {
+            _pursuit.Caught += OnTaken;
+            _pursuit.Bridged += OnBridged;
+            _pursuit.AtTheEnd += OnPursuitAtTheEnd;
+        }
+        _marketArchers = GetNodeOrNull(MarketArchersPath);
+        ForEachArcher(_marketArchers, a => _corner ??= a as BarrageArcher);
+        if (_corner != null)
+        {
+            _corner.Spent += OnCornerSpent;
+            _corner.Struck += OnCornerStruck;
+        }
+        _marketWatch = GetNodeOrNull<RoofPursuit>(MarketWatchPath);
+        if (_marketWatch != null) _marketWatch.Caught += OnTaken;
+        _visualBridge = GetNodeOrNull<Node3D>(VisualBridgePath);
+        _lastPlank = GetNodeOrNull(LastPlankPath);
 
         _attempt.Caught += OnCaught;
         _attempt.SectionStarted += OnSectionStarted;
@@ -187,6 +228,14 @@ public partial class RooftopsLevel : Node3D
         _visualGrease = GetNodeOrNull<Node3D>(VisualGreasePath);
         _gutter = GetNode<SlideDescent>(GutterPath);
         _drain = GetNode<LockInteraction>(DrainPath);
+        // The trade is felt here too (D-54): its numbers are the player's, the work is the kit's.
+        if (_player.Traits is { } traits)
+        {
+            string trade = _player.Profile.TradeId;
+            _grease.HoldScale = traits.Of(traits.GreaseHoldScale, trade, 1f);
+            _gutter.TimeScale = traits.Of(traits.DescentTimeScale, trade, 1f);
+            _drain.WorkScale = traits.Of(traits.DrainWorkScale, trade, 1f);
+        }
         _grease.Started += OnGreaseStarted;
         _grease.Progress += OnWork;
         _grease.Cancelled += OnGreaseLeft;
@@ -219,7 +268,18 @@ public partial class RooftopsLevel : Node3D
             _attempt.SectionStarted -= OnSectionStarted;
         }
         if (_fall != null) _fall.Fallen -= OnFallen;
-        if (_pursuit != null) _pursuit.Caught -= OnTaken;
+        if (_pursuit != null)
+        {
+            _pursuit.Caught -= OnTaken;
+            _pursuit.Bridged -= OnBridged;
+            _pursuit.AtTheEnd -= OnPursuitAtTheEnd;
+        }
+        if (_corner != null)
+        {
+            _corner.Spent -= OnCornerSpent;
+            _corner.Struck -= OnCornerStruck;
+        }
+        if (_marketWatch != null) _marketWatch.Caught -= OnTaken;
         if (_finish != null) _finish.BodyEntered -= OnShopReached;
         if (_grease != null)
         {
@@ -250,24 +310,29 @@ public partial class RooftopsLevel : Node3D
             if (child is BreakablePlank plank) action(plank);
     }
 
-    private void ForEachArcher(Action<ArcherPost> action)
+    private static void ForEachArcher(Node archers, Action<ArcherPost> action)
     {
-        if (_archers == null) return;
-        foreach (Node child in _archers.GetChildren())
+        if (archers == null) return;
+        foreach (Node child in archers.GetChildren())
             if (child is ArcherPost archer) action(archer);
+    }
+
+    /// <summary>The arrows know whom to strike and how hard; the factors of the difficulty.</summary>
+    private DifficultyFactors? ReadyTheArrows()
+    {
+        GameState state = GameState.Instance;
+        DifficultyFactors? pace = state?.Difficulty?.Resolve(state.Progression);
+        if (_arrows == null) return pace;
+        _arrows.Target = _player;
+        _arrows.DamageScale = pace?.ArrowDamageScale ?? 1f;
+        return pace;
     }
 
     /// <summary>The section starts: the street has seen him, the archers watch (M2.14).</summary>
     private void RaiseTheStreet()
     {
-        GameState state = GameState.Instance;
-        DifficultyFactors? pace = state?.Difficulty?.Resolve(state.Progression);
-        if (_arrows != null)
-        {
-            _arrows.Target = _player;
-            _arrows.DamageScale = pace?.ArrowDamageScale ?? 1f;
-        }
-        ForEachArcher(a => a.Arm(_player, pace?.ArrowReloadScale ?? 1f));
+        DifficultyFactors? pace = ReadyTheArrows();
+        ForEachArcher(_archers, a => a.Arm(_player, pace?.ArrowReloadScale ?? 1f));
         _pursuit?.Begin(_player, pace?.PursuitDelayScale ?? 1f);
     }
 
@@ -277,8 +342,10 @@ public partial class RooftopsLevel : Node3D
     /// </summary>
     public void CalmTheStreet()
     {
-        ForEachArcher(a => a.StandDown());
+        ForEachArcher(_archers, a => a.StandDown());
+        ForEachArcher(_marketArchers, a => a.StandDown());
         _pursuit?.Halt();
+        _marketWatch?.Halt();
         if (_arrows != null) _arrows.Target = null;
     }
 
@@ -330,6 +397,54 @@ public partial class RooftopsLevel : Node3D
         _rig?.TurnTo(MarketYawDegrees, atOnce: _loading);
         _hud?.SetObjective(id == SectionGutter ? ObjectiveMarket : ObjectiveDrain);
         if (id == SectionGutter) _hud?.Notify(HintCorner, HintSeconds);
+        RaiseTheMarket(id);
+    }
+
+    /// <summary>
+    /// At the foot of the gutter the archer of the corner waits and the watch
+    /// sets out; reached at a run, the drain changes nothing; starting again
+    /// from it, the watch is a given time away and the corner is behind.
+    /// </summary>
+    private void RaiseTheMarket(string id)
+    {
+        if (id == SectionDrain && !_loading) return;
+        DifficultyFactors? pace = ReadyTheArrows();
+        if (id == SectionDrain)
+        {
+            _marketWatch?.BeginBehind(_player, DrainLeadSeconds);
+            return;
+        }
+        _corner?.Arm(_player, 1f, 0f);
+        _marketWatch?.Begin(_player, pace?.PursuitDelayScale ?? 1f);
+    }
+
+    /// <summary>The arrow of the corner has left: the others cover the stalls, after the seconds he has free.</summary>
+    private void OnCornerSpent()
+    {
+        _hud?.Dismiss(HintCorner);
+        ArmTheStalls(FreeSeconds);
+    }
+
+    /// <summary>He did not stop and it struck him: the free seconds were for whoever stops.</summary>
+    private void OnCornerStruck() => ArmTheStalls(0f);
+
+    private void ArmTheStalls(float free)
+    {
+        GameState state = GameState.Instance;
+        float reload = state?.Difficulty?.Resolve(state.Progression).ArrowReloadScale ?? 1f;
+        ForEachArcher(_marketArchers, a => { if (a != _corner) a.Arm(_player, reload, free); });
+    }
+
+    /// <summary>The pursuers have laid their board over the last gap.</summary>
+    private void OnBridged()
+    {
+        if (_visualBridge != null) _visualBridge.Visible = true;
+    }
+
+    /// <summary>They are at the gutter with empty hands: they shout, if he still hangs on it.</summary>
+    private void OnPursuitAtTheEnd()
+    {
+        if (_gutter.Rider != null) _hud?.Notify(ShoutFromTheRoof, WetSeconds);
     }
 
     /// <summary>He is on the chandler's roof: now the grease.</summary>
@@ -358,6 +473,7 @@ public partial class RooftopsLevel : Node3D
         OnGreaseLeft();
         if (_visualGrease != null) _visualGrease.Visible = false;
         _gutter.Greased = true;
+        _hud?.Dismiss(GutterWet);
         _hud?.SetObjective(ObjectiveGutter);
     }
 
@@ -373,8 +489,11 @@ public partial class RooftopsLevel : Node3D
         _player.JumpEnabled = false;
         _player.Visual.Rotation = new Vector3(0f, -Mathf.Pi / 2f, 0f);
         _fall.Spared = body;
+        _hud?.Dismiss(GutterWet);
         _rig?.TurnTo(MarketYawDegrees);
-        _pursuit?.Halt();
+        _pursuit?.LetGo();
+        ForEachArcher(_archers, a => a.StandDown());
+        _corner?.Warn();
     }
 
     private void OnDescentLanded(CharacterBody3D body)
@@ -460,6 +579,7 @@ public partial class RooftopsLevel : Node3D
     /// <summary>A plank gave: its mesh in the visual scene goes with it.</summary>
     private void OnPlankBroke(BreakablePlank plank)
     {
+        if (plank == _lastPlank && _pursuit != null) _pursuit.BridgeGone = true;
         if (_visualPlanks?.GetNodeOrNull<Node3D>(plank.Name.ToString()) is { } mesh) mesh.Visible = false;
     }
 

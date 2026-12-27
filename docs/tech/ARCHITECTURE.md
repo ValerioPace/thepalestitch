@@ -428,7 +428,9 @@ Dal 28 novembre 2026 (M1.3, CR-030) la guardia è l'**attore a componenti** del 
 | `IRoofWalker` | interfaccia | Ciò che i tetti vedono del giocatore (M2.7, CR-050): `SetSlip(Vector3)`, velocità esterna sommata dal giocatore nel suo passo fisico (× il fattore del mestiere); `PlankHoldFactor`, fattore della tenuta delle assi cedevoli (D-54) |
 | `SlipEdge` | `Area3D` | Tegole al bordo (M2.7): deriva verso `Outward` fino a `MaxSpeed`, con una spinta che cresce da `InnerAcceleration` a `OuterAcceleration` avvicinandosi al bordo (`RoofRules.SlipAcceleration`, `SlipSpeed`), data a ogni passo fisico all'`IRoofWalker` dentro; zero all'uscita |
 | `BreakablePlank` | `StaticBody3D` | Asse tra due tetti (M2.7): `HoldSeconds` dal primo contatto (negativo solida, 0 marcia; se positiva × `PlankHoldFactor` di chi la tocca per primo, `Hold`); il contatto lo vede un'`Area3D` figlia; cedendo toglie layer e maschera nel passo fisico ed emette `Broke` |
-| `FallZone` | `Area3D` | Caduta dai tetti (M2.7): evento `Fallen`, una volta; il livello chiama `LevelAttempt.Fail()` |
+| `FallZone` | `Area3D` | Caduta dai tetti (M2.7): evento `Fallen`, una volta; il livello chiama `LevelAttempt.Fail()`. `Spared` è chi scende senza cadere (M2.15) |
+| `PickupItem` | `Interactable` | Oggetto da prendere tenendo l'azione (M2.15); eventi `Started`, `Progress`, `Cancelled`, `Taken`; regole in `HoldRules` |
+| `SlideDescent` | `Interactable` | Discesa lenta da un muro (M2.15); eventi `Refused`, `Started`, `Landed`; regole in `DescentRules` |
 | `Checkpoint` | `Node3D`, senza corpo fisico | Zona d'innesco di una sezione che non comincia con un fatto scritto (M2.6, ADR-024): quando il corpo del giocatore (`PlayerPath`) entra nella scatola `Size`, chiama una volta `LevelAttempt.EnterSection(SectionId)` (non dopo una cattura, non se il tentativo è già in quella sezione); non sposta il giocatore e non applica stato |
 
 I componenti non conoscono HUD, camera né giocatore concreto (`ArchitectureTests`: `LevelKit` non usa `Player` né `Actors`): espongono eventi C#, e lo script del livello li collega. Le regole pure (`BellRules`, `LockRules`, `TutorialRules`, `PointSetRules`, `ArrivalRules`, `RoofRules`) stanno in `shared/level_kit/rules/`, compilate anche dai test.
@@ -1072,7 +1074,7 @@ GroupRules (shared/rules, puro)               Shouts, LevelAfterShout/Sight, Eve
 | `LevelExit` | Fine livello in `PrologueLevel` | Componente del kit (M2.4): l'abbaino del mercante; il livello ascolta `Used` |
 | `Checkpoint` | — | Da M2.6: zona d'innesco di una sezione dichiarata (ogni sezione è un punto di controllo, ADR-024); la memoria è `Core.Checkpoints` |
 | `SlipEdge`, `BreakablePlank`, `FallZone` | — | Da M2.7: tegole, assi e caduta dei tetti; vedono del giocatore solo `IRoofWalker` |
-| `ArrowPool`, `ArcherPost`, `RoofPursuit`, `RouteRunner` | — | Da M2.14: frecce, arcieri e inseguitori dei tetti; vedono del giocatore solo `IArrowTarget`, non sono attori e non hanno sensi (Guida §26.21) |
+| `ArrowPool`, `ArcherPost`, `RoofPursuit`, `RouteRunner` | — | Da M2.14: frecce, arcieri e inseguitori dei tetti; vedono del giocatore solo `IArrowTarget`, non sono attori e non hanno sensi (Guida §26.21). Da M2.15 `LaneArcher` e `BarrageArcher`, per le corsie del mercato (§26.22) |
 
 Restano nel prologo solo i fatti del prologo: quale porta, quale sequenza di suggerimenti, quale sceneggiatura, quando finisce. Le regole del collegamento:
 

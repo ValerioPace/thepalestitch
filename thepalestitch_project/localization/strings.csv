@@ -151,6 +151,7 @@ PROLOGUE_OBJ_GUTTER,"Slide down the gutter, on the west side.","Calati dalla gro
 PROLOGUE_OBJ_MARKET,"Through the stalls, to the drain.","Attraversa i banchi, fino al chiusino."
 PROLOGUE_OBJ_DRAIN,"Force the cover of the drain.","Forza il chiusino."
 PROLOGUE_GUTTER_WET,"The lead is wet: you would slip.","Il piombo è bagnato: scivoleresti."
+PROLOGUE_SHOUT_ROOFS,"He is going down! To the market!","Si sta calando! Al mercato!"
 PROMPT_GREASE,"Take the grease","Prendi il grasso"
 PROMPT_GUTTER,"Slide down the gutter","Calati dalla grondaia"
 PROMPT_DRAIN,"Force the cover","Forza il chiusino"

@@ -956,6 +956,8 @@ I due vantaggi sul fiato sono di M2.18 (D-59): `StaminaRules.JumpCost` e `Stamin
 
 Il giocatore moltiplica la deriva ricevuta da `SetSlip` e il rumore d'atterraggio; espone `IRoofWalker.PlankHoldFactor`, che `BreakablePlank` usa per l'asse cedevole toccata per prima (§26.19). Il secondo fiato (`StaminaRules.TakesSecondWind`): la prima volta che il fiato arriva a zero torna subito a 40, senza restare senza fiato; il tentativo successivo nasce con una scena nuova, quindi lo riavrà.
 
+**L'ultimo tratto (M2.15).** Tre tabelle dello stesso file, lette da `RooftopsLevel`: `GreaseHoldScale` (Tagliaborse 0: prende il grasso al tocco, senza fermarsi), `DescentTimeScale` (Avvelenatore 0,9: giù in 4,2 s invece di 4,7), `DrainWorkScale` (Strangolatore ⅔: chiusino in 2 s invece di 3). Il Topo di Tetto non ne ha: il suo momento sono i tetti.
+
 ### 18.8 Salute e barcollamento (M2.14, CR-063, D-48, D-51)
 
 `shared/player/health.tres` (`HealthDef`): 100 punti, pieni a ogni tentativo; nulla li ridà. `PlayerController.Wound(danno, secondi)` li toglie, solleva `GameEvents.HealthChanged` e fa barcollare: finché `StaggerLeft` è sopra zero Maiusc va solo al passo, mentre passo, furtivo e salto restano. Il barcollamento è × `StaggerScale` del mestiere (`trade_traits.tres`: Strangolatore 0,5). A zero il livello chiama `LevelAttempt.Fail()`. L'HUD mostra una seconda cucitura (`%Health`), che si strappa a ogni ferita e compare solo da feriti. Le regole pure sono in `HealthRules`. In strada non ferisce ancora nessuno.
@@ -984,7 +986,7 @@ A ogni frame (`_Process`):
 - la posizione del rig insegue quella del giocatore (smorzamento k = 6);
 - lo yaw del rig insegue lo yaw obiettivo (k = 8).
 
-Q e R sottraggono o aggiungono 90° allo yaw obiettivo: le quattro viste possibili sono 45°, 135°, 225°, 315°.
+Q e R sottraggono o aggiungono 90° allo yaw obiettivo: le quattro viste possibili sono 45°, 135°, 225°, 315°. Anche il livello può girare la vista, con la stessa curva: `TurnTo(gradi)`, o `TurnTo(gradi, atOnce: true)` alla partenza di una sezione (M2.15, la grondaia).
 
 Lo yaw del rig è anche quello che `PlayerController` usa per rendere l'input relativo alla camera (§18.1). Il collegamento passa da `CameraRig.Current`, un riferimento statico impostato in `_EnterTree`.
 
@@ -2096,10 +2098,11 @@ La scena dei tetti è `levels/prologue/rooftops.tscn` (gioco) con `rooftops_visu
 | `Attempt` (primo figlio) | `LevelAttempt`: `SectionsPath` `../Sections`, `RestartSeconds` 0,5, `RestartFade` 0,25; `NavRegionPath` punta a `World`, che è un `Node3D` (nessuna guardia, nessuna cottura) |
 | `World` | La città della strada, **stessi nomi, trasformazioni e forme** di `thepalestitch_prologue.tscn` (case, legnaia, vicolo, muri del cortile, parapetto, carretto, casse, barili, suolo); `MerchantHouse` è un solo blocco 10 × 7 × 8 con il corpo in (22; 0; −12) come nel prologo e la forma alzata di 3,5 m. Si sposta solo insieme alla strada (`HarrowmereMapTests`) |
 | `Roofs` | Ciò che hanno solo i tetti: `BaleShed` (G0), `TitheBarn` (G4), `Chandlery` (G5), `MarketGround`; `Cover/*` (ripari); `Cornice/*` (cornicione della locanda); `Planks/*` (`BreakablePlank` con il `Sensor`); `Edges/*` (`SlipEdge`) |
-| `FallZone` | `FallZone`, tutto ciò che sta sotto quota 4,2 |
-| `Finish` | `Area3D` su G5: `RooftopsLevel.Finished` |
+| `FallZone` | `FallZone`, tutto ciò che sta sotto quota 4,2; a ovest di X = −34,9, sopra il mercato, solo lo strato tra 2,4 e 4,2 m (M2.15): chi cade lo attraversa, chi sta a terra no |
+| `Finish` | `Area3D` su G5: `RooftopsLevel.Reached`, la bottega è raggiunta |
+| `Market`, `MarketArchers`, `MarketWatch` | Banchi delle Erbe, i loro arcieri e le guardie a terra (§26.22) |
 | `Torches`, `Moon` | Come nella strada (stessi nomi e numeri) |
-| `Sections/Roofs` | `LevelSection` `roofs` all'uscita dell'abbaino (16,2; 4,4; −15) |
+| `Sections/*` | `roofs` all'uscita dell'abbaino (16,2; 4,4; −15); `gutter` ai piedi della grondaia; `drain` davanti al chiusino |
 
 **Aggiungere un tetto.**
 
@@ -2109,16 +2112,16 @@ La scena dei tetti è `levels/prologue/rooftops.tscn` (gioco) con `rooftops_visu
 4. **La caduta.** Il tetto deve stare sopra 4,2 m (la cima di `FallZone`); se è più basso, allargare la zona non basta: è una scelta di design. Una cima della strada che sta sopra 4,2 e non è un tetto (il muretto `World/AlleyEnd`, 4,5 m) va coperta da una seconda forma della zona (`FallZone/AlleyEndTop`), altrimenti ci si lascia cadere sopra senza essere presi.
 5. **Le scorciatoie.** Per ogni coppia di tetti non collegata in avanti la distanza tra i bordi deve superare la portata massima del salto più gli aiuti (briefing del passo 3 di M2.7: di corsa 4,8 m in piano, + 0,67 m di tolleranza dopo il bordo, + 0,7 m di capsula); un dislivello in salita oltre l'altezza del salto (0,9 m) chiude il varco. Lo verifica `roofs_no_shortcut`.
 
-**`RooftopsLevel`.** Al `ready` della radice, dopo `LevelAttempt`, se nessuna sezione è stata chiesta entra in `roofs` (un punto di controllo nuovo, che scrive il salvataggio); all'avvio della sezione mette il giocatore sul marcatore. `FallZone.Fallen` → `LevelAttempt.Fail()`; `Caught` blocca le gambe. L'asse marcia di G0 (`CatPlank`) cade `CatSeconds` (1 s) dopo l'avvio della sezione, contati nel passo fisico del livello, a ogni tentativo (revisione 1 di M2.7). L'ingresso in `Finish` si annota nel segnale e `Finished` si solleva una volta nel passo fisico; `Reached` resta vero. Da M2.7 (passo 4) `RooftopsLevel` è anche il collegamento con il resto della partita:
+**`RooftopsLevel`.** Al `ready` della radice, dopo `LevelAttempt`, se nessuna sezione è stata chiesta entra in `roofs` (un punto di controllo nuovo, che scrive il salvataggio); all'avvio della sezione mette il giocatore sul marcatore. `FallZone.Fallen` → `LevelAttempt.Fail()`; `Caught` blocca le gambe. L'asse marcia di G0 (`CatPlank`) cade `CatSeconds` (1 s) dopo l'avvio della sezione, contati nel passo fisico del livello, a ogni tentativo (revisione 1 di M2.7). L'ingresso in `Finish` mette `Reached` (la bottega); `Finished` si solleva una volta, nel passo fisico, quando il chiusino cede, e `Escaped` resta vero (M2.15). Da M2.7 (passo 4) `RooftopsLevel` è anche il collegamento con il resto della partita:
 
 | Che cosa | Come |
 |---|---|
 | Arrivo dall'abbaino | Il prologo chiama `LevelAttempt.LeaveTo(RooftopsLevel.ScenePath, RooftopsLevel.SectionRoofs, …)`: le due costanti stanno nello script dei tetti, perché `levels/` non vede `frontend/Routes` (G5). La sezione chiesta vale solo per questa scena (§23.2) |
-| Salto | `_Ready` accende `PlayerController.JumpEnabled`: i tetti sono l'unico posto dove Spazio fa qualcosa |
-| Obiettivo | `Hud.SetObjective("PROLOGUE_OBJ_ROOFS")` in `_Ready` (la scena non ha un `ObjectiveTracker`: un solo obiettivo) |
+| Salto | `_Ready` accende `PlayerController.JumpEnabled`, la grondaia lo spegne (D-47): i tetti sono l'unico posto dove Spazio fa qualcosa |
+| Obiettivo | `Hud.SetObjective("PROLOGUE_OBJ_ROOFS")` in `_Ready` (la scena non ha un `ObjectiveTracker`; gli obiettivi seguenti li mette lo script: grasso, grondaia, mercato, chiusino) |
 | Suggerimenti | `HINT_JUMP` a ogni avvio della sezione `roofs` (anche dopo una caduta), per `HintSeconds` (8 s, come un `TutorialTrigger`); `HINT_BREATH` la prima volta in un tentativo che il giocatore resta senza fiato (`GameEvents.StaminaChanged` con `PlayerController.Exhausted`; iscrizione in `_EnterTree`, disiscrizione in `_ExitTree`). Niente `TutorialTrigger` nella scena: li mostra lo script |
 | Caduta | `FallZone.Fallen` → `Fail()`: niente banner «visto», solo le gambe bloccate; `LevelAttempt` riparte dai tetti dopo 0,5 s |
-| Fine provvisoria (G5) | Nel passo fisico, dopo `Finished`: `Attempt.End()` (cancella lo slot dei tetti), gambe bloccate, banner `PROLOGUE_ROOFS_END_TITLE`/`_BODY`, dopo `EndSeconds` (7 s) `SceneRouter.GoHome(EndFade)` (1,2 s): lo stesso meccanismo del vecchio finale dell'abbaino |
+| Fine provvisoria (chiusino) | Nel passo fisico, dopo `Finished`: `Attempt.End()` (cancella lo slot dei tetti), gambe bloccate, banner `PROLOGUE_DRAIN_END_TITLE`/`_BODY`, dopo `EndSeconds` (7 s) `SceneRouter.GoHome(EndFade)` (1,2 s): lo stesso meccanismo del vecchio finale dell'abbaino |
 
 **Collegare un tetto o una scena nuova della stessa partita.** (1) La scena d'arrivo dichiara la sua sezione con un `LevelSection` sotto `SectionsPath` e la costante pubblica del percorso nel proprio script; (2) chi parte chiama `LeaveTo(percorso, sezione, dissolvenza)`, mai `End()`; (3) i testi nuovi (obiettivo, suggerimenti, `SAVE_PLACE_<SEZIONE>` per la riga di «Riprendi», banner) vanno in `strings.csv` in inglese e italiano con i prefissi controllati da `LocalizationTests` (`PROLOGUE_`, `HINT_`), poi si reimporta il progetto per rigenerare `strings.en.translation` e `strings.it.translation` (§26.6) e si committano anche quelli.
 
@@ -2132,6 +2135,17 @@ Sono componenti del kit, senza IA: vedono il giocatore solo come `IArrowTarget` 
 4. **Gli inseguitori (`RoofPursuit`, `shared/level_kit/pursuit/`).** Figli `LanternBearer`, un percorso scritto (`PatrolRoute`) sulle sommità piane che passa dietro ogni riparo, `EdgesPath` con le tegole da evitare. L'altezza si legge dai collider. Chi vede il giocatore sullo stesso tetto lascia il percorso e gli va incontro, senza salire sulle tegole; se lo perde torna al punto del percorso più vicino in avanti. Numeri in `pursuit.tres`: 12 s, 4 m/s, 2 m/s dopo 1 s senza vista, presa a 1,2 m, 1,5 m tra l'uno e l'altro.
 5. **Le guardie in strada (`RouteRunner`).** Corrono in tondo su un percorso scritto: non vedono e non prendono nessuno, la caduta finisce già il tentativo.
 6. **Il livello.** All'inizio della sezione `RooftopsLevel` dà il bersaglio e i fattori della difficoltà a frecce, arcieri e inseguitori; `CalmTheStreet()` ferma tutto a tentativo finito, e la usano gli scenari del solo percorso.
+
+### 26.22 Grasso, grondaia, mercato e chiusino (M2.15, CR-050)
+
+1. **Un oggetto da prendere (`PickupItem`).** Un `Interactable` con `HoldSeconds`: si tiene premuta l'azione, lasciando prima si ricomincia. `HoldScale` 0 lo fa prendere al tocco, senza fermarsi (non solleva `Started`). Il livello blocca le gambe tra `Started` e la fine e nasconde la mesh.
+2. **Una discesa (`SlideDescent`).** Un `Interactable` con `TopPath` e `FootPath` (i piedi di chi scende), `Speed`, `MountSeconds` (scavalcare il bordo). Senza `Greased` solleva `Refused`. Porta un `CharacterBody3D` dopo il suo passo fisico (priorità 1), quindi la gravità non si accumula. Il livello blocca le gambe, mette `FallZone.Spared` e lo toglie a terra.
+3. **La corsia (`Market/Way`).** Una `PatrolRoute` nel mezzo della strada tra i banchi. La seguono gli arcieri e il banco; se si sposta un banco va spostata anche lei. `market_is_closed` controlla che non si esca.
+4. **Un arciere di corsia (`LaneArcher`).** Come `ArcherPost`, ma mira lungo `WayPath`: la freccia cade anche dietro una svolta, e a terra, non al petto, così non prosegue verso chi si è fermato prima del segno. La svolta non salva nessuno: salvano fermarsi, rallentare, tornare. In ombra calcola dove sarebbe chi non si fosse fermato. `Reading` (`lane_reading.tres`) dice come legge chi corre: numeri misurati sul banco.
+5. **L'arciere dell'angolo (`BarrageArcher`).** Una freccia sola: dove arriva chi tira dritto, o `HaltAhead` metri davanti a chi va più piano di `HaltSpeed`. `Spent` quando parte, `Struck` se colpisce. Prima, `Warn()` tira ai punti di `WarningsPath`, sul muro accanto alla grondaia. `RooftopsLevel` arma gli altri arcieri `FreeSeconds` (3,5 s) dopo quella freccia; subito, se ha colpito: il respiro è di chi si ferma.
+6. **Scegliere una postazione.** `market_archers --sweep` prova il terreno intorno al mercato. Conviene in fondo alla corsia, di fronte a chi corre: così conta poco l'errore lungo la strada.
+7. **Le guardie a terra (`MarketWatch`).** Un `RoofPursuit` con `KeepsToPath` e numeri suoi (`pursuit_market.tres`): partono dietro la bottega a 5,4 s, scavalcano il carretto a 8. Da `drain` si usa `BeginBehind`: addosso al giocatore dopo `DrainLeadSeconds`.
+8. **L'asse degli inseguitori.** `BridgePath` è il punto del percorso dove manca l'asse, `BridgeGone` lo dice il livello quando l'asse cedevole crolla: si fermano `BridgeSeconds`, sollevano `Bridged` e il livello mostra `Visual/Market/WatchPlank`, senza collider. `LetGo()`: chi è sulla grondaia non si prende più; in fondo al percorso `AtTheEnd`, il grido.
 
 ## 27. Diagnosi dei problemi
 
@@ -2362,6 +2376,16 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `roofs_cover` | M2.14, A4 | Per ogni tetto: il riparo protegge almeno 4 m² entro 3 m dal percorso, l'arciere batte almeno il 60 % del percorso, nessun altro lo copre |
 | `roofs_arrows` | M2.14, A5 | Chi sta fermo muore alla seconda freccia (terza a *principiante*), ritmo e prima freccia, corda e segno sempre visti, chi si scosta non è colpito, barcollamento per mestiere, cucitura sull'HUD |
 | `roofs_pursuit` | M2.14 | Partenza, due velocità, lanterne alzate; chi resta dietro un riparo o fermo allo scoperto è preso; percorso fuori dalle tegole |
+| `market_is_closed` | M2.15, A5 | Dai piedi della grondaia si arriva al chiusino e da nessun'altra parte; chi spinge contro i banchi non esce |
+| `market_falls_kill` | M2.15, A5 | Sette cadute dalla bottega, tutte mortali prima del suolo |
+| `market_descent` | M2.15, D-47 | Grondaia rifiutata senza grasso, 0,5 s per prenderlo, discesa di 4,7 s, sezione `gutter`, salto spento, vista da ovest, avvisi al loro posto |
+| `market_drain` | M2.15 | Tre secondi in tutto, anche in due volte; `Finished` una volta |
+| `market_archers` | M2.15, A4 | Ogni arciere batte almeno l'80 % della sua corsia; nessuna freccia colpisce sulla grondaia né chi si ferma all'angolo. `--sweep` prova altre postazioni |
+| `market_watch` | M2.15, A6 | Asse degli inseguitori, grido, guardie a 8 s, nessun angolo dove nascondersi, chiusino sempre in tempo |
+| `market_reference` · `market_careless` | M2.15, D-09, A2, A3 | Da `gutter` alla fine, 10 semi per mestiere il riferimento, 50 i negligenti (`--runs`, `--from=`, `--trade=`, `--stories`; `--late` reagisce in 0,5 s). Negligenti: non si ferma all'angolo; corre dritto senza guardare i segni; fermo allo scoperto |
+| `market_trades` | M2.15, D-54 | Grasso, grondaia e chiusino misurati con ogni mestiere |
+| `market_whole_flight` | M2.15, D-09 | Dall'abbaino ai piedi della grondaia, con arcieri e inseguitori alle spalle |
+| `market_resume` | M2.15, A6, A7 | «Riprendi» da `gutter` e `drain`, ripartenza sotto 2 s |
 | `roofs_arrow_reuse` | CR-059, A6 | Insieme fisso, freccia riusata uguale a una nuova, insieme esaurito senza errori, 0 byte per passo; annota i tempi |
 | `roofs_planks_are_wood` | M2.14 | Le assi suonano di legno e il legno sparisce con l'asse |
 | `roofs_no_shortcut` | CR-050, D-54, A4 | Per ogni mestiere: per ogni coppia di tetti non collegata in avanti (più G1 → G2 sopra il cornicione, G4 → G5 senza asse, il tetto del mercante) la distanza tra i bordi supera la portata massima stimata larga (corsa × (volo + tolleranza del bordo) + un diametro della capsula), o il dislivello supera l'apice di 0,90 m; letti dalla scena e dal giocatore. Il bot prova G1 → G2 di corsa fuori dalle assi (cinque corsie, tre punti di stacco) e non sta mai su G2; il muretto del vicolo è una caduta (passo 3b); dopo il crollo dell'asse marcia il varco del cornicione (+1,0 m) non si scavalca (caso dello spigolo, §8 dell'ordine). Con `--negative` la portata raddoppia e il bot usa l'asse solida |

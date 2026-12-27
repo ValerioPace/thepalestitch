@@ -37,6 +37,9 @@ public static class ArrowRules
     public static Vector3 Lead(Vector3 position, Vector3 velocity, float flight) =>
         position + new Vector3(velocity.X, 0f, velocity.Z) * flight;
 
+    /// <summary>Speed along a lane, m/s: that of the man, negative if he goes back (<paramref name="towards"/> below 0).</summary>
+    public static float AlongWay(float speed, float towards) => towards < 0f ? -speed : speed;
+
     /// <summary>
     /// The error of the hand: a point within <paramref name="radius"/> of
     /// <paramref name="target"/>, on its height, even over the disc. The two

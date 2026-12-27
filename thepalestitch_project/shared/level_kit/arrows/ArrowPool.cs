@@ -74,6 +74,9 @@ public partial class ArrowPool : Node3D
     public int LoosedCount { get; private set; }
     public int RefusedCount { get; private set; }
 
+    /// <summary>Place in the set of the last arrow loosed; −1 = none yet.</summary>
+    public int LastLoosed { get; private set; } = -1;
+
     /// <summary>State of an arrow for the scenarios: aim, start, launch velocity, position now, seconds of flight.</summary>
     public Vector3 AimOf(int i) => _flights[i].Aim;
     public Vector3 FromOf(int i) => _flights[i].From;
@@ -146,6 +149,7 @@ public partial class ArrowPool : Node3D
         };
         _state[i] = ArrowRules.Flying;
         _flying++;
+        LastLoosed = i;
         LoosedCount++;
         Show(i, _flights[i].Launch, inFlight: true);
         _arrows[i].ResetPhysicsInterpolation();
@@ -167,7 +171,8 @@ public partial class ArrowPool : Node3D
     private void PlaceMark(int i, Vector3 aim)
     {
         float chest = Target != null ? Target.Chest.Y - Target.Feet.Y : 0f;
-        Vector3 at = Meet(aim, aim + Vector3.Down * GroundSearch) ? _ray.GetCollisionPoint() : aim + Vector3.Down * chest;
+        // An aim on the ground itself (M2.15, the lanes) is met only from above.
+        Vector3 at = Meet(aim, aim + Vector3.Down * GroundSearch) || Meet(aim + Vector3.Up * chest, aim + Vector3.Down * GroundSearch) ? _ray.GetCollisionPoint() : aim + Vector3.Down * chest;
         _marks[i].GlobalPosition = at + Vector3.Up * MarkLift;
         _marks[i].Visible = true;
         _marks[i].ResetPhysicsInterpolation();

@@ -40,6 +40,7 @@ public partial class ArcherPost : Node3D
     private ArrowPool _pool;
     private Node3D _bow;
     private Node3D _drawnLook;
+    private float _first;
     private IArrowTarget _target;
     private Random _random;
     private float _clock;
@@ -67,13 +68,27 @@ public partial class ArcherPost : Node3D
         if (_drawnLook != null) _drawnLook.Visible = false;
     }
 
-    /// <summary>He starts watching <paramref name="target"/>: second 0 of the section. <paramref name="reloadScale"/> comes from the difficulty.</summary>
-    public void Arm(IArrowTarget target, float reloadScale)
+    /// <summary>The arrows he takes from, and his man, for the archers with an aim of their own (M2.15).</summary>
+    protected ArrowPool Pool => _pool;
+    protected IArrowTarget Target => _target;
+
+    /// <summary>Whether he keeps the arrow on the string though the bow is drawn.</summary>
+    protected virtual bool Holds => false;
+
+    /// <summary>Whether he can follow his man now.</summary>
+    protected virtual bool Sees => !_target.InShadow;
+
+    /// <summary>
+    /// He starts watching <paramref name="target"/>: second 0 of the section. <paramref name="reloadScale"/> comes from the difficulty.
+    /// No arrow leaves before <paramref name="firstSeconds"/>; negative = the arrows' own first second.
+    /// </summary>
+    public void Arm(IArrowTarget target, float reloadScale, float firstSeconds = -1f)
     {
         if (Score == null || _pool?.Arrow == null || _bow == null) return;
         _target = target;
         _random = RunSeed.For($"{Name}.Hand");
         _reload = _pool.Arrow.ReloadSeconds * reloadScale;
+        _first = firstSeconds >= 0f ? firstSeconds : _pool.Arrow.FirstArrowSeconds;
         _clock = 0f;
         _since = float.PositiveInfinity;
         _seenOnce = false;
@@ -82,7 +97,7 @@ public partial class ArcherPost : Node3D
     }
 
     /// <summary>He lowers the bow and looks no more: the attempt is over.</summary>
-    public void StandDown()
+    public virtual void StandDown()
     {
         SetDrawing(false);
         SetPhysicsProcess(false);
@@ -93,7 +108,7 @@ public partial class ArcherPost : Node3D
         float dt = (float)delta;
         _clock += dt;
         _since += dt;
-        bool seen = !_target.InShadow;
+        bool seen = Sees;
         if (seen)
         {
             _seenOnce = true;
@@ -106,12 +121,12 @@ public partial class ArcherPost : Node3D
             if (!mine) { SetDrawing(false); return; }
             Face(_target.Feet);
             _draw -= dt;
-            if (_draw <= 0f && !_target.InAir) Loose(seen);
+            if (_draw <= 0f && !_target.InAir && !Holds) Loose(seen);
             return;
         }
         if (!mine || !_seenOnce) return;
         ArrowDef arrow = _pool.Arrow;
-        if (!ArrowRules.MayDraw(_clock, _since, arrow.FirstArrowSeconds, _reload, arrow.DrawSeconds)) return;
+        if (!ArrowRules.MayDraw(_clock, _since, _first, _reload, arrow.DrawSeconds)) return;
         _draw = arrow.DrawSeconds;
         SetDrawing(true);
     }
@@ -119,17 +134,33 @@ public partial class ArcherPost : Node3D
     private void Loose(bool seen)
     {
         SetDrawing(false);
-        Num aim = seen
-            ? ArrowRules.Lead(ToNum(_target.Chest), ToNum(_target.Motion), Score.FlightSeconds)
-            : ToNum(_lastSeen);
-        aim.Y = _pool.ChestOver(new Vector3(aim.X, aim.Y, aim.Z));
-        aim = ArrowRules.Scatter(aim, _pool.Arrow.Scatter, _random.NextSingle(), _random.NextSingle());
+        Num aim = ArrowRules.Scatter(ToNum(AimPoint(seen)), _pool.Arrow.Scatter, _random.NextSingle(), _random.NextSingle());
         // Refused only with every arrow in flight: he tries again after a reload.
-        if (_pool.Loose(_bow.GlobalPosition, new Vector3(aim.X, aim.Y, aim.Z), Score.FlightSeconds)) Loosed?.Invoke(this);
+        LooseAt(new Vector3(aim.X, aim.Y, aim.Z));
         _since = 0f;
     }
 
-    private void SetDrawing(bool on)
+    /// <summary>Looses an arrow at a point of the world.</summary>
+    protected void LooseAt(Vector3 aim)
+    {
+        if (_pool.Loose(_bow.GlobalPosition, aim, Score.FlightSeconds)) Loosed?.Invoke(this);
+    }
+
+    /// <summary>
+    /// Where he aims, before the error of the hand: the chest of his man where he will be if
+    /// he keeps going, or, <paramref name="seen"/> no more, where he last saw him.
+    /// </summary>
+    protected virtual Vector3 AimPoint(bool seen)
+    {
+        if (!seen) return OverGround(_lastSeen);
+        Num lead = ArrowRules.Lead(ToNum(_target.Chest), ToNum(_target.Motion), Score.FlightSeconds);
+        return OverGround(new Vector3(lead.X, lead.Y, lead.Z));
+    }
+
+    /// <summary>A point at the height of the chest of whoever stands there.</summary>
+    protected Vector3 OverGround(Vector3 point) => new(point.X, _pool.ChestOver(point), point.Z);
+
+    protected void SetDrawing(bool on)
     {
         if (_drawing == on) return;
         _drawing = on;
@@ -138,7 +169,7 @@ public partial class ArcherPost : Node3D
     }
 
     /// <summary>He turns to his man (presentation: he covers all his ground whichever way he looks).</summary>
-    private void Face(Vector3 point)
+    protected void Face(Vector3 point)
     {
         Vector3 to = point - GlobalPosition;
         if (to.X * to.X + to.Z * to.Z > 0.01f) Rotation = new Vector3(0f, Mathf.Atan2(-to.X, -to.Z), 0f);
