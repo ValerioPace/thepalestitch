@@ -220,6 +220,12 @@ public partial class Hud : CanvasLayer
         RefreshHint();
     }
 
+    /// <summary>Takes a notice off before its time, if it is the one shown (M2.15: what it says is no longer true).</summary>
+    public void Dismiss(string key)
+    {
+        if (_noticeKey == key) Notify("", 0f);
+    }
+
     /// <summary>Progress of a first-person action, 0..1. Negative hides the bar.</summary>
     public void SetProgress(float value)
     {

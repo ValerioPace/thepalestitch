@@ -111,6 +111,15 @@ public sealed class ReachabilityMap
         return n * Cell * Cell;
     }
 
+    /// <summary>Whether a point is on (or within a cell of) the reached ground of the first floor.</summary>
+    public bool Holds(Vector3 point)
+    {
+        var flat = new Vector2(point.X, point.Z);
+        foreach (Vector2 cell in _reached[0])
+            if (cell.DistanceTo(flat) <= Cell) return true;
+        return false;
+    }
+
     /// <summary>Saves one PNG per floor: <c>&lt;stem&gt;.png</c> for the ground floor, <c>&lt;stem&gt;_floor&lt;n&gt;.png</c> above. Returns the paths.</summary>
     public List<string> SavePictures(string dir, string stem)
     {

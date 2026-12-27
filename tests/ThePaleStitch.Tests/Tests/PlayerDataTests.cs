@@ -71,9 +71,22 @@ public class PlayerDataTests
         var trades = Regex.Matches(catalog, @"new\(""(\w+)"",\s+new\[\]").Select(m => m.Groups[1].Value).ToList();
         Assert.Equal(4, trades.Count);
         string text = File.ReadAllText(Path.Combine(Folder, "trade_traits.tres"));
-        foreach (string table in new[] { "SlipScale", "PlankHoldScale", "LandingNoiseScale", "SecondWind", "StaggerScale", "JumpCostScale", "RoofRestScale" })
+        foreach (string table in new[] { "SlipScale", "PlankHoldScale", "LandingNoiseScale", "SecondWind", "StaggerScale", "JumpCostScale", "RoofRestScale", "GreaseHoldScale", "DescentTimeScale", "DrainWorkScale" })
             foreach (string trade in trades)
                 TableValue(text, table, trade);
+    }
+
+    [Theory]   // ORDINE M2.15 §4: 0.5 s for the grease, 4.7 s for the gutter, 3 s for the drain
+    [InlineData("cutpurse", 0.0, 4.65, 3.0)]
+    [InlineData("poisoner", 0.5, 4.2, 3.0)]
+    [InlineData("garrotter", 0.5, 4.65, 2.0)]
+    [InlineData("roofrat", 0.5, 4.65, 3.0)]
+    public void The_last_stretch_has_a_moment_for_every_trade_but_the_roof_rat(string trade, double grease, double descent, double drain)
+    {
+        string text = File.ReadAllText(Path.Combine(Folder, "trade_traits.tres"));
+        Assert.Equal(grease, 0.5 * TableValue(text, "GreaseHoldScale", trade), 3);
+        Assert.Equal(descent, 4.98 / 1.07 * TableValue(text, "DescentTimeScale", trade), 1);
+        Assert.Equal(drain, 3.0 * TableValue(text, "DrainWorkScale", trade), 3);
     }
 
     /// <summary>The value of <paramref name="trade"/> in the dictionary <paramref name="table"/> of a .tres.</summary>

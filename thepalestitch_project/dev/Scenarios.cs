@@ -164,6 +164,18 @@ public static partial class Scenarios
         new("roofs_no_shortcut", "CR-050, D-54, A4", RoofsNoShortcut),
         new("roofs_restart_time", "CR-050, A5", RoofsRestartTime),
         new("roofs_resume", "CR-050, CR-006, A6", RoofsResume),
+        // M2.15
+        new("market_is_closed", "M2.15, CR-050, A5", MarketIsClosed),
+        new("market_falls_kill", "M2.15, CR-050, A5", MarketFallsKill),
+        new("market_descent", "M2.15, CR-050, D-47, A5", MarketDescent),
+        new("market_drain", "M2.15, CR-050", MarketDrainScenario),
+        new("market_archers", "M2.15, CR-050, A4", MarketArchers),
+        new("market_watch", "M2.15, CR-050, A6", MarketWatch),
+        new("market_trades", "M2.15, CR-050, D-54", MarketTrades),
+        new("market_whole_flight", "M2.15, CR-050, D-09", MarketWholeFlight),
+        new("market_reference", "M2.15, CR-050, D-09, A2", MarketReference),
+        new("market_careless", "M2.15, CR-050, D-09, A3", MarketCareless),
+        new("market_resume", "M2.15, CR-050, CR-006, A6, A7", MarketResume),
         new("jump_is_off_in_the_street", "CR-050, A8", JumpIsOffInTheStreet),
         // end M2.7
         // M2.17

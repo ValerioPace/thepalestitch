@@ -102,7 +102,13 @@ public static partial class Scenarios
             };
         }
 
-        public bool Over => Fell || Level.Reached;
+        /// <summary>He goes on after the chandler's roof, to the drain (M2.15).</summary>
+        public bool ToTheDrain;
+
+        public bool Over => Fell || (ToTheDrain ? Level.Escaped : Level.Reached);
+
+        /// <summary>Presses or lets go the interact key, through the input pipeline.</summary>
+        public static void Interact(bool on) => Input.ParseInputEvent(new InputEventAction { Action = InputActions.Interact, Pressed = on });
         public string Story => string.Join(" → ", _story);
 
         public void Log(string what) =>

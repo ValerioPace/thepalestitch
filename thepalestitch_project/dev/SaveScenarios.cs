@@ -34,7 +34,7 @@ public static partial class Scenarios
     /// <summary>Metres the player may be from a section marker after "Resume".</summary>
     private const float SaveMarkerTolerance = 0.1f;
 
-    /// <summary>Seconds from the end of the roofs (G5) to the menu: 7 s of banner, the fade of 1.2 s, a margin (M2.7).</summary>
+    /// <summary>Seconds from the end of the flight (the drain) to the menu: 7 s of banner, the fade of 1.2 s, a margin (M2.7).</summary>
     private const double SaveEndToMenu = 9.5;
 
     /// <summary>Where the merchant's door is picked (as in the prologue's wiring scenario).</summary>
@@ -396,12 +396,12 @@ public static partial class Scenarios
     // ------------------------------------------------ save_cleared_at_end
 
     /// <summary>
-    /// A6 (S2), with the new end of M2.7: the prologue ends on G5 of the roofs,
-    /// not at the dormer (the dormer keeps the slot: <c>roofs_resume</c>). On the
-    /// roofs, with a save of another scene in the slot, reaching G5 leaves it
+    /// A6 (S2), with the end of M2.15: the prologue ends at the drain of the
+    /// market, not at the dormer (the dormer keeps the slot: <c>roofs_resume</c>). On the
+    /// roofs, with a save of another scene in the slot, opening the drain leaves it
     /// alone; with the roofs' own save (written when they enter their section),
-    /// reaching G5 deletes it, the end banner shows, and at the menu "Resume" is
-    /// dark. With <c>--negative</c> G5 is reached with the writing off (as in
+    /// the drain deletes it, the end banner shows, and at the menu "Resume" is
+    /// dark. With <c>--negative</c> the drain is opened with the writing off (as in
     /// every other scenario): the file stays and the checks must fail.
     /// </summary>
     private static async Task SaveClearedAtEnd(ScenarioContext c)
@@ -416,13 +416,15 @@ public static partial class Scenarios
             var roofs = c.Scene as RooftopsLevel;
             c.Check("the roofs are loaded", roofs != null, c.Scene?.SceneFilePath);
             if (roofs == null) return;
+            // At the drain first, so that its own section writes nothing.
+            PutOnRoof(c, MarketDrain + new Vector3(1.2f, 0f, 0f));
+            await c.Frames(4);
             SaveStore.WritingEnabled = true;
             SaveGame yard = PrologueSave("middle", 0) with { ScenePath = GroupYardScene };
             SaveStore.Write(yard);
             string yardJson = File.Exists(SlotOnDisk) ? File.ReadAllText(SlotOnDisk) : "";
-            PutOnRoof(c, RoofG5Inside);
-            await c.Frames(6);
-            c.Check("G5 ends the roofs", roofs.Reached && roofs.GetNode<LevelAttempt>("Attempt").Over);
+            await OpenDrain(c);
+            c.Check("the drain ends the flight", roofs.Escaped && roofs.GetNode<LevelAttempt>("Attempt").Over);
             c.Check("a save of another scene stays", File.Exists(SlotOnDisk) && File.ReadAllText(SlotOnDisk) == yardJson);
 
             // The roofs' own save goes.
@@ -434,14 +436,13 @@ public static partial class Scenarios
             c.Check("the roofs wrote their save when they entered their section", read && own.ScenePath == RooftopsLevel.ScenePath && own.SectionId == RooftopsLevel.SectionRoofs,
                 read ? $"{own.ScenePath} · {own.SectionId}" : "none");
             if (ScenarioContext.Negative) SaveStore.WritingEnabled = false;
-            PutOnRoof(c, RoofG5Inside);
-            await c.Frames(6);
+            await OpenDrain(c);
             SaveStore.WritingEnabled = true;
-            c.Check("G5 ends the roofs again", roofs != null && roofs.Reached && roofs.GetNode<LevelAttempt>("Attempt").Over);
+            c.Check("the drain ends the flight again", roofs != null && roofs.Escaped && roofs.GetNode<LevelAttempt>("Attempt").Over);
             c.Check("the roofs' save is gone", !File.Exists(SlotOnDisk));
             c.Check("no temporary file is left", !File.Exists(SlotOnDisk + SaveStore.TempSuffix));
             c.Check("the end banner shows", c.Hud != null && c.Hud.GetNode<Control>("%Banner").Visible
-                && c.Hud.GetNode<Label>("%BannerTitle").Text == "PROLOGUE_ROOFS_END_TITLE");
+                && c.Hud.GetNode<Label>("%BannerTitle").Text == "PROLOGUE_DRAIN_END_TITLE");
             c.Check("the player is locked", c.Player.InputLocked);
 
             await c.Wait(SaveEndToMenu);

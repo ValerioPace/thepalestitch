@@ -22,6 +22,13 @@ public partial class FallZone : Area3D
     /// <summary>Raised once, with the body that fell.</summary>
     public event Action<Node3D> Fallen;
 
+    /// <summary>
+    /// Whoever goes down through the zone without falling (M2.15: on the gutter,
+    /// held by a <see cref="SlideDescent"/>); null = nobody. The level sets it
+    /// when he takes hold and clears it when he is down.
+    /// </summary>
+    public Node3D Spared { get; set; }
+
     /// <summary>True once <see cref="Fallen"/> has been raised.</summary>
     public bool Fired { get; private set; }
 
@@ -42,7 +49,7 @@ public partial class FallZone : Area3D
 
     private void OnBodyEntered(Node3D body)
     {
-        if (Fired || _entered != null || body is not IRoofWalker) return;
+        if (Fired || _entered != null || body == Spared || body is not IRoofWalker) return;
         _entered = body;
         SetPhysicsProcess(true);
     }

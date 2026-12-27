@@ -36,6 +36,15 @@ public partial class TradeTraitsDef : Resource
     /// <summary>× the breath got back standing or creeping, only on the roofs (M2.18, D-59: 18 a second instead of 14 for the roof rat).</summary>
     [Export] public Godot.Collections.Dictionary RoofRestScale { get; set; }
 
+    /// <summary>× the seconds to take the grease (M2.15: 0 for the cutpurse, who takes it without stopping).</summary>
+    [Export] public Godot.Collections.Dictionary GreaseHoldScale { get; set; }
+
+    /// <summary>× the seconds of the slide down the gutter (M2.15: 4.2 s instead of 4.7 for the poisoner, who needs less grease).</summary>
+    [Export] public Godot.Collections.Dictionary DescentTimeScale { get; set; }
+
+    /// <summary>× the seconds to force the drain (M2.15: 2 instead of 3 for the garrotter).</summary>
+    [Export] public Godot.Collections.Dictionary DrainWorkScale { get; set; }
+
     /// <summary>The value of <paramref name="tradeId"/> in <paramref name="table"/>; a missing one is an error and gives <paramref name="neutral"/>.</summary>
     public float Of(Godot.Collections.Dictionary table, string tradeId, float neutral)
     {
