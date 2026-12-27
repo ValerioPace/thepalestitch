@@ -65,7 +65,7 @@ DrainWorkScale = {
 "roofrat": 1.0
 }
 StaffRecoverScale = {
-"cutpurse": 0.75,
+"cutpurse": 0.9,
 "garrotter": 1.0,
 "poisoner": 1.0,
 "roofrat": 1.0
@@ -85,6 +85,6 @@ ManBlowWeight = {
 BiteScale = {
 "cutpurse": 1.0,
 "garrotter": 1.0,
-"poisoner": 0.6,
+"poisoner": 0.7,
 "roofrat": 1.0
 }

@@ -89,19 +89,35 @@ public class PlayerDataTests
         Assert.Equal(drain, 3.0 * TableValue(text, "DrainWorkScale", trade), 3);
     }
 
-    [Theory]   // ORDINE M2.20 §2: 0.45 s open after a blow, 8 of breath a step, blows a man (3), a bite of 12
-    [InlineData("cutpurse", 0.3375, 8.0, 3, 12.0)]
-    [InlineData("garrotter", 0.45, 8.0, 2, 12.0)]
-    [InlineData("poisoner", 0.45, 8.0, 3, 7.2)]
-    [InlineData("roofrat", 0.45, 4.0, 3, 12.0)]
+    [Theory]   // ORDINE M2.20 §2, tuned on the bench within its §6 (report M2.20 §4): seconds open after a blow, breath of a step, blows a man, a bite
+    [InlineData("cutpurse", 0.432, 8.0, 3, 15.0)]
+    [InlineData("garrotter", 0.48, 8.0, 2, 15.0)]
+    [InlineData("poisoner", 0.48, 8.0, 3, 10.5)]
+    [InlineData("roofrat", 0.48, 4.0, 3, 15.0)]
     public void Each_trade_has_a_moment_in_the_fight(string trade, double open, double step, int blows, double bite)
     {
         string text = File.ReadAllText(Path.Combine(Folder, "trade_traits.tres"));
-        Assert.Equal(open, 0.45 * TableValue(text, "StaffRecoverScale", trade), 4);
-        Assert.Equal(step, 8.0 * TableValue(text, "StepCostScale", trade), 4);
+        Assert.Equal(open, Number("staff.tres", "RecoverSeconds") * TableValue(text, "StaffRecoverScale", trade), 4);
+        Assert.Equal(step, Number("staff.tres", "StepCost") * TableValue(text, "StepCostScale", trade), 4);
         Assert.Equal(blows, (int)System.Math.Ceiling(3.0 / TableValue(text, "ManBlowWeight", trade)));
-        Assert.Equal(bite, 12.0 * TableValue(text, "BiteScale", trade), 4);
+        Assert.Equal(bite, Number("../level_kit/rats/rat.tres", "BiteDamage") * TableValue(text, "BiteScale", trade), 4);
     }
+
+    [Theory]   // ORDINE M2.20 §2: what the order fixes and the bench did not move
+    [InlineData("staff.tres", "StrikeSeconds", 0.35)]
+    [InlineData("staff.tres", "Reach", 1.6)]
+    [InlineData("staff.tres", "ArcDegrees", 100.0)]
+    [InlineData("staff.tres", "StrikeCost", 10.0)]
+    [InlineData("staff.tres", "WindedScale", 1.5)]
+    [InlineData("staff.tres", "StepMetres", 1.8)]
+    [InlineData("staff.tres", "StepSeconds", 0.25)]
+    [InlineData("staff.tres", "SwingNoise", 6.0)]
+    [InlineData("staff.tres", "HitNoise", 8.0)]
+    [InlineData("staff.tres", "MenPerStaff", 2.0)]
+    [InlineData("../level_kit/rats/rat.tres", "RunSpeed", 3.8)]
+    [InlineData("../level_kit/rats/rat.tres", "LeashMetres", 14.0)]
+    [InlineData("../level_kit/melee/ring.tres", "MostAttackers", 2.0)]
+    public void The_fight_is_the_ordered_one(string file, string key, double expected) => Assert.Equal(expected, Number(file, key), 4);
 
     /// <summary>The value of <paramref name="trade"/> in the dictionary <paramref name="table"/> of a .tres.</summary>
     private static double TableValue(string tres, string table, string trade)

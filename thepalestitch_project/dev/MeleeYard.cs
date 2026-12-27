@@ -52,6 +52,18 @@ public partial class MeleeYard : Node3D
         if (value <= 0f && _player != null) _player.InputLocked = true;
     }
 
+    /// <summary>A nest of rats, asleep, at a point of the yard.</summary>
+    public RatNest AddNest(Vector3 at, int rats)
+    {
+        var nest = GD.Load<PackedScene>("res://shared/level_kit/rats/RatNest.tscn").Instantiate<RatNest>();
+        nest.Name = $"Nest{GetChildCount()}";
+        nest.Count = rats;
+        nest.RingPath = "../Ring";
+        nest.Position = at;
+        AddChild(nest);
+        return nest;
+    }
+
     /// <summary>Puts the player somewhere, still.</summary>
     public void Put(Vector3 feet, float yawDegrees = 0f)
     {
