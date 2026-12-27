@@ -167,8 +167,8 @@ public static partial class Scenarios
 
     /// <summary>On the worn steps, up the middle: where the noise of the scenarios comes from.</summary>
     private static readonly Vector3 WornStep = new(25.6f, 1.13f, -11.75f);
-    /// <summary>In the storeroom behind the crates, out of her way: the bot of the scenarios waits here.</summary>
-    private static readonly Vector3 BehindTheCrates = new(25.6f, 0.05f, -8.9f);
+    /// <summary>In the storeroom north of the bales, which stand between him and her way: the bot of the scenarios waits here.</summary>
+    private static readonly Vector3 BehindTheBales = new(23.4f, 0.05f, -14.6f);
 
     private static Sleeper MaidOf(ScenarioContext c) => c.Scene.GetNode<Sleeper>("House/Maid");
 
@@ -270,7 +270,7 @@ public static partial class Scenarios
         SleeperBrain mind = maid.Sleep;
         Vector3 bed = c.Scene.GetNode<Marker3D>("House/MaidBed").GlobalPosition;
         await c.Tap(InputActions.Sneak);
-        Put(c, BehindTheCrates);
+        Put(c, BehindTheBales);
         await c.Frames(30);
         c.Check("her head is on the marker of the bed", maid.GlobalPosition.DistanceTo(bed) < 0.02f, $"{maid.GlobalPosition}");
         c.Check("her ear is at 0.5 m", Mathf.IsEqualApprox(maid.Perception.Eyes.Y - maid.GlobalPosition.Y, 0.5f), $"{maid.Perception.Eyes.Y:0.00}");
@@ -310,14 +310,14 @@ public static partial class Scenarios
         double back = await Pass(c, () => maid.Current == StateKind.Asleep, 20);
         c.Check("goes back to bed, on the very spot", back < 20 && maid.GlobalPosition.DistanceTo(bed) < 0.02f, $"{back:0.0} s, {maid.GlobalPosition}");
         c.Check("and the candle is out", !maid.Pose.CandleLit && maid.Pose.Pose == SleeperPose.Lying);
-        c.Check("a crouched man behind the crates was not seen", !c.Scene.GetNode<LevelAttempt>("Attempt").Over);
+        c.Check("a crouched man behind the bales was not seen", !c.Scene.GetNode<LevelAttempt>("Attempt").Over);
 
         Noise(WornStep);
         await Pass(c, () => maid.Current == StateKind.Waking, 5);
         c.Check("now one creak wakes her, still after the sign", maid.Current == StateKind.Waking && mind.Wakings == 2 && mind.SignBeforeWaking >= maid.Gaze.ReactionTime, $"{mind.SignBeforeWaking:0.00} s");
         await Pass(c, () => maid.Current == StateKind.Investigate, 5);
         await c.Wait(1.0);
-        var other = new Vector3(23f, 0f, -14.5f);
+        var other = new Vector3(22.2f, 0f, -9.4f);
         Noise(other);
         await c.Frames(2);
         c.Check("a noise while she is up is a new point", mind.Interest.DistanceTo(other) < 0.01f && maid.Current == StateKind.Investigate, $"{mind.Interest}");
@@ -365,7 +365,7 @@ public static partial class Scenarios
             SilenceTheBell(c);
             maid = MaidOf(c);
             await c.Tap(InputActions.Sneak);
-            Put(c, BehindTheCrates);
+            Put(c, BehindTheBales);
             Creak(c, WornStep);
             await c.Frames(4);
             Creak(c, WornStep);
@@ -430,5 +430,44 @@ public static partial class Scenarios
         }, 6);
         ReleaseMovement();
         c.Check("under the bell a walk up the middle is not heard", sleeper.Sleep.NoisesHeard == 0, $"{sleeper.Sleep.NoisesHeard} heard");
+    }
+
+    // ------------------------------------------------ sleeper_hiding_places
+
+    /// <summary>
+    /// A4 (PM, 27 December 2026): crouched behind the furniture of the storeroom
+    /// he is not seen, from her waking to her sleep, though her way passes close;
+    /// upright in her way he is. With <c>--negative</c> the hidden man stands in it too.
+    /// </summary>
+    private static async Task SleeperHidingPlaces(ScenarioContext c)
+    {
+        foreach (var (name, at, hidden) in new[]
+        {
+            ("crouched north of the first bales", new Vector3(23.2f, 0.05f, -13.35f), true),
+            ("crouched by the second bales", new Vector3(23.2f, 0.05f, -14.6f), true),
+            ("crouched in the passage by the bales", new Vector3(24.5f, 0.05f, -13.6f), true),
+            ("upright at the foot of the stairs", new Vector3(25.5f, 0.05f, -9.9f), false),
+        })
+        {
+            await LoadSection(c, "house");
+            SilenceTheBell(c);
+            Sleeper maid = MaidOf(c);
+            var attempt = c.Scene.GetNode<LevelAttempt>("Attempt");
+            bool covered = hidden && !ScenarioContext.Negative;
+            if (covered) await c.Tap(InputActions.Sneak);
+            Put(c, hidden && ScenarioContext.Negative ? new Vector3(25.5f, 0.05f, -9.9f) : at);
+            await c.Frames(6);
+            Creak(c, WornStep);
+            await c.Frames(6);
+            Creak(c, WornStep);
+            float chest = 0f, near = float.MaxValue;
+            await Pass(c, () =>
+            {
+                chest = Mathf.Max(chest, c.Player.PointSalience(1));
+                near = Mathf.Min(near, ScenarioContext.Flat(c.Player.GlobalPosition, maid.GlobalPosition));
+                return attempt.Over || (maid.Sleep.HasWoken && maid.Current == StateKind.Asleep);
+            }, 40);
+            c.Check($"{name}: {(hidden ? "not seen" : "seen")}", attempt.Over != hidden, $"she passed at {near:0.0} m, chest {chest:0.00}");
+        }
     }
 }

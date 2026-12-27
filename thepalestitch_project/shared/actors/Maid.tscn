@@ -40,9 +40,9 @@ shape = SubResource("body_shape")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.15, -0.4)
 visible = false
 light_color = Color(1, 0.8, 0.5, 1)
-light_energy = 1.0
+light_energy = 2.4
 shadow_enabled = true
-omni_range = 4.0
+omni_range = 4.3
 
 [node name="Flame" type="MeshInstance3D" parent="Candle"]
 cast_shadow = 0
