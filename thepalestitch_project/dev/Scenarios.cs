@@ -189,6 +189,10 @@ public static partial class Scenarios
         new("sleeper_wakes_and_goes_back", "CR-003, A5", SleeperWakesAndGoesBack),
         new("sleeper_screams_at_a_lit_torso", "CR-003, D-05", SleeperScreamsAtALitTorso),
         new("sleeper_touch_and_bell", "CR-003", SleeperTouchAndBell),
+        new("sleeper_hiding_places", "CR-003, A4", SleeperHidingPlaces),
+        new("sleeper_candle_reach", "CR-003, D-05, A3", SleeperCandleReach),
+        new("sleeper_playability", "CR-003, D-09, A2, A3, A4", SleeperPlayability),
+        new("sleeper_trades", "CR-003, A3", SleeperTrades),
         // end M2.8
     };
 
