@@ -19,7 +19,7 @@ public class DifficultyTests
 {
     private static string Folder => Path.Combine(Repo.Project, "shared", "core", "difficulty");
 
-    /// <summary>The fourteen factors of §4.3.1, in the order of the table, the scripted moments of M2.5 and the roofs of M2.14.</summary>
+    /// <summary>The fourteen factors of §4.3.1, in the order of the table, the scripted moments of M2.5, the roofs of M2.14 and the sleeper of M2.8.</summary>
     private static readonly string[] Factors =
     {
         "ReactionTimeScale", "SuspicionGainScale", "ForgetScale",
@@ -27,6 +27,7 @@ public class DifficultyTests
         "ExtraStopsPerPoint", "ExtraStopRadiusScale", "SearchPointsScale", "HidingGlanceScale", "SweepScale",
         "ScriptedGraceScale", "HeldWorkScale",
         "ArrowReloadScale", "ArrowDamageScale", "PursuitDelayScale",
+        "SleeperExtraNoises",
     };
 
     private static Dictionary<string, string> Resource(string file) =>
@@ -61,6 +62,7 @@ public class DifficultyTests
     [InlineData("ArrowReloadScale", 1.4, 1.4)]
     [InlineData("ArrowDamageScale", 0.666667, 0.666667)]
     [InlineData("PursuitDelayScale", 1.333333, 1.333333)]
+    [InlineData("SleeperExtraNoises", 1.0, 1.0)]
     public void Novice_is_the_documented_one(string factor, double start, double end) =>
         AssertFactor("difficulty_novice.tres", factor, start, end);
 
@@ -84,6 +86,7 @@ public class DifficultyTests
     [InlineData("ArrowReloadScale", 1.0, 1.0)]
     [InlineData("ArrowDamageScale", 1.0, 1.0)]
     [InlineData("PursuitDelayScale", 1.0, 1.0)]
+    [InlineData("SleeperExtraNoises", 0.0, 0.0)]
     public void Normal_is_the_documented_one(string factor, double start, double end) =>
         AssertFactor("difficulty_normal.tres", factor, start, end);
 
@@ -107,6 +110,7 @@ public class DifficultyTests
     [InlineData("ArrowReloadScale", 1.0, 1.0)]
     [InlineData("ArrowDamageScale", 1.0, 1.0)]
     [InlineData("PursuitDelayScale", 1.0, 1.0)]
+    [InlineData("SleeperExtraNoises", 0.0, 0.0)]
     public void Hard_is_the_documented_one(string factor, double start, double end) =>
         AssertFactor("difficulty_hard.tres", factor, start, end);
 
@@ -122,7 +126,7 @@ public class DifficultyTests
     {
         // ORDINE M1.6 §4.3.1: the base values are normal at the end of the game.
         Dictionary<string, string> normal = Resource("difficulty_normal.tres");
-        foreach (string factor in Factors.Where(f => f is not ("TimeUnrestCap" or "ExtraStopsPerPoint" or "SearchPointsScale")))
+        foreach (string factor in Factors.Where(f => f is not ("TimeUnrestCap" or "ExtraStopsPerPoint" or "SearchPointsScale" or "SleeperExtraNoises")))
             Assert.True(Number(normal, factor + "End", 1.0) == 1.0, $"{factor}End is not 1 at normal");
     }
 
@@ -144,7 +148,7 @@ public class DifficultyTests
             Dictionary<string, string> values = Resource(file);
             var expected = Factors.SelectMany(f => new[] { f + "Start", f + "End" }).ToHashSet();
             // An integer 0 may be dropped by the editor; every float must be written.
-            var missing = expected.Where(k => !values.ContainsKey(k) && !k.StartsWith("ExtraStopsPerPoint")).ToList();
+            var missing = expected.Where(k => !values.ContainsKey(k) && !k.StartsWith("ExtraStopsPerPoint") && !k.StartsWith("SleeperExtraNoises")).ToList();
             var extra = values.Keys.Where(k => k != "script" && !expected.Contains(k)).ToList();
             Assert.True(missing.Count == 0, $"{file}: missing " + string.Join(", ", missing));
             Assert.True(extra.Count == 0, $"{file}: unexpected " + string.Join(", ", extra));

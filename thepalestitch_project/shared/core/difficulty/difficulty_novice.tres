@@ -42,3 +42,5 @@ ArrowDamageScaleStart = 0.666667
 ArrowDamageScaleEnd = 0.666667
 PursuitDelayScaleStart = 1.333333
 PursuitDelayScaleEnd = 1.333333
+SleeperExtraNoisesStart = 1
+SleeperExtraNoisesEnd = 1
