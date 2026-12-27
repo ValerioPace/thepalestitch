@@ -333,8 +333,161 @@ public static partial class Scenarios
             while (p.Arm.Now != StaffArm.Phase.Recovering) await c.Frames(1);
             open = 0;
             while (p.Arm.Now == StaffArm.Phase.Recovering) { await c.Frames(1); open++; }
-            float after = def.RecoverSeconds * (trade == "cutpurse" ? 0.75f : 1f);
+            float after = def.RecoverSeconds * p.Traits.StaffRecoverScale[trade].AsSingle();
             c.Check($"{trade}: open for {after:0.00} s after a blow", Mathf.Abs(open / 60f - after) <= 1.6f / 60f, $"{open / 60f:0.000} s");
         }
+    });
+
+    /// <summary>
+    /// CR-070, ORDINE M2.20 §2–§3. How the rats behave: asleep until he is near,
+    /// two at most at a time, every bite announced, out of the way = not bitten,
+    /// round the corner after him, home past the leash, out with one blow, nothing allocated.
+    /// </summary>
+    private static Task RatsBehave(ScenarioContext c) => WithOwnProfile(async () =>
+    {
+        MeleeYard yard = await LoadMeleeYard(c, "cutpurse");
+        PlayerController p = c.Player;
+        yard.Put(new Vector3(-20f, 0.05f, 0f), -90f);
+        RatNest nest = yard.AddNest(new Vector3(-10f, 0f, 0f), 5);
+        await c.Wait(1.0);
+        c.Check("far from the nest they sleep", nest.Rats.All(r => r.Now == Rat.Mood.Asleep));
+        RatDef def = nest.Def;
+
+        // He stands: every bite is announced by its whole warning, and two attack at most.
+        yard.Put(new Vector3(-13f, 0.05f, 0f), -90f);
+        var warned = new Dictionary<Rat, float>();
+        var since = new Dictionary<Rat, float>();
+        int bites = 0, sudden = 0, most = 0;
+        void OnBite(Rat rat)
+        {
+            bites++;
+            if (!warned.TryGetValue(rat, out float w) || w < def.WarnSeconds - 0.03f) sudden++;
+        }
+        foreach (Rat rat in nest.Rats) rat.Bit += OnBite;
+        for (int i = 0; i < 1200 && p.Alive; i++)
+        {
+            await c.Frames(1);
+            int attacking = 0;
+            foreach (Rat rat in nest.Rats)
+            {
+                if (rat.Warns) since[rat] = since.GetValueOrDefault(rat) + (float)ScenarioContext.Step;
+                else if (rat.Now == Rat.Mood.Leaping) { if (since.Remove(rat, out float s)) warned[rat] = s; }
+                else since.Remove(rat);
+                if (rat.Now is Rat.Mood.Gathering or Rat.Mood.Leaping) attacking++;
+            }
+            most = Math.Max(most, attacking);
+        }
+        c.Check("who stands among them dies", !p.Alive && bites > 0, $"{bites} bites");
+        c.Check("every bite was announced by the whole warning", sudden == 0, $"{sudden} of {bites} were not");
+        c.Check("two attack at most", most == yard.Ring.Def.MostAttackers && yard.Ring.MostSeenAttacking == 2, $"{most}");
+        await c.Wait(8.0);
+        c.Check("with nobody alive they go home and sleep", nest.Rats.All(r => r.Now == Rat.Mood.Asleep), string.Join(", ", nest.Rats.Select(r => r.Now)));
+
+        // One rat: he steps aside in the warning, it misses; then one blow puts it out.
+        yard = await LoadMeleeYard(c, "cutpurse");
+        p = c.Player;
+        yard.Put(MeleeYard.Court);
+        p.TakeStaff(yard.Ring);
+        nest = yard.AddNest(MeleeYard.Court + new Vector3(0f, 0f, -4f), 1);
+        await c.Frames(3);
+        nest.Wake();
+        Rat one = nest.Rats[0];
+        while (!one.Warns) await c.Frames(1);
+        PressTowards(Vector3.Right);
+        await c.Frames(6);
+        await Stroke(c, InputActions.Jump);
+        while (one.Now != Rat.Mood.Pausing) await c.Frames(1);
+        ReleaseMovement();
+        c.Check("who moves aside in the warning is not bitten", p.WoundCount == 0);
+        yard.Put(one.Place + new Vector3(0f, 0.05f, 1.2f));
+        await Stroke(c, InputActions.Attack);
+        await c.Wait(p.Staff.StrikeSeconds + 0.1);
+        c.Check("one blow puts a rat out", !one.Standing && nest.Left == 0 && p.HasStaff, one.Now.ToString());
+        await c.Wait(1.0);
+        c.Check("and it never comes back", one.Now == Rat.Mood.Out && !one.IsPhysicsProcessing());
+
+        // Round the corner: he runs from the corridor into the court, they come after him out of his sight.
+        yard = await LoadMeleeYard(c, "roofrat");
+        p = c.Player;
+        yard.Put(new Vector3(-9f, 0.05f, 0f), -90f);
+        nest = yard.AddNest(new Vector3(-12f, 0f, 0f), 5);
+        await c.Frames(3);
+        nest.Wake();
+        Input.ActionPress(InputActions.Run);
+        foreach (Vector3 to in new[] { new Vector3(-4f, 0f, 0.3f), new Vector3(-4.4f, 0f, 9.5f), new Vector3(-9f, 0f, 11f) })
+            for (int i = 0; i < 300 && ScenarioContext.Flat(p.GlobalPosition, to) > 0.5f; i++)
+            {
+                PressTowards(to - p.GlobalPosition);
+                await c.Frames(1);
+            }
+        ReleaseMovement();
+        Input.ActionRelease(InputActions.Run);
+        bool hidden = nest.Rats.All(r => !r.Sees);
+        float farthest = 0f;
+        for (int i = 0; i < 420; i++)
+        {
+            await c.Frames(1);
+            farthest = Mathf.Max(farthest, nest.Rats.Max(r => ScenarioContext.Flat(r.Place, nest.GlobalPosition)));
+        }
+        int inCourt = nest.Rats.Count(r => r.Place.Z > 8f);
+        c.Check("out of sight round two corners they still come", hidden && inCourt == 5, $"{inCourt} of 5 in the court");
+        c.Check("never past the leash", farthest <= def.LeashMetres + 0.6f, $"{farthest:0.0} m from the nest");
+
+        // Past the leash they turn back, and find the way home.
+        yard.Put(new Vector3(2.5f, 0.05f, 22.5f));
+        for (int i = 0; i < 1500 && !nest.Rats.All(r => r.Now == Rat.Mood.Asleep); i++) await c.Frames(1);
+        c.Check("past the leash they give up and go home, all of them", nest.Rats.All(r => r.Now == Rat.Mood.Asleep && ScenarioContext.Flat(r.Place, nest.GlobalPosition) < 1.2f),
+            string.Join(", ", nest.Rats.Select(r => $"{r.Now} {ScenarioContext.Flat(r.Place, nest.GlobalPosition):0.0}")));
+
+        // A kerb of 0.2 m does not stop them, a drop does.
+        yard = await LoadMeleeYard(c, "cutpurse");
+        p = c.Player;
+        AddBlock(yard, new Vector3(-4f, 0.1f, 16f), new Vector3(6f, 0.2f, 3f));
+        yard.Put(new Vector3(-4f, 0.25f, 16f));
+        nest = yard.AddNest(new Vector3(-4f, 0f, 21f), 3);
+        await c.Frames(3);
+        nest.Wake();
+        await c.Wait(4.0);
+        c.Check("a kerb does not stop them", p.WoundCount > 0 && nest.Rats.Any(r => r.Place.Y > 0.15f), $"{p.WoundCount} bites, highest {nest.Rats.Max(r => r.Place.Y):0.00} m");
+
+        // The step of physics allocates nothing.
+        long before = 0, bytes = 0;
+        var meter = new Rat[nest.Rats.Length];
+        nest.Rats.CopyTo(meter, 0);
+        foreach (Rat rat in meter) rat.SetPhysicsProcess(false);
+        for (int i = 0; i < 240; i++)
+        {
+            await c.Frames(1);
+            int wounds = p.WoundCount;
+            before = GC.GetAllocatedBytesForCurrentThread();
+            foreach (Rat rat in meter) rat._PhysicsProcess(ScenarioContext.Step);
+            // A bite tears the seam of the HUD, and that makes a tween: not the rats' own.
+            if (i >= 60 && p.WoundCount == wounds) bytes += GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        c.Check("their step allocates nothing", bytes == 0, $"{bytes} bytes in 180 steps");
+    });
+
+    /// <summary>A block of the world, made for a scenario.</summary>
+    private static void AddBlock(MeleeYard yard, Vector3 at, Vector3 size)
+    {
+        var body = new StaticBody3D { Position = at };
+        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+        yard.AddChild(body);
+    }
+
+    /// <summary>G8: the same seed plays the same fight, step by step.</summary>
+    private static Task MeleeIsDeterministic(ScenarioContext c) => WithOwnProfile(async () =>
+    {
+        async Task<(long Print, int Steps)> Play(int seed)
+        {
+            Bout bout = await FightRats(c, "garrotter", seed, attentive: false);
+            long h = 17;
+            foreach (IMeleeFoe foe in ((MeleeYard)c.Scene).Ring.Foes)
+                h = h * 31 + BitConverter.SingleToInt32Bits(foe.Place.X) * 7L + BitConverter.SingleToInt32Bits(foe.Place.Z);
+            return (h * 31 + BitConverter.SingleToInt32Bits(c.Player.GlobalPosition.X) + bout.Wounds, (int)Math.Round(bout.Seconds * 60));
+        }
+        (long Print, int Steps) a = await Play(ScenarioContext.DefaultSeed), other = await Play(ScenarioContext.DefaultSeed + 1), b = await Play(ScenarioContext.DefaultSeed);
+        c.Check("the same seed plays the same fight", a == b, $"{a} / {b}");
+        c.Check("another seed plays another", a != other, $"{other}");
     });
 }

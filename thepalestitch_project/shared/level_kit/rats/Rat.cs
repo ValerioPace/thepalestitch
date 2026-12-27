@@ -1,0 +1,273 @@
+using System;
+using Godot;
+using ThePaleStitch.Rules;
+
+namespace ThePaleStitch.LevelKit;
+
+/// <summary>
+/// A rat (M2.20, CR-070; Design n. 9 §4, §6). It sleeps at its place until the
+/// man comes near or something wakes it (<see cref="Wake"/>); then it runs at
+/// him, stops, gathers itself for a moment and leaps where he was when it began:
+/// whoever has moved aside is not bitten. One blow of the staff and it is out.
+/// Too far from the nest it gives up and goes home, the way it came.
+///
+/// It passes through men, so it never blocks a drain; only its bite is felt.
+/// The nest (<see cref="RatNest"/>) makes it and gives it its numbers.
+/// </summary>
+[GlobalClass]
+public partial class Rat : MeleeFoe
+{
+    public enum Mood { Asleep, Running, Gathering, Leaping, Pausing, GoingHome, Out }
+
+    /// <summary>The numbers: <c>rat.tres</c>; the nest gives them.</summary>
+    [Export] public RatDef Def { get; set; }
+    /// <summary>What it looks like, and in it what shows only while it gathers itself.</summary>
+    [Export] public NodePath LookPath;
+    [Export] public NodePath WarningPath;
+
+    /// <summary>Its nest: farther than the leash from here it gives up.</summary>
+    public Vector3 Nest { get; set; }
+
+    /// <summary>It bit him (scenarios, sounds).</summary>
+    public event Action<Rat> Bit;
+
+    /// <summary>Metres between two places it remembers on its way out, and how many: to go home.</summary>
+    private const float StepBack = 0.5f;
+    private const int Places = 64;
+    /// <summary>Within this of its place it is home, metres; and it must be so much nearer than the leash to come out again.</summary>
+    private const float AtHome = 0.3f, LeashSlack = 2f;
+    /// <summary>With no way to him for so long it gives up, seconds.</summary>
+    private const float LostAfter = 2f;
+    /// <summary>How the body looks (presentation): squashed while it gathers itself, the height of the leap, m, and the roll once out.</summary>
+    private static readonly Vector3 Gathered = new(1.25f, 0.62f, 0.72f), Stretched = new(0.85f, 0.95f, 1.3f);
+    private const float LeapHeight = 0.38f, TailUp = 0.5f;
+
+    private readonly Vector3[] _back = new Vector3[Places];
+    private int _steps;
+    private Node3D _look, _warning;
+    private float _clock, _wait, _lost;
+    private Vector3 _way;
+    private Vector3 _bed;
+    private bool _bit;
+
+    public Mood Now { get; private set; } = Mood.Asleep;
+    public override bool Standing => Now != Mood.Out;
+    public override bool IsMan => false;
+    protected override float Girth => Def.Girth;
+    protected override float Acceleration => Def.Acceleration;
+
+    /// <summary>Whether the warning shows (scenarios).</summary>
+    public bool Warns => _warning is { Visible: true };
+    /// <summary>Way of the leap it has chosen.</summary>
+    public Vector3 LeapWay => _way;
+    /// <summary>Bites so far.</summary>
+    public int Bites { get; private set; }
+
+    public override void _Ready()
+    {
+        base._Ready();
+        _look = GetNodeOrNull<Node3D>(LookPath);
+        _warning = GetNodeOrNull<Node3D>(WarningPath);
+        if (Def == null)
+        {
+            GD.PushError($"Rat {Name}: Def (rat.tres) is needed.");
+            SetPhysicsProcess(false);
+            return;
+        }
+        _bed = GlobalPosition;
+        if (_warning != null) _warning.Visible = false;
+    }
+
+    /// <summary>Something woke it: a bell, a blow, another rat.</summary>
+    public void Wake()
+    {
+        if (Now is not (Mood.Asleep or Mood.GoingHome)) return;
+        bool slept = Now == Mood.Asleep;
+        Turn(Mood.Running, slept ? Dice.NextSingle() * Def.WakeSpread : 0f);
+    }
+
+    public override bool Struck(Vector3 from, float manWeight)
+    {
+        if (!Standing) return false;
+        Turn(Mood.Out);
+        _way = GlobalPosition - from;
+        _way.Y = 0f;
+        _way = _way.LimitLength(1f);
+        Ring.Down(this);
+        return true;
+    }
+
+    private void Turn(Mood mood, float wait = 0f)
+    {
+        Now = mood;
+        _clock = 0f;
+        _wait = wait;
+        _lost = 0f;
+        if (_warning != null) _warning.Visible = mood == Mood.Gathering;
+    }
+
+    private float FromNest(Vector3 point) => ToFlat(point - Nest).Length();
+
+    public override void _PhysicsProcess(double delta)
+    {
+        float dt = (float)delta;
+        _clock += dt;
+        Look();
+        switch (Now)
+        {
+            case Mood.Out: Fall(dt); return;
+            case Mood.Asleep: Sleep(); break;
+            case Mood.Running: Chase(dt); break;
+            case Mood.Gathering: Gather(dt); break;
+            case Mood.Leaping: Leap(dt); break;
+            case Mood.Pausing: Pause(dt); break;
+            case Mood.GoingHome: GoHome(dt); break;
+        }
+        Pose(dt);
+    }
+
+    private void Sleep()
+    {
+        if (Ring.Live && Sees && Far <= Def.WakeMetres) Wake();
+    }
+
+    private void Chase(float dt)
+    {
+        if (!Ring.Live || FromNest(GlobalPosition) >= Def.LeashMetres)
+        {
+            GiveUp();
+            return;
+        }
+        if (_clock < _wait) return;
+        Remember();
+        // He has run out of its reach: somebody else may try.
+        if (Far > Def.HoldMetres + Def.Girth) Ring.Release(this);
+        if (Sees && Far <= Def.LeapFrom && Ring.Ask(this))
+        {
+            Vector3 way = Ring.Target.Feet - GlobalPosition;
+            way.Y = 0f;
+            _way = way.LengthSquared() > 1e-4f ? way.Normalized() : -GlobalBasis.Z;
+            Turn(Mood.Gathering);
+            return;
+        }
+        // No turn for it: it waits a little farther off, out of the staff's reach.
+        if (Sees && Far <= Def.HoldMetres && !Ring.Ask(this))
+        {
+            Vector3 off = GlobalPosition - Ring.Target.Feet;
+            off.Y = 0f;
+            Vector3 spot = Ring.Target.Feet + (off.LengthSquared() > 1e-4f ? off.Normalized() : Vector3.Right) * Def.HoldMetres;
+            Go(spot, Def.RunSpeed, dt);
+            Face(-off, dt);
+            return;
+        }
+        if (Pursue(Def.RunSpeed, dt)) _lost = 0f;
+        else if ((_lost += dt) >= LostAfter) GiveUp();
+    }
+
+    private void Gather(float dt)
+    {
+        Halt(dt);
+        Rotation = new Vector3(0f, Mathf.Atan2(-_way.X, -_way.Z), 0f);
+        if (_clock < Def.WarnSeconds) return;
+        _bit = false;
+        Turn(Mood.Leaping);
+    }
+
+    private void Leap(float dt)
+    {
+        Vector3 before = GlobalPosition;
+        // Never over a drop, not even in the air.
+        if (Ring.Ground(before + _way * (Def.LeapMetres / Def.LeapSeconds * dt + Def.BiteMetres), out _))
+            Move(_way * (Def.LeapMetres / Def.LeapSeconds), dt);
+        if (!_bit && Ring.Live && Mathf.Abs(Ring.Target.Feet.Y - GlobalPosition.Y) < 1f && Reaches(before, GlobalPosition))
+        {
+            _bit = true;
+            Bites++;
+            // No stagger: whoever runs goes on running.
+            Ring.Target.Wound(Def.BiteDamage * Ring.Target.BiteScale * Ring.DamageScale, 0f);
+            Bit?.Invoke(this);
+        }
+        if (_clock < Def.LeapSeconds - 1e-4f) return;
+        Velocity = Vector3.Zero;
+        Turn(Mood.Pausing, Def.PauseSeconds + Dice.NextSingle() * Def.PauseSpread);
+    }
+
+    /// <summary>Whether he was within the bite on the stretch of this step.</summary>
+    private bool Reaches(Vector3 before, Vector3 now)
+    {
+        Vector3 at = Geometry3D.GetClosestPointToSegment(Ring.Target.Feet with { Y = 0f }, before with { Y = 0f }, now with { Y = 0f });
+        return ToFlat(Ring.Target.Feet - at).Length() <= Def.BiteMetres;
+    }
+
+    private void Pause(float dt)
+    {
+        Halt(dt);
+        if (_clock < _wait) return;
+        Ring.Release(this);
+        Turn(Mood.Running);
+    }
+
+    /// <summary>It turns back: too far, nobody left, or no way to him.</summary>
+    private void GiveUp()
+    {
+        Ring.Release(this);
+        Turn(Mood.GoingHome);
+    }
+
+    private void GoHome(float dt)
+    {
+        if (Ring.Live && Sees && Far <= Def.WakeMetres && FromNest(Ring.Target.Feet) < Def.LeashMetres - LeashSlack)
+        {
+            Wake();
+            return;
+        }
+        while (_steps > 0 && ToFlat(_back[_steps - 1] - GlobalPosition).Length() < AtHome) _steps--;
+        Vector3 next = _steps > 0 ? _back[_steps - 1] : _bed;
+        if (_steps == 0 && ToFlat(_bed - GlobalPosition).Length() < AtHome)
+        {
+            Velocity = Vector3.Zero;
+            Turn(Mood.Asleep);
+            return;
+        }
+        Go(next, Def.RunSpeed, dt);
+    }
+
+    /// <summary>The way back: a loop is cut where it closes, so the way home never grows for nothing.</summary>
+    private void Remember()
+    {
+        Vector3 at = GlobalPosition;
+        if (_steps > 0 && _back[_steps - 1].DistanceSquaredTo(at) < StepBack * StepBack) return;
+        for (int i = 0; i < _steps - 1; i++)
+            if (_back[i].DistanceSquaredTo(at) < StepBack * StepBack)
+            {
+                _steps = i + 1;
+                return;
+            }
+        if (_steps < Places) _back[_steps++] = at;
+    }
+
+    /// <summary>Struck: it is thrown a little and lies still.</summary>
+    private void Fall(float dt)
+    {
+        const float seconds = 0.35f, metres = 0.8f;
+        if (_clock <= seconds) Move(_way * (metres / seconds), dt);
+        if (_look == null) return;
+        float share = Mathf.Clamp(_clock / seconds, 0f, 1f);
+        _look.Position = new Vector3(0f, 0.12f * share + LeapHeight * 4f * share * (1f - share), 0f);
+        _look.Rotation = new Vector3(0f, 0f, Mathf.Pi * share);
+        _look.Scale = Vector3.One;
+        if (share >= 1f) SetPhysicsProcess(false);
+    }
+
+    /// <summary>The body tells what it is about to do (presentation).</summary>
+    private void Pose(float dt)
+    {
+        if (_look == null) return;
+        Vector3 scale = Now switch { Mood.Gathering => Gathered, Mood.Leaping => Stretched, _ => Vector3.One };
+        _look.Scale = _look.Scale.Lerp(scale, 1f - Mathf.Exp(-22f * dt));
+        float share = Now == Mood.Leaping ? Mathf.Clamp(_clock / Def.LeapSeconds, 0f, 1f) : 0f;
+        _look.Position = new Vector3(0f, LeapHeight * 4f * share * (1f - share), 0f);
+        float pitch = Now switch { Mood.Gathering => TailUp, Mood.Pausing => -0.12f, _ => 0f };
+        _look.Rotation = new Vector3(Mathf.Lerp(_look.Rotation.X, pitch, 1f - Mathf.Exp(-22f * dt)), 0f, 0f);
+    }
+}

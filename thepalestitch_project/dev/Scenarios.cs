@@ -188,6 +188,10 @@ public static partial class Scenarios
         new("staff_strikes", "M2.20, CR-070", StaffStrikes),
         new("staff_steps", "M2.20, CR-070", StaffSteps),
         new("staff_breaks_and_trades", "M2.20, CR-070, D-59", StaffBreaksAndTrades),
+        new("rats_behave", "M2.20, CR-070", RatsBehave),
+        new("melee_is_deterministic", "M2.20, G8", MeleeIsDeterministic),
+        new("rats_without_staff", "M2.20, CR-070, A2", RatsWithoutStaff),
+        new("melee_rats", "M2.20, CR-070, D-59, A3, A7", MeleeRatsBench),
         // end M2.20
     };
 

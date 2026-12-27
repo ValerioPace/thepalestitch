@@ -2147,6 +2147,21 @@ Sono componenti del kit, senza IA: vedono il giocatore solo come `IArrowTarget` 
 7. **Le guardie a terra (`MarketWatch`).** Un `RoofPursuit` con `KeepsToPath` e numeri suoi (`pursuit_market.tres`): partono dietro la bottega a 5,4 s, scavalcano il carretto a 8. Da `drain` si usa `BeginBehind`: addosso al giocatore dopo `DrainLeadSeconds`.
 8. **L'asse degli inseguitori.** `BridgePath` è il punto del percorso dove manca l'asse, `BridgeGone` lo dice il livello quando l'asse cedevole crolla: si fermano `BridgeSeconds`, sollevano `Bridged` e il livello mostra `Visual/Market/WatchPlank`, senza collider. `LetGo()`: chi è sulla grondaia non si prende più; in fondo al percorso `AtTheEnd`, il grido.
 
+### 26.23 Bastone e ratti in un livello (M2.20, CR-070)
+
+Niente mesh di navigazione, niente percorsi, niente codice: tre nodi e un collegamento.
+
+1. **Il combattimento (`MeleeRing`, `shared/level_kit/melee/`).** Un `Node3D` con `Def` = `ring.tres`, uno per scena, prima degli altri due. Dice chi si può colpire e chi attacca adesso (due al massimo) e tiene la traccia del giocatore, che trova da solo. Il livello può leggere `StaffBroke` e `Fell`, mettere `DamageScale` (difficoltà) e chiamare `Halt()` a tentativo finito.
+2. **Il bastone (`StaffPickup.tscn`).** Si istanzia nella nicchia, con `RingPath` verso il `MeleeRing`. Si prende al tocco di E, senza fermare le gambe; suggerimento e segno nell'HUD vengono da soli. **Ripartendo da un punto di controllo dopo la nicchia** il livello chiama `player.TakeStaff(ring)`: la scena nuova nasce senza bastone.
+3. **La tana (`RatNest.tscn`, `shared/level_kit/rats/`).** Si istanzia dove i ratti tornano, con `RingPath`, e un `Marker3D` figlio per ogni ratto (o `PlacesPath` verso il nodo che li contiene, o `Count` senza segnaposti). Dormono finché il giocatore è a 5 m e in vista; `Wake()` li sveglia tutti da qualunque distanza (una campanella). Al massimo 8 in tutto il Canale.
+4. **La morte** arriva da `GameEvents.HealthChanged` a zero, come sui tetti: il livello chiama `LevelAttempt.Fail()`.
+
+**Come si muovono.** Dritti finché vedono il giocatore, altrimenti sulla sua traccia, quindi solo dove lui è già passato. Salgono un gradino fino a circa 0,3 m, non scendono dove manca il pavimento per più di 0,8 m, attraversano gli uomini (non tappano mai un cunicolo). A 14 m dalla tana, in linea d'aria, tornano a casa. Un ostacolo basso non li blocca se il giocatore può girargli intorno.
+
+**Il giocatore.** `StaffArm` esiste solo con il bastone in mano: senza, il clic non viene letto e Spazio non scansa. Dove `JumpEnabled` è acceso Spazio salta e non scansa. Numeri in `staff.tres`, `rat.tres`, `ring.tres`; vantaggi dei mestieri in `trade_traits.tres` (`StaffRecoverScale`, `StepCostScale`, `ManBlowWeight`, `BiteScale`). Regole in `MeleeRules`. Dopo ogni cambio di numeri: `melee_rats --runs=100`.
+
+**Un nemico nuovo** implementa `IMeleeFoe` ed entra con `MeleeRing.Join`; se insegue, eredita da `MeleeFoe`.
+
 ## 27. Diagnosi dei problemi
 
 ### 27.1 Errori frequenti
@@ -2386,6 +2401,9 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `market_trades` | M2.15, D-54 | Grasso, grondaia e chiusino misurati con ogni mestiere |
 | `market_whole_flight` | M2.15, D-09 | Dall'abbaino ai piedi della grondaia, con arcieri e inseguitori alle spalle |
 | `market_resume` | M2.15, A6, A7 | «Riprendi» da `gutter` e `drain`, ripartenza sotto 2 s |
+| `staff_needs_a_staff` · `staff_strikes` · `staff_steps` · `staff_breaks_and_trades` | M2.20, CR-070 | Il bastone nel cortile `MeleeYard`: senza non si fa nulla, tempi, portata, arco, aiuto della mira, muro, fiato, rumore, scansata, rottura, mestieri |
+| `rats_behave` · `rats_without_staff` | M2.20, A2 | Preavviso prima di ogni morso, due alla volta, due angoli fuori vista, guinzaglio e ritorno, gradino, 0 byte per passo; chi corre si salva, chi sta fermo muore |
+| `melee_rats` · `melee_is_deterministic` | M2.20, A3, A7, G8 | Cinque ratti nel corridoio: chi guarda i preavvisi e chi clicca a caso, per mestiere (`--runs`, `--trade=`, `--from=`, `--stories`); si giudica da 50 semi |
 | `roofs_arrow_reuse` | CR-059, A6 | Insieme fisso, freccia riusata uguale a una nuova, insieme esaurito senza errori, 0 byte per passo; annota i tempi |
 | `roofs_planks_are_wood` | M2.14 | Le assi suonano di legno e il legno sparisce con l'asse |
 | `roofs_no_shortcut` | CR-050, D-54, A4 | Per ogni mestiere: per ogni coppia di tetti non collegata in avanti (più G1 → G2 sopra il cornicione, G4 → G5 senza asse, il tetto del mercante) la distanza tra i bordi supera la portata massima stimata larga (corsa × (volo + tolleranza del bordo) + un diametro della capsula), o il dislivello supera l'apice di 0,90 m; letti dalla scena e dal giocatore. Il bot prova G1 → G2 di corsa fuori dalle assi (cinque corsie, tre punti di stacco) e non sta mai su G2; il muretto del vicolo è una caduta (passo 3b); dopo il crollo dell'asse marcia il varco del cornicione (+1,0 m) non si scavalca (caso dello spigolo, §8 dell'ordine). Con `--negative` la portata raddoppia e il bot usa l'asse solida |
