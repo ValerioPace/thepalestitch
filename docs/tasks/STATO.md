@@ -35,8 +35,8 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.18 | Il Topo di Tetto è di casa sui tetti | Gameplay | A | 2 | **Approvato** il 27 dicembre 2026 (D-59), `task/m2.18-topo-di-tetto` | **Chiuso** il 27 dicembre 2026 (`151245a`); playtest da fare |
 | M2.16 | Il Canale: pianta, acqua, trappole (H) | Livelli | B | 3 | **Approvato** il 27 dicembre 2026, `task/m2.16-il-canale` | **In esecuzione** nel cloud, avviato dal PM: non lanciarlo anche sul PC |
 | M2.20 | Bastone, ratti, spada | Gameplay | C | 3 | **Approvato** il 27 dicembre 2026, `task/m2.20-bastone-ratti-spada` | **In esecuzione** nel cloud, avviato dal PM: non lanciarlo anche sul PC |
-| M2.19 | La paratoia e il rebus | Livelli | B | 3 | **Da scrivere** | Dopo M2.16 |
-| M2.21 | La riva, la resa, la cella | Gameplay | A o C | 3 | **Da scrivere** | Dopo M2.20 |
+| M2.19 | La diga: scasso degli scarichi e disinnesco (D-62) | Livelli | B | 3 | Pronto, 27 dicembre 2026 | Dopo M2.16 |
+| M2.21 | La riva, la resa, la cella | Gameplay | A o C | 3 | Pronto, 27 dicembre 2026 | Dopo M2.20 e il passo 3 di M2.16 |
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.9-sensi-su-piu-piani` | **Chiuso** il 13 dicembre 2026 (`0f239fc`); playtest da fare |
 | M2.10 | Suono minimo | Livelli | B | 1–2, dopo M2.4 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.10-suono-minimo` | **Chiuso** il 13 dicembre 2026 (`3c459ea`); ascolto in cuffia sul PC da fare |
 | M2.11 | Interni visibili in graybox (piani che si scoperchiano, sagoma) | Resa | C | 1 | **Approvato** il 16 dicembre 2026 (S1 approvata), `task/m2.11-interni-visibili` | **Chiuso** il 16 dicembre 2026 (`7610e13`); muri interni da decidere (D-1 del rapporto); aspetto da guardare sul PC |
@@ -59,6 +59,7 @@ Ogni ordine ha un numero, un destinatario e un modo di confermarlo. Il Team Lead
 
 | # | Data | Per | Che cosa fare | Conferma |
 |---|---|---|---|---|
+| S-14 | 28 dic 2026 | M2.16 | Passi 1–2 di M2.20 nella milestone: `git merge --no-ff origin/milestone/m2-prologo-completo` nel task prima del passo successivo a quello in corso, poi il passo 5 (bastone, 3 + 5 ratti; ricetta nella Guida §26.23). Le tane di H1 stanno **davanti** a chi arriva, ai due lati del bivio: ci si passa in mezzo | Hash nel rapporto |
 | S-13 | 27 dic 2026 | M2.15 | M2.18 nella milestone (`151245a`): `git merge --no-ff origin/milestone/m2-prologo-completo` nel task, poi i vantaggi di mestiere del §4. Riposi del banco in **punti** di fiato, uguali per tutti; la corsa dritta si giudica a **200 semi** | Hash nel rapporto |
 | S-12 | 26 dic 2026 | M2.17 | Passo 1 di M2.14 nella milestone (`082626c`): `git merge --no-ff origin/milestone/m2-prologo-completo` nel task, poi passo 2. Da ora `rooftops_visual.tscn` è di M2.17 | Hash nel rapporto |
 | S-11 | 26 dic 2026 | M2.7 | Leggere la **revisione 2** di `docs/tasks/M2.7/REVISIONI.md` (il mestiere si sente sui tetti, D-54) **prima di consegnare il passo 2**; se è già consegnato, passo 2b | Nel rapporto |

@@ -7,7 +7,7 @@ Documento di design n. 9 del 27 dicembre 2026. **Via allo sviluppo del committen
 ## 1. La traccia del committente (27 dicembre 2026)
 
 - Disposizione realistica: niente impianto moderno. Un labirinto con snodi e canali va capito e giustificato.
-- Rischi: trappole plausibili di mente ignota; una serratura con un rebus per trovare le incanalature giuste.
+- Rischi: trappole plausibili di mente ignota; una serratura di cui trovare le incanalature giuste.
 - **Al massimo 8 ratti.** Dai primi si fugge, e mordono. A metà percorso si raccoglie un bastone, con cui si scacciano.
 - Al fiume, dopo pochi metri in direzione forzata, un gruppo di guardie in cerchio intima la resa.
 - **Bastone:** tre colpi feriscono gravemente una guardia. **Spada:** uno o due colpi uccidono, secondo quanto è caricata.
@@ -23,11 +23,11 @@ Documento di design n. 9 del 27 dicembre 2026. **Via allo sviluppo del committen
 | È lungo circa 100 m e sbocca nel fiume con un arco di pietra | [Medievalists.net](https://www.medievalists.net/2019/07/medieval-tunnel-revealed-in-scotland/) | Lunghezza totale e bocca sul fiume |
 | A Exeter, dal Trecento, cunicoli in pietra a volta custodiscono i tubi dell'acqua, con pozzi d'accesso provvisti di appigli | [Current Archaeology](https://the-past.com/current-archaeology/296/feature/underground-exeter-water-for-the-city/) | **Il labirinto**: non fogne, ma cunicoli d'acqua che incrociano il canale. Il chiusino con gli appigli |
 | Le latrine dei monaci si lavavano deviando acqua corrente | [Cistercians in Yorkshire](https://cistercians.shef.ac.uk/cistercian_life/environment/water/water9.php) | L'acqua che arriva all'improvviso ha una causa vera |
-| Le serrature del tempo si difendevano con ostacoli interni (*wards*), più tardi anche con toppe finte e coperte | [Traditional Building](https://www.traditionalbuilding.com/product-report/look-locks), [Warded lock](https://en.wikipedia.org/wiki/Warded_lock) | La serratura del §5 |
+| Le serrature del tempo si difendevano con ostacoli interni (*wards*), più tardi anche con toppe finte e coperte | [Traditional Building](https://www.traditionalbuilding.com/product-report/look-locks), [Warded lock](https://en.wikipedia.org/wiki/Warded_lock) | Le saracinesche del §5 |
 
 **Quindi il labirinto regge**, se nasce dall'incrocio di due opere diverse: il **Canale**, che scende sempre verso il fiume, e i **cunicoli dei tubi**, più stretti, che lo attraversano. L'acqua dà sempre la direzione: chi si perde può ritrovarsi.
 
-**Licenze:** serratura con toppe finte in anticipo di qualche decennio; canale un po' più largo del vero nei punti di scontro (2,6 m), perché si possa combattere.
+**Licenze:** canale un po' più largo del vero nei punti di scontro (2,6 m), perché si possa combattere.
 
 ## 3. Il percorso
 
@@ -39,7 +39,7 @@ Dal chiusino del mercato verso sud-ovest, a −4 m, fino al Molo delle Anguille.
 | H1 | Bivio della Cucina | −66 · −4 | Lische e ossa nell'acqua. **Tre ratti**: si scappa | Ribrezzo |
 | H2 | Bivio dell'Infermeria | −74 · 8 | Bende e **filo di lino pallido**. Le prime trappole. In una nicchia, il **bastone** di un cavafango | Sospetto |
 | H3 | La vasca | −84 · 14 | Dove il fango si deposita. **Cinque ratti**: ora si possono affrontare | Rivalsa |
-| H4 | La paratoia | −94 · 22 | Cancello di ferro, serratura col rebus | Testa fredda sotto pressione |
+| H4 | La diga | −94 · 22 | Due scarichi da scassinare, la corda da allentare | Testa fredda sotto pressione |
 | H5 | La bocca | −103 · 31 | L'arco, l'aria, la luna sul fiume | Sollievo, falso |
 | H6 | La riva | −109 · 48 | Il cerchio | Ansia, poi scelta |
 
@@ -60,24 +60,16 @@ Dal chiusino del mercato verso sud-ovest, a −4 m, fino al Molo delle Anguille.
 
 Due fili, due ondate, un pozzo: pochi, ciascuno insegnato una volta e poi usato insieme a un altro. Nessuna trappola uccide da sola un personaggio sano.
 
-## 5. La serratura della paratoia
+## 5. La diga (D-62)
 
-Il cancello che regola l'acqua ha **quattro toppe**, ognuna con un segno inciso: **pesce, candela, benda, campana**. Dietro ci sono gli ostacoli della serratura: il grimaldello va infilato nelle toppe giuste, **nell'ordine giusto**.
+**Deciso dal committente il 27 dicembre 2026:** niente enigma. Un **gioco di abilità di scassinamento**, per far defluire l'acqua sui canali di scarico e disinnescare la trappola sulla diga improvvisata dai malviventi. Il rebus delle quattro toppe è abbandonato.
 
-**Il rebus.** Sopra, una riga dei muratori: *«L'acqua ricorda chi ha servito.»* / *“Water remembers whom it served.”*
+- **La diga.** Tavole e sacchi di traverso al Canale, una corda tesa che la regge. Dietro, tutta l'acqua.
+- **Gli scarichi.** Due saracinesche arrugginite. In ognuna si cercano **tre incanalature**: si ruota il ferro, si ascolta il raschio, si spinge nel punto giusto e si molla quando l'acqua dà il suo colpo.
+- **La corda.** Si allenta poco alla volta. Troppo in fretta, e la diga cede.
+- **La decisione.** Due scarichi aperti: si passa puliti. Uno solo: si guadagna tempo e si rischia la pelle. Nessuno: si muore. Intanto gli inseguitori scendono.
 
-**La soluzione si impara camminando.** Ogni ramo porta nel Canale ciò che ha lavato: gocce di **cera** dalla chiesa, **lische** dalla cucina, **bende** dall'infermeria. L'ordine è quello in cui i rami si uniscono scendendo: **candela, pesce, benda**. La **campana** è falsa: nessuna acqua viene dal campanile.
-
-| Mossa | Effetto |
-|---|---|
-| Toppa giusta al momento giusto | Scatto sordo, resta aperta |
-| Toppa giusta fuori ordine | Si richiude tutto; rumore |
-| Campana | Suona davvero: ondata |
-
-- Prima persona, come le altre serrature. Le Dita accelerano il lavoro, **non** suggeriscono la soluzione.
-- Chi non ha guardato può tornare indietro: i segni sono incisi anche ai bivi.
-- Le combinazioni sono 24 e ogni errore costa tempo: provarle tutte è possibile, ma fa male.
-- La pressione: dal chiusino si sentono scendere le guardie dopo 60 s (90 a *principiante*). Il tempo non azzera i progressi.
+È Thief nelle mani, perché si ascolta la serratura, e *Out of This World* nella scelta. Numeri e criteri nell'[ordine M2.19](../tasks/M2.19/ORDINE.md).
 
 ## 6. Il combattimento
 
@@ -134,7 +126,7 @@ Titolo del capitolo 1.
 ## 9. Che cosa cambia nella storia
 
 - **Capitolo 1.** Si apre **in cella**, non tre notti dopo in taverna. L'arresto in taverna si conserva per una fuga successiva. Il resto dell'atto I regge: lo strozzino compra il rilascio.
-- **Atto V.** Il finale del capitolo 1 torna nel Canale. Per non ripetersi: qui si esce dalla **bocca vecchia**, presso il molo; là si percorre il ramo nuovo fino alla **foce**, con i cani. Chi ha giocato il prologo sa già del rebus e delle ondate, e li usa contro chi insegue.
+- **Atto V.** Il finale del capitolo 1 torna nel Canale. Per non ripetersi: qui si esce dalla **bocca vecchia**, presso il molo; là si percorre il ramo nuovo fino alla **foce**, con i cani. Chi ha giocato il prologo sa già degli scarichi e delle ondate, e li usa contro chi insegue.
 - **Il duello** diventa un sistema del gioco. Il capitolo 1 lo eredita già provato.
 
 ## 10. Lavoro
@@ -144,12 +136,12 @@ Il momento H era stimato 2 giornate, «breve e quieto». Con questa traccia è u
 | Task | Contenuto | Corsia | Stima |
 |---|---|---|---|
 | **M2.16** | Il Canale: pianta, luce dalle grate, tagli della vista, acqua, trappole | Livelli (B) | 3 g |
-| **M2.19** | La paratoia: serratura a quattro toppe con rebus | Livelli (B) | 1½ g |
+| **M2.19** | La diga: scasso degli scarichi, disinnesco | Livelli (B) | 2½ g |
 | **M2.20** | Bastone, ratti, regole del combattimento | Gameplay (A) | 3 g |
 | **M2.21** | La riva: spade, i due gruppi, la resa, la cella | Gameplay (A) | 3 g |
 | **CR-069** | Suoni della fuga, del Canale e della riva | Livelli (B) | 1 g |
 
-Totale 11½ giornate, circa **7 di calendario** con due corsie: M2.16 e M2.20 partono insieme, poi M2.19 e M2.21.
+Totale 12½ giornate, circa **7 di calendario** con due corsie: M2.16 e M2.20 partono insieme, poi M2.19 e M2.21.
 
 **Rischi.** (1) Nei cunicoli la vista dall'alto può nascondere il personaggio: è la prima cosa da provare. (2) Un combattimento scomodo rovina il finale: si prova prima da solo, in una stanza vuota con un ratto e una guardia. (3) Otto attori insieme: il gioco ne regge già dodici.
 
@@ -160,6 +152,6 @@ Totale 11½ giornate, circa **7 di calendario** con due corsie: M2.16 e M2.20 pa
 | F1 | I tre del primo gruppo sono sicari senza distintivo, diversi dalla ronda? | **Sì**: dà un senso al «quando» e alimenta il dubbio sul traditore |
 | F2 | Ci si arrende entrando nella luce? | **Sì**: rovescia la regola di tutto il prologo |
 | F3 | Le trappole sono tese con il filo pallido delle bocche cucite? | **Sì**, senza che nessuno lo commenti |
-| F4 | Rebus: cera, lische, bende, con la campana falsa? | **Sì**: si risolve osservando, non indovinando |
+| F4 | Rebus delle toppe | **No**, sostituito dal committente con lo scasso degli scarichi (D-62) |
 | F5 | In cella il registro è sparito e c'è un filo al polso? | **Sì** al registro; il filo al polso è più forte, ma meno ambiguo |
 | F6 | M2 si allunga di circa 7 giornate di calendario? | **Sì**: è il finale del prologo, e il combattimento serve comunque |

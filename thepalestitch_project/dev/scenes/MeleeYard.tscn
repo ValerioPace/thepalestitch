@@ -1,0 +1,267 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/MeleeYard.cs" id="yard"]
+[ext_resource type="Script" path="res://shared/player/CameraRig.cs" id="rig"]
+[ext_resource type="Script" path="res://shared/senses/NoiseRingSpawner.cs" id="rings"]
+[ext_resource type="Script" path="res://shared/level_kit/melee/MeleeRing.cs" id="ring"]
+[ext_resource type="Resource" path="res://shared/level_kit/melee/ring.tres" id="ring_def"]
+[ext_resource type="PackedScene" path="res://shared/level_kit/melee/StaffPickup.tscn" id="staff"]
+[ext_resource type="PackedScene" path="res://shared/player/Player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://shared/ui/Hud.tscn" id="hud"]
+
+[sub_resource type="Environment" id="night"]
+background_mode = 1
+background_color = Color(0.008, 0.01, 0.014, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.3, 0.38, 0.56, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.5
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.106, 0.11, 0.118, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="wall"]
+albedo_color = Color(0.18, 0.173, 0.161, 1)
+roughness = 0.95
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(32, 1, 30)
+
+[sub_resource type="BoxMesh" id="ground_mesh"]
+size = Vector3(32, 1, 30)
+
+[sub_resource type="BoxShape3D" id="CorridorNorth_shape"]
+size = Vector3(22.1, 2.2, 0.4)
+
+[sub_resource type="BoxMesh" id="CorridorNorth_mesh"]
+size = Vector3(22.1, 0.3, 0.4)
+
+[sub_resource type="BoxShape3D" id="CorridorWestEnd_shape"]
+size = Vector3(0.4, 2.2, 2.6)
+
+[sub_resource type="BoxMesh" id="CorridorWestEnd_mesh"]
+size = Vector3(0.4, 0.3, 2.6)
+
+[sub_resource type="BoxShape3D" id="CorridorSouth_shape"]
+size = Vector3(19.1, 2.2, 0.4)
+
+[sub_resource type="BoxMesh" id="CorridorSouth_mesh"]
+size = Vector3(19.1, 0.3, 0.4)
+
+[sub_resource type="BoxShape3D" id="BendWest_shape"]
+size = Vector3(0.4, 2.2, 5.9)
+
+[sub_resource type="BoxMesh" id="BendWest_mesh"]
+size = Vector3(0.4, 0.3, 5.9)
+
+[sub_resource type="BoxShape3D" id="BendEast_shape"]
+size = Vector3(0.4, 2.2, 8.9)
+
+[sub_resource type="BoxMesh" id="BendEast_mesh"]
+size = Vector3(0.4, 0.3, 8.9)
+
+[sub_resource type="BoxShape3D" id="CourtNorthWest_shape"]
+size = Vector3(7.1, 2.2, 0.4)
+
+[sub_resource type="BoxMesh" id="CourtNorthWest_mesh"]
+size = Vector3(7.1, 0.3, 0.4)
+
+[sub_resource type="BoxShape3D" id="CourtNorthEast_shape"]
+size = Vector3(7.1, 2.2, 0.4)
+
+[sub_resource type="BoxMesh" id="CourtNorthEast_mesh"]
+size = Vector3(7.1, 0.3, 0.4)
+
+[sub_resource type="BoxShape3D" id="CourtWest_shape"]
+size = Vector3(0.4, 2.2, 16)
+
+[sub_resource type="BoxMesh" id="CourtWest_mesh"]
+size = Vector3(0.4, 0.3, 16)
+
+[sub_resource type="BoxShape3D" id="CourtEast_shape"]
+size = Vector3(0.4, 2.2, 16)
+
+[sub_resource type="BoxMesh" id="CourtEast_mesh"]
+size = Vector3(0.4, 0.3, 16)
+
+[sub_resource type="BoxShape3D" id="CourtSouth_shape"]
+size = Vector3(16.8, 2.2, 0.4)
+
+[sub_resource type="BoxMesh" id="CourtSouth_mesh"]
+size = Vector3(16.8, 0.3, 0.4)
+
+[node name="MeleeYard" type="Node3D"]
+script = ExtResource("yard")
+editor_description = "The yard where the fight is tried (M2.20): a corridor 2.6 m wide, a bend, a court 16 x 16 m. The walls are 2.2 m high for the game and 0.3 m for the eye, as in the drain."
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("night")
+
+[node name="Moon" type="DirectionalLight3D" parent="." groups=["stealth_light"]]
+transform = Transform3D(-0.866025, -0.371572, 0.334565, 0, 0.669131, 0.743145, -0.5, 0.643582, -0.579484, 0, 25, 0)
+light_color = Color(0.56, 0.67, 0.92, 1)
+light_energy = 0.6
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -0.5, 11)
+
+[node name="Shape" type="CollisionShape3D" parent="World/Ground"]
+shape = SubResource("ground_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/Ground"]
+mesh = SubResource("ground_mesh")
+surface_material_override/0 = SubResource("ground")
+
+[node name="CorridorNorth" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.35, 0, -1.5)
+
+[node name="Shape" type="CollisionShape3D" parent="World/CorridorNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CorridorNorth_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/CorridorNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("CorridorNorth_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="CorridorWestEnd" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.2, 0, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="World/CorridorWestEnd"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CorridorWestEnd_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/CorridorWestEnd"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("CorridorWestEnd_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="CorridorSouth" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.85, 0, 1.5)
+
+[node name="Shape" type="CollisionShape3D" parent="World/CorridorSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CorridorSouth_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/CorridorSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("CorridorSouth_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="BendWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 4.65)
+
+[node name="Shape" type="CollisionShape3D" parent="World/BendWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BendWest_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/BendWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("BendWest_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="BendEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 3.15)
+
+[node name="Shape" type="CollisionShape3D" parent="World/BendEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BendEast_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/BendEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("BendEast_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="CourtNorthWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.85, 0, 7.8)
+
+[node name="Shape" type="CollisionShape3D" parent="World/CourtNorthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CourtNorthWest_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/CourtNorthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("CourtNorthWest_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="CourtNorthEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0, 7.8)
+
+[node name="Shape" type="CollisionShape3D" parent="World/CourtNorthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CourtNorthEast_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/CourtNorthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("CourtNorthEast_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="CourtWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.2, 0, 16)
+
+[node name="Shape" type="CollisionShape3D" parent="World/CourtWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CourtWest_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/CourtWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("CourtWest_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="CourtEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 16)
+
+[node name="Shape" type="CollisionShape3D" parent="World/CourtEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CourtEast_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/CourtEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("CourtEast_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="CourtSouth" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 24.2)
+
+[node name="Shape" type="CollisionShape3D" parent="World/CourtSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CourtSouth_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/CourtSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("CourtSouth_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.05, 0)
+
+[node name="Ring" type="Node3D" parent="."]
+script = ExtResource("ring")
+Def = ExtResource("ring_def")
+
+[node name="Staff" parent="." instance=ExtResource("staff")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 1.1)
+RingPath = NodePath("../Ring")
+
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("rig")
+TargetPath = NodePath("../Player")
+
+[node name="IsoCamera" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, 33)
+projection = 1
+current = true
+size = 17.0
+far = 200.0
+
+[node name="NoiseRings" type="Node3D" parent="."]
+script = ExtResource("rings")
+
+[node name="Hud" parent="." instance=ExtResource("hud")]

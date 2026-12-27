@@ -2148,6 +2148,21 @@ Sono componenti del kit, senza IA: vedono il giocatore solo come `IArrowTarget` 
 7. **Le guardie a terra (`MarketWatch`).** Un `RoofPursuit` con `KeepsToPath` e numeri suoi (`pursuit_market.tres`): partono dietro la bottega a 5,4 s, scavalcano il carretto a 8. Da `drain` si usa `BeginBehind`: addosso al giocatore dopo `DrainLeadSeconds`.
 8. **L'asse degli inseguitori.** `BridgePath` è il punto del percorso dove manca l'asse, `BridgeGone` lo dice il livello quando l'asse cedevole crolla: si fermano `BridgeSeconds`, sollevano `Bridged` e il livello mostra `Visual/Market/WatchPlank`, senza collider. `LetGo()`: chi è sulla grondaia non si prende più; in fondo al percorso `AtTheEnd`, il grido.
 
+### 26.23 Bastone e ratti in un livello (M2.20, CR-070)
+
+Niente mesh di navigazione, niente percorsi, niente codice: tre nodi e un collegamento.
+
+1. **Il combattimento (`MeleeRing`, `shared/level_kit/melee/`).** Un `Node3D` con `Def` = `ring.tres`, uno per scena, prima degli altri due. Dice chi si può colpire e chi attacca adesso (due al massimo) e tiene la traccia del giocatore, che trova da solo. Il livello può leggere `StaffBroke` e `Fell`, mettere `DamageScale` (difficoltà) e chiamare `Halt()` a tentativo finito.
+2. **Il bastone (`StaffPickup.tscn`).** Si istanzia nella nicchia, con `RingPath` verso il `MeleeRing`. Si prende al tocco di E, senza fermare le gambe; suggerimento e segno nell'HUD vengono da soli. **Ripartendo da un punto di controllo dopo la nicchia** il livello chiama `player.TakeStaff(ring)`: la scena nuova nasce senza bastone.
+3. **La tana (`RatNest.tscn`, `shared/level_kit/rats/`).** Si istanzia dove i ratti tornano, con `RingPath`, e un `Marker3D` figlio per ogni ratto (o `PlacesPath` verso il nodo che li contiene, o `Count` senza segnaposti). Dormono finché il giocatore è a 5 m e in vista; `Wake()` li sveglia tutti da qualunque distanza (una campanella). Al massimo 8 in tutto il Canale.
+4. **La morte** arriva da `GameEvents.HealthChanged` a zero, come sui tetti: il livello chiama `LevelAttempt.Fail()`.
+
+**Come si muovono.** Dritti finché vedono il giocatore, altrimenti sulla sua traccia, quindi solo dove lui è già passato. Salgono un gradino fino a circa 0,3 m, non scendono dove manca il pavimento per più di 0,8 m, attraversano gli uomini (non tappano mai un cunicolo). A 14 m dalla tana, in linea d'aria, tornano a casa. Un ostacolo basso non li blocca se il giocatore può girargli intorno.
+
+**Il giocatore.** `StaffArm` esiste solo con il bastone in mano: senza, il clic non viene letto e Spazio non scansa. Dove `JumpEnabled` è acceso Spazio salta e non scansa. Numeri in `staff.tres`, `rat.tres`, `ring.tres`; vantaggi dei mestieri in `trade_traits.tres` (`StaffRecoverScale`, `StepCostScale`, `ManBlowWeight`, `BiteScale`). Regole in `MeleeRules`. Dopo ogni cambio di numeri: `melee_rats --runs=100`.
+
+**Un nemico nuovo** implementa `IMeleeFoe` ed entra con `MeleeRing.Join`; se insegue, eredita da `MeleeFoe`.
+
 ### 26.24 Il Canale dell'Abbazia (M2.16, CR-065)
 
 La scena è `levels/prologue/canal.tscn` (gioco) con `canal_visual.tscn` (resa, nodo `Visual`) e lo script `CanalLevel.cs`. Coordinate di Harrowmere, pavimento a quota −4.
@@ -2412,6 +2427,9 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `market_trades` | M2.15, D-54 | Grasso, grondaia e chiusino misurati con ogni mestiere |
 | `market_whole_flight` | M2.15, D-09 | Dall'abbaino ai piedi della grondaia, con arcieri e inseguitori alle spalle |
 | `market_resume` | M2.15, A6, A7 | «Riprendi» da `gutter` e `drain`, ripartenza sotto 2 s |
+| `staff_needs_a_staff` · `staff_strikes` · `staff_steps` · `staff_breaks_and_trades` | M2.20, CR-070 | Il bastone nel cortile `MeleeYard`: senza non si fa nulla, tempi, portata, arco, aiuto della mira, muro, fiato, rumore, scansata, rottura, mestieri |
+| `rats_behave` · `rats_without_staff` | M2.20, A2 | Preavviso prima di ogni morso, due alla volta, due angoli fuori vista, guinzaglio e ritorno, gradino, 0 byte per passo; chi corre si salva, chi sta fermo muore |
+| `melee_rats` · `melee_is_deterministic` | M2.20, A3, A7, G8 | Cinque ratti nel corridoio: chi guarda i preavvisi e chi clicca a caso, per mestiere (`--runs`, `--trade=`, `--from=`, `--stories`); si giudica da 50 semi |
 | `canal_is_closed` | M2.16, A5 | Ogni nodo, ramo e cunicolo si raggiunge e se ne torna; con la vasca chiusa la diga non si raggiunge; chi spinge contro i muri non esce |
 | `canal_man_is_seen` | M2.16, A2 | In diciotto luoghi, quattro rotazioni, cinque posti e tre altezze del corpo: nessuna mesh disegnata tra lui e la camera |
 | `canal_water` | M2.16 | Acqua ×1,5 da un lato e pietra dall'altro in ogni tratto; luce sotto una grata, buio tra due |

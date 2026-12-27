@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="StaffDef" format=3]
+
+[ext_resource type="Script" path="res://shared/player/StaffDef.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+StrikeSeconds = 0.35
+RecoverSeconds = 0.48
+Reach = 1.6
+ArcDegrees = 100.0
+StrikeCost = 10.0
+WindedScale = 1.5
+StrikeMoveScale = 0.5
+AimHelpDegrees = 30.0
+AimHelpMetres = 2.0
+StepMetres = 1.8
+StepSeconds = 0.25
+StepCost = 8.0
+BufferSeconds = 0.12
+SwingNoise = 6.0
+HitNoise = 8.0
+MenPerStaff = 2

@@ -195,6 +195,16 @@ public static partial class Scenarios
         new("canal_pit", "M2.16, CR-065", CanalPit),
         new("canal_patrols", "M2.16, CR-065", CanalPatrols),
         // end M2.16
+        // M2.20
+        new("staff_needs_a_staff", "M2.20, CR-070, A1", StaffNeedsAStaff),
+        new("staff_strikes", "M2.20, CR-070", StaffStrikes),
+        new("staff_steps", "M2.20, CR-070", StaffSteps),
+        new("staff_breaks_and_trades", "M2.20, CR-070, D-59", StaffBreaksAndTrades),
+        new("rats_behave", "M2.20, CR-070", RatsBehave),
+        new("melee_is_deterministic", "M2.20, G8", MeleeIsDeterministic),
+        new("rats_without_staff", "M2.20, CR-070, A2", RatsWithoutStaff),
+        new("melee_rats", "M2.20, CR-070, D-59, A3, A7", MeleeRatsBench),
+        // end M2.20
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).
