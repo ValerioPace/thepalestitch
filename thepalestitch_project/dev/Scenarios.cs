@@ -183,6 +183,13 @@ public static partial class Scenarios
         new("roofs_feet_follow_the_tiles", "CR-068, A5, R5", RoofsFeetFollowTheTiles),
         new("roofs_frame_time", "CR-068, A6 (window)", RoofsFrameTime),
         // end M2.17
+        // M2.16
+        new("canal_is_closed", "M2.16, CR-065, A5", CanalIsClosed),
+        new("canal_man_is_seen", "M2.16, CR-065, A2", CanalManIsSeen),
+        new("canal_water", "M2.16, CR-065", CanalWater),
+        new("canal_dam", "M2.16, CR-065, D-62", CanalDam),
+        new("canal_resume", "M2.16, CR-065, CR-006, A7", CanalResume),
+        // end M2.16
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).
