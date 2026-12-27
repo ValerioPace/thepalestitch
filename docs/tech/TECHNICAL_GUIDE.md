@@ -1129,8 +1129,9 @@ Escludere il corpo colpito e ripetere serve a contare **corpi** diversi: un muro
 | Assi che scricchiolano (`CreakingWood`) | ×1,60 | centro dei tre gradini consumati della scala del mercante (M2.4, S4) |
 | Assi lungo il muro (`WallWood`) | ×0,70 | lato del muro della scala del mercante (M2.4, S4) |
 | Tegole (`Tiles`) | ×1,00 | tutto ciò che sta sopra 4,2 m nella scena dei tetti (M2.14): il rumore è quello del selciato, cambia solo la scritta. Le assi hanno una zona loro, a priorità più alta: `Wood` quella solida e quella del gatto, `CreakingWood` la marcia e la cedevole; la zona sparisce con l'asse che si rompe |
+| Acqua (`Water`) | ×1,50 | l'acqua del Canale (M2.16); il marciapiede e i cunicoli dei tubi restano pietra (`Cobble`) |
 
-I valori di M2.4 e `Tiles` di M2.14 stanno **in coda** a `SurfaceType`: le scene salvano la superficie come numero, e i valori esistenti non si spostano. Le chiavi del nome sull'HUD sono `SURFACE_CREAKINGWOOD`, `SURFACE_WALLWOOD` e `SURFACE_TILES`.
+I valori di M2.4, `Tiles` di M2.14 e `Water` di M2.16 stanno **in coda** a `SurfaceType`: le scene salvano la superficie come numero, e i valori esistenti non si spostano. Le chiavi del nome sull'HUD sono `SURFACE_CREAKINGWOOD`, `SURFACE_WALLWOOD` e `SURFACE_TILES`.
 
 Ogni `SurfaceZone` è un'`Area3D` sul layer 5 che guarda solo il giocatore. Quando il giocatore entra o esce, la zona lo avvisa (`EnterSurface`/`ExitSurface`); il giocatore tiene la lista delle zone in cui si trova. Se le zone si sovrappongono vince quella con la **priorità** più alta (proprietà `Priority` di `Area3D` nell'Inspector): così la passerella di assi copre la ghiaia del cortile.
 
@@ -2121,7 +2122,7 @@ La scena dei tetti è `levels/prologue/rooftops.tscn` (gioco) con `rooftops_visu
 | Obiettivo | `Hud.SetObjective("PROLOGUE_OBJ_ROOFS")` in `_Ready` (la scena non ha un `ObjectiveTracker`; gli obiettivi seguenti li mette lo script: grasso, grondaia, mercato, chiusino) |
 | Suggerimenti | `HINT_JUMP` a ogni avvio della sezione `roofs` (anche dopo una caduta), per `HintSeconds` (8 s, come un `TutorialTrigger`); `HINT_BREATH` la prima volta in un tentativo che il giocatore resta senza fiato (`GameEvents.StaminaChanged` con `PlayerController.Exhausted`; iscrizione in `_EnterTree`, disiscrizione in `_ExitTree`). Niente `TutorialTrigger` nella scena: li mostra lo script |
 | Caduta | `FallZone.Fallen` → `Fail()`: niente banner «visto», solo le gambe bloccate; `LevelAttempt` riparte dai tetti dopo 0,5 s |
-| Fine provvisoria (chiusino) | Nel passo fisico, dopo `Finished`: `Attempt.End()` (cancella lo slot dei tetti), gambe bloccate, banner `PROLOGUE_DRAIN_END_TITLE`/`_BODY`, dopo `EndSeconds` (7 s) `SceneRouter.GoHome(EndFade)` (1,2 s): lo stesso meccanismo del vecchio finale dell'abbaino |
+| Uscita (chiusino) | Nel passo fisico, dopo `Finished`: gambe bloccate, strada calma, `Attempt.LeaveTo(CanalLevel.ScenePath, CanalLevel.SectionCanal, CanalFade)` (M2.16): il salvataggio resta finché il Canale non entra nella sua sezione. La fine provvisoria del graybox è ora alla diga del Canale (§26.23) |
 
 **Collegare un tetto o una scena nuova della stessa partita.** (1) La scena d'arrivo dichiara la sua sezione con un `LevelSection` sotto `SectionsPath` e la costante pubblica del percorso nel proprio script; (2) chi parte chiama `LeaveTo(percorso, sezione, dissolvenza)`, mai `End()`; (3) i testi nuovi (obiettivo, suggerimenti, `SAVE_PLACE_<SEZIONE>` per la riga di «Riprendi», banner) vanno in `strings.csv` in inglese e italiano con i prefissi controllati da `LocalizationTests` (`PROLOGUE_`, `HINT_`), poi si reimporta il progetto per rigenerare `strings.en.translation` e `strings.it.translation` (§26.6) e si committano anche quelli.
 
@@ -2146,6 +2147,22 @@ Sono componenti del kit, senza IA: vedono il giocatore solo come `IArrowTarget` 
 6. **Scegliere una postazione.** `market_archers --sweep` prova il terreno intorno al mercato. Conviene in fondo alla corsia, di fronte a chi corre: così conta poco l'errore lungo la strada.
 7. **Le guardie a terra (`MarketWatch`).** Un `RoofPursuit` con `KeepsToPath` e numeri suoi (`pursuit_market.tres`): partono dietro la bottega a 5,4 s, scavalcano il carretto a 8. Da `drain` si usa `BeginBehind`: addosso al giocatore dopo `DrainLeadSeconds`.
 8. **L'asse degli inseguitori.** `BridgePath` è il punto del percorso dove manca l'asse, `BridgeGone` lo dice il livello quando l'asse cedevole crolla: si fermano `BridgeSeconds`, sollevano `Bridged` e il livello mostra `Visual/Market/WatchPlank`, senza collider. `LetGo()`: chi è sulla grondaia non si prende più; in fondo al percorso `AtTheEnd`, il grido.
+
+### 26.23 Il Canale dell'Abbazia (M2.16, CR-065)
+
+La scena è `levels/prologue/canal.tscn` (gioco) con `canal_visual.tscn` (resa, nodo `Visual`) e lo script `CanalLevel.cs`. Coordinate di Harrowmere, pavimento a quota −4.
+
+| Nodo | Che cos'è |
+|---|---|
+| `World` | Un solo suolo e un muro per ogni lato del contorno (`Wall<tratto><n>`), alto 2,2 m, spesso 0,5: prismi (`ConvexPolygonShape3D`) che si toccano a bisettrice, così gli angoli non hanno fessure e nessun muro entra in un altro tratto |
+| `Way` | Il canale principale, da H0 a H4, nel verso dell'acqua: lo leggono i rischi, gli inseguitori e gli scenari |
+| `Water` | `SurfaceZone` `Water`: nodi, rami e la corsia d'acqua. Si ferma 0,2 m prima del marciapiede, perché conta il corpo e non il centro |
+| `Moonlight` | Un faretto per grata, contato dal sensore di luce |
+| `Dam`, `Spillway1`, `Spillway2`, `TensionLine` | Marcatori per M2.19 (D-62); `DamLock` è la serratura provvisoria |
+| `Rats/*`, `StickNiche` | Marcatori per il passo 5 (S-14) |
+| `Sections/*` | `canal` (H0), `basin` (H2), `sluice` (H4) |
+
+**Che cosa si vede.** `Visual/Plinth` è il muro tagliato a 0,3 m, sempre visibile. `Visual/High` (muri interi, volta, tavole alte della diga) è sollevato da un solo `RoofReveal` grande quanto la scena: sparisce nella vista dall'alto e torna in prima persona. Chi aggiunge un muro lo mette in tre posti: `World`, `Plinth`, `High`. Prova: `canal_man_is_seen`, che con `--slow` e `--write-movie` mostra ogni luogo nelle quattro rotazioni, un secondo ciascuna.
 
 ## 27. Diagnosi dei problemi
 
@@ -2386,6 +2403,11 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `market_trades` | M2.15, D-54 | Grasso, grondaia e chiusino misurati con ogni mestiere |
 | `market_whole_flight` | M2.15, D-09 | Dall'abbaino ai piedi della grondaia, con arcieri e inseguitori alle spalle |
 | `market_resume` | M2.15, A6, A7 | «Riprendi» da `gutter` e `drain`, ripartenza sotto 2 s |
+| `canal_is_closed` | M2.16, A5 | Ogni nodo, ramo e cunicolo si raggiunge e se ne torna; con la vasca chiusa la diga non si raggiunge; chi spinge contro i muri non esce |
+| `canal_man_is_seen` | M2.16, A2 | In diciotto luoghi, quattro rotazioni, cinque posti e tre altezze del corpo: nessuna mesh disegnata tra lui e la camera |
+| `canal_water` | M2.16 | Acqua ×1,5 da un lato e pietra dall'altro in ogni tratto; luce sotto una grata, buio tra due |
+| `canal_dam` | M2.16 | Dal chiusino al Canale con il salvataggio; la diga in 4 s anche in due volte; fine, slot cancellato, menu |
+| `canal_resume` | M2.16, A7 | «Riprendi» da ogni sezione, ripartenza sotto 2 s |
 | `roofs_arrow_reuse` | CR-059, A6 | Insieme fisso, freccia riusata uguale a una nuova, insieme esaurito senza errori, 0 byte per passo; annota i tempi |
 | `roofs_planks_are_wood` | M2.14 | Le assi suonano di legno e il legno sparisce con l'asse |
 | `roofs_no_shortcut` | CR-050, D-54, A4 | Per ogni mestiere: per ogni coppia di tetti non collegata in avanti (più G1 → G2 sopra il cornicione, G4 → G5 senza asse, il tetto del mercante) la distanza tra i bordi supera la portata massima stimata larga (corsa × (volo + tolleranza del bordo) + un diametro della capsula), o il dislivello supera l'apice di 0,90 m; letti dalla scena e dal giocatore. Il bot prova G1 → G2 di corsa fuori dalle assi (cinque corsie, tre punti di stacco) e non sta mai su G2; il muretto del vicolo è una caduta (passo 3b); dopo il crollo dell'asse marcia il varco del cornicione (+1,0 m) non si scavalca (caso dello spigolo, §8 dell'ordine). Con `--negative` la portata raddoppia e il bot usa l'asse solida |

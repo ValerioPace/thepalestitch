@@ -38,10 +38,9 @@ namespace ThePaleStitch.Levels.Prologue;
 /// jump is off (D-47: on the ground nobody jumps);</item>
 /// <item>the drain has its own section <c>drain</c> (<see cref="Checkpoint"/>)
 /// and is forced like a lock (<see cref="LockInteraction"/>). Open, it raises
-/// <see cref="Finished"/> once: the provisional end of the graybox. The attempt
-/// ends (<see cref="LevelAttempt.End"/>, which deletes the save: the prologue is
-/// over, S2 of M2.12), the end banner shows and the game goes home after
-/// <see cref="EndSeconds"/>, as the dormer did before M2.7;</item>
+/// <see cref="Finished"/> once and leads down to the abbey channel
+/// (<see cref="CanalLevel"/>, M2.16) with <see cref="LevelAttempt.LeaveTo"/>:
+/// the save stays until the channel enters its own section;</item>
 /// <item>the jump is switched on (<see cref="PlayerController.JumpEnabled"/>):
 /// down to the foot of the gutter the roofs are the only place where Space does anything;</item>
 /// <item>the HUD shows the objective, the jump hint at every start of the
@@ -116,10 +115,8 @@ public partial class RooftopsLevel : Node3D
     [Export] public float WetSeconds = 3f;
     /// <summary>Seconds the warning of the corner stays, or until its arrow leaves: it says who waits, not what to do (D-56).</summary>
     [Export] public float CornerSeconds = 4f;
-    /// <summary>Seconds the end banner stays before the menu, as the dormer's did before M2.7.</summary>
-    [Export] public double EndSeconds = 7.0;
-    /// <summary>Seconds of each half of the fade to the menu after the end banner.</summary>
-    [Export] public float EndFade = 1.2f;
+    /// <summary>Seconds of each half of the fade down to the channel (M2.16).</summary>
+    [Export] public float CanalFade = 0.8f;
 
     /// <summary>The scene of the roofs, for the level that leads here (the dormer of the prologue).</summary>
     public const string ScenePath = "res://levels/prologue/rooftops.tscn";
@@ -141,8 +138,6 @@ public partial class RooftopsLevel : Node3D
     private const string HintDrain = "HINT_FORCE_DRAIN";
     private const string HintJump = "HINT_JUMP";
     private const string HintBreath = "HINT_BREATH";
-    private const string EndTitle = "PROLOGUE_DRAIN_END_TITLE";
-    private const string EndBody = "PROLOGUE_DRAIN_END_BODY";
 
     private PlayerController _player;
     private CameraRig _rig;
@@ -520,31 +515,18 @@ public partial class RooftopsLevel : Node3D
         _hud?.SetProgress(-1f);
     }
 
-    /// <summary>The cover gives, in the physics step: he is away.</summary>
+    /// <summary>The cover gives, in the physics step: he is away, down into the channel (M2.16).</summary>
     private void OnDrainOpened()
     {
         if (_attempt.Over) return;
         _hud?.SetProgress(-1f);
         Escaped = true;
         Finished?.Invoke();
-        EndTheGraybox();
-    }
-
-    /// <summary>
-    /// The drain is open: the provisional end of the graybox (M2.7, on the drain from M2.15). The attempt ends
-    /// and the save is deleted, the legs stop, the banner shows, then the menu.
-    /// </summary>
-    private void EndTheGraybox()
-    {
-        if (_attempt.Over) return;
-        _attempt.End();
         CalmTheStreet();
         if (_rig is { FirstPerson: true }) _rig.ExitFirstPerson();
         _player.InputLocked = true;
-        if (_hud == null) return;
-        _hud.SetContextHint("");
-        _hud.ShowBanner(EndTitle, EndBody);
-        After(EndSeconds, () => SceneRouter.Instance?.GoHome(EndFade));
+        _hud?.SetContextHint("");
+        _attempt.LeaveTo(CanalLevel.ScenePath, CanalLevel.SectionCanal, CanalFade);
     }
 
     /// <summary>The first time in an attempt the player runs out of breath, the HUD says why he cannot run.</summary>
@@ -583,18 +565,5 @@ public partial class RooftopsLevel : Node3D
     {
         if (plank == _lastPlank && _pursuit != null) _pursuit.BridgeGone = true;
         if (_visualPlanks?.GetNodeOrNull<Node3D>(plank.Name.ToString()) is { } mesh) mesh.Visible = false;
-    }
-
-    /// <summary>
-    /// Run <paramref name="action"/> after <paramref name="seconds"/>, unless the
-    /// level is gone by then (FIX-014): the timer is a child of the level, so it
-    /// dies with it.
-    /// </summary>
-    private void After(double seconds, Action action)
-    {
-        var timer = new Timer { WaitTime = seconds, OneShot = true, ProcessMode = ProcessModeEnum.Always };
-        timer.Timeout += action;
-        AddChild(timer);
-        timer.Start();
     }
 }
