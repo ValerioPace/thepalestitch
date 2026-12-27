@@ -43,6 +43,9 @@ public static partial class Scenarios
     /// <summary>Metres from the open edge where the player stands on the tiles in <c>roofs_trades</c>, inside the 0.8 m band.</summary>
     private const float RoofTileStand = 0.55f;
 
+    /// <summary>The nearer standing point of <c>roofs_trades</c>, metres from the edge (M2.18): here the Roof-rat falls too; with slip × 0.6 he was saved.</summary>
+    private const float RoofTileNearer = 0.45f;
+
     /// <summary>Breath under which the bot rests before a long run-up.</summary>
     private const float RoofRestBelow = 0.999f;
 
@@ -462,10 +465,12 @@ public static partial class Scenarios
     /// for all: standing on the tiles of G1's south edge, the centre
     /// <see cref="RoofTileStand"/> from it, the player reacts after
     /// <see cref="RoofTileDelay"/> and walks back: the Roof-rat (slip × 0.75)
-    /// keeps his feet, the Garrotter falls; the giving plank gives at a walk for
+    /// keeps his feet, the Garrotter falls, and nearer the edge he falls too (favoured, not safe); the giving plank gives at a walk for
     /// every trade (the Cutpurse's longer hold included); at the first time the
     /// breath runs out the Poisoner keeps running (second wind 40), the others
-    /// walk. With <c>--negative</c> every trade is played as the Roof-rat and
+    /// walk. M2.18 (D-59): a jump costs the Roof-rat 5 and the others 8, and he
+    /// alone gets back 18 a second standing or creeping, 14 where the jump is off
+    /// (the street). With <c>--negative</c> every trade is played as the Roof-rat and
     /// the plank is run: the checks must fail.
     /// </summary>
     private static async Task RoofsTrades(ScenarioContext c)
@@ -487,11 +492,15 @@ public static partial class Scenarios
             c.Check("tiles, same 0.70 s: the Roof-rat keeps his feet", kept["roofrat"]);
             c.Check("tiles, same 0.70 s: the Garrotter falls", !kept["garrotter"]);
             c.Note($"tiles: cutpurse {(kept["cutpurse"] ? "keeps" : "falls")}, poisoner {(kept["poisoner"] ? "keeps" : "falls")} (slip × 1 as the Garrotter)");
+            // Nearer the edge the Roof-rat falls as well: favoured, not safe (M2.18). With slip × 0.6 he kept his feet here.
+            (bool saved, float savedPast, _) = await TileTry(c, "roofrat", RoofTileNearer);
+            c.Check(FormattableString.Invariant($"tiles, {RoofTileNearer:0.00} m from the edge: the Roof-rat falls too (favoured, not safe)"), !saved,
+                FormattableString.Invariant($"centre at most {savedPast:+0.000;-0.000} m past the edge"));
             if (!negative)
             {
                 // Where the same delay tells the two apart: a sweep of the standing point (a note, not a check).
                 var sweep = new List<string>();
-                foreach (float stand in new[] { 0.35f, 0.45f, 0.65f, 0.75f })
+                foreach (float stand in new[] { 0.35f, 0.65f, 0.75f })
                     foreach (string trade in new[] { "roofrat", "garrotter" })
                     {
                         (bool keeps, float past, _) = await TileTry(c, trade, stand);
@@ -549,12 +558,55 @@ public static partial class Scenarios
                     zero && keepsRunning == expectRun && bot.Player.SecondWindUsed == expectRun,
                     FormattableString.Invariant($"max {max:0}, zero at {zeroAt:0.00} s, running {running}/{steps} steps, breath {bot.Player.StaminaValue:0.0}, second wind {bot.Player.SecondWindUsed}, exhausted {bot.Player.Exhausted}"));
             }
+
+            // M2.18 (D-59): what a jump costs, and the breath got back at rest, on the roofs and where the jump is off.
+            foreach (string trade in RoofTrades)
+            {
+                RoofBot bot = await CarelessBot(c, As(trade), new Vector3(7f, 5.05f, -7.5f));
+                PlayerController p = bot.Player;
+                await bot.Go(new Vector3(13.5f, 5.05f, -7.5f), true, 5.0);
+                await bot.Go(new Vector3(7f, 5.05f, -7.5f), true, 5.0);
+                await bot.Stand(0.5);
+                float standing = await BreathASecond(bot);
+                float unjumped = p.StaminaValue;
+                bot.PressJump();
+                for (int i = 0; i < 4; i++) await bot.Tick();
+                float jump = unjumped - p.StaminaValue + standing * 4 * (float)ScenarioContext.Step;   // these steps also give breath back
+                await bot.Stand(1.0);
+                await bot.Go(new Vector3(13.5f, 5.05f, -7.5f), true, bot.Time + 5.0);
+                await bot.Go(new Vector3(7f, 5.05f, -7.5f), true, bot.Time + 5.0);
+                await bot.Stand(0.5);
+                await c.Tap(InputActions.Sneak);
+                await bot.Tick();
+                bot.Steer(new Vector3(13.5f, 5.05f, -7.5f));
+                for (int i = 0; i < 30; i++) await bot.Tick();
+                float creeping = await BreathASecond(bot);
+                bool crept = p.Crouched && p.GroundSpeed > 0.3f;
+                bot.Stop();
+                p.JumpEnabled = false;
+                await bot.Stand(0.3);
+                float street = await BreathASecond(bot);
+                float cost = trade == "roofrat" ? 5f : 8f, rest = trade == "roofrat" ? 18f : 14f;
+                c.Check($"breath, {trade}: a jump costs {cost:0}", p.JumpCount == 1 && Mathf.Abs(jump - cost) < 0.05f, FormattableString.Invariant($"{jump:0.00}, {p.JumpCount} jumps"));
+                c.Check($"breath, {trade}: {rest:0} a second at rest on the roofs, standing and creeping", crept && Mathf.Abs(standing - rest) < 0.05f && Mathf.Abs(creeping - rest) < 0.05f,
+                    FormattableString.Invariant($"standing {standing:0.00}, creeping {creeping:0.00} (creeps {crept})"));
+                c.Check($"breath, {trade}: 14 a second where the jump is off", Mathf.Abs(street - 14f) < 0.05f && p.StaminaValue < p.StaminaMax, FormattableString.Invariant($"{street:0.00}"));
+            }
         }
         finally
         {
             GameState.Instance.CommitProfile(before);
             await SettleRouter(c);
         }
+    }
+
+    /// <summary>Breath got back a second over a quarter of a second of what the bot is doing now.</summary>
+    private static async Task<float> BreathASecond(RoofBot bot)
+    {
+        const int Steps = 36;
+        float before = bot.Player.StaminaValue;
+        for (int i = 0; i < Steps; i++) await bot.Tick();
+        return (bot.Player.StaminaValue - before) / (float)(Steps * ScenarioContext.Step);
     }
 
     /// <summary>

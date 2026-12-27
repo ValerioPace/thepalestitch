@@ -34,6 +34,7 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Partite di riferimento Linux di F e `interior_reference` fino alla fine del momento E (CR-028, D-21).
 
 ### Modificato
+- Il Topo di Tetto sui tetti salta spendendo meno fiato (5 invece di 8) e riprende fiato prima da fermo e in furtivo (18 al secondo invece di 14) (M2.18, D-59, CR-067). Il banco dei tetti riposa in punti di fiato e ha una seconda misura con un giocatore impreciso.
 - **Si scivola di più verso il bordo** (M2.14, CR-050, D-58): le tegole perdonano di più all'inizio, meno sul ciglio.
 - Le assi tra i tetti suonano di legno; quelle che cedono scricchiolano (M2.14, D-58).
 - La colombaia del granaio è spostata sul lato del vicolo, per riparare dal suo arciere (M2.14, CR-064).

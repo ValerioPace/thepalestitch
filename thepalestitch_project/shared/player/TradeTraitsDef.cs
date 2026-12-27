@@ -30,6 +30,12 @@ public partial class TradeTraitsDef : Resource
     /// <summary>× the seconds of stagger after a wound (M2.14: the garrotter grits his teeth).</summary>
     [Export] public Godot.Collections.Dictionary StaggerScale { get; set; }
 
+    /// <summary>× the breath a jump costs (M2.18, D-59: 5 instead of 8 for the roof rat).</summary>
+    [Export] public Godot.Collections.Dictionary JumpCostScale { get; set; }
+
+    /// <summary>× the breath got back standing or creeping, only on the roofs (M2.18, D-59: 18 a second instead of 14 for the roof rat).</summary>
+    [Export] public Godot.Collections.Dictionary RoofRestScale { get; set; }
+
     /// <summary>The value of <paramref name="tradeId"/> in <paramref name="table"/>; a missing one is an error and gives <paramref name="neutral"/>.</summary>
     public float Of(Godot.Collections.Dictionary table, string tradeId, float neutral)
     {

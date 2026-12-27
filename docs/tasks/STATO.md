@@ -32,7 +32,7 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.14 | Frecce, salute, arcieri, inseguitori | Gameplay | A | 2 | **Approvato** il 26 dicembre 2026, `task/m2.14-frecce-e-inseguitori` | **Chiuso** il 26 dicembre 2026 (`cd72bfb`); playtest, `verify.ps1` e misura del riuso (A6) sul PC da fare |
 | M2.17 | Tetti che si leggono (solo resa) | Resa | C | 2 | Pronto, 26 dicembre 2026 (D-57), `task/m2.17-tetti-che-si-leggono` | **Chiuso** il 26 dicembre 2026 (`3c859f8`); A6 (tempo di fotogramma) da misurare sul PC |
 | M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Approvato** il 27 dicembre 2026, `task/m2.15-grondaia-e-chiusino` | **In esecuzione** nel cloud dal 27 dicembre 2026, avviato dal PM: non lanciarlo anche sul PC |
-| M2.18 | Il Topo di Tetto è di casa sui tetti | Gameplay | A | 2 | **Approvato** il 27 dicembre 2026 (D-59), `task/m2.18-topo-di-tetto` | **In esecuzione** nel cloud dal 27 dicembre 2026, avviato dal PM: non lanciarlo anche sul PC |
+| M2.18 | Il Topo di Tetto è di casa sui tetti | Gameplay | A | 2 | **Approvato** il 27 dicembre 2026 (D-59), `task/m2.18-topo-di-tetto` | **Chiuso** il 27 dicembre 2026 (`151245a`); playtest da fare |
 | M2.16 | Fogne, momento H | Livelli | B | 3 | **Da scrivere**, serve lo storyboard | Pianificato |
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.9-sensi-su-piu-piani` | **Chiuso** il 13 dicembre 2026 (`0f239fc`); playtest da fare |
 | M2.10 | Suono minimo | Livelli | B | 1–2, dopo M2.4 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.10-suono-minimo` | **Chiuso** il 13 dicembre 2026 (`3c459ea`); ascolto in cuffia sul PC da fare |
@@ -56,7 +56,7 @@ Ogni ordine ha un numero, un destinatario e un modo di confermarlo. Il Team Lead
 
 | # | Data | Per | Che cosa fare | Conferma |
 |---|---|---|---|---|
-| S-13 | *in attesa* | M2.15 | **Non ancora emesso.** Quando M2.18 è nella milestone: `git merge --no-ff origin/milestone/m2-prologo-completo`, poi i vantaggi di mestiere del §4 | Hash nel rapporto |
+| S-13 | 27 dic 2026 | M2.15 | M2.18 nella milestone (`151245a`): `git merge --no-ff origin/milestone/m2-prologo-completo` nel task, poi i vantaggi di mestiere del §4. Riposi del banco in **punti** di fiato, uguali per tutti; la corsa dritta si giudica a **200 semi** | Hash nel rapporto |
 | S-12 | 26 dic 2026 | M2.17 | Passo 1 di M2.14 nella milestone (`082626c`): `git merge --no-ff origin/milestone/m2-prologo-completo` nel task, poi passo 2. Da ora `rooftops_visual.tscn` è di M2.17 | Hash nel rapporto |
 | S-11 | 26 dic 2026 | M2.7 | Leggere la **revisione 2** di `docs/tasks/M2.7/REVISIONI.md` (il mestiere si sente sui tetti, D-54) **prima di consegnare il passo 2**; se è già consegnato, passo 2b | Nel rapporto |
 | S-10 | 26 dic 2026 | M2.7 | Leggere la **revisione 1** di `docs/tasks/M2.7/REVISIONI.md` (asse d'esempio che crolla da sola, `RequestedSection` legata alla scena) prima dei passi 3 e 4. Nessun merge della milestone necessario: si legge con `git show origin/milestone/m2-prologo-completo:docs/tasks/M2.7/REVISIONI.md` | Nel rapporto |
@@ -78,6 +78,7 @@ Un task si chiude quando il PM lo unisce nella milestone; da quel momento il suo
 
 | Task | Chiuso il | Merge nella milestone |
 |---|---|---|
+| M2.18 | 27 dicembre 2026 | `151245a` (verify completo Linux verde del Team Leader A su `24baa5a`, codice identico: 779 test, 1.108 controlli) |
 | M2.14 | 26 dicembre 2026 | `fc1e746` e `cd72bfb` (verify completo Linux verde del Team Leader A: 776 test, 1.087 controlli; controllo rapido del PM verde: 776 test, 358 controlli; strada, casa, trappola e cortile identici) |
 | M2.17 | 26 dicembre 2026 | `3c859f8` (verify completo Linux verde del Team Leader C su `f0371df`, che conteneva la milestone; controllo rapido del PM verde su `e8f05b5`: 746 test, 224 controlli; solo resa, partite identiche; resta A6 sul PC, scenario `roofs_frame_time`) |
 | M2.7 | 26 dicembre 2026 | `50c8955` (verify completo Windows verde del Team Leader B: 727 test, 881 controlli; controllo rapido Linux del PM verde sul merge, con gli scenari dei tetti, dell'abbaino e del salvataggio: 727 test, 290 controlli; codice identico a quello del task) |
@@ -113,5 +114,6 @@ L'ultima misura completa del banco valida per la punta di gameplay della milesto
 | M1.7 unito (`c96c238`; misura su `f9e9466`) | Linux cloud (verifica finale) | 50 | *normale*, cortile `GroupYard` | 98 % (49/50, media 92,1 s) | 0/50 · 0/50 | Rapporto M1.7 §3 |
 | M2.5 unito (`71b4fdc`; misura su `9d6102b` + banco) | Linux cloud (TL A, ruolo `qualita`) | 50 | *normale*, trappola F | 100 % (50/50, 26,7 s) | `trap_careless_stays` 0/50 · `trap_careless_in_sight` 0/50 | Briefing M2.5 `qualita-10` |
 | M2.14 passi 2–5 (`fc1e746`; misura su `c9b4cf5`) | Linux cloud (TL A) | 50 per mestiere | *normale*, fuga dai tetti G0–G5 | Topo 96 % · Tagliaborse 98 % · Strangolatore 98 % · Avvelenatore 98 % (25,9 s, 0,96 ferite) | corsa dritta, fermo allo scoperto, senza riprendere fiato: 0/50 ciascuno | Briefing M2.14 `gameplay-ia-3` |
+| M2.18 (`151245a`; misura su `24baa5a`) | Linux cloud (TL A) | 50; impreciso 100 | *normale*, fuga dai tetti G0–G5 | Topo 100 % · Tagliaborse 98 % · Strangolatore 100 % · Avvelenatore 98 %; **impreciso** 83 · 68 · 68 · 68 % | Topo 0/200 per ogni negligenza; altri 0/50 | Rapporto M2.18 |
 
 Né FIX-007 né M1.7 hanno cambiato le partite del prologo: la punta di gameplay del prologo è la stessa di M1.6 chiuso (`7c12100`, 92 %, 0 %), ora confermata su Windows e su Linux. Il cortile ha il suo primo riferimento a 50 semi. La trappola F (M2.5) ha il suo primo banco a 50 semi; strada, cortile e `interior_reference` della strada identici seme per seme. Prossimo cambio atteso: M2.7 (tetti) o M2.8 (la serva).
