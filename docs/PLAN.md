@@ -133,12 +133,12 @@ Avanzamento: **6 di 8 task chiusi**, circa 13½ giornate su 18½ stimate (M1.6 p
 | M2.7 | Fuga dai tetti: il percorso, senza nemici (G0–G5) | **Unito** il 26 dic 2026 (`50c8955`); playtest sulla milestone da fare | 4 g | 26 dic 2026 | Team Leader B sul PC-1; qualità 68 % del tempo (difetto dei banchi) |
 | M2.8 | La serva che dorme | Ordine da scrivere | 2 g | — | Gameplay (A), in parallelo con M2.7 |
 | M2.14 | Frecce, salute, arcieri, inseguitori, banco di G | **Unito** il 26 dic 2026 (`fc1e746`); playtest e misura sul PC da fare | 3½ g | 26 dic 2026 | Gameplay (A), in cloud |
-| M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino (G6–G8) | **In corso**, 27 dic 2026 | 2 g | — | Livelli (B), in cloud |
+| M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino (G6–G8) | **Unito** il 27 dic 2026 (`d9ad525`); playtest da fare | 2 g | 27 dic 2026 | Livelli (B), in cloud |
 | M2.16 | Fogne, momento H | Storyboard e ordine da scrivere | 2 g | — | Livelli (B) |
 | M2.17 | Tetti che si leggono (D-57, D-58) | **Unito** il 26 dic 2026 (`3c859f8`); A6 sul PC | 1½ g | 26 dic 2026 | Resa (C), in cloud |
 | M2.18 | Il Topo di Tetto è di casa sui tetti (D-59) | **Unito** il 27 dic 2026 (`151245a`) | ½ g | 27 dic 2026 | Gameplay (A), in cloud |
 
-Avanzamento: **13 task chiusi su 18** (M2.14–M2.16 aggiunti il 26 dicembre 2026 con D-47, M2.17 con D-57), circa 19 giornate; restano M2.2 e M2.3 (in attesa), M2.8, M2.15, M2.16 (circa 13 giornate, di cui 7 in attesa).
+Avanzamento: **14 task chiusi su 18** (M2.14–M2.16 aggiunti il 26 dicembre 2026 con D-47, M2.17 con D-57), circa 19 giornate; restano M2.2 e M2.3 (in attesa), M2.8, M2.16 (circa 11 giornate, di cui 7 in attesa).
 
 ---
 

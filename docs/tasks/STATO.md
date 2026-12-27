@@ -31,7 +31,7 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.8 | La serva (P3) | Gameplay | A | 2 | **Da scrivere** | Pianificato |
 | M2.14 | Frecce, salute, arcieri, inseguitori | Gameplay | A | 2 | **Approvato** il 26 dicembre 2026, `task/m2.14-frecce-e-inseguitori` | **Chiuso** il 26 dicembre 2026 (`cd72bfb`); playtest, `verify.ps1` e misura del riuso (A6) sul PC da fare |
 | M2.17 | Tetti che si leggono (solo resa) | Resa | C | 2 | Pronto, 26 dicembre 2026 (D-57), `task/m2.17-tetti-che-si-leggono` | **Chiuso** il 26 dicembre 2026 (`3c859f8`); A6 (tempo di fotogramma) da misurare sul PC |
-| M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Approvato** il 27 dicembre 2026, `task/m2.15-grondaia-e-chiusino` | Passi 1–4 **nella milestone** (`0deeb26`, 27 dicembre 2026; controllo rapido del PM verde, 222 controlli). Resta il passo 5: avviso dell'angolo, verify completo, rapporto |
+| M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Approvato** il 27 dicembre 2026, `task/m2.15-grondaia-e-chiusino` | **Chiuso** il 27 dicembre 2026 (`d9ad525`); playtest e `verify.ps1` sul PC da fare |
 | M2.18 | Il Topo di Tetto è di casa sui tetti | Gameplay | A | 2 | **Approvato** il 27 dicembre 2026 (D-59), `task/m2.18-topo-di-tetto` | **Chiuso** il 27 dicembre 2026 (`151245a`); playtest da fare |
 | M2.16 | Fogne, momento H | Livelli | B | 3 | **Da scrivere**, serve lo storyboard | Pianificato |
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.9-sensi-su-piu-piani` | **Chiuso** il 13 dicembre 2026 (`0f239fc`); playtest da fare |
@@ -78,6 +78,7 @@ Un task si chiude quando il PM lo unisce nella milestone; da quel momento il suo
 
 | Task | Chiuso il | Merge nella milestone |
 |---|---|---|
+| M2.15 | 27 dicembre 2026 | `0deeb26` e `d9ad525` (verify completo Linux verde del Team Leader B su `f42ff90`, stesso codice, a blocchi: 801 test, 137 scenari; controllo rapido del PM verde: 222 controlli) |
 | M2.18 | 27 dicembre 2026 | `151245a` (verify completo Linux verde del Team Leader A su `24baa5a`, codice identico: 779 test, 1.108 controlli) |
 | M2.14 | 26 dicembre 2026 | `fc1e746` e `cd72bfb` (verify completo Linux verde del Team Leader A: 776 test, 1.087 controlli; controllo rapido del PM verde: 776 test, 358 controlli; strada, casa, trappola e cortile identici) |
 | M2.17 | 26 dicembre 2026 | `3c859f8` (verify completo Linux verde del Team Leader C su `f0371df`, che conteneva la milestone; controllo rapido del PM verde su `e8f05b5`: 746 test, 224 controlli; solo resa, partite identiche; resta A6 sul PC, scenario `roofs_frame_time`) |
@@ -115,5 +116,6 @@ L'ultima misura completa del banco valida per la punta di gameplay della milesto
 | M2.5 unito (`71b4fdc`; misura su `9d6102b` + banco) | Linux cloud (TL A, ruolo `qualita`) | 50 | *normale*, trappola F | 100 % (50/50, 26,7 s) | `trap_careless_stays` 0/50 · `trap_careless_in_sight` 0/50 | Briefing M2.5 `qualita-10` |
 | M2.14 passi 2–5 (`fc1e746`; misura su `c9b4cf5`) | Linux cloud (TL A) | 50 per mestiere | *normale*, fuga dai tetti G0–G5 | Topo 96 % · Tagliaborse 98 % · Strangolatore 98 % · Avvelenatore 98 % (25,9 s, 0,96 ferite) | corsa dritta, fermo allo scoperto, senza riprendere fiato: 0/50 ciascuno | Briefing M2.14 `gameplay-ia-3` |
 | M2.18 (`151245a`; misura su `24baa5a`) | Linux cloud (TL A) | 50; impreciso 100 | *normale*, fuga dai tetti G0–G5 | Topo 100 % · Tagliaborse 98 % · Strangolatore 100 % · Avvelenatore 98 %; **impreciso** 83 · 68 · 68 · 68 % | Topo 0/200 per ogni negligenza; altri 0/50 | Rapporto M2.18 |
+| M2.15 (`d9ad525`; misura su `f42ff90` e poco prima) | Linux cloud (TL B) | 50; negligenti 200 | *normale*, mercato G6–G8 | 100 % per ogni mestiere (11–12 s) | non si ferma 4,5–5,5 % · corre dritto 6–8,5 % (**9,5 % su semi nuovi**, al limite) · fermo 0 % | Rapporto M2.15 |
 
 Né FIX-007 né M1.7 hanno cambiato le partite del prologo: la punta di gameplay del prologo è la stessa di M1.6 chiuso (`7c12100`, 92 %, 0 %), ora confermata su Windows e su Linux. Il cortile ha il suo primo riferimento a 50 semi. La trappola F (M2.5) ha il suo primo banco a 50 semi; strada, cortile e `interior_reference` della strada identici seme per seme. Prossimo cambio atteso: M2.7 (tetti) o M2.8 (la serva).

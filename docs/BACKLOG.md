@@ -94,7 +94,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-047 | Atmosfera ed effetti visivi | CR | P3 | M | Aperta |
 | CR-048 | Budget di rendering e livelli di qualità | CR | P2 | S | Decisione richiesta (D-28) |
 | CR-049 | Regressione visiva con immagini di riferimento | CR | P3 | S | Aperta |
-| CR-050 | Salto, tegole, assi e discesa sui tetti | CR | P1 | M | In verifica (M2.7; grondaia in M2.15) |
+| CR-050 | Salto, tegole, assi e discesa sui tetti | CR | P1 | M | In verifica (M2.7, M2.15) |
 | CR-051 | Economia e debito del capitolo 1 | CR | P2 | L | Aperta |
 | CR-052 | Dialoghi con scelte e conseguenze | CR | P2 | L | Aperta |
 | CR-053 | Notorietà e civili che riconoscono il protagonista | CR | P2 | M | Aperta |
@@ -113,7 +113,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-066 | Il prologo definitivo: corpi, animazioni, interni, luce, testi | CR | P1 | XL | Aperta (dopo la bozza completa) |
 | CR-067 | Capacità che si rivelano, per mestiere | CR | P2 | L | Aperta (motivi da discutere) |
 | CR-068 | Tetti che si leggono | CR | P1 | S | In verifica (M2.17; A6 sul PC) |
-| CR-069 | Suono di corde, frecce e grida sui tetti | CR | P2 | S | Aperta |
+| CR-069 | Suono della fuga: corde, frecce, grida, chiusino | CR | P2 | S | Aperta |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | In corso (dati e profili fatti in M1.6; resta il menu) |
@@ -1168,13 +1168,13 @@ Gli spioventi si distinguevano solo dal colore. Falde inclinate, gronde, comigno
 
 **Accettazione.** Criteri A1–A7 dell'[ordine M2.17](tasks/M2.17/ORDINE.md): partite identiche, falda riconoscibile anche in scala di grigi e nelle quattro rotazioni, piedi appoggiati.
 
-### CR-069 · Suono di corde, frecce e grida sui tetti
+### CR-069 · Suono della fuga: corde, frecce, grida, chiusino
 
 | Tipo | Priorità | Impegno | Milestone | Origine |
 |---|---|---|---|---|
-| CR | P2 | S | M2, con M2.15 | Rapporto M2.14, 26 dicembre 2026 |
+| CR | P2 | S | M2, con le fogne (M2.16) | Rapporto M2.14, 26 dicembre 2026 |
 
-Corda che si tende (il preavviso di 0,5 s si deve anche sentire), sibilo, impatto su pietra e legno, grida degli inseguitori. Sintesi nel `SoundBoard`, senza rumore di gioco nuovo.
+Corda che si tende (il preavviso di 0,5 s si deve anche sentire), sibilo, impatto su pietra e legno, grida degli inseguitori, il chiusino che si richiude e il **silenzio di colpo**, che oggi è solo scritto. Sintesi nel `SoundBoard`, senza rumore di gioco nuovo.
 
 **Accettazione.** Chi gioca a occhi sull'altro lato dello schermo capisce che un arciere sta tirando; partite identiche.
 
