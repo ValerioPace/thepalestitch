@@ -2122,7 +2122,7 @@ La scena dei tetti è `levels/prologue/rooftops.tscn` (gioco) con `rooftops_visu
 | Obiettivo | `Hud.SetObjective("PROLOGUE_OBJ_ROOFS")` in `_Ready` (la scena non ha un `ObjectiveTracker`; gli obiettivi seguenti li mette lo script: grasso, grondaia, mercato, chiusino) |
 | Suggerimenti | `HINT_JUMP` a ogni avvio della sezione `roofs` (anche dopo una caduta), per `HintSeconds` (8 s, come un `TutorialTrigger`); `HINT_BREATH` la prima volta in un tentativo che il giocatore resta senza fiato (`GameEvents.StaminaChanged` con `PlayerController.Exhausted`; iscrizione in `_EnterTree`, disiscrizione in `_ExitTree`). Niente `TutorialTrigger` nella scena: li mostra lo script |
 | Caduta | `FallZone.Fallen` → `Fail()`: niente banner «visto», solo le gambe bloccate; `LevelAttempt` riparte dai tetti dopo 0,5 s |
-| Uscita (chiusino) | Nel passo fisico, dopo `Finished`: gambe bloccate, strada calma, `Attempt.LeaveTo(CanalLevel.ScenePath, CanalLevel.SectionCanal, CanalFade)` (M2.16): il salvataggio resta finché il Canale non entra nella sua sezione. La fine provvisoria del graybox è ora alla diga del Canale (§26.23) |
+| Uscita (chiusino) | Nel passo fisico, dopo `Finished`: gambe bloccate, strada calma, `Attempt.LeaveTo(CanalLevel.ScenePath, CanalLevel.SectionCanal, CanalFade)` (M2.16): il salvataggio resta finché il Canale non entra nella sua sezione. La fine provvisoria del graybox è ora alla diga del Canale (§26.24) |
 
 **Collegare un tetto o una scena nuova della stessa partita.** (1) La scena d'arrivo dichiara la sua sezione con un `LevelSection` sotto `SectionsPath` e la costante pubblica del percorso nel proprio script; (2) chi parte chiama `LeaveTo(percorso, sezione, dissolvenza)`, mai `End()`; (3) i testi nuovi (obiettivo, suggerimenti, `SAVE_PLACE_<SEZIONE>` per la riga di «Riprendi», banner) vanno in `strings.csv` in inglese e italiano con i prefissi controllati da `LocalizationTests` (`PROLOGUE_`, `HINT_`), poi si reimporta il progetto per rigenerare `strings.en.translation` e `strings.it.translation` (§26.6) e si committano anche quelli.
 
@@ -2148,7 +2148,7 @@ Sono componenti del kit, senza IA: vedono il giocatore solo come `IArrowTarget` 
 7. **Le guardie a terra (`MarketWatch`).** Un `RoofPursuit` con `KeepsToPath` e numeri suoi (`pursuit_market.tres`): partono dietro la bottega a 5,4 s, scavalcano il carretto a 8. Da `drain` si usa `BeginBehind`: addosso al giocatore dopo `DrainLeadSeconds`.
 8. **L'asse degli inseguitori.** `BridgePath` è il punto del percorso dove manca l'asse, `BridgeGone` lo dice il livello quando l'asse cedevole crolla: si fermano `BridgeSeconds`, sollevano `Bridged` e il livello mostra `Visual/Market/WatchPlank`, senza collider. `LetGo()`: chi è sulla grondaia non si prende più; in fondo al percorso `AtTheEnd`, il grido.
 
-### 26.23 Il Canale dell'Abbazia (M2.16, CR-065)
+### 26.24 Il Canale dell'Abbazia (M2.16, CR-065)
 
 La scena è `levels/prologue/canal.tscn` (gioco) con `canal_visual.tscn` (resa, nodo `Visual`) e lo script `CanalLevel.cs`. Coordinate di Harrowmere, pavimento a quota −4.
 
@@ -2163,6 +2163,15 @@ La scena è `levels/prologue/canal.tscn` (gioco) con `canal_visual.tscn` (resa, 
 | `Sections/*` | `canal` (H0), `basin` (H2), `sluice` (H4) |
 
 **Che cosa si vede.** `Visual/Plinth` è il muro tagliato a 0,3 m, sempre visibile. `Visual/High` (muri interi, volta, tavole alte della diga) è sollevato da un solo `RoofReveal` grande quanto la scena: sparisce nella vista dall'alto e torna in prima persona. Chi aggiunge un muro lo mette in tre posti: `World`, `Plinth`, `High`. Prova: `canal_man_is_seen`, che con `--slow` e `--write-movie` mostra ogni luogo nelle quattro rotazioni, un secondo ciascuna.
+
+**I rischi (passo 2).** Componenti del kit senza IA, con i numeri nella scena e le regole pure in `CanalRules`.
+
+1. **Filo teso (`TripWire`, `Area3D` di 0,2 m di traverso).** `Rang` una volta sola, quando chi è nell'area si muove e non è in furtivo (`IPerceivable.Crouched`, `GroundSpeed`): anche chi si rialza a metà. `Slack` lo disarma. Nella scena visiva un nodo con lo stesso nome e un figlio `Linen`.
+2. **Anello (`HoldRing`, `Interactable`).** Si tiene finché si tiene l'azione: `Grabbed`, `LetGo`. Il livello blocca le gambe e lo dice all'ondata (`FloodWave.Holding`). Un anello ogni 8 m al massimo: `canal_ring_in_time` controlla che da ogni punto si arrivi in tempo camminando.
+3. **Ondata (`FloodWave`).** `Release()`: 3 s di rombo con l'acqua che sale, 2 s di piena. Chi è entro `Reach` dal percorso `WayPath` e non si tiene prende `Damage` una volta ed è riportato al nodo precedente, almeno `LeastCarry` metri indietro, con la deriva `IRoofWalker.SetSlip` (priorità −1, prima del giocatore). Rami e cunicoli sono fuori. Una seconda `Release()` segue la prima. `Swept` e `PutDown` dicono al livello quando le gambe sono dell'acqua; intanto fili e assi non scattano. `Level` (0..1) è per la resa.
+4. **Pozzo (`MudPit`).** Il primo che pesta le assi cade: `Damage`, 3 s in tutto, gli ultimi `ClimbSeconds` per risalire su `OutPath`. Poi il corpo `RimPath` entra nel mondo e il buco aperto non si calpesta più. Il marciapiede accanto è sano. In quel tratto il tasto «sinistra» della vista iniziale spinge verso il muro del marciapiede, non verso le assi.
+5. **Grata con la ronda (`GratePatrol`).** Ogni `Every` secondi la lanterna si annuncia per `WarnSeconds` e resta `Seconds`; chi sta entro `Radius` solleva `Spotted`, una volta per grata. Il primo passaggio viene dal seme e dal nome del nodo.
+6. **I suoni.** `canal_sounds.tres` è una banca propria del livello. `SoundBoard.Cue(chiave)` suona ciò che accade solo qui: campanella del filo, ondata (`Torrent`, che cresce dal primo istante e rompe a 3 s), grido.
 
 ## 27. Diagnosi dei problemi
 
@@ -2408,6 +2417,11 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `canal_water` | M2.16 | Acqua ×1,5 da un lato e pietra dall'altro in ogni tratto; luce sotto una grata, buio tra due |
 | `canal_dam` | M2.16 | Dal chiusino al Canale con il salvataggio; la diga in 4 s anche in due volte; fine, slot cancellato, menu |
 | `canal_resume` | M2.16, A7 | «Riprendi» da ogni sezione, ripartenza sotto 2 s |
+| `canal_threads` | M2.16 | I due fili: in furtivo niente; camminando, correndo o rialzandosi a metà, una campanella e l'acqua |
+| `canal_flood` | M2.16, A6 | Sette punti: annuncio di 3 s, una ferita, ritorno al nodo precedente. Ogni anello: né mosso né ferito. Rami e cunicoli asciutti; alla diga il lavoro si interrompe e resta |
+| `canal_ring_in_time` | M2.16, A6 | Da ogni punto del canale un anello prima della piena, camminando; nove prove giocate |
+| `canal_pit` | M2.16 | Marciapiede sicuro a ogni passo; sulle assi 30 di danno e fuori in 3 s; il buco aperto non si calpesta |
+| `canal_patrols` | M2.16 | Ogni 14 s per 3 s, un secondo di avviso; visto una volta, e solo nel cono |
 | `roofs_arrow_reuse` | CR-059, A6 | Insieme fisso, freccia riusata uguale a una nuova, insieme esaurito senza errori, 0 byte per passo; annota i tempi |
 | `roofs_planks_are_wood` | M2.14 | Le assi suonano di legno e il legno sparisce con l'asse |
 | `roofs_no_shortcut` | CR-050, D-54, A4 | Per ogni mestiere: per ogni coppia di tetti non collegata in avanti (più G1 → G2 sopra il cornicione, G4 → G5 senza asse, il tetto del mercante) la distanza tra i bordi supera la portata massima stimata larga (corsa × (volo + tolleranza del bordo) + un diametro della capsula), o il dislivello supera l'apice di 0,90 m; letti dalla scena e dal giocatore. Il bot prova G1 → G2 di corsa fuori dalle assi (cinque corsie, tre punti di stacco) e non sta mai su G2; il muretto del vicolo è una caduta (passo 3b); dopo il crollo dell'asse marcia il varco del cornicione (+1,0 m) non si scavalca (caso dello spigolo, §8 dell'ordine). Con `--negative` la portata raddoppia e il bot usa l'asse solida |

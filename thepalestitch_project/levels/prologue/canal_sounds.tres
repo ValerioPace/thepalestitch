@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="SoundBank" format=3]
+
+[ext_resource type="Script" path="res://shared/audio/SoundBank.cs" id="1_bank"]
+[ext_resource type="Script" path="res://shared/audio/SoundDef.cs" id="2_sound"]
+
+[sub_resource type="Resource" id="step_cobble"]
+script = ExtResource("2_sound")
+Key = "step_cobble"
+Generator = 0
+Seconds = 0.16
+Pitch = 110.0
+PitchEnd = 0.0
+Tone = 0.6
+Grain = 0.15
+Body = 0.35
+Variants = 4
+Bus = "Effects"
+VolumeDb = 0.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="step_water"]
+script = ExtResource("2_sound")
+Key = "step_water"
+Generator = 0
+Seconds = 0.3
+Pitch = 70.0
+PitchEnd = 0.0
+Tone = 0.9
+Grain = 0.75
+Body = 0.1
+Variants = 4
+Bus = "Effects"
+VolumeDb = 0.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="lock_open"]
+script = ExtResource("2_sound")
+Key = "lock_open"
+Generator = 4
+Seconds = 0.25
+Pitch = 1800.0
+PitchEnd = 0.0
+Tone = 0.5
+Grain = 0.0
+Body = 0.4
+Variants = 1
+Bus = "Effects"
+VolumeDb = -3.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="guard_shout"]
+script = ExtResource("2_sound")
+Key = "guard_shout"
+Generator = 6
+Seconds = 0.9
+Pitch = 180.0
+PitchEnd = 260.0
+Tone = 0.5
+Grain = 0.4
+Body = 0.0
+Variants = 1
+Bus = "Voice"
+VolumeDb = -2.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="thread_bell"]
+script = ExtResource("2_sound")
+Key = "thread_bell"
+Generator = 9
+Seconds = 1.2
+Pitch = 1450.0
+PitchEnd = 0.0
+Tone = 0.5
+Grain = 0.0
+Body = 0.0
+Variants = 1
+Bus = "Effects"
+VolumeDb = -3.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="flood"]
+script = ExtResource("2_sound")
+Key = "flood"
+Generator = 8
+Seconds = 5.0
+Pitch = 110.0
+PitchEnd = 0.0
+Tone = 0.6
+Grain = 0.6
+Body = 0.0
+Variants = 1
+Bus = "Ambience"
+VolumeDb = 0.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[resource]
+script = ExtResource("1_bank")
+ReferenceRadius = 9.0
+Sounds = Array[ExtResource("2_sound")]([SubResource("step_cobble"), SubResource("step_water"), SubResource("lock_open"), SubResource("guard_shout"), SubResource("thread_bell"), SubResource("flood")])

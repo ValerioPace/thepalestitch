@@ -7,6 +7,13 @@
 [ext_resource type="Script" path="res://shared/level_kit/LockInteraction.cs" id="lock"]
 [ext_resource type="Script" path="res://shared/level_kit/Checkpoint.cs" id="checkpoint"]
 [ext_resource type="Script" path="res://shared/level_kit/PatrolRoute.cs" id="route"]
+[ext_resource type="Script" path="res://shared/level_kit/TripWire.cs" id="thread"]
+[ext_resource type="Script" path="res://shared/level_kit/HoldRing.cs" id="ring"]
+[ext_resource type="Script" path="res://shared/level_kit/FloodWave.cs" id="flood"]
+[ext_resource type="Script" path="res://shared/level_kit/MudPit.cs" id="pit"]
+[ext_resource type="Script" path="res://shared/level_kit/GratePatrol.cs" id="patrol"]
+[ext_resource type="Script" path="res://shared/audio/SoundBoard.cs" id="soundboard"]
+[ext_resource type="Resource" path="res://levels/prologue/canal_sounds.tres" id="sounds"]
 [ext_resource type="Script" path="res://shared/player/CameraRig.cs" id="rig"]
 [ext_resource type="Script" path="res://shared/senses/NoiseRingSpawner.cs" id="rings"]
 [ext_resource type="PackedScene" path="res://shared/player/Player.tscn" id="player"]
@@ -313,6 +320,18 @@ size = Vector3(6, 2.2, 0.5)
 [sub_resource type="SphereShape3D" id="dam_lock_shape"]
 radius = 0.5
 
+[sub_resource type="BoxShape3D" id="thread_shape"]
+size = Vector3(2.6, 0.6, 0.2)
+
+[sub_resource type="SphereShape3D" id="ring_shape"]
+radius = 0.3
+
+[sub_resource type="BoxShape3D" id="pit_shape"]
+size = Vector3(1.4, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rim_shape"]
+size = Vector3(1.55, 0.6, 2)
+
 [node name="Canal" type="Node3D"]
 editor_description = "Moment H of the prologue, graybox (M2.16, CR-065, Design n. 9): the abbey channel from the drain of the market (H0) to the makeshift dam (H4), floor at y -4, coordinates of Harrowmere. Way is the main channel, node by node; walls 2.2 m high close it all round. CanalLevel only wires the kit components."
 script = ExtResource("level")
@@ -321,6 +340,13 @@ RigPath = NodePath("CameraRig")
 HudPath = NodePath("Hud")
 AttemptPath = NodePath("Attempt")
 DamPath = NodePath("DamLock")
+ThreadsPath = NodePath("Threads")
+RingsPath = NodePath("Rings")
+FloodPath = NodePath("Flood")
+PitPath = NodePath("Pit")
+PatrolsPath = NodePath("Patrols")
+SoundPath = NodePath("Audio")
+VisualPath = NodePath("Visual")
 
 [node name="Attempt" type="Node" parent="."]
 script = ExtResource("attempt")
@@ -883,19 +909,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -94, -4, 22)
 shape = SubResource("water_h4")
 
 [node name="Lane0" type="CollisionShape3D" parent="Water"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59.4041, -4, -8.6214)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.164, -4, -9.5501)
 shape = SubResource("water_lane0")
 
 [node name="Lane1" type="CollisionShape3D" parent="Water"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.9861, -4, 0.8975)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.9877, -4, 1.5632)
 shape = SubResource("water_lane1")
 
 [node name="Lane2" type="CollisionShape3D" parent="Water"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77.1907, -4, 10.6141)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77.8081, -4, 9.5851)
 shape = SubResource("water_lane2")
 
 [node name="Lane3" type="CollisionShape3D" parent="Water"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -88.0083, -4, 16.4383)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -87.2587, -4, 17.3753)
 shape = SubResource("water_lane3")
 
 [node name="Moonlight" type="Node3D" parent="."]
@@ -1100,6 +1126,218 @@ transform = Transform3D(-0.6247, 0, 0.7809, 0, 1, 0, -0.7809, 0, -0.6247, -95.92
 [node name="TensionLine" type="Marker3D" parent="."]
 editor_description = "The taut line that holds the dam (M2.19)."
 transform = Transform3D(-0.6247, 0, 0.7809, 0, 1, 0, -0.7809, 0, -0.6247, -95.5383, -3, 22.0781)
+
+[node name="Threads" type="Node3D" parent="."]
+editor_description = "Threads of bleached linen across the way, calf high: crept over, not walked (M2.16)."
+
+[node name="Thread1" type="Area3D" parent="Threads"]
+transform = Transform3D(-0.8321, 0, 0.5547, 0, 1, 0, -0.5547, 0, -0.8321, -69.5431, -3.7, 1.3146)
+script = ExtResource("thread")
+
+[node name="Shape" type="CollisionShape3D" parent="Threads/Thread1"]
+shape = SubResource("thread_shape")
+
+[node name="Thread2" type="Area3D" parent="Threads"]
+transform = Transform3D(-0.6247, 0, 0.7809, 0, 1, 0, -0.7809, 0, -0.6247, -88.4535, -3.7, 17.5628)
+script = ExtResource("thread")
+
+[node name="Shape" type="CollisionShape3D" parent="Threads/Thread2"]
+shape = SubResource("thread_shape")
+
+[node name="Rings" type="Node3D" parent="."]
+editor_description = "Iron rings on the wall of the walkway, one within reach everywhere in the channel (A6)."
+
+[node name="Ring1" type="Area3D" parent="Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56.982, -3, -9.7374)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("ring")
+PromptKey = "PROMPT_RING"
+
+[node name="Shape" type="CollisionShape3D" parent="Rings/Ring1"]
+shape = SubResource("ring_shape")
+
+[node name="Ring2" type="Area3D" parent="Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.3997, -3, -5.3048)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("ring")
+PromptKey = "PROMPT_RING"
+
+[node name="Shape" type="CollisionShape3D" parent="Rings/Ring2"]
+shape = SubResource("ring_shape")
+
+[node name="Ring3" type="Area3D" parent="Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.8247, -3, -2.0525)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("ring")
+PromptKey = "PROMPT_RING"
+
+[node name="Shape" type="CollisionShape3D" parent="Rings/Ring3"]
+shape = SubResource("ring_shape")
+
+[node name="Ring4" type="Area3D" parent="Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72.4857, -3, 3.4391)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("ring")
+PromptKey = "PROMPT_RING"
+
+[node name="Shape" type="CollisionShape3D" parent="Rings/Ring4"]
+shape = SubResource("ring_shape")
+
+[node name="Ring5" type="Area3D" parent="Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75.2032, -3, 10.203)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("ring")
+PromptKey = "PROMPT_RING"
+
+[node name="Shape" type="CollisionShape3D" parent="Rings/Ring5"]
+shape = SubResource("ring_shape")
+
+[node name="Ring6" type="Area3D" parent="Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80.0051, -3, 13.0841)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("ring")
+PromptKey = "PROMPT_RING"
+
+[node name="Shape" type="CollisionShape3D" parent="Rings/Ring6"]
+shape = SubResource("ring_shape")
+
+[node name="Ring7" type="Area3D" parent="Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -88.3098, -3, 15.8214)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("ring")
+PromptKey = "PROMPT_RING"
+
+[node name="Shape" type="CollisionShape3D" parent="Rings/Ring7"]
+shape = SubResource("ring_shape")
+
+[node name="Ring8" type="Area3D" parent="Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -91.4333, -3, 18.3202)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("ring")
+PromptKey = "PROMPT_RING"
+
+[node name="Shape" type="CollisionShape3D" parent="Rings/Ring8"]
+shape = SubResource("ring_shape")
+
+[node name="Ring9" type="Area3D" parent="Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90.6711, -3, 23.1148)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("ring")
+PromptKey = "PROMPT_RING"
+
+[node name="Shape" type="CollisionShape3D" parent="Rings/Ring9"]
+shape = SubResource("ring_shape")
+
+[node name="Ring10" type="Area3D" parent="Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -94.3568, -3, 18.5076)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("ring")
+PromptKey = "PROMPT_RING"
+
+[node name="Shape" type="CollisionShape3D" parent="Rings/Ring10"]
+shape = SubResource("ring_shape")
+
+[node name="Flood" type="Node3D" parent="."]
+process_physics_priority = -1
+script = ExtResource("flood")
+WayPath = NodePath("../Way")
+RumbleSeconds = 3.0
+SurgeSeconds = 2.0
+EbbSeconds = 1.5
+Speed = 5.0
+Damage = 25.0
+StaggerSeconds = 1.0
+Reach = 3.1
+LeastCarry = 4.0
+
+[node name="Pit" type="Area3D" parent="."]
+editor_description = "Rotten boards over the mud, on the water side: the walkway beside them is sound (M2.16)."
+transform = Transform3D(-0.5145, 0, 0.8575, 0, 1, 0, -0.8575, 0, -0.5145, -78.5663, -3.7, 10.04)
+script = ExtResource("pit")
+OutPath = NodePath("Out")
+RimPath = NodePath("Rim")
+StuckSeconds = 3.0
+ClimbSeconds = 0.6
+Damage = 30.0
+StaggerSeconds = 0.5
+
+[node name="Shape" type="CollisionShape3D" parent="Pit"]
+shape = SubResource("pit_shape")
+
+[node name="Out" type="Marker3D" parent="Pit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, -0.3, 0)
+
+[node name="Rim" type="StaticBody3D" parent="Pit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Pit/Rim"]
+shape = SubResource("rim_shape")
+
+[node name="Patrols" type="Node3D" parent="."]
+editor_description = "Gratings the watch passes over, every 14 s for 3 s (M2.16)."
+
+[node name="GrateNorth" type="Node3D" parent="Patrols"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.4951, -4, -8.504)
+script = ExtResource("patrol")
+LightPath = NodePath("Lantern")
+Every = 14.0
+Seconds = 3.0
+WarnSeconds = 1.0
+Radius = 1.5
+
+[node name="Lantern" type="SpotLight3D" parent="Patrols/GrateNorth" groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 4.4, 0)
+light_color = Color(1, 0.72, 0.38, 1)
+light_energy = 9.0
+shadow_enabled = true
+spot_range = 7.0
+spot_angle = 20.0
+spot_attenuation = 0.6
+
+[node name="GrateThread" type="Node3D" parent="Patrols"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -88.7658, -4, 17.8127)
+script = ExtResource("patrol")
+LightPath = NodePath("Lantern")
+Every = 14.0
+Seconds = 3.0
+WarnSeconds = 1.0
+Radius = 1.5
+
+[node name="Lantern" type="SpotLight3D" parent="Patrols/GrateThread" groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 4.4, 0)
+light_color = Color(1, 0.72, 0.38, 1)
+light_energy = 9.0
+shadow_enabled = true
+spot_range = 7.0
+spot_angle = 20.0
+spot_attenuation = 0.6
+
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("soundboard")
+Bank = ExtResource("sounds")
+LockPath = NodePath("../DamLock")
 
 [node name="Rats" type="Node3D" parent="."]
 editor_description = "Where the rats of M2.20 will stand (step 5, S-14): three at H1, five at H3. Markers only."

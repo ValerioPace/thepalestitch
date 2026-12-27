@@ -189,6 +189,11 @@ public static partial class Scenarios
         new("canal_water", "M2.16, CR-065", CanalWater),
         new("canal_dam", "M2.16, CR-065, D-62", CanalDam),
         new("canal_resume", "M2.16, CR-065, CR-006, A7", CanalResume),
+        new("canal_threads", "M2.16, CR-065", CanalThreads),
+        new("canal_flood", "M2.16, CR-065, A6", CanalFlood),
+        new("canal_ring_in_time", "M2.16, CR-065, A6", CanalRingInTime),
+        new("canal_pit", "M2.16, CR-065", CanalPit),
+        new("canal_patrols", "M2.16, CR-065", CanalPatrols),
         // end M2.16
     };
 
