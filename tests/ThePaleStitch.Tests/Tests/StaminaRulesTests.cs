@@ -90,6 +90,21 @@ public class StaminaRulesTests
         Assert.False(StaminaRules.Exhausted(false, 40f, Recover));
     }
 
+    [Theory]
+    [InlineData(1f, 8f)]
+    [InlineData(0.5f, 4f)]    // roof rat (D-59)
+    public void The_trade_scales_the_cost_of_a_jump(float scale, float expected) =>
+        Assert.Equal(expected, StaminaRules.JumpCost(Jump, scale));
+
+    [Fact]
+    public void The_trade_scales_the_rest_only_on_the_roofs()
+    {
+        const float roofRat = 1.285714f;
+        Assert.Equal(18.0, StaminaRules.RestGain(Rest, roofRat, onRoofs: true), 3);
+        Assert.Equal(Rest, StaminaRules.RestGain(Rest, roofRat, onRoofs: false));   // the street: exactly as before
+        Assert.Equal(Rest, StaminaRules.RestGain(Rest, 1f, onRoofs: true));
+    }
+
     [Fact]
     public void Out_of_breath_the_held_run_walks()
     {

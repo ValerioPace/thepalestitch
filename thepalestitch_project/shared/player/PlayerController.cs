@@ -196,6 +196,8 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
     private float _landingScale;
     private float _secondWind;
     private float _staggerScale;
+    private float _jumpCostScale;
+    private float _roofRestScale;
     private float _sentStamina = float.NaN;
     private float _sentStaminaMax = float.NaN;
     private RayCast3D _groundRay;
@@ -233,6 +235,8 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         HealthMax = Health?.Max ?? 0f;
         HealthValue = HealthMax;
         _staggerScale = Traits?.Of(Traits.StaggerScale, trade, 1f) ?? 1f;
+        _jumpCostScale = Traits?.Of(Traits.JumpCostScale, trade, 1f) ?? 1f;
+        _roofRestScale = Traits?.Of(Traits.RoofRestScale, trade, 1f) ?? 1f;
         _slipScale = Traits?.Of(Traits.SlipScale, trade, 1f) ?? 1f;
         PlankHoldFactor = Traits?.Of(Traits.PlankHoldScale, trade, 1f) ?? 1f;
         _landingScale = Traits?.Of(Traits.LandingNoiseScale, trade, 1f) ?? 1f;
@@ -292,7 +296,7 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
             velocity.Y = JumpRules.TakeOff(Jump.Push);
             _jump = JumpPhase.TakingOff;
             JumpCount++;
-            StaminaValue = StaminaRules.Spend(StaminaValue, Stamina.JumpCost);
+            StaminaValue = StaminaRules.Spend(StaminaValue, StaminaRules.JumpCost(Stamina.JumpCost, _jumpCostScale));
             TakeSecondWind();
         }
         Move(velocity);
@@ -427,7 +431,8 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
     {
         if (Stamina == null) return;
         Effort effort = StaminaRules.EffortOf(CurrentStance == Stance.Run, CurrentStance == Stance.Walk, moving);
-        float rate = StaminaRules.Rate(effort, Stamina.RunCostPerSecond, Stamina.WalkGainPerSecond, Stamina.RestGainPerSecond);
+        float rate = StaminaRules.Rate(effort, Stamina.RunCostPerSecond, Stamina.WalkGainPerSecond,
+            StaminaRules.RestGain(Stamina.RestGainPerSecond, _roofRestScale, JumpEnabled));
         StaminaValue = StaminaRules.Advance(StaminaValue, StaminaMax, rate, dt);
         TakeSecondWind();
         Exhausted = StaminaRules.Exhausted(Exhausted, StaminaValue, Stamina.RecoverAt);
