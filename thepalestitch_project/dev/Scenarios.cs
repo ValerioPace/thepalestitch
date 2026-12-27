@@ -163,6 +163,9 @@ public static partial class Scenarios
         new("roofs_no_shortcut", "CR-050, D-54, A4", RoofsNoShortcut),
         new("roofs_restart_time", "CR-050, A5", RoofsRestartTime),
         new("roofs_resume", "CR-050, CR-006, A6", RoofsResume),
+        // M2.15
+        new("market_is_closed", "M2.15, CR-050, A5", MarketIsClosed),
+        new("market_falls_kill", "M2.15, CR-050, A5", MarketFallsKill),
         new("jump_is_off_in_the_street", "CR-050, A8", JumpIsOffInTheStreet),
         // end M2.7
         // M2.17
