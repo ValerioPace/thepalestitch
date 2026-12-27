@@ -64,6 +64,10 @@ public partial class PrologueLevel : Node3D
     [Export] public NodePath ShutterPath;
     /// <summary>Seconds of each half of the fade from the dormer to the roofs (M2.7).</summary>
     [Export] public float RoofsFade = 0.7f;
+    /// <summary>The maid asleep in the kitchen (M2.8, moment D): a <see cref="Sleeper"/>.</summary>
+    [Export] public NodePath MaidPath;
+    /// <summary>Seconds from the start of the trap to her scream, after the hint of the bell (M2.8): only a line of text.</summary>
+    [Export] public float MaidScreamAfter = 7f;
 
     private const string ObjectiveReach = "PROLOGUE_OBJ_REACH";
     private const string ObjectivePick = "PROLOGUE_OBJ_PICK";
@@ -73,6 +77,7 @@ public partial class PrologueLevel : Node3D
     private const string SectionHouse = "house";
     private const string SectionTrap = "trap";
     private const string ShoutAtTheDoor = "TRAP_SHOUT_DOOR";
+    private const string MaidScream = "TRAP_SCREAM_MAID";
 
     private PlayerController _player;
     private CameraRig _rig;
@@ -94,6 +99,7 @@ public partial class PrologueLevel : Node3D
     private TimedArrival _arrival;
     private LockInteraction _shutterForce;
     private DoorLeaf _shutter;
+    private Sleeper _maid;
 
     private bool _over;
     private bool _declaring;
@@ -135,6 +141,7 @@ public partial class PrologueLevel : Node3D
         _arrival = GetNode<TimedArrival>(TrapArrivalPath);
         _shutterForce = GetNode<LockInteraction>(ShutterForcePath);
         _shutter = GetNode<DoorLeaf>(ShutterPath);
+        _maid = GetNode<Sleeper>(MaidPath);
         _shutterForce.Enabled = false;
         _dormer.Enabled = false;
 
@@ -248,6 +255,7 @@ public partial class PrologueLevel : Node3D
         _entrance.Open();
         TutorialTrigger.SetPaused(_tutorial, true);
         _objective.Set(ObjectiveStudy);
+        _maid.BeginTheNight();
     }
 
     /// <summary>The level declares a section during play (no teleport: the player is already there).</summary>
@@ -303,6 +311,16 @@ public partial class PrologueLevel : Node3D
         GameState state = GameState.Instance;
         float scale = state?.Difficulty != null ? state.Difficulty.Resolve(state.Progression).ScriptedGraceScale : 1f;
         _arrival.Arrive(scale);
+        // The bell has woken the maid too: her scream is a line of text, no guard hears it (M2.8).
+        _maid.ScreamInTheTrap();
+        var tween = CreateTween().SetProcessMode(Tween.TweenProcessMode.Physics);
+        tween.TweenInterval(MaidScreamAfter);
+        tween.TweenCallback(Callable.From(OnMaidScreamed));
+    }
+
+    private void OnMaidScreamed()
+    {
+        if (!_over) _hud.Notify(MaidScream, ShoutSeconds);
     }
 
     /// <summary>
@@ -420,11 +438,12 @@ public partial class PrologueLevel : Node3D
         if (_flame != null) _flame.Visible = false;
     }
 
-    /// <summary>Stops or restarts the guards and the bell (S5).</summary>
+    /// <summary>Stops or restarts the guards, the maid and the bell (S5).</summary>
     private void Freeze(bool frozen)
     {
         var mode = frozen ? ProcessModeEnum.Disabled : ProcessModeEnum.Inherit;
         foreach (Node guard in GetTree().GetNodesInGroup(Watchman.Group)) guard.ProcessMode = mode;
+        _maid.ProcessMode = mode;
         _bell.ProcessMode = mode;
     }
 
@@ -458,7 +477,7 @@ public partial class PrologueLevel : Node3D
         NoiseBus.AmbientMask = 0f;
         _hud.SetProgress(-1f);
         _hud.SetContextHint("");
-        _hud.ShowBanner("CAUGHT_TITLE", "CAUGHT_BODY");
+        _hud.ShowBanner("CAUGHT_TITLE", actor is Sleeper ? "CAUGHT_MAID_BODY" : "CAUGHT_BODY");
     }
 
     /// <summary>

@@ -256,7 +256,7 @@ public partial class PerceptionComponent : Node, IActorComponent
 
     private void OnNoise(NoiseEvent noise)
     {
-        if (_actor == null || noise.Source == _actor || _actor.Brain.Alarmed || !_actor.IsInsideTree()) return;
+        if (_actor == null || !_actor.Attentive || noise.Source == _actor || _actor.Brain.Alarmed || !_actor.IsInsideTree()) return;
         if (AlertNetwork.AreCompanions(_actor, noise.Source))
         {
             // CR-015, CR-034: a companion's footsteps are no news; his shout is a call, kept for the next step (G8).

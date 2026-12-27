@@ -2148,6 +2148,18 @@ Sono componenti del kit, senza IA: vedono il giocatore solo come `IArrowTarget` 
 7. **Le guardie a terra (`MarketWatch`).** Un `RoofPursuit` con `KeepsToPath` e numeri suoi (`pursuit_market.tres`): partono dietro la bottega a 5,4 s, scavalcano il carretto a 8. Da `drain` si usa `BeginBehind`: addosso al giocatore dopo `DrainLeadSeconds`.
 8. **L'asse degli inseguitori.** `BridgePath` è il punto del percorso dove manca l'asse, `BridgeGone` lo dice il livello quando l'asse cedevole crolla: si fermano `BridgeSeconds`, sollevano `Bridged` e il livello mostra `Visual/Market/WatchPlank`, senza collider. `LetGo()`: chi è sulla grondaia non si prende più; in fondo al percorso `AtTheEnd`, il grido.
 
+### 26.23 Chi dorme in casa (M2.8, CR-003)
+
+La serva (`House/Maid`, `shared/actors/Maid.tscn`) è un `Actor` con un `SleeperBrain`. Non è della ronda: niente allerta a livelli, niente compagni, niente gruppo `guards`.
+
+1. **Quando c'è.** Finché il livello non chiama `BeginTheNight()` non sente nulla e non costa nulla: `PrologueLevel` lo fa entrando in casa, anche da un punto di controllo. Nella trappola `ScreamInTheTrap()` la mette seduta con il `!`; il grido è una riga dell'HUD (`TRAP_SCREAM_MAID`, dopo `MaidScreamAfter`), nessuna guardia lo sente.
+2. **Il sonno.** Primo rumore: *agitata*, con il `?`; 20 s di silenzio e torna a dormire. Al secondo (terzo a *principiante*, `SleeperExtraNoises`), o se qualcuno passa a meno di 0,8 m dal corpo, si siede 2 s. Il `?` è sempre apparso da almeno il preavviso di D-06, anche se i rumori arrivano insieme.
+3. **Sveglia.** Accende la candela (`stealth_light`, si porta dietro la luce), va al punto del rumore, guarda 4 s, torna **esattamente** sul posto e spegne: all'orecchio pochi centimetri contano. Un rumore nuovo mentre è in piedi è un punto nuovo. Da lì in poi ne basta uno per svegliarla.
+4. **La vista.** Solo in piedi. Testa o petto in luce: grida, `GameEvents.AlarmRaised`, si riparte da `house`. Tutto il resto la fa voltare una volta.
+5. **Spostare il letto.** `House/MaidBed` e `House/Maid` insieme, e il pagliericcio nella scena visiva. Poi `sleeper_bed_hears`: 30 cm più a nord il muro copre tutto.
+6. **Un altro dormiente.** Una copia di `sleeper.tres` con i suoi profili. I numeri del sonno sono in `SleepProfile`, le formule in `SleepRules`. `HearingScale` in `SenseProfile` moltiplica il raggio del rumore solo per quelle orecchie.
+7. **L'aspetto.** `maid_visual.tscn` ha tre figure, `Lying`, `Sitting`, `Standing`: `SleeperBody` ne mostra una e sposta occhi, orecchie e segno.
+
 ## 27. Diagnosi dei problemi
 
 ### 27.1 Errori frequenti

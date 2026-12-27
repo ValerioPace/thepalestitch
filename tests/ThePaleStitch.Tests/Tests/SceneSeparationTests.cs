@@ -124,16 +124,18 @@ public class SceneSeparationTests
         Directory.EnumerateFiles(Path.Combine(Actors, "bodies"), "*_visual.tscn")
             .Append(Path.Combine(Repo.Project, "shared", "player", "Mannequin.tscn"));
 
-    [Fact]
-    public void The_watchman_draws_nothing_but_the_glass_of_his_lantern()
+    [Theory]
+    [InlineData("Watchman.tscn", "watchman_visual.tscn")]
+    [InlineData("Maid.tscn", "maid_visual.tscn")]
+    public void An_actor_draws_nothing_but_the_flame_he_carries(string scene, string visual)
     {
-        string file = Path.Combine(Actors, "Watchman.tscn");
+        string file = Path.Combine(Actors, scene);
         List<SceneNode> nodes = TypedNodes(File.ReadAllText(file));
         // S3: a mesh may hang from a gameplay light (the glass moves with the lantern) until M3.
         var lights = nodes.Where(n => n.Groups.Contains($"\"{LightGroup}\"")).Select(n => n.Path).ToHashSet();
         var offenders = nodes
             .Where(n => (VisualTypes.Contains(n.Type) || IsCsg(n)) && !(n.Parent != null && lights.Contains(n.Parent)))
-            .Select(n => $"{Rel(file)}: {n.Path} ({n.Type}) belongs in shared/actors/bodies/watchman_visual.tscn");
+            .Select(n => $"{Rel(file)}: {n.Path} ({n.Type}) belongs in shared/actors/bodies/{visual}");
         Assert.Empty(offenders);
     }
 
@@ -152,6 +154,7 @@ public class SceneSeparationTests
 
     [Theory]
     [InlineData("shared/actors/Watchman.tscn", "res://shared/actors/bodies/watchman_visual.tscn")]
+    [InlineData("shared/actors/Maid.tscn", "res://shared/actors/bodies/maid_visual.tscn")]
     [InlineData("shared/player/Player.tscn", "res://shared/player/Mannequin.tscn")]
     public void Actors_instance_their_visual_scene_as_Visual(string scene, string visual)
     {

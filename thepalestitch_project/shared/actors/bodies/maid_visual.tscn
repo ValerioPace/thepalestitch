@@ -1,0 +1,106 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="linen"]
+albedo_color = Color(0.9, 0.86, 0.76, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="wool"]
+albedo_color = Color(0.36, 0.27, 0.24, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="skin"]
+albedo_color = Color(0.62, 0.47, 0.38, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="blanket_wool"]
+albedo_color = Color(0.86, 0.7, 0.55, 1)
+roughness = 0.95
+
+[sub_resource type="SphereMesh" id="head"]
+radius = 0.14
+height = 0.28
+
+[sub_resource type="BoxMesh" id="cap"]
+size = Vector3(0.26, 0.12, 0.26)
+
+[sub_resource type="BoxMesh" id="blanket"]
+size = Vector3(0.5, 0.26, 1.35)
+
+[sub_resource type="BoxMesh" id="lap"]
+size = Vector3(0.5, 0.2, 1.1)
+
+[sub_resource type="CapsuleMesh" id="torso"]
+radius = 0.18
+height = 0.62
+
+[sub_resource type="CylinderMesh" id="skirt"]
+top_radius = 0.17
+bottom_radius = 0.34
+height = 0.95
+
+[node name="MaidVisual" type="Node3D"]
+editor_description = "Visual sub-scene of the maid (M2.8, ADR-021), graybox: three figures, one shown at a time by SleeperBody (Lying, Sitting, Standing). Origin on the floor under her head, feet towards -Z. The names of the figures and of Lying/Blanket (it breathes) are a contract; the shapes belong to the render lane."
+
+[node name="Lying" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+
+[node name="Head" type="MeshInstance3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("head")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Cap" type="MeshInstance3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.07)
+mesh = SubResource("cap")
+surface_material_override/0 = SubResource("linen")
+
+[node name="Blanket" type="MeshInstance3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.86)
+mesh = SubResource("blanket")
+surface_material_override/0 = SubResource("blanket_wool")
+
+[node name="Sitting" type="Node3D" parent="."]
+visible = false
+
+[node name="Torso" type="MeshInstance3D" parent="Sitting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("torso")
+surface_material_override/0 = SubResource("linen")
+
+[node name="Head" type="MeshInstance3D" parent="Sitting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("head")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Cap" type="MeshInstance3D" parent="Sitting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.02)
+mesh = SubResource("cap")
+surface_material_override/0 = SubResource("linen")
+
+[node name="Lap" type="MeshInstance3D" parent="Sitting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, -0.6)
+mesh = SubResource("lap")
+surface_material_override/0 = SubResource("blanket_wool")
+
+[node name="Standing" type="Node3D" parent="."]
+visible = false
+
+[node name="Skirt" type="MeshInstance3D" parent="Standing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0)
+mesh = SubResource("skirt")
+surface_material_override/0 = SubResource("wool")
+
+[node name="Torso" type="MeshInstance3D" parent="Standing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+mesh = SubResource("torso")
+surface_material_override/0 = SubResource("linen")
+
+[node name="Head" type="MeshInstance3D" parent="Standing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.52, 0)
+mesh = SubResource("head")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Cap" type="MeshInstance3D" parent="Standing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0.02)
+mesh = SubResource("cap")
+surface_material_override/0 = SubResource("linen")

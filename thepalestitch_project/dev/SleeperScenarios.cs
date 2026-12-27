@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using ThePaleStitch.Actors;
 using ThePaleStitch.Character;
 using ThePaleStitch.Core;
+using ThePaleStitch.Frontend;
 using ThePaleStitch.LevelKit;
 using ThePaleStitch.Player;
 using ThePaleStitch.Senses;
@@ -12,7 +14,7 @@ namespace ThePaleStitch.Dev;
 
 /// <summary>
 /// Scenarios of M2.8 (the maid who sleeps in the kitchen, moment D): what
-/// reaches her pillow, step 1 of the order.
+/// reaches her pillow (step 1 of the order), and what she does (step 3).
 /// </summary>
 public static partial class Scenarios
 {
@@ -159,5 +161,274 @@ public static partial class Scenarios
             counts.Add(heard);
         }
         return counts;
+    }
+
+    // ================================================ the maid herself (step 3)
+
+    /// <summary>On the worn steps, up the middle: where the noise of the scenarios comes from.</summary>
+    private static readonly Vector3 WornStep = new(25.6f, 1.13f, -11.75f);
+    /// <summary>In the storeroom behind the crates, out of her way: the bot of the scenarios waits here.</summary>
+    private static readonly Vector3 BehindTheCrates = new(25.6f, 0.05f, -8.9f);
+
+    private static Sleeper MaidOf(ScenarioContext c) => c.Scene.GetNode<Sleeper>("House/Maid");
+
+    /// <summary>A footstep loud enough for her, from <paramref name="at"/>, by the player.</summary>
+    private static void Creak(ScenarioContext c, Vector3 at) => NoiseBus.Emit(at, 9f, NoiseKind.Footstep, c.Player);
+
+    private static string SignOf(Sleeper maid) => maid.GetNode<Label3D>("Mark").Text;
+
+    /// <summary>Lets time pass until <paramref name="until"/> or <paramref name="limit"/> seconds; returns the seconds passed.</summary>
+    private static async Task<double> Pass(ScenarioContext c, System.Func<bool> until, double limit)
+    {
+        double t = 0;
+        while (t < limit && !until())
+        {
+            await c.Frames(1);
+            t += ScenarioContext.Step;
+        }
+        return t;
+    }
+
+    // ------------------------------------------------ sleeper_starts_with_the_house
+
+    /// <summary>
+    /// She takes no part in the street (a creak in the house does nothing), and
+    /// she is always there from the house on: after the lock, from the
+    /// checkpoint of <c>house</c>, after a scream has restarted it. In the trap,
+    /// from its checkpoint, she sits and has screamed. With <c>--negative</c>
+    /// the night is begun at once: the street check must fail.
+    /// </summary>
+    private static async Task SleeperStartsWithTheHouse(ScenarioContext c)
+    {
+        await c.Load(Routes.Prologue);
+        SilenceTheBell(c);
+        Sleeper maid = MaidOf(c);
+        if (ScenarioContext.Negative) maid.BeginTheNight();
+        Creak(c, WornStep);
+        await c.Wait(0.2);
+        c.Check("in the street she hears nothing", !maid.Playing && maid.Sleep.NoisesHeard == 0 && maid.Current == StateKind.Asleep, $"{maid.Current}, {maid.Sleep.NoisesHeard} heard");
+
+        Put(c, new Vector3(22f, 0.05f, -6.6f));
+        await c.Frames(6);
+        var door = c.Scene.GetNode<LockInteraction>("MerchantDoor");
+        door.Interact(c.Player);
+        Input.ActionPress(InputActions.Interact);
+        await Pass(c, () => door.IsOpen, 20);
+        Input.ActionRelease(InputActions.Interact);
+        c.Check("the lock did not disturb her", maid.Sleep.NoisesHeard == 0, $"{maid.Sleep.NoisesHeard}");
+        await c.Frames(2);
+        Creak(c, WornStep);
+        await c.Frames(2);
+        c.Check("once the lock gives she hears", maid.Playing && maid.Current == StateKind.Restless, maid.Current.ToString());
+
+        for (int again = 0; again < 2; again++)
+        {
+            string from = again == 0 ? "from the checkpoint of the house" : "after the scream";
+            if (again == 0) await c.LoadAtSection(Routes.Prologue, "house", 0);
+            await c.Frames(6);
+            SilenceTheBell(c);
+            maid = MaidOf(c);
+            Creak(c, WornStep);
+            await c.Frames(2);
+            c.Check($"{from} she hears", maid.Playing && maid.Current == StateKind.Restless, maid.Current.ToString());
+            if (again == 1) break;
+            ulong before = c.Scene.GetInstanceId();
+            GameEvents.Alarm(maid);
+            await c.Frames(2);
+            c.Check("her scream ends the attempt", c.Scene.GetNode<LevelAttempt>("Attempt").Over && c.Player.InputLocked);
+            await Pass(c, () => c.Scene != null && c.Scene.GetInstanceId() != before, 8);
+            await c.Frames(4);
+            c.Check("and the house begins again", c.Scene.GetNode<LevelAttempt>("Attempt").Section == "house", c.Scene.GetNode<LevelAttempt>("Attempt").Section);
+        }
+
+        await c.LoadAtSection(Routes.Prologue, "trap", 1);
+        await c.Frames(6);
+        maid = MaidOf(c);
+        c.Check("in the trap she sits and has screamed", maid.ScreamedInTheTrap && maid.Pose.Pose == SleeperPose.Sitting && SignOf(maid) == "!", $"{maid.Pose.Pose} '{SignOf(maid)}'");
+        c.Check("no candle in the trap", !maid.Pose.CandleLit);
+        await Pass(c, () => c.Hud.VisibleHintKey == "TRAP_SCREAM_MAID", 10);
+        c.Check("the scream is a line of text", c.Hud.VisibleHintKey == "TRAP_SCREAM_MAID", c.Hud.VisibleHintKey);
+        c.Check("nobody was alarmed", !c.Scene.GetNode<LevelAttempt>("Attempt").Over);
+    }
+
+    // ------------------------------------------------ sleeper_wakes_and_goes_back
+
+    /// <summary>
+    /// Order §3, A5. One creak: restless, the <c>?</c> shows, and after 20 s of
+    /// silence she sleeps again. Two close together: the sign for the warning,
+    /// 2 s sitting in the dark, then the candle; at 1.6 m/s to the point of the
+    /// noise, 4 s there, back on the very spot with the candle out. From then on
+    /// one creak is enough. A creak while she is up is a new point. At novice it
+    /// takes three. With <c>--negative</c> the creaks are ten times fainter.
+    /// </summary>
+    private static async Task SleeperWakesAndGoesBack(ScenarioContext c)
+    {
+        void Noise(Vector3 at) => NoiseBus.Emit(at, ScenarioContext.Negative ? 0.9f : 9f, NoiseKind.Footstep, c.Player);
+        await LoadSection(c, "house");
+        SilenceTheBell(c);
+        Sleeper maid = MaidOf(c);
+        SleeperBrain mind = maid.Sleep;
+        Vector3 bed = c.Scene.GetNode<Marker3D>("House/MaidBed").GlobalPosition;
+        await c.Tap(InputActions.Sneak);
+        Put(c, BehindTheCrates);
+        await c.Frames(30);
+        c.Check("her head is on the marker of the bed", maid.GlobalPosition.DistanceTo(bed) < 0.02f, $"{maid.GlobalPosition}");
+        c.Check("her ear is at 0.5 m", Mathf.IsEqualApprox(maid.Perception.Eyes.Y - maid.GlobalPosition.Y, 0.5f), $"{maid.Perception.Eyes.Y:0.00}");
+
+        Noise(WornStep);
+        await c.Frames(2);
+        c.Check("one creak: restless, with the sign", maid.Current == StateKind.Restless && SignOf(maid) == "?", $"{maid.Current} '{SignOf(maid)}'");
+        double settled = await Pass(c, () => maid.Current == StateKind.Asleep, 25);
+        c.Check("20 s of silence and she sleeps again", Mathf.Abs(settled - 20) < 0.1 && SignOf(maid) == "", $"{settled:0.00} s '{SignOf(maid)}'");
+
+        Noise(WornStep);
+        await c.Frames(6);
+        Noise(WornStep);
+        double sat = await Pass(c, () => maid.Current == StateKind.Waking, 5);
+        c.Check("two creaks: she sits up", maid.Current == StateKind.Waking && maid.Pose.Pose == SleeperPose.Sitting, $"after {sat:0.00} s");
+        c.Check("the sign showed for the warning first (A5)", mind.SignBeforeWaking >= maid.Gaze.ReactionTime && SignOf(maid) == "?", $"{mind.SignBeforeWaking:0.00} s of {maid.Gaze.ReactionTime:0.00}");
+        c.Check("in the dark", !maid.Pose.CandleLit);
+        double lit = await Pass(c, () => maid.Pose.CandleLit, 5);
+        c.Check("2 s later the candle", Mathf.Abs(lit - 2) < 0.1, $"{lit:0.00} s");
+        c.Check("the candle is a light of the game", maid.Pose.Candle.IsInGroup(LightSensor.LightGroup) && maid.Pose.Candle.IsVisibleInTree());
+
+        float fastest = 0f;
+        double walked = await Pass(c, () =>
+        {
+            fastest = Mathf.Max(fastest, Planar.Flat(maid.Velocity).Length());
+            return ScenarioContext.Flat(maid.GlobalPosition, WornStep) <= 1.2f && Mathf.Abs(maid.GlobalPosition.Y - WornStep.Y) < 1.5f;
+        }, 20);
+        c.Check("she goes to the point of the noise", walked < 20, $"{walked:0.0} s, at {maid.GlobalPosition}");
+        c.Check("at 1.6 m/s", Mathf.Abs(fastest - 1.6f) < 0.05f, $"{fastest:0.00} m/s");
+        double turning = 0;
+        double looked = await Pass(c, () =>
+        {
+            if (maid.Gaze.Busy) turning += ScenarioContext.Step;
+            return maid.Current == StateKind.Return;
+        }, 10);
+        c.Check("looks about for 4 s, a sharp turn apart", Mathf.Abs(looked - turning - 4) < 0.15, $"{looked:0.00} s, {turning:0.00} of them turned to something");
+        double back = await Pass(c, () => maid.Current == StateKind.Asleep, 20);
+        c.Check("goes back to bed, on the very spot", back < 20 && maid.GlobalPosition.DistanceTo(bed) < 0.02f, $"{back:0.0} s, {maid.GlobalPosition}");
+        c.Check("and the candle is out", !maid.Pose.CandleLit && maid.Pose.Pose == SleeperPose.Lying);
+        c.Check("a crouched man behind the crates was not seen", !c.Scene.GetNode<LevelAttempt>("Attempt").Over);
+
+        Noise(WornStep);
+        await Pass(c, () => maid.Current == StateKind.Waking, 5);
+        c.Check("now one creak wakes her, still after the sign", maid.Current == StateKind.Waking && mind.Wakings == 2 && mind.SignBeforeWaking >= maid.Gaze.ReactionTime, $"{mind.SignBeforeWaking:0.00} s");
+        await Pass(c, () => maid.Current == StateKind.Investigate, 5);
+        await c.Wait(1.0);
+        var other = new Vector3(23f, 0f, -14.5f);
+        Noise(other);
+        await c.Frames(2);
+        c.Check("a noise while she is up is a new point", mind.Interest.DistanceTo(other) < 0.01f && maid.Current == StateKind.Investigate, $"{mind.Interest}");
+        await Pass(c, () => ScenarioContext.Flat(maid.GlobalPosition, other) <= 1.2f, 20);
+        c.Check("and she goes there", ScenarioContext.Flat(maid.GlobalPosition, other) <= 1.2f, $"{maid.GlobalPosition}");
+
+        DifficultyDef before = GameState.Instance.Difficulty;
+        try
+        {
+            GameState.Instance.SetDifficulty(ResourceLoader.Load<DifficultyDef>(DevDifficulty.PathOf("novice")));
+            await LoadSection(c, "house");
+            SilenceTheBell(c);
+            maid = MaidOf(c);
+            for (int i = 0; i < 2; i++) { Noise(WornStep); await c.Frames(6); }
+            await c.Wait(2.0);
+            c.Check("novice: two creaks only trouble her", maid.Current == StateKind.Restless, maid.Current.ToString());
+            Noise(WornStep);
+            await c.Frames(3);
+            c.Check("novice: the third wakes her", maid.Current == StateKind.Waking, maid.Current.ToString());
+        }
+        finally { GameState.Instance.SetDifficulty(before); }
+    }
+
+    // ------------------------------------------------ sleeper_screams_at_a_lit_torso
+
+    /// <summary>
+    /// Order §3, D-05. Awake with the candle: a man standing in its light is
+    /// recognised and she screams, once; the same man in the dark, or only near
+    /// her, makes her turn and nothing else. Asleep she sees nothing, even in the
+    /// light. With <c>--negative</c> her candle is out.
+    /// </summary>
+    private static async Task SleeperScreamsAtALitTorso(ScenarioContext c)
+    {
+        // Asleep: a man in the light of the embers, out of touch, walks past unseen.
+        await LoadSection(c, "house");
+        SilenceTheBell(c);
+        Sleeper maid = MaidOf(c);
+        Put(c, new Vector3(18.6f, 0.05f, -9.6f));
+        await c.Wait(2.0);
+        c.Check("asleep she sees nothing", maid.Current == StateKind.Asleep && maid.Perception.Target != null, maid.Current.ToString());
+
+        foreach (bool light in new[] { false, true })
+        {
+            await LoadSection(c, "house");
+            SilenceTheBell(c);
+            maid = MaidOf(c);
+            await c.Tap(InputActions.Sneak);
+            Put(c, BehindTheCrates);
+            Creak(c, WornStep);
+            await c.Frames(4);
+            Creak(c, WornStep);
+            await Pass(c, () => maid.Current == StateKind.Investigate, 8);
+            await Pass(c, () => maid.GlobalPosition.X > 22.5f, 10);
+            if (!light || ScenarioContext.Negative) maid.Pose.CandleLit = false;
+            Vector3 ahead = Planar.Flat(-maid.GlobalBasis.Z).Normalized();
+            if (light) await c.Tap(InputActions.Sneak);
+            Put(c, maid.GlobalPosition + ahead * (light ? 0.9f : 1.6f));
+            bool turned = false;
+            var attempt = c.Scene.GetNode<LevelAttempt>("Attempt");
+            double t = await Pass(c, () => { turned |= maid.Gaze.Busy; return attempt.Over; }, 3);
+            if (light)
+            {
+                c.Check("a torso in the candlelight: she screams", attempt.Over && maid.Current == StateKind.Alert && SignOf(maid) == "!", $"after {t:0.00} s, {maid.Current}, chest {c.Player.PointSalience(1):0.00}");
+                c.Check("the banner is hers", c.Hud.GetNode<Label>("%BannerBody").Text == "CAUGHT_MAID_BODY");
+            }
+            else c.Check("a shape in the dark: she turns and does not scream", turned && !attempt.Over, $"turned {turned}, {maid.Current}, chest {c.Player.PointSalience(1):0.00}");
+        }
+    }
+
+    // ------------------------------------------------ sleeper_touch_and_bell
+
+    /// <summary>
+    /// Passing within 0.8 m of her body wakes her, along its whole length and
+    /// however softly; at 1 m it does not, nor does standing right above her on
+    /// the first floor. Under the full toll a walk up the middle does not reach
+    /// her. With <c>--negative</c> the soft passage is 1.2 m away and the bell is silent.
+    /// </summary>
+    private static async Task SleeperTouchAndBell(ScenarioContext c)
+    {
+        foreach (var (name, at, wakes) in new[]
+        {
+            ("beside the pillow, 0.7 m", new Vector3(20.0f, 0.05f, -11.2f), true),
+            ("beside her feet, 0.7 m", new Vector3(20.0f, 0.05f, -12.7f), true),
+            ("1 m away", new Vector3(20.3f, 0.05f, -12.0f), false),
+            ("in the bedchamber above her", new Vector3(19.6f, 3.05f, -11.9f), false),
+        })
+        {
+            await LoadSection(c, "house");
+            SilenceTheBell(c);
+            Sleeper maid = MaidOf(c);
+            await c.Tap(InputActions.Sneak);
+            Vector3 where = ScenarioContext.Negative && wakes ? at with { X = 20.2f, Z = -13.9f } : at;
+            Put(c, where);
+            await Pass(c, () => maid.Current == StateKind.Waking, 3);
+            c.Check($"{name}: {(wakes ? "she wakes" : "she sleeps on")}", (maid.Current == StateKind.Waking) == wakes, $"{maid.Current}, player at {c.Player.GlobalPosition}");
+            if (wakes) c.Check($"{name}: after the sign", maid.Sleep.SignBeforeWaking >= maid.Gaze.ReactionTime, $"{maid.Sleep.SignBeforeWaking:0.00} s");
+        }
+
+        await LoadSection(c, "house");
+        Node bell = c.Scene.GetNode("Bell");
+        bell.ProcessMode = Node.ProcessModeEnum.Disabled;
+        NoiseBus.AmbientMask = ScenarioContext.Negative ? 0f : 1f;
+        Sleeper sleeper = MaidOf(c);
+        Put(c, new Vector3(25.6f, 0.05f, -9.2f));
+        await c.Frames(6);
+        await Pass(c, () =>
+        {
+            PressTowards(new Vector3(25.6f - c.Player.GlobalPosition.X, 0f, -1f).Normalized());
+            return c.Player.GlobalPosition.Z < -14.3f;
+        }, 6);
+        ReleaseMovement();
+        c.Check("under the bell a walk up the middle is not heard", sleeper.Sleep.NoisesHeard == 0, $"{sleeper.Sleep.NoisesHeard} heard");
     }
 }
