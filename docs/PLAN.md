@@ -131,7 +131,7 @@ Avanzamento: **6 di 8 task chiusi**, circa 13½ giornate su 18½ stimate (M1.6 p
 | M2.5 | Trappola (F) e banco per sezioni | **Unito** il 19 dic 2026 (`71b4fdc`); partite Windows da registrare | 3 g → 5 g | 16 dic 2026 | Quattro revisioni (FIX-020, imposta forzata, guardie vicine, scena di tensione); la prova vera è CR-060 |
 | M2.2 · M2.3 | Regia · Prologo vestito | Ordini approvati, §4 da riscrivere dal PM; partono dopo l'approvazione dello stile M2.1 | 3 · 4 g | — | Team Leader C |
 | M2.7 | Fuga dai tetti: il percorso, senza nemici (G0–G5) | **Unito** il 26 dic 2026 (`50c8955`); playtest sulla milestone da fare | 4 g | 26 dic 2026 | Team Leader B sul PC-1; qualità 68 % del tempo (difetto dei banchi) |
-| M2.8 | La serva che dorme | Ordine da scrivere | 2 g | — | Gameplay (A), in parallelo con M2.7 |
+| M2.8 | La serva che dorme | **In corso**, 27 dic 2026 | 2 g | — | Gameplay (A), in cloud |
 | M2.14 | Frecce, salute, arcieri, inseguitori, banco di G | **Unito** il 26 dic 2026 (`fc1e746`); playtest e misura sul PC da fare | 3½ g | 26 dic 2026 | Gameplay (A), in cloud |
 | M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino (G6–G8) | **Unito** il 27 dic 2026 (`d9ad525`); playtest da fare | 2 g | 27 dic 2026 | Livelli (B), in cloud |
 | M2.16 | Fogne, momento H | Storyboard e ordine da scrivere | 2 g | — | Livelli (B) |

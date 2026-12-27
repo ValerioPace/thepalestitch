@@ -2,10 +2,11 @@
 
 | | |
 |---|---|
-| Stato | **Bozza del PM**, 27 dicembre 2026. **Non si esegue prima dell'approvazione** |
+| Stato | **Approvato** dal committente il 27 dicembre 2026, compreso il grido come sconfitta |
 | Milestone | M2 · Il prologo completo |
 | Voci | CR-003 (momento D), CR-036 |
 | Decisioni | D-05, D-11, D-22, D-52, D-55; [Design n. 4](../../design/04-prologo-interni.md) §2, §3 D |
+| Branch | `task/m2.8-la-serva` |
 | Corsia | Gameplay · Team Leader A |
 | Tipo | Cambio di gameplay **solo nella casa**, momento D; strada, cortile, trappola e tetti identici |
 | Stima | 2 giornate |
