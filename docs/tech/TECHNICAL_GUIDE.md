@@ -2160,6 +2160,8 @@ Niente mesh di navigazione, niente percorsi, niente codice: tre nodi e un colleg
 
 **Il giocatore.** `StaffArm` esiste solo con il bastone in mano: senza, il clic non viene letto e Spazio non scansa. Dove `JumpEnabled` è acceso Spazio salta e non scansa. Numeri in `staff.tres`, `rat.tres`, `ring.tres`; vantaggi dei mestieri in `trade_traits.tres` (`StaffRecoverScale`, `StepCostScale`, `ManBlowWeight`, `BiteScale`). Regole in `MeleeRules`. Dopo ogni cambio di numeri: `melee_rats --runs=100`.
 
+**Gli uomini con la spada (`Swordsman.tscn`, `shared/level_kit/melee/`).** Si istanziano con `RingPath`. Vanno da soli verso il giocatore a 8 m e in vista, o con `Wake()`. `Waiting` li tiene fermi finché non sono colpiti (`Provoked`) o chiamati; `StandOff()` li richiama: abbassano la spada, ma un fendente già partito finisce. Il fendente va dove il giocatore era quando la spada si è alzata: rapido 0,5 s, caricato 0,9 s con la lama bianca, uno ogni tre. `BladeFell` dice se ha colpito, `MeleeRing.Fell` che è a terra (vivo). Non hanno i sensi della guardia di ronda: sanno dov'è il loro uomo. Numeri in `swordsman.tres`, banco `melee_men`. Un'altra veste sostituisce il nodo `Visual/Body`.
+
 **Un nemico nuovo** implementa `IMeleeFoe` ed entra con `MeleeRing.Join`; se insegue, eredita da `MeleeFoe`.
 
 ## 27. Diagnosi dei problemi
@@ -2403,6 +2405,8 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `market_resume` | M2.15, A6, A7 | «Riprendi» da `gutter` e `drain`, ripartenza sotto 2 s |
 | `staff_needs_a_staff` · `staff_strikes` · `staff_steps` · `staff_breaks_and_trades` | M2.20, CR-070 | Il bastone nel cortile `MeleeYard`: senza non si fa nulla, tempi, portata, arco, aiuto della mira, muro, fiato, rumore, scansata, rottura, mestieri |
 | `rats_behave` · `rats_without_staff` | M2.20, A2 | Preavviso prima di ogni morso, due alla volta, due angoli fuori vista, guinzaglio e ritorno, gradino, 0 byte per passo; chi corre si salva, chi sta fermo muore |
+| `swords_behave` · `swords_can_be_dodged` · `eight_swords` | M2.20, A6, A8 | Uno su tre caricato, preavvisi interi, che cosa interrompe un colpo, tre colpi, attesa e richiamo; scansarsi 0,3 s dopo il preavviso; otto uomini, due alla volta, tempi e 0 byte |
+| `melee_men` | M2.20, A4, A5, A7 | Uno, due, tre uomini nello spiazzo, per mestiere; si giudica da 50 semi |
 | `melee_rats` · `melee_is_deterministic` | M2.20, A3, A7, G8 | Cinque ratti nel corridoio: chi guarda i preavvisi e chi clicca a caso, per mestiere (`--runs`, `--trade=`, `--from=`, `--stories`); si giudica da 50 semi |
 | `roofs_arrow_reuse` | CR-059, A6 | Insieme fisso, freccia riusata uguale a una nuova, insieme esaurito senza errori, 0 byte per passo; annota i tempi |
 | `roofs_planks_are_wood` | M2.14 | Le assi suonano di legno e il legno sparisce con l'asse |
