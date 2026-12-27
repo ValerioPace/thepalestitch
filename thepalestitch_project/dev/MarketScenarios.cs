@@ -206,11 +206,14 @@ public static partial class Scenarios
             await bot.Stand(0.5);
             c.Check("it is no fall", !bot.Fell && !attempt.Over && p.GlobalPosition.Y < 0.2f && p.IsOnFloor(), FormattableString.Invariant($"({p.GlobalPosition.X:0.00}; {p.GlobalPosition.Y:0.00}; {p.GlobalPosition.Z:0.00})"));
             c.Check("the section gutter starts, the legs are free", attempt.Section == RooftopsLevel.SectionGutter && !p.InputLocked, attempt.Section);
+            c.Check("the archer of the corner is announced", c.Hud.VisibleHintKey == "HINT_CORNER", c.Hud.VisibleHintKey);
             int jumps = p.JumpCount;
             await c.Tap(InputActions.Jump);
             await bot.Stand(0.3);
             c.Check("on the ground Space does nothing", !p.JumpEnabled && p.JumpCount == jumps && p.GlobalPosition.Y < 0.2f);
             float yaw = Mathf.RadToDeg(CameraRig.Current.Yaw);
+            await bot.Stand(3.5);
+            c.Check("after 4 s the warning is gone, and does not come back", c.Hud.VisibleHintKey != "HINT_CORNER", c.Hud.VisibleHintKey);
             c.Check("the view looks from the west", Mathf.Abs(yaw - level.MarketYawDegrees) < 1f, FormattableString.Invariant($"{yaw:0.0}°"));
         }
         finally

@@ -114,6 +114,8 @@ public partial class RooftopsLevel : Node3D
     [Export] public float HintSeconds = 8f;
     /// <summary>Seconds the gutter's refusal stays on screen (M2.15).</summary>
     [Export] public float WetSeconds = 3f;
+    /// <summary>Seconds the warning of the corner stays, or until its arrow leaves: it says who waits, not what to do (D-56).</summary>
+    [Export] public float CornerSeconds = 4f;
     /// <summary>Seconds the end banner stays before the menu, as the dormer's did before M2.7.</summary>
     [Export] public double EndSeconds = 7.0;
     /// <summary>Seconds of each half of the fade to the menu after the end banner.</summary>
@@ -396,7 +398,7 @@ public partial class RooftopsLevel : Node3D
         _fall.Spared = null;
         _rig?.TurnTo(MarketYawDegrees, atOnce: _loading);
         _hud?.SetObjective(id == SectionGutter ? ObjectiveMarket : ObjectiveDrain);
-        if (id == SectionGutter) _hud?.Notify(HintCorner, HintSeconds);
+        if (id == SectionGutter) _hud?.Notify(HintCorner, CornerSeconds);
         RaiseTheMarket(id);
     }
 
