@@ -92,7 +92,7 @@ public class StaminaRulesTests
 
     [Theory]
     [InlineData(1f, 8f)]
-    [InlineData(0.5f, 4f)]    // roof rat (D-59)
+    [InlineData(0.625f, 5f)]    // roof rat (D-59)
     public void The_trade_scales_the_cost_of_a_jump(float scale, float expected) =>
         Assert.Equal(expected, StaminaRules.JumpCost(Jump, scale));
 

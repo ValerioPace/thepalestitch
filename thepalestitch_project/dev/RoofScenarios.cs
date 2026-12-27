@@ -462,7 +462,7 @@ public static partial class Scenarios
     /// keeps his feet, the Garrotter falls, and nearer the edge he falls too (favoured, not safe); the giving plank gives at a walk for
     /// every trade (the Cutpurse's longer hold included); at the first time the
     /// breath runs out the Poisoner keeps running (second wind 40), the others
-    /// walk. M2.18 (D-59): a jump costs the Roof-rat 4 and the others 8, and he
+    /// walk. M2.18 (D-59): a jump costs the Roof-rat 5 and the others 8, and he
     /// alone gets back 18 a second standing or creeping, 14 where the jump is off
     /// (the street). With <c>--negative</c> every trade is played as the Roof-rat and
     /// the plank is run: the checks must fail.
@@ -580,7 +580,7 @@ public static partial class Scenarios
                 p.JumpEnabled = false;
                 await bot.Stand(0.3);
                 float street = await BreathASecond(bot);
-                float cost = trade == "roofrat" ? 4f : 8f, rest = trade == "roofrat" ? 18f : 14f;
+                float cost = trade == "roofrat" ? 5f : 8f, rest = trade == "roofrat" ? 18f : 14f;
                 c.Check($"breath, {trade}: a jump costs {cost:0}", p.JumpCount == 1 && Mathf.Abs(jump - cost) < 0.05f, FormattableString.Invariant($"{jump:0.00}, {p.JumpCount} jumps"));
                 c.Check($"breath, {trade}: {rest:0} a second at rest on the roofs, standing and creeping", crept && Mathf.Abs(standing - rest) < 0.05f && Mathf.Abs(creeping - rest) < 0.05f,
                     FormattableString.Invariant($"standing {standing:0.00}, creeping {creeping:0.00} (creeps {crept})"));
