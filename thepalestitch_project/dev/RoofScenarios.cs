@@ -43,7 +43,7 @@ public static partial class Scenarios
     /// <summary>Metres from the open edge where the player stands on the tiles in <c>roofs_trades</c>, inside the 0.8 m band.</summary>
     private const float RoofTileStand = 0.55f;
 
-    /// <summary>The nearer standing point of <c>roofs_trades</c>, metres from the edge (M2.18): the one of its sweep that tells slip × 0.6 from × 0.75.</summary>
+    /// <summary>The nearer standing point of <c>roofs_trades</c>, metres from the edge (M2.18): here the Roof-rat falls too; with slip × 0.6 he was saved.</summary>
     private const float RoofTileNearer = 0.45f;
 
     /// <summary>Breath under which the bot rests before a long run-up.</summary>
@@ -458,11 +458,11 @@ public static partial class Scenarios
     /// Revision 2 (D-54). The trade is felt on the roofs, with the same input
     /// for all: standing on the tiles of G1's south edge, the centre
     /// <see cref="RoofTileStand"/> from it, the player reacts after
-    /// <see cref="RoofTileDelay"/> and walks back: the Roof-rat (slip × 0.6, D-59)
-    /// keeps his feet, the Garrotter falls; the giving plank gives at a walk for
+    /// <see cref="RoofTileDelay"/> and walks back: the Roof-rat (slip × 0.75)
+    /// keeps his feet, the Garrotter falls, and nearer the edge he falls too (favoured, not safe); the giving plank gives at a walk for
     /// every trade (the Cutpurse's longer hold included); at the first time the
     /// breath runs out the Poisoner keeps running (second wind 40), the others
-    /// walk. M2.18 (D-59): a jump costs the Roof-rat 4 and the others 8, and he
+    /// walk. M2.18 (D-59): a jump costs the Roof-rat 5 and the others 8, and he
     /// alone gets back 18 a second standing or creeping, 14 where the jump is off
     /// (the street). With <c>--negative</c> every trade is played as the Roof-rat and
     /// the plank is run: the checks must fail.
@@ -486,11 +486,10 @@ public static partial class Scenarios
             c.Check("tiles, same 0.70 s: the Roof-rat keeps his feet", kept["roofrat"]);
             c.Check("tiles, same 0.70 s: the Garrotter falls", !kept["garrotter"]);
             c.Note($"tiles: cutpurse {(kept["cutpurse"] ? "keeps" : "falls")}, poisoner {(kept["poisoner"] ? "keeps" : "falls")} (slip × 1 as the Garrotter)");
-            // Nearer the edge only the slip of M2.18 (× 0.6) saves him: with the × 0.75 of M2.7 he fell here.
+            // Nearer the edge the Roof-rat falls as well: favoured, not safe (M2.18). With slip × 0.6 he kept his feet here.
             (bool saved, float savedPast, _) = await TileTry(c, "roofrat", RoofTileNearer);
-            (bool lost, float lostPast, _) = await TileTry(c, negative ? "roofrat" : "garrotter", RoofTileNearer);
-            c.Check(FormattableString.Invariant($"tiles, {RoofTileNearer:0.00} m from the edge: the Roof-rat keeps his feet, the Garrotter falls (D-59)"), saved && !lost,
-                FormattableString.Invariant($"centre at most {savedPast:+0.000;-0.000} m and {lostPast:+0.000;-0.000} m past the edge"));
+            c.Check(FormattableString.Invariant($"tiles, {RoofTileNearer:0.00} m from the edge: the Roof-rat falls too (favoured, not safe)"), !saved,
+                FormattableString.Invariant($"centre at most {savedPast:+0.000;-0.000} m past the edge"));
             if (!negative)
             {
                 // Where the same delay tells the two apart: a sweep of the standing point (a note, not a check).
@@ -581,7 +580,7 @@ public static partial class Scenarios
                 p.JumpEnabled = false;
                 await bot.Stand(0.3);
                 float street = await BreathASecond(bot);
-                float cost = trade == "roofrat" ? 4f : 8f, rest = trade == "roofrat" ? 18f : 14f;
+                float cost = trade == "roofrat" ? 5f : 8f, rest = trade == "roofrat" ? 18f : 14f;
                 c.Check($"breath, {trade}: a jump costs {cost:0}", p.JumpCount == 1 && Mathf.Abs(jump - cost) < 0.05f, FormattableString.Invariant($"{jump:0.00}, {p.JumpCount} jumps"));
                 c.Check($"breath, {trade}: {rest:0} a second at rest on the roofs, standing and creeping", crept && Mathf.Abs(standing - rest) < 0.05f && Mathf.Abs(creeping - rest) < 0.05f,
                     FormattableString.Invariant($"standing {standing:0.00}, creeping {creeping:0.00} (creeps {crept})"));

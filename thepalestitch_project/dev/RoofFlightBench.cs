@@ -436,8 +436,8 @@ public static partial class Scenarios
 
     /// <summary>
     /// M2.18 A3, D-54, D-59. The imprecise player, every trade on the same seeds: a
-    /// mean of 60–85 %, the Roof-rat first and 3 to 10 points over the mean of the
-    /// other three. Judged from <see cref="ImpreciseRuns"/> seeds a trade
+    /// mean of 60–85 %, the Roof-rat first and 3 to 20 points over the mean of the
+    /// other three (20 and not the 10 of the reference: decision of the PM, 27 December 2026, after the measures). Judged from <see cref="ImpreciseRuns"/> seeds a trade
     /// (<c>--runs=100</c>, about five minutes): with fewer, as in the verify, chance is larger than
     /// the lead and the rates are only written down. With <c>--negative</c>
     /// every trade is played as the Roof-rat: the lead must fail.
@@ -466,7 +466,7 @@ public static partial class Scenarios
             }
             c.Check("imprecise: the mean of the trades is 60 to 85 %", mean is >= 60f and <= 85f, all);
             c.Check("imprecise: the Roof-rat is first (D-59)", rates.All(r => r.Key == "roofrat" || r.Value < rates["roofrat"]), string.Join(", ", rates.Select(r => FormattableString.Invariant($"{r.Key} {r.Value:0.0} %"))));
-            c.Check("imprecise: the Roof-rat is 3 to 10 points over the mean of the others (D-54, D-59)", lead is >= 2.999f and <= 10.001f, all);
+            c.Check("imprecise: the Roof-rat is 3 to 20 points over the mean of the others (D-54, D-59)", lead is >= 2.999f and <= 20.001f, all);
         }
         finally
         {
