@@ -47,6 +47,9 @@ public abstract partial class Actor : CharacterBody3D
     /// </summary>
     public DifficultyFactors Pace { get; private set; }
 
+    /// <summary>Whether noises reach him at all (M2.8: a sleeper outside her hour hears nothing).</summary>
+    public virtual bool Attentive => true;
+
     /// <summary>This actor's generator, derived from the run seed and its name (D-10, ADR-016).</summary>
     public Random Random => _random ??= RunSeed.For(Name);
 

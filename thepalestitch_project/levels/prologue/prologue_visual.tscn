@@ -432,6 +432,11 @@ editor_description = "M2.8: the maid's straw pallet, her head at House/MaidBed o
 size = Vector3(0.8, 0.14, 1.9)
 material = SubResource("straw")
 
+[node name="Pillow" type="CSGBox3D" parent="World/MerchantHouse/Ground/Kitchen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0.18, 0.84)
+size = Vector3(0.5, 0.09, 0.3)
+material = SubResource("straw")
+
 [node name="Storeroom" type="Node3D" parent="World/MerchantHouse/Ground"]
 
 [node name="Bales1" type="MeshInstance3D" parent="World/MerchantHouse/Ground/Storeroom"]

@@ -33,6 +33,7 @@
 [ext_resource type="Resource" path="res://shared/audio/sound_bank.tres" id="soundbank"]
 [ext_resource type="Script" path="res://shared/level_kit/TimedArrival.cs" id="arrival"]
 [ext_resource type="PackedScene" path="res://levels/prologue/trap_guards.tscn" id="trap_guards"]
+[ext_resource type="PackedScene" path="res://shared/actors/Maid.tscn" id="maid"]
 
 [sub_resource type="NavigationMesh" id="navmesh"]
 geometry_parsed_geometry_type = 1
@@ -249,6 +250,8 @@ TrapArrivalPath = NodePath("Trap/Arrival")
 ShoutSeconds = 4.0
 ShutterForcePath = NodePath("House/DormerForce")
 ShutterPath = NodePath("World/MerchantHouse/First/Chamber/DormerShutter")
+MaidPath = NodePath("House/Maid")
+MaidScreamAfter = 7.0
 
 [node name="Attempt" type="Node" parent="."]
 script = ExtResource("attempt")
@@ -1405,6 +1408,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 4.88, -10)
 [node name="MaidBed" type="Marker3D" parent="House"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.3, 0, -11.2)
 editor_description = "M2.8: where the maid's head lies, measured in the engine (work order M2.8, 2): in line with the open kitchen door, ear at 0.5 m. 0.3 m further north the wall hides every step on the stairs from her. Do not move it by eye: scenario sleeper_bed_hears."
+
+[node name="Maid" parent="House" instance=ExtResource("maid")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.3, 0, -11.2)
 
 [node name="Dormer" type="Area3D" parent="House"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.9, 4.2, -15)

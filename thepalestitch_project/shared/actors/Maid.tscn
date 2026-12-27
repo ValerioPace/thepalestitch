@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shared/actors/Sleeper.cs" id="1_sleeper"]
+[ext_resource type="FontFile" path="res://shared/ui/fonts/IMFellEnglishSC-Regular.ttf" id="2_caps"]
+[ext_resource type="Script" path="res://shared/actors/components/PerceptionComponent.cs" id="3_perception"]
+[ext_resource type="Script" path="res://shared/actors/components/GazeComponent.cs" id="4_gaze"]
+[ext_resource type="Script" path="res://shared/actors/components/LocomotionComponent.cs" id="5_locomotion"]
+[ext_resource type="Script" path="res://shared/actors/components/SleeperBody.cs" id="6_body"]
+[ext_resource type="Script" path="res://shared/actors/components/MarkComponent.cs" id="7_mark"]
+[ext_resource type="Script" path="res://shared/actors/brain/SleeperBrain.cs" id="8_brain"]
+[ext_resource type="Resource" path="res://shared/actors/archetypes/sleeper.tres" id="9_archetype"]
+[ext_resource type="PackedScene" path="res://shared/actors/bodies/maid_visual.tscn" id="10_visual"]
+
+[sub_resource type="CapsuleShape3D" id="body_shape"]
+radius = 0.3
+height = 1.6
+
+[sub_resource type="StandardMaterial3D" id="flame"]
+albedo_color = Color(1, 0.784, 0.451, 1)
+emission_enabled = true
+emission = Color(1, 0.62, 0.25, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="BoxMesh" id="flame_mesh"]
+size = Vector3(0.06, 0.14, 0.06)
+
+[node name="Maid" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 3
+script = ExtResource("1_sleeper")
+Archetype = ExtResource("9_archetype")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("body_shape")
+
+[node name="Visual" parent="." instance=ExtResource("10_visual")]
+
+[node name="Candle" type="OmniLight3D" parent="." groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.15, -0.4)
+visible = false
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 1.0
+shadow_enabled = true
+omni_range = 4.0
+
+[node name="Flame" type="MeshInstance3D" parent="Candle"]
+cast_shadow = 0
+mesh = SubResource("flame_mesh")
+surface_material_override/0 = SubResource("flame")
+
+[node name="Eyes" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+
+[node name="NavAgent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.5
+path_height_offset = 0.5
+target_desired_distance = 0.5
+
+[node name="Mark" type="Label3D" parent="."]
+script = ExtResource("7_mark")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+billboard = 1
+no_depth_test = true
+font = ExtResource("2_caps")
+font_size = 160
+outline_size = 24
+
+[node name="Perception" type="Node" parent="."]
+script = ExtResource("3_perception")
+
+[node name="Gaze" type="Node" parent="."]
+script = ExtResource("4_gaze")
+
+[node name="Locomotion" type="Node" parent="."]
+script = ExtResource("5_locomotion")
+
+[node name="Body" type="Node" parent="."]
+script = ExtResource("6_body")
+
+[node name="Brain" type="Node" parent="."]
+script = ExtResource("8_brain")
