@@ -77,7 +77,7 @@ Tutti riescono a fuggire dai tetti. Il Topo di Tetto è un po' avvantaggiato, no
 
 | Mestiere | Il suo modo | Che cosa cambia | Dove si nota |
 |---|---|---|---|
-| **Topo di Tetto** | Legge le tegole con i piedi | Scivola meno, atterra più piano, salta con metà della fatica e sui tetti riprende fiato prima (D-59, M2.18) | G0–G5 |
+| **Topo di Tetto** | Legge le tegole con i piedi | Scivola meno, atterra più piano, salta con meno fatica (5 invece di 8) e sui tetti riprende fiato prima (18/s invece di 14) (D-59, M2.18) | G0–G5 |
 | **Tagliaborse** | Passo leggero, dita svelte | L'asse cedevole regge 1,8 s invece di 1,5: può esitare un attimo. Raccoglie il grasso al volo | G4–G5 |
 | **Strangolatore** | Stringe i denti, usa le braccia | La freccia lo fa barcollare la metà. Forza prima il chiusino | G7–G8 |
 | **Avvelenatore** | Conosce il corpo e gli intrugli | La prima volta che resta senza fiato ne trova dell'altro (40 su 95). Usa meno grasso: scende un poco più svelto | G2–G6 |
