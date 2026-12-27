@@ -8,12 +8,15 @@ Documento di design n. 10 del 27 dicembre 2026. Nasce da **D-61**: finita la boz
 
 ## 2. Che cosa prendere, e che cosa no
 
+**L'indicazione del committente (27 dicembre 2026).** Da *Thief*: colpi difficilissimi **da pianificare**, con guardie quasi sempre più forti di te. Da *Out of This World*: grafica semplicissima e spunti eccezionali, in cui **ogni decisione porta alla vittoria o alla sconfitta**; trama geniale e **morti in primo piano**, con lo zoom.
+
 ### Thief (1998)
 
 | Che cosa faceva | Da noi oggi | Nel restyling |
 |---|---|---|
 | Il suono era il mezzo principale con cui le guardie dicevano dov'erano e che cosa pensavano ([NME](https://www.nme.com/features/how-thief-the-dark-project-sidelined-action-in-favour-of-shadow-clinging-tension-3134111), che cita il programmatore Tom Leonard) | Le guardie sentono noi; **noi sentiamo poco loro** | **La lacuna più grande.** Passi diversi per superficie, borbottii, canticchiare, chiavi, respiro: lo stato della guardia si capisce a occhi chiusi |
 | Guardie con molti gradi tra «ignaro» e «sa tutto» (stessa fonte) | Fatto: quattro livelli di allerta | Farli **vedere**: testa, spalle, lanterna |
+| Il colpo si **pianifica**: si osserva, si sceglie la strada, si esegue | In parte: ronde leggibili, una strada principale | Prima di entrare, **un posto da cui guardare** tutta la scena; almeno due modi di passare ogni guardia |
 | Il ladro è debole: evitare vale più che combattere | Fatto, e il bastone lo conferma | Confermare |
 | Luce e buio mostrati da un indicatore | Fatto: la gemma | Tenere solo quella |
 
@@ -22,7 +25,8 @@ Documento di design n. 10 del 27 dicembre 2026. Nasce da **D-61**: finita la boz
 | Che cosa faceva | Da noi oggi | Nel restyling |
 |---|---|---|
 | Nessun dialogo e nessuna barra ([The Digital Antiquarian](https://www.filfre.net/2018/06/another-world/)) | Obiettivi, suggerimenti, barre | **Interfaccia che svanisce**: salute e fiato solo quando cambiano, obiettivi solo su richiesta |
-| Ogni morte ha la sua animazione, e si riparte da vicino (stessa fonte) | Una schermata uguale per tutte | **Una morte breve per ogni causa**: caduta, freccia, cattura, ratti, spada. Due secondi, poi si riprova |
+| Ogni morte ha la sua animazione, e si riparte da vicino (stessa fonte) | Una schermata uguale per tutte | **Una morte in primo piano per ogni causa**: caduta, freccia, cattura, ratti, acqua, spada. La camera scatta vicino, due secondi, poi si riprova |
+| Ogni decisione conta | La riva; la diga, con la scelta di quanta acqua scaricare | Una decisione vera per ogni sezione, con una conseguenza che si vede |
 | Forme suggerite, pochi colori | Tratteggio a incisione, da approvare | Tavolozza ridotta: notte, luna, fiamma, **filo pallido** |
 | Ritmo: lentezza, poi frenesia | C'è già: casa lenta, tetti veloci, Canale stretto, riva | Tagli di camera nei cinque momenti del §3 |
 
