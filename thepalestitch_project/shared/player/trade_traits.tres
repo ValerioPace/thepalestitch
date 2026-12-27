@@ -34,3 +34,15 @@ StaggerScale = {
 "poisoner": 1.0,
 "roofrat": 1.0
 }
+JumpCostScale = {
+"cutpurse": 1.0,
+"garrotter": 1.0,
+"poisoner": 1.0,
+"roofrat": 0.625
+}
+RoofRestScale = {
+"cutpurse": 1.0,
+"garrotter": 1.0,
+"poisoner": 1.0,
+"roofrat": 1.285714
+}

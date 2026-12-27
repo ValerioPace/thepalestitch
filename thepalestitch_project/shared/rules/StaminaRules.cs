@@ -51,6 +51,16 @@ public static class StaminaRules
     /// <summary>Breath after a one-off cost (the jump), never below zero.</summary>
     public static float Spend(float value, float cost) => MathF.Max(0f, value - cost);
 
+    /// <summary>What a jump costs this trade (M2.18, D-59): <paramref name="cost"/> × <paramref name="tradeScale"/>.</summary>
+    public static float JumpCost(float cost, float tradeScale) => cost * tradeScale;
+
+    /// <summary>
+    /// Breath per second at rest (M2.18, D-59): × <paramref name="tradeScale"/> only
+    /// <paramref name="onRoofs"/>, where the level turns the jump on. Anywhere
+    /// else the ordered number comes back untouched, the same for every trade.
+    /// </summary>
+    public static float RestGain(float gain, float tradeScale, bool onRoofs) => onRoofs ? gain * tradeScale : gain;
+
     /// <summary>
     /// Whether the character is out of breath: from the moment the breath
     /// reaches zero until it is back to <paramref name="recoverAt"/>.

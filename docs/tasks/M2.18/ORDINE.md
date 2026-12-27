@@ -30,6 +30,8 @@ Nel banco di M2.14 il Topo di Tetto riesce il 96 %, gli altri il 98 %. Cause, le
 
 Tabelle nuove in `trade_traits.tres`, con 1,0 per gli altri tre mestieri. «Sui tetti» è dove il livello accende il salto: strada, casa e trappola non cambiano. Lunghezza e altezza del salto, velocità, assi, frecce e inseguitori restano uguali per tutti.
 
+> **Correzione del PM, 27 dicembre 2026, dopo le misure.** Tegole di nuovo **× 0,75**: a × 0,6 il Topo riesce il 99 % anche quando sbaglia, e il committente lo vuole avvantaggiato, non al sicuro. Recupero 18/s; **salto 5**, non 4: con 4 la corsa dritta del Topo riusciva nel 14 % dei casi (200 semi), con 5 mai. In A3 il tetto passa **da 10 a 20 punti**, solo per il giocatore impreciso: con le tegole a × 0,75 il vantaggio era già di circa 15 punti, invisibile nel banco di M2.14. Il tetto di 10 punti di D-54 resta per il riferimento.
+
 ## 3. Che cosa cambia nel banco
 
 - **Riposo in punti, non in quota:** ogni riposo aspetta gli stessi punti di fiato per tutti (la quota di oggi calcolata su 95).
