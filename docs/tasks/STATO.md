@@ -31,7 +31,7 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.8 | La serva (P3) | Gameplay | A | 2 | **Da scrivere** | Pianificato |
 | M2.14 | Frecce, salute, arcieri, inseguitori | Gameplay | A | 2 | **Approvato** il 26 dicembre 2026, `task/m2.14-frecce-e-inseguitori` | **Chiuso** il 26 dicembre 2026 (`cd72bfb`); playtest, `verify.ps1` e misura del riuso (A6) sul PC da fare |
 | M2.17 | Tetti che si leggono (solo resa) | Resa | C | 2 | Pronto, 26 dicembre 2026 (D-57), `task/m2.17-tetti-che-si-leggono` | **Chiuso** il 26 dicembre 2026 (`3c859f8`); A6 (tempo di fotogramma) da misurare sul PC |
-| M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Approvato** il 27 dicembre 2026, `task/m2.15-grondaia-e-chiusino` | **In esecuzione** nel cloud dal 27 dicembre 2026, avviato dal PM: non lanciarlo anche sul PC |
+| M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Approvato** il 27 dicembre 2026, `task/m2.15-grondaia-e-chiusino` | Passi 1–4 **nella milestone** (`0deeb26`, 27 dicembre 2026; controllo rapido del PM verde, 222 controlli). Resta il passo 5: avviso dell'angolo, verify completo, rapporto |
 | M2.18 | Il Topo di Tetto è di casa sui tetti | Gameplay | A | 2 | **Approvato** il 27 dicembre 2026 (D-59), `task/m2.18-topo-di-tetto` | **Chiuso** il 27 dicembre 2026 (`151245a`); playtest da fare |
 | M2.16 | Fogne, momento H | Livelli | B | 3 | **Da scrivere**, serve lo storyboard | Pianificato |
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.9-sensi-su-piu-piani` | **Chiuso** il 13 dicembre 2026 (`0f239fc`); playtest da fare |

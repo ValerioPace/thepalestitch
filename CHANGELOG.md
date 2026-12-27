@@ -20,6 +20,7 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Superficie «Tegole» sui tetti, con il rumore del selciato (M2.14).
 - **Frecce sui tetti** (M2.14, CR-064, D-49, D-51): quattro arcieri tirano d'anticipo, con corda, scia e segno a terra; i ripari fermano le frecce, che si piantano. Insieme fisso di 24 frecce riusate.
 - **Salute** (M2.14, CR-063, D-48): la prima freccia ferisce e fa barcollare, la seconda uccide; il filo della salute compare solo da feriti.
+- **La fuga fino al chiusino** (M2.15, CR-050, D-47): il grasso sulla bottega, la discesa lenta dalla grondaia, la freccia di sbarramento all'angolo, i Banchi delle Erbe con arcieri e due guardie, il chiusino da forzare; punti di controllo `gutter` e `drain`. Vantaggi di Tagliaborse, Avvelenatore e Strangolatore (D-54). Nel kit: `PickupItem`, `SlideDescent`, `BarrageArcher`, `LaneArcher`.
 - **Inseguitori** (M2.14, CR-064): due guardie con la lanterna escono dall'abbaino, rallentano se ti perdono di vista, deviano se ti vedono sullo stesso tetto.
 - **Casa del mercante in graybox** (P1, M2.4, CR-003, CR-014 parte 2): tre piani, sottotetto e tetto; contratto di sezione `LevelSection` e `LevelAttempt` (ADR-023).
 - **Punti di controllo** (M2.6, CR-006, D-12, ADR-024): ogni sezione dichiarata è un punto di ripartenza in memoria; dopo una cattura si riparte dall'ultimo raggiunto.
@@ -43,6 +44,7 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Controllo rapido del Team Leader con un solo comando (`verify.ps1 -Quick`, `verify.sh --quick`, D-37).
 
 ### Corretto
+- Il segno a terra di una freccia non finisce più sotto il suolo quando il tiro mira a terra (M2.15).
 - Una richiesta di sezione rimasta appesa non fa più partire il livello successivo da una sezione che non ha (M2.7).
 - I banchi della trappola non cadono più dopo un'uscita dall'abbaino (M2.7).
 - Le guardie attraversano porte e varchi della casa e salgono al primo piano senza incastrarsi (FIX-020, M2.5).
