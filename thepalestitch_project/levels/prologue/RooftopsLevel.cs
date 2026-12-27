@@ -228,6 +228,14 @@ public partial class RooftopsLevel : Node3D
         _visualGrease = GetNodeOrNull<Node3D>(VisualGreasePath);
         _gutter = GetNode<SlideDescent>(GutterPath);
         _drain = GetNode<LockInteraction>(DrainPath);
+        // The trade is felt here too (D-54): its numbers are the player's, the work is the kit's.
+        if (_player.Traits is { } traits)
+        {
+            string trade = _player.Profile.TradeId;
+            _grease.HoldScale = traits.Of(traits.GreaseHoldScale, trade, 1f);
+            _gutter.TimeScale = traits.Of(traits.DescentTimeScale, trade, 1f);
+            _drain.WorkScale = traits.Of(traits.DrainWorkScale, trade, 1f);
+        }
         _grease.Started += OnGreaseStarted;
         _grease.Progress += OnWork;
         _grease.Cancelled += OnGreaseLeft;

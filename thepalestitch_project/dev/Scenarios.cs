@@ -171,6 +171,8 @@ public static partial class Scenarios
         new("market_drain", "M2.15, CR-050", MarketDrainScenario),
         new("market_archers", "M2.15, CR-050, A4", MarketArchers),
         new("market_watch", "M2.15, CR-050, A6", MarketWatch),
+        new("market_trades", "M2.15, CR-050, D-54", MarketTrades),
+        new("market_whole_flight", "M2.15, CR-050, D-09", MarketWholeFlight),
         new("market_reference", "M2.15, CR-050, D-09, A2", MarketReference),
         new("market_careless", "M2.15, CR-050, D-09, A3", MarketCareless),
         new("market_resume", "M2.15, CR-050, CR-006, A6, A7", MarketResume),

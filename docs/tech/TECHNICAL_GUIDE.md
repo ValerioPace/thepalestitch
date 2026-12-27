@@ -956,6 +956,8 @@ I due vantaggi sul fiato sono di M2.18 (D-59): `StaminaRules.JumpCost` e `Stamin
 
 Il giocatore moltiplica la deriva ricevuta da `SetSlip` e il rumore d'atterraggio; espone `IRoofWalker.PlankHoldFactor`, che `BreakablePlank` usa per l'asse cedevole toccata per prima (§26.19). Il secondo fiato (`StaminaRules.TakesSecondWind`): la prima volta che il fiato arriva a zero torna subito a 40, senza restare senza fiato; il tentativo successivo nasce con una scena nuova, quindi lo riavrà.
 
+**L'ultimo tratto (M2.15).** Tre tabelle dello stesso file, lette da `RooftopsLevel`: `GreaseHoldScale` (Tagliaborse 0: prende il grasso al tocco, senza fermarsi), `DescentTimeScale` (Avvelenatore 0,9: giù in 4,2 s invece di 4,7), `DrainWorkScale` (Strangolatore ⅔: chiusino in 2 s invece di 3). Il Topo di Tetto non ne ha: il suo momento sono i tetti.
+
 ### 18.8 Salute e barcollamento (M2.14, CR-063, D-48, D-51)
 
 `shared/player/health.tres` (`HealthDef`): 100 punti, pieni a ogni tentativo; nulla li ridà. `PlayerController.Wound(danno, secondi)` li toglie, solleva `GameEvents.HealthChanged` e fa barcollare: finché `StaggerLeft` è sopra zero Maiusc va solo al passo, mentre passo, furtivo e salto restano. Il barcollamento è × `StaggerScale` del mestiere (`trade_traits.tres`: Strangolatore 0,5). A zero il livello chiama `LevelAttempt.Fail()`. L'HUD mostra una seconda cucitura (`%Health`), che si strappa a ogni ferita e compare solo da feriti. Le regole pure sono in `HealthRules`. In strada non ferisce ancora nessuno.
@@ -2381,6 +2383,8 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `market_archers` | M2.15, A4 | Ogni arciere batte almeno l'80 % della sua corsia; nessuna freccia colpisce sulla grondaia né chi si ferma all'angolo. `--sweep` prova altre postazioni |
 | `market_watch` | M2.15, A6 | Asse degli inseguitori, grido, guardie a 8 s, nessun angolo dove nascondersi, chiusino sempre in tempo |
 | `market_reference` · `market_careless` | M2.15, D-09, A2, A3 | Da `gutter` alla fine, 10 semi per mestiere (`--runs`, `--trade=`, `--stories`). Negligenti: non si ferma all'angolo; corre dritto senza guardare i segni; fermo allo scoperto |
+| `market_trades` | M2.15, D-54 | Grasso, grondaia e chiusino misurati con ogni mestiere |
+| `market_whole_flight` | M2.15, D-09 | Dall'abbaino ai piedi della grondaia, con arcieri e inseguitori alle spalle |
 | `market_resume` | M2.15, A6, A7 | «Riprendi» da `gutter` e `drain`, ripartenza sotto 2 s |
 | `roofs_arrow_reuse` | CR-059, A6 | Insieme fisso, freccia riusata uguale a una nuova, insieme esaurito senza errori, 0 byte per passo; annota i tempi |
 | `roofs_planks_are_wood` | M2.14 | Le assi suonano di legno e il legno sparisce con l'asse |

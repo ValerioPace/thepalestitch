@@ -235,6 +235,108 @@ public static partial class Scenarios
         }
     }
 
+    // ------------------------------------------------ market_whole_flight
+
+    /// <summary>
+    /// The seam between the two benches: the reference flight over the roofs goes
+    /// on, with the lanterns behind him, to the pot, the gutter and the ground. At least 80 %
+    /// of the times for every trade. With <c>--negative</c> he runs straight: the checks must fail.
+    /// </summary>
+    private static async Task MarketWholeFlight(ScenarioContext c)
+    {
+        CharacterProfile before = GameState.Instance.Profile.Clone();
+        try
+        {
+            foreach (string trade in FlightTrades())
+            {
+                var flights = new List<Flight>();
+                for (int i = 0; i < Runs(); i++) flights.Add(await Flee(c, trade, ScenarioContext.DefaultSeed + i, ScenarioContext.Negative ? FlightWay.Straight : FlightWay.Covers, Precise, down: true));
+                c.Note(FormattableString.Invariant($"whole flight, {trade}: {flights.Count(f => f.Reached)}/{flights.Count}, {string.Join(", ", flights.GroupBy(f => f.End).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()}"))}; {flights.Average(f => f.Seconds):0.0} s, {flights.Average(f => f.Wounds):0.00} wounds, nearest lantern {flights.Min(f => f.Slack):0.0} m"));
+                foreach (Flight f in flights.Where(f => !f.Reached).Take(2)) c.Note($"  seed {f.Seed}: {f.Story}");
+                c.Check($"{trade}: from the dormer to the foot of the gutter at least 80 % of the times", Rate(flights) >= 0.8f, FormattableString.Invariant($"{Rate(flights) * 100:0} %"));
+            }
+        }
+        finally
+        {
+            RoofBot.Interact(false);
+            GameState.Instance.CommitProfile(before);
+            await SettleRouter(c);
+        }
+    }
+
+    // ------------------------------------------------ market_trades
+
+    /// <summary>
+    /// Order §4, D-54. The same three works for every trade: the grease (the
+    /// cutpurse takes it at a run, the legs never stopped), the slide (4.2 s for the poisoner), the drain
+    /// (2 s for the garrotter); the roof rat has nothing of his own here. With <c>--negative</c> all are the roof rat: the checks must fail.
+    /// </summary>
+    private static async Task MarketTrades(ScenarioContext c)
+    {
+        CharacterProfile before = GameState.Instance.Profile.Clone();
+        try
+        {
+            foreach (string trade in RoofTrades)
+            {
+                RooftopsLevel level = await LoadRoofs(c, ScenarioContext.Negative ? "roofrat" : trade);
+                var bot = new RoofBot(c, level) { ToTheDrain = true };
+                var pot = level.GetNode<PickupItem>("Market/Grease");
+                var gutter = level.GetNode<SlideDescent>("Market/Gutter");
+                PlayerController p = c.Player;
+
+                // Running past the pot with the key held.
+                PutOnRoof(c, new Vector3(-30.5f, 5.05f, -20.9f));
+                await bot.Tick();
+                var past = new Vector3(-27.2f, 5.05f, -20.9f);
+                bool locked = false;
+                double pressed = -1, taken = -1;
+                while (bot.Time < 3.0 && taken < 0)
+                {
+                    bot.Run(true);
+                    if (pressed < 0) bot.Steer(past);
+                    if (pressed < 0 && p.Focus == pot) { RoofBot.Interact(true); pressed = bot.Time; }
+                    await bot.Tick();
+                    locked |= p.InputLocked;
+                    if (pot.IsTaken) taken = bot.Time;
+                }
+                RoofBot.Interact(false);
+                bot.Stop();
+                double took = taken - pressed;
+                bool cutpurse = trade == "cutpurse", poisoner = trade == "poisoner", garrotter = trade == "garrotter";
+                c.Check($"grease, {trade}: {(cutpurse ? "in passing, never stopped" : "half a second, standing")}", taken >= 0 && (cutpurse ? took < 0.05 && !locked : Math.Abs(took - 0.5) < 0.06 && locked),
+                    FormattableString.Invariant($"{took:0.000} s, stopped {locked}"));
+
+                PutOnRoof(c, AtGutter);
+                await bot.Tick();
+                await Press(bot, 0.05);
+                double top = -1, down = -1;
+                while (bot.Time < 14.0 && down < 0 && !bot.Over)
+                {
+                    await bot.Tick();
+                    if (top < 0 && gutter.Rider != null && p.GlobalPosition.Y < 4.99f) top = bot.Time;
+                    if (top >= 0 && gutter.Rider == null) down = bot.Time;
+                }
+                double slide = poisoner ? 4.2 : 4.65;
+                c.Check(FormattableString.Invariant($"gutter, {trade}: {slide:0.0} s"), down > 0 && Math.Abs(down - top - slide) < 0.06, FormattableString.Invariant($"{down - top:0.00} s"));
+
+                level = await LoadMarket(c, RooftopsLevel.SectionDrain, 2);
+                bot = new RoofBot(c, level) { ToTheDrain = true };
+                await bot.Tick();
+                RoofBot.Interact(true);
+                while (bot.Time < 6.0 && !level.Escaped) await bot.Tick();
+                RoofBot.Interact(false);
+                double work = garrotter ? 2.0 : 3.0;
+                c.Check(FormattableString.Invariant($"drain, {trade}: {work:0} s"), level.Escaped && Math.Abs(bot.Time - work) < 0.12, FormattableString.Invariant($"{bot.Time:0.00} s"));
+            }
+        }
+        finally
+        {
+            RoofBot.Interact(false);
+            GameState.Instance.CommitProfile(before);
+            await SettleRouter(c);
+        }
+    }
+
     // ------------------------------------------------ market_archers
 
     /// <summary>
