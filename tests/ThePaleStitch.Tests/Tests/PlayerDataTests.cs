@@ -47,19 +47,21 @@ public class PlayerDataTests
     public void The_breath_is_the_ordered_one(string key, double expected) =>
         Assert.Equal(expected, Number("stamina.tres", key), 4);
 
-    /// <summary>The table of revision 2 of ORDINE M2.7 (D-54): slip, plank hold, landing noise, second wind.</summary>
+    /// <summary>The table of revision 2 of ORDINE M2.7 (D-54), with the roof rat of ORDINE M2.18 §2 (D-59): slip, plank hold, landing noise, second wind, breath of a jump, breath a second at rest on the roofs.</summary>
     [Theory]
-    [InlineData("roofrat", 0.75, 1.0, 0.6, 0.0)]
-    [InlineData("cutpurse", 1.0, 1.2, 0.85, 0.0)]
-    [InlineData("garrotter", 1.0, 1.0, 1.0, 0.0)]
-    [InlineData("poisoner", 1.0, 1.0, 1.0, 40.0)]
-    public void Each_trade_feels_the_roofs_as_ordered(string trade, double slip, double hold, double landing, double secondWind)
+    [InlineData("roofrat", 0.6, 1.0, 0.6, 0.0, 4.0, 18.0)]
+    [InlineData("cutpurse", 1.0, 1.2, 0.85, 0.0, 8.0, 14.0)]
+    [InlineData("garrotter", 1.0, 1.0, 1.0, 0.0, 8.0, 14.0)]
+    [InlineData("poisoner", 1.0, 1.0, 1.0, 40.0, 8.0, 14.0)]
+    public void Each_trade_feels_the_roofs_as_ordered(string trade, double slip, double hold, double landing, double secondWind, double jump, double rest)
     {
         string text = File.ReadAllText(Path.Combine(Folder, "trade_traits.tres"));
         Assert.Equal(slip, TableValue(text, "SlipScale", trade), 4);
         Assert.Equal(hold, TableValue(text, "PlankHoldScale", trade), 4);
         Assert.Equal(landing, TableValue(text, "LandingNoiseScale", trade), 4);
         Assert.Equal(secondWind, TableValue(text, "SecondWind", trade), 4);
+        Assert.Equal(jump, Number("stamina.tres", "JumpCost") * TableValue(text, "JumpCostScale", trade), 4);
+        Assert.Equal(rest, Number("stamina.tres", "RestGainPerSecond") * TableValue(text, "RoofRestScale", trade), 3);
     }
 
     [Fact]
@@ -69,7 +71,7 @@ public class PlayerDataTests
         var trades = Regex.Matches(catalog, @"new\(""(\w+)"",\s+new\[\]").Select(m => m.Groups[1].Value).ToList();
         Assert.Equal(4, trades.Count);
         string text = File.ReadAllText(Path.Combine(Folder, "trade_traits.tres"));
-        foreach (string table in new[] { "SlipScale", "PlankHoldScale", "LandingNoiseScale", "SecondWind" })
+        foreach (string table in new[] { "SlipScale", "PlankHoldScale", "LandingNoiseScale", "SecondWind", "StaggerScale", "JumpCostScale", "RoofRestScale" })
             foreach (string trade in trades)
                 TableValue(text, table, trade);
     }
