@@ -10,7 +10,7 @@ namespace ThePaleStitch.UI;
 /// one line for what to do. Everything else belongs to the world. The
 /// breath is a sewn thread that thins and runs short, shown only while it is
 /// not full (M2.7, CR-063). The health is a second thread above it, a seam
-/// that tears at every wound (M2.14).
+/// that tears at every wound (M2.14). The staff shows while he holds it (M2.20).
 ///
 /// The hint line has two channels. A <b>context</b> hint explains the action in
 /// progress and stays until replaced (the lock). A <b>notice</b> is temporary
@@ -43,6 +43,7 @@ public partial class Hud : CanvasLayer
     private float _breathWidth;
     private StitchLine _health;
     private Tween _tear;
+    private Control _staff;
 
     private static readonly Regex KeyToken = new(@"\{(\w+)\}");
 
@@ -74,6 +75,18 @@ public partial class Hud : CanvasLayer
     public bool HealthVisible => _health.Visible;
     public float HealthShown => _health.Progress;
 
+    /// <summary>Whether the staff in hand shows (scenarios).</summary>
+    public bool StaffVisible => _staff.Visible;
+
+    /// <summary>
+    /// The one hint of the staff has been given (M2.20): it comes the first time
+    /// he takes one, and never again until the game is closed. The scenarios take it back.
+    /// </summary>
+    public static bool StaffHintGiven { get; set; }
+
+    /// <summary>Seconds the hint of the staff stays.</summary>
+    private const float StaffHintSeconds = 8f;
+
     /// <summary>Translation key of the hint currently shown, or empty. Used by the tests.</summary>
     public string VisibleHintKey => _noticeKey != "" ? _noticeKey : _contextKey;
 
@@ -82,6 +95,7 @@ public partial class Hud : CanvasLayer
         GameEvents.PlayerChanged += OnPlayer;
         GameEvents.StaminaChanged += OnStamina;
         GameEvents.HealthChanged += OnHealth;
+        GameEvents.StaffChanged += OnStaff;
         GameEvents.SuspicionChanged += OnSuspicion;
         GameEvents.AlarmRaised += OnAlarm;
         GameEvents.ActorLeft += OnActorLeft;
@@ -92,6 +106,7 @@ public partial class Hud : CanvasLayer
         GameEvents.PlayerChanged -= OnPlayer;
         GameEvents.StaminaChanged -= OnStamina;
         GameEvents.HealthChanged -= OnHealth;
+        GameEvents.StaffChanged -= OnStaff;
         GameEvents.SuspicionChanged -= OnSuspicion;
         GameEvents.AlarmRaised -= OnAlarm;
         GameEvents.ActorLeft -= OnActorLeft;
@@ -112,6 +127,16 @@ public partial class Hud : CanvasLayer
         _tear?.Kill();
         _tear = CreateTween();
         _tear.TweenProperty(_health, "Progress", Mathf.Clamp(value / max, 0f, 1f), TearSeconds);
+    }
+
+    /// <summary>A staff in his hands, or no more. The keys are told once.</summary>
+    private void OnStaff(bool held)
+    {
+        if (_staff == null) return;
+        _staff.Visible = held;
+        if (!held || StaffHintGiven) return;
+        StaffHintGiven = true;
+        Notify("HINT_STAFF", StaffHintSeconds);
     }
 
     private void OnSuspicion(Node actor, float value) => _suspicion[actor.GetInstanceId()] = value;
@@ -137,6 +162,7 @@ public partial class Hud : CanvasLayer
         _breath = GetNode<StitchLine>("%Breath");
         _breathWidth = _breath.ThreadWidth;
         _health = GetNode<StitchLine>("%Health");
+        _staff = GetNode<Control>("%Staff");
 
         _hint.Text = "";
         _hint.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
@@ -149,6 +175,7 @@ public partial class Hud : CanvasLayer
         _banner.Visible = false;
         _breath.Visible = false;
         _health.Visible = false;
+        _staff.Visible = false;
     }
 
     public override void _Process(double delta)
@@ -280,11 +307,12 @@ public partial class Hud : CanvasLayer
             return InputMap.HasAction(token) ? KeyLabel(token) : match.Value;
         });
 
-    /// <summary>The key bound to an action, as printed on the player's keyboard.</summary>
+    /// <summary>The key bound to an action, as printed on the player's keyboard, or the button of the mouse.</summary>
     public static string KeyLabel(StringName action)
     {
         foreach (InputEvent e in InputMap.ActionGetEvents(action))
         {
+            if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left }) return TranslationServer.Translate("KEY_MOUSE_LEFT");
             if (e is not InputEventKey key) continue;
             // Without a display there is no keyboard layout to ask: use the physical key.
             bool layout = DisplayServer.GetName() != "headless";

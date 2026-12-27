@@ -183,6 +183,12 @@ public static partial class Scenarios
         new("roofs_feet_follow_the_tiles", "CR-068, A5, R5", RoofsFeetFollowTheTiles),
         new("roofs_frame_time", "CR-068, A6 (window)", RoofsFrameTime),
         // end M2.17
+        // M2.20
+        new("staff_needs_a_staff", "M2.20, CR-070, A1", StaffNeedsAStaff),
+        new("staff_strikes", "M2.20, CR-070", StaffStrikes),
+        new("staff_steps", "M2.20, CR-070", StaffSteps),
+        new("staff_breaks_and_trades", "M2.20, CR-070, D-59", StaffBreaksAndTrades),
+        // end M2.20
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).

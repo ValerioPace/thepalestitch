@@ -13,6 +13,8 @@ public static class InputActions
     public static readonly StringName Run = "run";
     /// <summary>Space. Only where the level turns the jump on (M2.7, <c>PlayerController.JumpEnabled</c>).</summary>
     public static readonly StringName Jump = "jump";
+    /// <summary>Left click. Read only with a staff in hand (M2.20, <c>PlayerController.HasStaff</c>).</summary>
+    public static readonly StringName Attack = "attack";
     public static readonly StringName Interact = "interact";
     public static readonly StringName CameraLeft = "camera_rotate_left";
     public static readonly StringName CameraRight = "camera_rotate_right";

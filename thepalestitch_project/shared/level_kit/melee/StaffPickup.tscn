@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shared/level_kit/melee/StaffPickup.cs" id="1_pickup"]
+[ext_resource type="PackedScene" path="res://shared/player/staff_visual.tscn" id="2_look"]
+
+[sub_resource type="SphereShape3D" id="reach"]
+radius = 0.4
+
+[node name="StaffPickup" type="Area3D"]
+editor_description = "The staff to take (M2.20, CR-070): at the touch of the action, the legs never stop. Give it RingPath (the MeleeRing of the scene); the look leans on whatever stands behind it (+Z)."
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_pickup")
+LookPath = NodePath("Visual")
+PromptKey = "PROMPT_STAFF"
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("reach")
+
+[node name="Visual" parent="." instance=ExtResource("2_look")]
+transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 0.35, -0.15)

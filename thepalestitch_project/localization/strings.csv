@@ -161,3 +161,6 @@ SAVE_PLACE_GUTTER,"Under the chandler's gutter","Sotto la grondaia del candelaio
 SAVE_PLACE_DRAIN,"The drain in the market","Il chiusino del mercato"
 PROLOGUE_DRAIN_END_TITLE,"The Abbey Drain","Il Canale dell'Abbazia"
 PROLOGUE_DRAIN_END_BODY,"The cover falls shut. All at once, silence: only the water. Here the graybox ends.","Il chiusino si richiude. Di colpo, silenzio: resta solo l'acqua. Qui finisce il graybox."
+PROMPT_STAFF,"Take the staff","Prendi il bastone"
+HINT_STAFF,"{attack} to strike. {jump} to step back, or the way you are moving. Both cost breath.","{attack} per colpire. {jump} per scansarti, indietro o dove ti muovi. Costano fiato."
+KEY_MOUSE_LEFT,"Left click","Clic sinistro"

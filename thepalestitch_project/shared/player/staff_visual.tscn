@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.62, 0.5, 0.33, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.4, 0.4, 0.42, 1)
+metallic = 0.6
+roughness = 0.5
+
+[sub_resource type="CylinderMesh" id="shaft_mesh"]
+top_radius = 0.045
+bottom_radius = 0.035
+height = 1.5
+
+[sub_resource type="CylinderMesh" id="hook_mesh"]
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.16
+
+[node name="StaffVisual" type="Node3D"]
+editor_description = "The staff of a drain cleaner (M2.20, CR-070): held at the origin, pointing up (+Y). Looks only: PlayerController turns it with the swing; the pickup leans it in its niche."
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("shaft_mesh")
+surface_material_override/0 = SubResource("wood")
+
+[node name="Ferrule" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 0)
+mesh = SubResource("hook_mesh")
+surface_material_override/0 = SubResource("iron")
