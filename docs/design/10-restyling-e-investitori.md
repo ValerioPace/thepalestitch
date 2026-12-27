@@ -32,6 +32,18 @@ Documento di design n. 10 del 27 dicembre 2026. Nasce da **D-61**: finita la boz
 
 **Che cosa non prendere.** La critica più seria a *Out of This World* è che si va per tentativi e si indovina ciò che l'autore ha già deciso (stessa fonte). La nostra regola resta: **ogni morte si poteva leggere prima**. Vale soprattutto per la resa sulla riva.
 
+### Come faceva tanto con così poco
+
+Spunto del committente: il [gioco completo su Super Nintendo](https://youtu.be/lZbNH1Wp6LE). Il video non si è potuto aprire dal cloud; i fatti vengono da analisi scritte.
+
+| Lezione | Fonte | Regola per noi |
+|---|---|---|
+| Sedici colori. La Bestia ne usa **tre**: nero, occhi rossi, denti | [Fabien Sanglard](https://fabiensanglard.net/another_world_polygons) | **Tre colori per ogni minaccia.** Guardia: nero, lanterna, lama. Ratto: nero, occhi, coda. I silenziosi: nero, e un filo pallido |
+| Suggerire invece di descrivere; Chahi studiava le **illustrazioni in bianco e nero** | [Intervista](https://nintendoworldreport.com/47746) | È già la nostra strada: il tratteggio a incisione. Meno dettagli, sagome più forti |
+| Quasi tutti i filmati durano pochi secondi e sottolineano un fatto di gioco | stessa intervista | Mai oltre 3 s, tranne apertura e finale |
+| La Bestia si **intravede** da lontano prima di attaccare | [Hardcore Gaming 101](https://www.hardcoregaming101.net/another-world-out-of-this-world/) | Ogni pericolo si mostra una volta da innocuo. I tre silenziosi passano sopra una grata del Canale, senza lanterna |
+| Colpito, schermo nero, e ci si sveglia in gabbia: non era la fine | [TV Tropes](https://www.tvtropes.org/pmwiki/pmwiki.php/VideoGame/AnotherWorld) | **È il nostro finale**: il colpo alla nuca, nero, la cella. Deve sembrare un'altra morte, per due secondi |
+
 ## 3. Cinque inquadrature da ricordare
 
 Pochi secondi l'una, dentro il gioco, senza togliere i comandi quando si può.
