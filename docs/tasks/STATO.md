@@ -31,7 +31,8 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.8 | La serva (P3) | Gameplay | A | 2 | **Da scrivere** | Pianificato |
 | M2.14 | Frecce, salute, arcieri, inseguitori | Gameplay | A | 2 | **Approvato** il 26 dicembre 2026, `task/m2.14-frecce-e-inseguitori` | **Chiuso** il 26 dicembre 2026 (`cd72bfb`); playtest, `verify.ps1` e misura del riuso (A6) sul PC da fare |
 | M2.17 | Tetti che si leggono (solo resa) | Resa | C | 2 | Pronto, 26 dicembre 2026 (D-57), `task/m2.17-tetti-che-si-leggono` | **Chiuso** il 26 dicembre 2026 (`3c859f8`); A6 (tempo di fotogramma) da misurare sul PC |
-| M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Bozza** in `docs/tasks/M2.15/ORDINE.md`, da approvare | Pianificato, dopo M2.14, **non eseguire** |
+| M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Approvato** il 27 dicembre 2026, `task/m2.15-grondaia-e-chiusino` | **In esecuzione** nel cloud dal 27 dicembre 2026, avviato dal PM: non lanciarlo anche sul PC |
+| M2.18 | Il Topo di Tetto è di casa sui tetti | Gameplay | A | 2 | **Approvato** il 27 dicembre 2026 (D-59), `task/m2.18-topo-di-tetto` | **In esecuzione** nel cloud dal 27 dicembre 2026, avviato dal PM: non lanciarlo anche sul PC |
 | M2.16 | Fogne, momento H | Livelli | B | 3 | **Da scrivere**, serve lo storyboard | Pianificato |
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.9-sensi-su-piu-piani` | **Chiuso** il 13 dicembre 2026 (`0f239fc`); playtest da fare |
 | M2.10 | Suono minimo | Livelli | B | 1–2, dopo M2.4 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.10-suono-minimo` | **Chiuso** il 13 dicembre 2026 (`3c459ea`); ascolto in cuffia sul PC da fare |
@@ -55,6 +56,7 @@ Ogni ordine ha un numero, un destinatario e un modo di confermarlo. Il Team Lead
 
 | # | Data | Per | Che cosa fare | Conferma |
 |---|---|---|---|---|
+| S-13 | *in attesa* | M2.15 | **Non ancora emesso.** Quando M2.18 è nella milestone: `git merge --no-ff origin/milestone/m2-prologo-completo`, poi i vantaggi di mestiere del §4 | Hash nel rapporto |
 | S-12 | 26 dic 2026 | M2.17 | Passo 1 di M2.14 nella milestone (`082626c`): `git merge --no-ff origin/milestone/m2-prologo-completo` nel task, poi passo 2. Da ora `rooftops_visual.tscn` è di M2.17 | Hash nel rapporto |
 | S-11 | 26 dic 2026 | M2.7 | Leggere la **revisione 2** di `docs/tasks/M2.7/REVISIONI.md` (il mestiere si sente sui tetti, D-54) **prima di consegnare il passo 2**; se è già consegnato, passo 2b | Nel rapporto |
 | S-10 | 26 dic 2026 | M2.7 | Leggere la **revisione 1** di `docs/tasks/M2.7/REVISIONI.md` (asse d'esempio che crolla da sola, `RequestedSection` legata alla scena) prima dei passi 3 e 4. Nessun merge della milestone necessario: si legge con `git show origin/milestone/m2-prologo-completo:docs/tasks/M2.7/REVISIONI.md` | Nel rapporto |

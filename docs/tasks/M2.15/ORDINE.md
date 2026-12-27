@@ -2,11 +2,12 @@
 
 | | |
 |---|---|
-| Stato | **Bozza del PM**, 26 dicembre 2026. **Non si esegue prima dell'approvazione** |
+| Stato | **Approvato** dal committente il 27 dicembre 2026 |
 | Milestone | M2 · Il prologo completo |
 | Voci | CR-050 (resto), CR-063 |
 | Decisioni | D-47, D-50, D-54, D-55, D-56, D-58; [Design n. 6](../../design/06-fuga-dai-tetti.md) §2 (G5–G8), §3, §3 bis, §6; [Design n. 7](../../design/07-harrowmere.md) §3, §5 |
-| Dipende da | **M2.14 chiuso**: usa i suoi arcieri, le frecce e gli inseguitori |
+| Dipende da | M2.14, chiuso: usa i suoi arcieri, le frecce e gli inseguitori |
+| Branch | `task/m2.15-grondaia-e-chiusino` |
 | Corsia | Livelli · Team Leader B |
 | Tipo | Cambio di gameplay solo nella scena dei tetti; strada, casa, trappola e cortile identici |
 | Stima | 2 giornate |
@@ -33,6 +34,7 @@ Finire la fuga: oggi si ferma sulla bottega. Si cerca il grasso sotto pressione,
 
 ## 3. Chi insegue
 
+- Il percorso scritto degli inseguitori oggi finisce all'asse di G4: va allungato fino alla bottega, sulla sommità piana.
 - Gli inseguitori di M2.14 non hanno il grasso: si fermano sul bordo della bottega e gridano. **Chi ha iniziato la discesa non può più essere preso dall'alto.**
 - A terra due guardie entrano nel mercato 8 s dopo l'arrivo del giocatore ai piedi della grondaia, 4 m/s, su percorso scritto.
 - Punti di controllo: `gutter` ai piedi della grondaia, `drain` al chiusino, sempre con 8 s di vantaggio. Mai un punto senza uscita.
@@ -68,9 +70,13 @@ Finire la fuga: oggi si ferma sulla bottega. Si cerca il grasso sotto pressione,
 | A6 | «Riprendi» riparte da `gutter` e da `drain`; da `drain` si riesce sempre a forzare in tempo |
 | A7 | Ripartenza sotto 2 s |
 
+**Vista dei tetti.** `rooftops_dressing_visual.tscn` è generata: se si sposta un tetto, una fascia o un riparo si rilancia `tools/kitgen/roofs`. Qui i tetti non si spostano. Mercato e grondaia sono in grigio, in `rooftops_visual.tscn`.
+
+**Convivenza con M2.18** (Topo di Tetto, Team Leader A, in parallelo): `trade_traits.tres`, `TradeTraitsDef.cs`, `PlayerController.cs`, `StaminaRules.cs` e `RoofFlightBench.cs` sono suoi. I vantaggi del §4 si aggiungono solo dopo **S-13**; i passi 1 e 2 partono subito.
+
 ## 7. Quando fermarsi
 
-M2.14 non chiuso; una scorciatoia verso il chiusino; un mestiere sotto l'80 %; una partita fuori dai tetti che cambia.
+Una scorciatoia verso il chiusino; un mestiere sotto l'80 %; una partita fuori dai tetti che cambia.
 
 ## 8. Consegna
 
