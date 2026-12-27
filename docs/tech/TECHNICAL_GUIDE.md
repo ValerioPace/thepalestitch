@@ -934,9 +934,9 @@ Il fiato vale **ovunque**, anche in strada, e pesa solo a zero. Numeri in `share
 |---|---|
 | Massimo | 85 + 5 × Nerbo (`CharacterProfile.Sinew`): 95 Tagliaborse e Avvelenatore, 100 Strangolatore, 105 Topo di Tetto |
 | Di corsa e in movimento (> 0,3 m/s) | −14 al secondo |
-| Salto | −8 |
+| Salto | −8 (−5 al Topo di Tetto, §18.7) |
 | Al passo in movimento | +5 al secondo |
-| Furtivo, fermo, *Immobile* | +14 al secondo |
+| Furtivo, fermo, *Immobile* | +14 al secondo (+18 al Topo di Tetto, solo sui tetti, §18.7) |
 | A zero | Senza fiato (`Exhausted`): Shift tenuto va al passo finché il fiato non torna a 30 |
 
 Da pieno si corre circa 6,8 s (Tagliaborse). Nelle partite di riferimento la corsa continua più lunga è 3,7 s (misura del passo 0 di M2.7): il fiato non arriva mai a zero e le partite restano identiche. Il giocatore pubblica `GameEvents.StaminaChanged(valore, massimo)` solo quando uno dei due cambia; l'HUD mostra il filo (§24.1). Stato esposto: `StaminaValue`, `StaminaMax`, `Exhausted`, `SecondWindUsed`.
@@ -945,12 +945,14 @@ Da pieno si corre circa 6,8 s (Tagliaborse). Nelle partite di riferimento la cor
 
 Una sola risorsa, `shared/player/trade_traits.tres` (`TradeTraitsDef`, residente), con una tabella per numero e l'Id del mestiere come chiave; un Id mancante è un errore nel log. Spinta, portata del salto e velocità sono uguali per tutti.
 
-| Mestiere | Scivolo delle tegole (`SlipScale`) | Tenuta delle assi cedevoli (`PlankHoldScale`) | Rumore d'atterraggio (`LandingNoiseScale`) | Secondo fiato (`SecondWind`) |
-|---|---|---|---|---|
-| Topo di Tetto (`roofrat`) | ×0,75 | ×1 | ×0,6 | — |
-| Tagliaborse (`cutpurse`) | ×1 | ×1,2 | ×0,85 | — |
-| Strangolatore (`garrotter`) | ×1 | ×1 | ×1 | — |
-| Avvelenatore (`poisoner`) | ×1 | ×1 | ×1 | 40, una volta per tentativo |
+| Mestiere | Scivolo delle tegole (`SlipScale`) | Tenuta delle assi cedevoli (`PlankHoldScale`) | Rumore d'atterraggio (`LandingNoiseScale`) | Secondo fiato (`SecondWind`) | Fiato di un salto (`JumpCostScale`) | Recupero da fermo e in furtivo sui tetti (`RoofRestScale`) |
+|---|---|---|---|---|---|---|
+| Topo di Tetto (`roofrat`) | ×0,75 | ×1 | ×0,6 | — | ×0,625 (5 punti) | ×1,285714 (18 al secondo) |
+| Tagliaborse (`cutpurse`) | ×1 | ×1,2 | ×0,85 | — | ×1 | ×1 |
+| Strangolatore (`garrotter`) | ×1 | ×1 | ×1 | — | ×1 | ×1 |
+| Avvelenatore (`poisoner`) | ×1 | ×1 | ×1 | 40, una volta per tentativo | ×1 | ×1 |
+
+I due vantaggi sul fiato sono di M2.18 (D-59): `StaminaRules.JumpCost` e `StaminaRules.RestGain`. Il secondo vale solo dove il livello accende il salto (`JumpEnabled`): in strada, in casa e nella trappola il numero di `stamina.tres` passa intatto.
 
 Il giocatore moltiplica la deriva ricevuta da `SetSlip` e il rumore d'atterraggio; espone `IRoofWalker.PlankHoldFactor`, che `BreakablePlank` usa per l'asse cedevole toccata per prima (§26.19). Il secondo fiato (`StaminaRules.TakesSecondWind`): la prima volta che il fiato arriva a zero torna subito a 40, senza restare senza fiato; il tentativo successivo nasce con una scena nuova, quindi lo riavrà.
 
@@ -2353,8 +2355,9 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 |---|---|---|
 | `roofs_reference` | CR-050, D-54, A3 | Percorso G0–G5 (salto su G1, asse solida, salto del vicolo, rincorsa verso G4, asse cedevole di corsa), riposo prima delle due rincorse lunghe; 10 semi (`--runs`) per ciascuno dei quattro mestieri: riescono tutti, stessa storia seme per seme. Annota il tempo sull'asse cedevole contro la sua tenuta (1,35 s contro 1,5 s; 1,8 s al Tagliaborse). Con `--negative` l'asse cedevole si fa al passo |
 | `roofs_careless` | CR-050, A3 | Per ogni mestiere: asse marcia, asse cedevole al passo, fermo sulle tegole a 0,4 m dal bordo, salto di 4 m al passo: tutti cadono. Con `--negative` fanno la cosa giusta |
-| `roofs_trades` | D-54, revisione 2 | Fermo sulle tegole del bordo sud di G1 con il centro a 0,55 m dal bordo, reazione dopo 0,70 s (torna indietro al passo): il Topo di Tetto resta, lo Strangolatore cade (e con lui Tagliaborse e Avvelenatore, deriva × 1). L'asse cedevole al passo cede per tutti, con tenuta 1,5 s (1,8 s al Tagliaborse). Correndo fino al primo esaurimento l'Avvelenatore continua a correre (secondo fiato a 40), gli altri vanno al passo. Annota la finestra della distanza dal bordo in cui i due si distinguono. Con `--negative` tutti giocano da Topo di Tetto e l'asse si fa di corsa |
-| `roofs_flight_reference` | M2.14, D-09, D-54, A2, A5 | La fuga con frecce e inseguitori giocata da una persona (0,25 s di ritardo, 0,3 m di errore sui punti di salto): ripari, fiato, risposta ai segni a terra. 10 semi per mestiere (`--runs`, `--trade=`): almeno 80 %, scarto massimo 10 punti, ogni freccia annunciata, nessuna inevitabile |
+| `roofs_trades` | D-54, revisione 2 | Fermo sulle tegole del bordo sud di G1 con il centro a 0,55 m dal bordo, reazione dopo 0,70 s (torna indietro al passo): il Topo di Tetto resta, lo Strangolatore cade (e con lui Tagliaborse e Avvelenatore, deriva × 1); a 0,45 m cade anche il Topo di Tetto: avvantaggiato, non al sicuro. Un salto costa 5 al Topo di Tetto e 8 agli altri; da fermo e in furtivo riprende 18 al secondo contro 14, e 14 tutti dove il salto è spento (M2.18). L'asse cedevole al passo cede per tutti, con tenuta 1,5 s (1,8 s al Tagliaborse). Correndo fino al primo esaurimento l'Avvelenatore continua a correre (secondo fiato a 40), gli altri vanno al passo. Annota la finestra della distanza dal bordo in cui i due si distinguono. Con `--negative` tutti giocano da Topo di Tetto e l'asse si fa di corsa |
+| `roofs_flight_reference` | M2.14, D-09, D-54, A2, A5 | La fuga con frecce e inseguitori giocata da una persona (0,25 s di ritardo, 0,3 m di errore sui punti di salto): ripari, fiato, risposta ai segni a terra. 10 semi per mestiere (`--runs`, `--trade=`): almeno 80 %, scarto massimo 10 punti, ogni freccia annunciata, nessuna inevitabile. Ogni riposo aspetta gli stessi **punti** di fiato per tutti (M2.18: le quote di M2.14 calcolate su 95), così chi ha più fiato non sta fermo di più. Da 50 semi controlla anche che il Topo di Tetto non sia sotto gli altri |
+| `roofs_flight_imprecise` | M2.18, D-54, D-59, A3 | La stessa fuga giocata da mani meno precise: 0,5 s di ritardo, 0,5 m di errore, e prima dei due salti lunghi (vicolo, varco di 4 m) va a guardare il vuoto e mira a fermarsi dove cominciano le tegole, quindi a volte ci finisce sopra. Con le lanterne a meno di 6 m corre e non si ferma a guardare. Ritardo ed errore sono fissati una volta sola sulla media dei quattro mestieri: non si ritoccano per favorirne uno. Da 100 semi per mestiere (`--runs=100`, circa 4 minuti) giudica media 60–85 %, Topo di Tetto primo e da 3 a 20 punti sopra gli altri tre; con meno semi, come nel `verify`, annota soltanto. `--from=1000` salta i semi del banco, per provare qualcosa senza guardarli |
 | `roofs_flight_careless` | M2.14, D-09, A3, A8 | Corsa dritta senza ripari (respira allo scoperto), fermo allo scoperto, corsa senza mai riprendere fiato: ognuno al massimo 10 %. `--no-archers` è la prova di controllo, `--stories` racconta le partite |
 | `roofs_cover` | M2.14, A4 | Per ogni tetto: il riparo protegge almeno 4 m² entro 3 m dal percorso, l'arciere batte almeno il 60 % del percorso, nessun altro lo copre |
 | `roofs_arrows` | M2.14, A5 | Chi sta fermo muore alla seconda freccia (terza a *principiante*), ritmo e prima freccia, corda e segno sempre visti, chi si scosta non è colpito, barcollamento per mestiere, cucitura sull'HUD |
