@@ -1,6 +1,6 @@
 # The Pale Stitch — Il Canale e il fiume: il finale del prologo
 
-Documento di design n. 9 del 27 dicembre 2026. **Studio del PM, da approvare.** Ciò che viene dal committente è nel §1 ed è deciso; il resto è proposta.
+Documento di design n. 9 del 27 dicembre 2026. **Via allo sviluppo del committente, 27 dicembre 2026:** le scelte F1–F6 seguono le raccomandazioni e si possono ancora correggere. Ciò che viene dal committente è nel §1 ed è deciso; il resto è proposta.
 
 ![Pianta del Canale](img/canale-abbazia.png)
 

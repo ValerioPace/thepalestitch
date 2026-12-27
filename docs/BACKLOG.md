@@ -109,11 +109,12 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-062 | Suoni sintetizzati residenti per tutto il gioco (ADR-022) | CR | P4 | S | Aperta |
 | CR-063 | Salute e fatica | CR | P1 | M | In verifica (fatica M2.7, salute M2.14) |
 | CR-064 | Frecce, arcieri e inseguitori | CR | P1 | M | In verifica (M2.14) |
-| CR-065 | Le fogne, momento H | CR | P2 | M | Aperta |
+| CR-065 | Il Canale, momento H | CR | P1 | L | In corso (M2.16, M2.19) |
 | CR-066 | Il prologo definitivo: corpi, animazioni, interni, luce, testi | CR | P1 | XL | Aperta (dopo la bozza completa) |
 | CR-067 | Capacità che si rivelano, per mestiere | CR | P2 | L | Aperta (motivi da discutere) |
 | CR-068 | Tetti che si leggono | CR | P1 | S | In verifica (M2.17; A6 sul PC) |
 | CR-069 | Suono della fuga: corde, frecce, grida, chiusino | CR | P2 | S | Aperta |
+| CR-070 | Corpo a corpo: bastone, ratti, spada, resa | CR | P1 | L | In corso (M2.20, M2.21) |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | In corso (dati e profili fatti in M1.6; resta il menu) |

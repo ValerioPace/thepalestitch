@@ -33,7 +33,10 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.17 | Tetti che si leggono (solo resa) | Resa | C | 2 | Pronto, 26 dicembre 2026 (D-57), `task/m2.17-tetti-che-si-leggono` | **Chiuso** il 26 dicembre 2026 (`3c859f8`); A6 (tempo di fotogramma) da misurare sul PC |
 | M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Approvato** il 27 dicembre 2026, `task/m2.15-grondaia-e-chiusino` | **Chiuso** il 27 dicembre 2026 (`d9ad525`); playtest e `verify.ps1` sul PC da fare |
 | M2.18 | Il Topo di Tetto è di casa sui tetti | Gameplay | A | 2 | **Approvato** il 27 dicembre 2026 (D-59), `task/m2.18-topo-di-tetto` | **Chiuso** il 27 dicembre 2026 (`151245a`); playtest da fare |
-| M2.16 | Fogne, momento H | Livelli | B | 3 | **Da scrivere**, serve lo storyboard | Pianificato |
+| M2.16 | Il Canale: pianta, acqua, trappole (H) | Livelli | B | 3 | **Approvato** il 27 dicembre 2026, `task/m2.16-il-canale` | **In esecuzione** nel cloud, avviato dal PM: non lanciarlo anche sul PC |
+| M2.20 | Bastone, ratti, spada | Gameplay | C | 3 | **Approvato** il 27 dicembre 2026, `task/m2.20-bastone-ratti-spada` | **In esecuzione** nel cloud, avviato dal PM: non lanciarlo anche sul PC |
+| M2.19 | La paratoia e il rebus | Livelli | B | 3 | **Da scrivere** | Dopo M2.16 |
+| M2.21 | La riva, la resa, la cella | Gameplay | A o C | 3 | **Da scrivere** | Dopo M2.20 |
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.9-sensi-su-piu-piani` | **Chiuso** il 13 dicembre 2026 (`0f239fc`); playtest da fare |
 | M2.10 | Suono minimo | Livelli | B | 1–2, dopo M2.4 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.10-suono-minimo` | **Chiuso** il 13 dicembre 2026 (`3c459ea`); ascolto in cuffia sul PC da fare |
 | M2.11 | Interni visibili in graybox (piani che si scoperchiano, sagoma) | Resa | C | 1 | **Approvato** il 16 dicembre 2026 (S1 approvata), `task/m2.11-interni-visibili` | **Chiuso** il 16 dicembre 2026 (`7610e13`); muri interni da decidere (D-1 del rapporto); aspetto da guardare sul PC |

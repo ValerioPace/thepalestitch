@@ -64,7 +64,7 @@ Più su, dove la scala passa il solaio, tre muri coprono ogni passo. Il margine 
 |---|---|
 | A1 | `verify` verde; strada, cortile, trappola e tetti identici; `interior_reference` rigenerata solo se cambia, con prima e dopo |
 | A2 | Riferimento (furtivo, lato del muro): ≥ 80 % su 50 semi, senza mai svegliarla |
-| A3 | Chi cammina al centro dei gradini la sveglia sempre; chi poi resta in luce viene visto almeno 9 volte su 10 |
+| A3 | Chi cammina al centro dei gradini la sveglia sempre, con il personaggio predefinito e a campana ferma; gli altri abbinamenti si riportano (precisato dal PM il 27 dicembre 2026). Chi poi resta in luce viene visto almeno 9 volte su 10, con tutti quelli che la svegliano |
 | A4 | Chi la sveglia ma si nasconde nel fondaco **riesce ancora**, almeno 7 volte su 10: è una lezione, non una condanna |
 | A5 | Ogni risveglio è preceduto dal segno `?` visibile |
 | A6 | Immagini del gioco: giaciglio, segno e candela si leggono con il piano terra scoperchiato |
