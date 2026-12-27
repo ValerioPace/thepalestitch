@@ -136,6 +136,16 @@ public sealed class StaffArm
         }
     }
 
+    /// <summary>
+    /// A wound that makes him stagger: the swing he had begun is lost, and the
+    /// breath with it. He is as open as after a blow.
+    /// </summary>
+    public void Falter()
+    {
+        if (Now == Phase.Rising) Begin(Phase.Recovering, _def.RecoverSeconds * _recoverScale);
+        _sinceStrike = JumpRules.Never;
+    }
+
     private void Begin(Phase phase, float seconds)
     {
         Now = phase;
