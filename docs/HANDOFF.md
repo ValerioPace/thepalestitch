@@ -36,7 +36,7 @@ Resta da fare: Backlog con CR-014 e FIX-007 *In corso* (M1.8) e CR-034, CR-035 *
 
 ## Prossima azione
 
-**27 dicembre 2026, sera. M2.15 chiuso** (`d9ad525`): la fuga si gioca dall'abbaino al chiusino. **Milestone da rigiocare** (D-55). Attenzione: nel mercato chi corre dritto riesce il 9,5 % sui semi nuovi, al limite del 10 %. **Prossimi:** M2.8 (la serva che dorme, ordine da scrivere) e lo storyboard delle fogne M2.16 con i suoni CR-069. Sul PC: `verify.ps1`, `roofs_frame_time`, riuso delle frecce.
+**27 dicembre 2026, sera. M2.15 chiuso** (`d9ad525`): la fuga si gioca dall'abbaino al chiusino. **Milestone da rigiocare** (D-55). Verify completo del PM sulla milestone in un solo processo: **verde**, 1.229 controlli. Bozza [M2.8](tasks/M2.8/ORDINE.md) da approvare, con il punto del giaciglio misurato nel motore. Attenzione: nel mercato chi corre dritto riesce il 9,5 % sui semi nuovi, al limite del 10 %. **Prossimi:** M2.8 e lo storyboard delle fogne M2.16 con i suoni CR-069. Sul PC: `verify.ps1`, `roofs_frame_time`, riuso delle frecce.
 
 **27 dicembre 2026, mattina.** Il committente approva [M2.15](tasks/M2.15/ORDINE.md) e chiede che il Topo di Tetto non sia svantaggiato (**D-59**). Causa trovata dal PM: il banco riposava in quota del fiato massimo, e i suoi tratti non pesavano. Ordine [M2.18](tasks/M2.18/ORDINE.md). Team Leader A (M2.18) e B (M2.15) avviati nel cloud dal PM. **M2.18 chiuso** (`151245a`), S-13 emesso; con un giocatore impreciso il Topo riesce l'83 %, gli altri il 68 %.
 

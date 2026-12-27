@@ -63,7 +63,7 @@ Ordine di sincronizzazione **S-13** eseguito: `701ef02`. **Nessuna verifica indi
 | Fermo allo scoperto | 0 % | 0 % | 0 % |
 | Riferimento che reagisce in 0,5 s, 100 semi | 98 % | 98 % | 89 % |
 
-L'**Avvelenatore non è stato misurato sui semi nuovi**: la sessione si è interrotta prima (nota del PM).
+**Avvelenatore, misurato dal PM** la sera del 27 dicembre sugli stessi 200 semi nuovi: non si ferma 3 %, corre dritto **9,5 %** (19 su 200), fermo allo scoperto 0 %. Il riferimento a 0,5 s non è stato rimisurato per lui.
 
 Le prove del Topo di Tetto e la prima tabella dei negligenti precedono l'avviso dell'angolo; quella dello Strangolatore e dell'Avvelenatore anche l'ultimo ritocco ai banchi, che al Topo di Tetto non ha cambiato un solo esito.
 

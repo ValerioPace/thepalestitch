@@ -18,16 +18,19 @@ Il ladro non la uccide: nessuno deve vederlo (D-52).
 
 ## 2. Dove dorme: conta il muro
 
-Calcolo del PM con le regole del rumore di oggi, da rifare nel motore come primo passo:
+**Misurato dal PM nel motore**, con la casa di oggi, il 27 dicembre 2026. Dietro il muro della cucina la serva non sentirebbe chi cammina sulla scala, e la lezione non esisterebbe. Il giaciglio va **in linea con la porta aperta della cucina: (19,3; −11,2)**, orecchio a 0,5 m. Trenta centimetri più a nord (−11,5) il muro copre già tutto: il punto non si sposta a occhio.
 
-| Passo | Raggio | Dietro il muro della cucina |
-|---|---|---|
-| Cammino sui gradini consumati | 7,2 m | 3,2 m |
-| Cammino sul resto della scala | 5,6 m | 2,5 m |
-| Cammino sul lato del muro | 3,2 m | 1,4 m |
-| Furtivo sui gradini consumati | 2,4 m | 1,1 m |
+**Udito × 1,2** nel suo profilo. Senza, con la veste più silenziosa (becchino, × 0,80) non sentirebbe nemmeno chi cammina al centro dei gradini. Con × 1,2 vale per ogni mestiere e ogni veste:
 
-La scala è a circa 6 m dalla cucina. **Dietro un muro la serva non sentirebbe nulla**, e la lezione non esisterebbe. Il giaciglio va in linea con la porta aperta della cucina: punto di partenza (19,3; −11,2), a circa 6,3 m dai gradini consumati, senza muri in mezzo. Così sente chi cammina al centro, non chi cammina lungo il muro, non chi va in furtivo.
+| Passo | Raggio, dal più silenzioso al più rumoroso | Distanza | Sente? |
+|---|---|---|---|
+| Cammino sui gradini consumati | 6,4–11,8 m | 6,35 m | **Sempre** |
+| Cammino ai piedi della scala | 5,0–9,2 m | 6,34 m | Dipende da mestiere e veste |
+| Cammino sul lato del muro | 2,8–5,2 m | 7,10 m | Mai |
+| Furtivo sui gradini consumati | 2,1–3,9 m | 6,35 m | Mai |
+| Cammino sulla lana del fondaco | 1,8–3,3 m | 3,74 m | Mai |
+
+Più su, dove la scala passa il solaio, tre muri coprono ogni passo. Il margine del primo caso è di pochi centimetri: lo tiene fermo uno scenario, con i sedici abbinamenti di mestiere e veste.
 
 ## 3. Come si comporta
 
@@ -49,7 +52,7 @@ La scala è a circa 6 m dalla cucina. **Dietro un muro la serva non sentirebbe n
 
 | # | Passo | Agente | Contenuto |
 |---|---|---|---|
-| 1 | Misura e giaciglio | `kit-di-livello` | Raggi del §2 nel motore, scelta del punto, giaciglio nelle due scene. **Se nessun punto funziona, fermarsi** |
+| 1 | Misura e giaciglio | `kit-di-livello` | Giaciglio nelle due scene, scenario con la tabella del §2 e i sedici abbinamenti. **Se la tabella non torna, fermarsi** |
 | 2 | Regole e archetipo | `gameplay-ia` | Stati del §3 con regole pure e test; `sleeper.tres`; numeri per difficoltà |
 | 3 | Attore e candela | `gameplay-ia` | Corpo in grigio, candela, percorso, segno, grido; testi IT/EN |
 | 4 | Banco e verifica | `qualita` | §5 |

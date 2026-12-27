@@ -78,7 +78,7 @@ Un task si chiude quando il PM lo unisce nella milestone; da quel momento il suo
 
 | Task | Chiuso il | Merge nella milestone |
 |---|---|---|
-| M2.15 | 27 dicembre 2026 | `0deeb26` e `d9ad525` (verify completo Linux verde del Team Leader B su `f42ff90`, stesso codice, a blocchi: 801 test, 137 scenari; controllo rapido del PM verde: 222 controlli) |
+| M2.15 | 27 dicembre 2026 | `0deeb26` e `d9ad525` (verify completo Linux verde del Team Leader B su `f42ff90`, stesso codice, a blocchi: 801 test, 137 scenari; **verify completo del PM in un solo processo sulla milestone, verde: 801 test, 1.229 controlli, 19 min 57 s**; controllo rapido del PM verde: 222 controlli) |
 | M2.18 | 27 dicembre 2026 | `151245a` (verify completo Linux verde del Team Leader A su `24baa5a`, codice identico: 779 test, 1.108 controlli) |
 | M2.14 | 26 dicembre 2026 | `fc1e746` e `cd72bfb` (verify completo Linux verde del Team Leader A: 776 test, 1.087 controlli; controllo rapido del PM verde: 776 test, 358 controlli; strada, casa, trappola e cortile identici) |
 | M2.17 | 26 dicembre 2026 | `3c859f8` (verify completo Linux verde del Team Leader C su `f0371df`, che conteneva la milestone; controllo rapido del PM verde su `e8f05b5`: 746 test, 224 controlli; solo resa, partite identiche; resta A6 sul PC, scenario `roofs_frame_time`) |
