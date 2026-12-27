@@ -26,8 +26,13 @@ namespace ThePaleStitch.Player;
 /// take it away (<see cref="Wound"/>). After a wound he staggers for a moment:
 /// he can still walk, creep and jump, but not run. Whoever runs the attempt
 /// listens to <see cref="GameEvents.HealthChanged"/>: at zero he is dead.
+///
+/// Staff (M2.20, CR-070): none until someone puts it in his hands
+/// (<see cref="TakeStaff"/>). Without it there is no <see cref="StaffArm"/>, the
+/// strike key is not read, Space does nothing on the ground, and every step is
+/// exactly as before.
 /// </summary>
-public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceWalker, ILockpicker, IRoofWalker, IArrowTarget
+public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceWalker, ILockpicker, IRoofWalker, IArrowTarget, IMeleeTarget, IStaffBearer
 {
     public const string Group = "player";
 
@@ -73,6 +78,11 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
 
     /// <summary>The numbers of the health: <c>shared/player/health.tres</c>.</summary>
     [Export] public HealthDef Health { get; set; }
+
+    /// <summary>The numbers of the staff: <c>shared/player/staff.tres</c> (M2.20).</summary>
+    [Export] public StaffDef Staff { get; set; }
+    /// <summary>What the staff looks like in his hands: held at the origin, pointing up.</summary>
+    [Export] public PackedScene StaffVisual { get; set; }
 
     /// <summary>
     /// Whether Space jumps. Off unless the level turns it on (the roofs, M2.7):
@@ -179,6 +189,12 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
     /// <summary>How far he sways while he staggers, radians, and how fast (presentation).</summary>
     private const float SwayAngle = 0.35f, SwayRate = 22f;
 
+    /// <summary>How fast the body turns into a swing, 1/s (presentation).</summary>
+    private const float SwingTurnRate = 25f;
+    /// <summary>The staff in hand (presentation): where it is held, how it leans when carried, raised and brought down (radians), and the share of the rise after which it comes down.</summary>
+    private static readonly Vector3 StaffHand = new(0.34f, 0.95f, -0.18f);
+    private const float StaffCarried = -0.25f, StaffRaised = 0.9f, StaffDown = -1.75f, DownFrom = 0.72f;
+
     private enum JumpPhase { None, TakingOff, InAir }
 
     private readonly List<SurfaceZone> _surfaces = new();
@@ -202,6 +218,8 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
     private float _sentStaminaMax = float.NaN;
     private RayCast3D _groundRay;
     private Node3D _shadow;
+    private StaffArm _arm;
+    private Node3D _staffLook;
 
     public override void _Ready()
     {
@@ -241,6 +259,48 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         PlankHoldFactor = Traits?.Of(Traits.PlankHoldScale, trade, 1f) ?? 1f;
         _landingScale = Traits?.Of(Traits.LandingNoiseScale, trade, 1f) ?? 1f;
         _secondWind = Traits?.Of(Traits.SecondWind, trade, 0f) ?? 0f;
+        BiteScale = Traits?.Of(Traits.BiteScale, trade, 1f) ?? 1f;
+        if (Staff == null) GD.PushError($"{Name}: no StaffDef (shared/player/staff.tres) in Staff.");
+    }
+
+    // IMeleeTarget, IStaffBearer (M2.20).
+    public bool Alive => !HealthRules.Dead(HealthValue);
+    public float BiteScale { get; private set; } = 1f;
+
+    /// <summary>Whether he holds a staff: only then he can strike and step back.</summary>
+    public bool HasStaff => _arm != null;
+
+    /// <summary>The staff in his hands, or null.</summary>
+    public StaffArm Arm => _arm;
+
+    /// <summary>
+    /// Puts a staff in his hands: a new one if he has one already. The pickup
+    /// calls it, and the level that starts him with the staff.
+    /// </summary>
+    public void TakeStaff(MeleeRing ring)
+    {
+        if (Staff == null || Traits == null || ring == null) return;
+        string trade = Profile.TradeId;
+        _arm = new StaffArm(Staff, ring, Traits.Of(Traits.StaffRecoverScale, trade, 1f),
+            Traits.Of(Traits.StepCostScale, trade, 1f), Traits.Of(Traits.ManBlowWeight, trade, 1f));
+        if (_staffLook == null && StaffVisual != null)
+        {
+            _staffLook = StaffVisual.Instantiate<Node3D>();
+            _staffLook.Position = StaffHand;
+            Visual.AddChild(_staffLook);
+        }
+        if (_staffLook != null) _staffLook.Visible = true;
+        PoseStaff();
+        GameEvents.Staff(true);
+    }
+
+    /// <summary>The staff leaves his hands: broken, or laid down.</summary>
+    public void DropStaff()
+    {
+        if (_arm == null) return;
+        _arm = null;
+        if (_staffLook != null) _staffLook.Visible = false;
+        GameEvents.Staff(false);
     }
 
     /// <summary>× the hold of a giving plank touched first (IRoofWalker, D-54), from the trade.</summary>
@@ -278,18 +338,25 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         float yaw = CameraRig.Current?.Yaw ?? Mathf.DegToRad(45f);
         Vector3 direction = new Vector3(input.X, 0f, input.Y).Rotated(Vector3.Up, yaw);
 
-        // Out of breath, a held Shift walks (D-48); staggering too (M2.14).
+        bool grounded = IsOnFloor();
+        // With a staff in hand (M2.20): the swing or the step he is in, before anything moves.
+        if (_arm != null) TickStaff(direction, grounded, dt);
+        bool swinging = _arm is { Swinging: true };
+
+        // Out of breath, a held Shift walks (D-48); staggering too (M2.14), and swinging (M2.20).
         CurrentStance = InputLocked ? Stance.Busy
-            : Input.IsActionPressed(InputActions.Run) ? (StaminaRules.CanRun(Exhausted) && StaggerLeft <= 0f ? Stance.Run : Stance.Walk)
+            : Input.IsActionPressed(InputActions.Run) ? (StaminaRules.CanRun(Exhausted) && StaggerLeft <= 0f && !swinging ? Stance.Run : Stance.Walk)
             : SneakToggled ? Stance.Sneak
             : Stance.Walk;
 
-        bool grounded = IsOnFloor();
         Vector3 wanted = direction * SpeedOf(CurrentStance);
+        if (swinging) wanted *= Staff.StrikeMoveScale;
         Vector3 velocity = Velocity;
         velocity.X = Mathf.MoveToward(velocity.X, wanted.X, Acceleration * dt);
         velocity.Z = Mathf.MoveToward(velocity.Z, wanted.Z, Acceleration * dt);
-        velocity.Y = grounded ? 0f : velocity.Y - _gravity * dt;
+        if (_arm is { Stepping: true }) velocity = _arm.StepVelocity;
+        else if (_arm is { StepOver: true }) velocity = wanted;
+        velocity.Y = grounded ? 0f : Velocity.Y - _gravity * dt;
         bool jumped = TakesJump(grounded, dt);
         if (jumped)
         {
@@ -303,7 +370,9 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         UpdateLanding();
 
         bool moving = new Vector2(Velocity.X, Velocity.Z).Length() > 0.3f;
-        if (moving)
+        if (swinging)
+            Visual.Rotation = new Vector3(0f, Mathf.LerpAngle(Visual.Rotation.Y, _arm.AimYaw, 1f - Mathf.Exp(-SwingTurnRate * dt)), 0f);
+        else if (moving && _arm is not { Stepping: true })
         {
             float facing = Mathf.Atan2(-Velocity.X, -Velocity.Z);
             Visual.Rotation = new Vector3(0f, Mathf.LerpAngle(Visual.Rotation.Y, facing, 1f - Mathf.Exp(-12f * dt)), 0f);
@@ -312,6 +381,7 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         float crouch = CurrentStance == Stance.Sneak ? 0.82f : 1f;
         Visual.Scale = Visual.Scale.Lerp(new Vector3(1f, crouch, 1f), 1f - Mathf.Exp(-10f * dt));
 
+        if (_arm != null) PoseStaff();
         UpdateFootsteps(moving, dt);
         UpdateStamina(moving, dt);
         UpdateVisibility();
@@ -321,6 +391,44 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         GameEvents.Player(new GameEvents.PlayerStatus(Visibility, NoiseLevel,
             StanceKeys[(int)CurrentStance], SurfaceZone.NameKey(CurrentSurface),
             Focus != null && !InputLocked ? Focus.PromptKey : ""));
+    }
+
+    /// <summary>
+    /// A step of the staff in hand (M2.20): the keys are read here and nowhere
+    /// else. Space steps back only where it does not jump.
+    /// </summary>
+    private void TickStaff(Vector3 direction, bool grounded, float dt)
+    {
+        bool strike = !InputLocked && Input.IsActionJustPressed(InputActions.Attack);
+        bool step = !InputLocked && !JumpEnabled && Input.IsActionJustPressed(InputActions.Jump);
+        _arm.Tick(GlobalPosition, Visual.Rotation.Y, direction, strike, step, grounded && !JumpEnabled, Exhausted, dt);
+        if (_arm.Spent > 0f)
+        {
+            StaminaValue = StaminaRules.Spend(StaminaValue, _arm.Spent);
+            TakeSecondWind();
+        }
+        if (!_arm.Blew) return;
+        float heard = NoiseBus.Emit(GlobalPosition, _arm.StruckNow > 0 ? Staff.HitNoise : Staff.SwingNoise, NoiseKind.Impact, this);
+        LastNoiseRadius = heard;
+        NoiseLevel = Mathf.Max(NoiseLevel, Mathf.Clamp(heard / NoiseForFullMeter, 0f, 1f));
+        if (!_arm.Broken) return;
+        MeleeRing ring = _arm.Ring;
+        DropStaff();
+        ring.BreakStaff();
+    }
+
+    /// <summary>The staff follows the swing: back over the shoulder, then down in front (presentation).</summary>
+    private void PoseStaff()
+    {
+        if (_staffLook == null) return;
+        float pitch = _arm.Now switch
+        {
+            StaffArm.Phase.Rising when _arm.Share < DownFrom => Mathf.Lerp(StaffCarried, StaffRaised, Mathf.SmoothStep(0f, 1f, _arm.Share / DownFrom)),
+            StaffArm.Phase.Rising => Mathf.Lerp(StaffRaised, StaffDown, (_arm.Share - DownFrom) / (1f - DownFrom)),
+            StaffArm.Phase.Recovering => Mathf.Lerp(StaffDown, StaffCarried, Mathf.SmoothStep(0.5f, 1f, _arm.Share)),
+            _ => StaffCarried,
+        };
+        _staffLook.Rotation = new Vector3(pitch, 0f, 0f);
     }
 
     /// <summary>The stagger of a wound runs out, and the body sways with it: nothing to do without one.</summary>
@@ -433,6 +541,8 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         Effort effort = StaminaRules.EffortOf(CurrentStance == Stance.Run, CurrentStance == Stance.Walk, moving);
         float rate = StaminaRules.Rate(effort, Stamina.RunCostPerSecond, Stamina.WalkGainPerSecond,
             StaminaRules.RestGain(Stamina.RestGainPerSecond, _roofRestScale, JumpEnabled));
+        // Nobody gets his breath back while he swings or springs away (M2.20).
+        if (_arm is { Now: not StaffArm.Phase.Ready }) rate = Mathf.Min(rate, 0f);
         StaminaValue = StaminaRules.Advance(StaminaValue, StaminaMax, rate, dt);
         TakeSecondWind();
         Exhausted = StaminaRules.Exhausted(Exhausted, StaminaValue, Stamina.RecoverAt);

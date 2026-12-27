@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RatDef" format=3]
+
+[ext_resource type="Script" path="res://shared/level_kit/rats/RatDef.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+RunSpeed = 3.8
+Acceleration = 24.0
+WakeMetres = 5.0
+WakeSpread = 0.4
+LeapFrom = 1.45
+WarnSeconds = 0.48
+LeapMetres = 1.65
+LeapSeconds = 0.2
+BiteMetres = 0.45
+BiteDamage = 15.0
+PauseSeconds = 0.8
+PauseSpread = 0.3
+HoldMetres = 2.6
+LeashMetres = 14.0
+Girth = 0.6

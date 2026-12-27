@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shared/level_kit/rats/Rat.cs" id="1_rat"]
+[ext_resource type="PackedScene" path="res://shared/level_kit/rats/rat_visual.tscn" id="2_visual"]
+
+[sub_resource type="SphereShape3D" id="body"]
+radius = 0.16
+
+[node name="Rat" type="CharacterBody3D"]
+editor_description = "A rat (M2.20, CR-070): made by a RatNest. On no layer, so men pass through it; it bumps into the world only. The shape floats over the ground: a kerb does not stop it."
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_rat")
+LookPath = NodePath("Visual")
+WarningPath = NodePath("Visual/Warning")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("body")
+
+[node name="Visual" parent="." instance=ExtResource("2_visual")]

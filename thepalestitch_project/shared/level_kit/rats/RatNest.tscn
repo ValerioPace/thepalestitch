@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shared/level_kit/rats/RatNest.cs" id="1_nest"]
+[ext_resource type="Resource" path="res://shared/level_kit/rats/rat.tres" id="2_def"]
+[ext_resource type="PackedScene" path="res://shared/level_kit/rats/Rat.tscn" id="3_rat"]
+
+[node name="RatNest" type="Node3D"]
+editor_description = "A nest of rats (M2.20, CR-070). Give it RingPath (the MeleeRing of the scene) and a Marker3D child for every rat, or a Count."
+script = ExtResource("1_nest")
+Def = ExtResource("2_def")
+RatScene = ExtResource("3_rat")

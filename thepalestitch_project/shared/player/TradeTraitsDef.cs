@@ -45,6 +45,18 @@ public partial class TradeTraitsDef : Resource
     /// <summary>× the seconds to force the drain (M2.15: 2 instead of 3 for the garrotter).</summary>
     [Export] public Godot.Collections.Dictionary DrainWorkScale { get; set; }
 
+    /// <summary>× the seconds after a blow of the staff (M2.20: the cutpurse is quick with his hands).</summary>
+    [Export] public Godot.Collections.Dictionary StaffRecoverScale { get; set; }
+
+    /// <summary>× the breath a step back costs (M2.20: half for the roof rat).</summary>
+    [Export] public Godot.Collections.Dictionary StepCostScale { get; set; }
+
+    /// <summary>Blows that one of the staff counts for on a man (M2.20: two of the garrotter's make three).</summary>
+    [Export] public Godot.Collections.Dictionary ManBlowWeight { get; set; }
+
+    /// <summary>× what a rat's bite takes (M2.20: the rats fear the poisoner).</summary>
+    [Export] public Godot.Collections.Dictionary BiteScale { get; set; }
+
     /// <summary>The value of <paramref name="tradeId"/> in <paramref name="table"/>; a missing one is an error and gives <paramref name="neutral"/>.</summary>
     public float Of(Godot.Collections.Dictionary table, string tradeId, float neutral)
     {
