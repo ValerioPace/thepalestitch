@@ -170,7 +170,7 @@ public static partial class Scenarios
     private static async Task<List<Crossing>> CrossAll(ScenarioContext c, string trade, MarketWay way, int runs)
     {
         var all = new List<Crossing>();
-        for (int i = 0; i < runs; i++) all.Add(await CrossMarket(c, trade, ScenarioContext.DefaultSeed + i, way));
+        for (int i = 0; i < runs; i++) all.Add(await CrossMarket(c, trade, ScenarioContext.DefaultSeed + FirstRun() + i, way));
         c.Note(FormattableString.Invariant($"{way}, {trade}: {all.Count(f => f.Reached)}/{runs}, {string.Join(", ", all.GroupBy(f => f.End).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()}"))}; {all.Average(f => f.Seconds):0.0} s, {all.Average(f => f.Wounds):0.00} wounds, {all.Average(f => f.Shots.Count):0.0} arrows, {all.Average(f => f.Answers):0.0} marks answered, nearest lantern {all.Min(f => f.Nearest):0.0} m"));
         bool stories = OS.GetCmdlineUserArgs().Contains("--stories");
         foreach (Crossing f in all.Where(f => stories || f.Reached != (way == MarketWay.Careful)).Take(stories ? 99 : 2)) c.Note($"  seed {f.Seed}: {f.Story} | {string.Join(", ", f.Shots.Select(s => FormattableString.Invariant($"{s.Archer} {s.LoosedAt:0.0} at ({s.Aim.X:0.0}; {s.Aim.Z:0.0}), he from ({s.ManAtStart.X:0.0}; {s.ManAtStart.Z:0.0}) to ({s.ManAtEnd.X:0.0}; {s.ManAtEnd.Z:0.0}) in {s.EndedAt - s.LoosedAt:0.00} s{(s.Struck ? " STRUCK" : "")}")))}");
@@ -183,7 +183,7 @@ public static partial class Scenarios
     /// A2, A4, D-54. From the foot of the gutter to the open drain: every trade
     /// gets away at least 80 % of the times, the best no more than 10 points over
     /// the worst; whoever stops at the corner is never struck by its arrow and has
-    /// 3.5 s before the next; every arrow is announced. <c>--runs</c>, <c>--trade=</c> as for the roofs; <c>--late</c> doubles his reaction to 0.5 s (a measure, not a criterion).
+    /// 3.5 s before the next; every arrow is announced. <c>--runs</c>, <c>--from=</c>, <c>--trade=</c> as for the roofs; <c>--late</c> doubles his reaction to 0.5 s (a measure, not a criterion).
     /// With <c>--negative</c> he never stops: the checks must fail.
     /// </summary>
     private static async Task MarketReference(ScenarioContext c)
