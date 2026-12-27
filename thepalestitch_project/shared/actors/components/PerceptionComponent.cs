@@ -267,6 +267,8 @@ public partial class PerceptionComponent : Node, IActorComponent
                 return;
             }
         }
+        // Sharper ears hear the same noise from further away (M2.8): × 1 for the watch, exactly as before.
+        noise = noise with { Radius = noise.Radius * Profile.HearingScale };
         Vector3 ears = _eyes.GlobalPosition;
         if (!NoiseBus.CanHear(_space, noise, ears, Ears)) return;
         Heard?.Invoke(noise, noise.Origin.DistanceTo(ears));

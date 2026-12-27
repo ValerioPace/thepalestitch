@@ -20,6 +20,13 @@ public partial class ArchetypeDef : Resource
     [Export] public SenseProfile Senses { get; set; }
     [Export] public AwarenessProfile Awareness { get; set; }
     [Export] public GazeProfile Gaze { get; set; }
+    /// <summary>
+    /// Set only for an actor who sleeps (M2.8, <c>sleeper.tres</c>): then
+    /// <see cref="Awareness"/> stays empty, and of the numbers below only those
+    /// of a walk count (<see cref="InvestigateSpeed"/>, <see cref="LookAroundTime"/>,
+    /// <see cref="StoreyTolerance"/> and the body's).
+    /// </summary>
+    [Export] public SleepProfile Sleep { get; set; }
 
     [ExportGroup("Conduct")]
     /// <summary>
@@ -100,14 +107,28 @@ public partial class ArchetypeDef : Resource
         var errors = new List<string>();
         string owner = string.IsNullOrEmpty(ResourcePath) ? "archetype" : ResourcePath;
         if (Senses == null) errors.Add($"{owner}: Senses missing"); else Senses.Check(owner, errors);
-        if (Awareness == null) errors.Add($"{owner}: Awareness missing"); else Awareness.Check(owner, errors);
         if (Gaze == null) errors.Add($"{owner}: Gaze missing"); else Gaze.Check(owner, errors);
+        Archetypes.Positive(errors, owner, nameof(InvestigateSpeed), InvestigateSpeed);
+        Archetypes.Positive(errors, owner, nameof(LookAroundTime), LookAroundTime);
+        Archetypes.Positive(errors, owner, nameof(StoreyTolerance), StoreyTolerance);
+        Archetypes.Positive(errors, owner, nameof(TurnSmoothing), TurnSmoothing);
+        Archetypes.Between(errors, owner, nameof(RetargetDistance), RetargetDistance, 0f, 5f);
+        if (Sleep != null)
+        {
+            Sleep.Check(owner, errors);
+            if (Awareness != null) errors.Add($"{owner}: Awareness must be empty for a sleeper");
+        }
+        else CheckWatch(owner, errors);
+        return errors;
+    }
 
+    /// <summary>The numbers of the men of the watch: awareness, duty, round, search, lantern, companions.</summary>
+    private void CheckWatch(string owner, List<string> errors)
+    {
+        if (Awareness == null) errors.Add($"{owner}: Awareness missing"); else Awareness.Check(owner, errors);
         if (Duty is not (GuardDuty.Patrol or GuardDuty.Post)) errors.Add($"{owner}: {nameof(Duty)} must be Patrol or Post (is {Duty})");
         Archetypes.Positive(errors, owner, nameof(PatrolSpeed), PatrolSpeed);
-        Archetypes.Positive(errors, owner, nameof(InvestigateSpeed), InvestigateSpeed);
         Archetypes.Between(errors, owner, nameof(WaitAtPoint), WaitAtPoint, 0f, 60f);
-        Archetypes.Positive(errors, owner, nameof(LookAroundTime), LookAroundTime);
         if (Awareness != null)
         {
             Archetypes.Between(errors, owner, nameof(SearchAt), SearchAt, Awareness.InvestigateAt, 1f);
@@ -119,16 +140,12 @@ public partial class ArchetypeDef : Resource
         Archetypes.Positive(errors, owner, nameof(SearchSweep), SearchSweep);
         Archetypes.Between(errors, owner, nameof(SearchForgetRate), SearchForgetRate, 0f, 1f);
         Archetypes.Between(errors, owner, nameof(ExtraStopRadius), ExtraStopRadius, 0.5f, 30f);
-        Archetypes.Positive(errors, owner, nameof(StoreyTolerance), StoreyTolerance);
-        Archetypes.Positive(errors, owner, nameof(TurnSmoothing), TurnSmoothing);
-        Archetypes.Between(errors, owner, nameof(RetargetDistance), RetargetDistance, 0f, 5f);
         Archetypes.Between(errors, owner, nameof(LanternRaise), LanternRaise, 0f, 1f);
         Archetypes.Between(errors, owner, nameof(HuntTieMetres), HuntTieMetres, 0f, 5f);
         if (!CarriesLantern && LanternRaise != 0f) errors.Add($"{owner}: {nameof(LanternRaise)} must be 0 without a lantern (is {LanternRaise})");
         Archetypes.Positive(errors, owner, nameof(LanternSmoothing), LanternSmoothing);
         if (Faction == Faction.Unset) errors.Add($"{owner}: {nameof(Faction)} must be set (is {Faction})");
         Archetypes.Between(errors, owner, nameof(ShoutRadius), ShoutRadius, 1f, 60f);
-        return errors;
     }
 }
 
