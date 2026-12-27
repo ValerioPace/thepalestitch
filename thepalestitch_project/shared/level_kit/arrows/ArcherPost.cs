@@ -72,6 +72,9 @@ public partial class ArcherPost : Node3D
     protected ArrowPool Pool => _pool;
     protected IArrowTarget Target => _target;
 
+    /// <summary>Whether he keeps the arrow on the string though the bow is drawn.</summary>
+    protected virtual bool Holds => false;
+
     /// <summary>Whether he can follow his man now.</summary>
     protected virtual bool Sees => !_target.InShadow;
 
@@ -118,7 +121,7 @@ public partial class ArcherPost : Node3D
             if (!mine) { SetDrawing(false); return; }
             Face(_target.Feet);
             _draw -= dt;
-            if (_draw <= 0f && !_target.InAir) Loose(seen);
+            if (_draw <= 0f && !_target.InAir && !Holds) Loose(seen);
             return;
         }
         if (!mine || !_seenOnce) return;

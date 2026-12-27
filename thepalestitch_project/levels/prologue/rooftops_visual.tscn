@@ -488,12 +488,6 @@ size = Vector3(0.7488, 0.18, 0.7)
 [sub_resource type="BoxMesh" id="market_beanrow1_basket2_mesh"]
 size = Vector3(0.7488, 0.18, 0.7)
 
-[sub_resource type="BoxMesh" id="market_beanrow2_cloth_mesh"]
-size = Vector3(1.98, 2, 0.9)
-
-[sub_resource type="BoxMesh" id="market_beanrow2_canopy_mesh"]
-size = Vector3(2.08, 0.2, 1)
-
 [sub_resource type="BoxMesh" id="market_beanrow3_low_mesh"]
 size = Vector3(2.08, 0.7, 1)
 
@@ -1405,7 +1399,7 @@ mesh = SubResource("market_applerow2_basket2_mesh")
 surface_material_override/0 = SubResource("straw")
 
 [node name="PearRow1" type="Node3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.7, 0, -10.65)
+transform = Transform3D(1, 0, 0, 0, 0.474, 0, 0, 0, 1, -49.7, 0, -10.65)
 
 [node name="Board" type="MeshInstance3D" parent="Market/PearRow1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
@@ -1428,7 +1422,7 @@ mesh = SubResource("market_pearrow1_basket2_mesh")
 surface_material_override/0 = SubResource("straw")
 
 [node name="PearRow2" type="Node3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.7, 0, -8.15)
+transform = Transform3D(1, 0, 0, 0, 0.474, 0, 0, 0, 1, -49.7, 0, -8.15)
 
 [node name="Board" type="MeshInstance3D" parent="Market/PearRow2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
@@ -1474,20 +1468,30 @@ mesh = SubResource("market_beanrow1_basket2_mesh")
 surface_material_override/0 = SubResource("straw")
 
 [node name="BeanRow2" type="Node3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.68, 0, -14.7)
+transform = Transform3D(1, 0, 0, 0, 0.474, 0, 0, 0, 1, -53.68, 0, -14.7)
 
-[node name="Cloth" type="MeshInstance3D" parent="Market/BeanRow2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-mesh = SubResource("market_beanrow2_cloth_mesh")
-surface_material_override/0 = SubResource("cloth")
+[node name="Board" type="MeshInstance3D" parent="Market/BeanRow2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
+mesh = SubResource("market_beanrow1_board_mesh")
+surface_material_override/0 = SubResource("planks")
 
-[node name="Canopy" type="MeshInstance3D" parent="Market/BeanRow2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
-mesh = SubResource("market_beanrow2_canopy_mesh")
-surface_material_override/0 = SubResource("canopy")
+[node name="Under" type="MeshInstance3D" parent="Market/BeanRow2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("market_beanrow1_under_mesh")
+surface_material_override/0 = SubResource("timber")
+
+[node name="Basket1" type="MeshInstance3D" parent="Market/BeanRow2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4992, 0.86, 0)
+mesh = SubResource("market_beanrow1_basket1_mesh")
+surface_material_override/0 = SubResource("beans")
+
+[node name="Basket2" type="MeshInstance3D" parent="Market/BeanRow2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4992, 0.86, 0)
+mesh = SubResource("market_beanrow1_basket2_mesh")
+surface_material_override/0 = SubResource("straw")
 
 [node name="BeanRow3" type="Node3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.4, 0, -14.7)
+transform = Transform3D(1, 0, 0, 0, 0.409, 0, 0, 0, 1, -51.4, 0, -14.7)
 
 [node name="Low" type="MeshInstance3D" parent="Market/BeanRow3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
@@ -1505,7 +1509,7 @@ mesh = SubResource("market_beanrow3_goods_mesh")
 surface_material_override/0 = SubResource("beans")
 
 [node name="BeanRow4" type="Node3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.12, 0, -14.7)
+transform = Transform3D(1, 0, 0, 0, 0.474, 0, 0, 0, 1, -49.12, 0, -14.7)
 
 [node name="Board" type="MeshInstance3D" parent="Market/BeanRow4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
@@ -1528,7 +1532,7 @@ mesh = SubResource("market_beanrow4_basket2_mesh")
 surface_material_override/0 = SubResource("straw")
 
 [node name="BeanRow5" type="Node3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.84, 0, -14.7)
+transform = Transform3D(1, 0, 0, 0, 0.474, 0, 0, 0, 1, -46.84, 0, -14.7)
 
 [node name="Board" type="MeshInstance3D" parent="Market/BeanRow5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)

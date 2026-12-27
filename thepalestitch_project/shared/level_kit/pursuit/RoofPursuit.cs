@@ -131,11 +131,11 @@ public partial class RoofPursuit : Node3D
         Start(target, Def.DelaySeconds * delayScale, 0f);
     }
 
-    /// <summary>They are already on their way: at the end of the path in <paramref name="seconds"/>, at a run (M2.15).</summary>
+    /// <summary>They are already on their way: at a run, on him in <paramref name="seconds"/> if he stays where he is, beside the path (M2.15).</summary>
     public void BeginBehind(IArrowTarget target, float seconds)
     {
         if (_route == null) return;
-        (float travelled, float delay) = PursuitRules.Lead(_route.Length, Def.CatchRadius, Def.RunSpeed, seconds);
+        (float travelled, float delay) = PursuitRules.Lead(_route.Nearest(target.Feet, out _), Def.CatchRadius, Def.RunSpeed, seconds);
         Start(target, delay, travelled);
     }
 

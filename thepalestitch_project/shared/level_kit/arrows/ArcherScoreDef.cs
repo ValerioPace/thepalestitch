@@ -29,6 +29,12 @@ public partial class ArcherScoreDef : Resource
     /// </summary>
     [Export] public Godot.Collections.Array<Rect2> Approaches { get; set; }
 
+    /// <summary>
+    /// For a <see cref="LaneArcher"/>: how much short of where a running man will be he aims, metres. In front of
+    /// him, down the lane, the arrow comes down across his legs and one a little late still strikes; from the side, 0.
+    /// </summary>
+    [Export] public float ShortBy { get; set; }
+
     /// <summary>For a <see cref="BarrageArcher"/>: below this speed, m/s, his man counts as stopped.</summary>
     [Export] public float HaltSpeed { get; set; }
 

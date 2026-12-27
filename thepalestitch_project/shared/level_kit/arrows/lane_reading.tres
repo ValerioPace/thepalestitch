@@ -6,8 +6,8 @@
 script = ExtResource("1_script")
 PaceFade = 2.0
 StopSpeed = 1.5
-SideKept = 0.5
-ShortBy = 0.5
+SideKept = 0.7
 BendCost = 0.9
 BendWide = 0.4
+AfterWound = 0.7
 RemembersSeconds = 1.5

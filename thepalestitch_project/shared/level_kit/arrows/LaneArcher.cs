@@ -26,11 +26,28 @@ public partial class LaneArcher : ArcherPost
         base._Ready();
         if (GetNodeOrNull<PointSetNode>(WayPath) is { Points.Length: > 1 } way) Way = new WrittenRoute(way.Points);
         else GD.PushError($"{GetType().Name} {Name}: WayPath needs a path of two points or more.");
+        if (Pool != null) Pool.Ended += OnArrowEnded;
         if (Reading == null) GD.PushError($"{GetType().Name} {Name}: Reading is needed.");
+    }
+
+    public override void _ExitTree()
+    {
+        if (Pool != null && IsInstanceValid(Pool)) Pool.Ended -= OnArrowEnded;
+    }
+
+    private void OnArrowEnded(int arrow, bool struck)
+    {
+        if (struck) _sinceWound = 0f;
     }
 
     /// <summary>The watch has been calling his way since the gutter: in shadow he reckons where he must be by now.</summary>
     protected override bool Sees => true;
+
+    /// <summary>
+    /// One arrow at a time in the lanes (order M2.15 §2): with another in the air he waits for it to fall.
+    /// Nor does he loose at a man who staggers: nobody can tell where he goes. On the way in he draws, but he looses only on his own ground, the bend behind his man.
+    /// </summary>
+    protected override bool Holds => Pool.Flying > 0 || _sinceWound < Reading.AfterWound || !Score.Covers(Target.Feet);
 
     /// <summary>
     /// The ground under his feet to be, not the chest: in a lane an arrow that
@@ -38,7 +55,7 @@ public partial class LaneArcher : ArcherPost
     /// shadow it is where he would be had he kept going since he was last
     /// seen: whoever stops in the dark is left behind by the arrow.
     /// </summary>
-    protected override Vector3 AimPoint(bool seen) => Ahead(_pace * (_unseen + Score.FlightSeconds) - (_pace > 0f ? Reading.ShortBy : 0f), _along, _side);
+    protected override Vector3 AimPoint(bool seen) => Ahead(_pace * (_unseen + Score.FlightSeconds) - (_pace > 0f ? Score.ShortBy : 0f), _along, _side);
 
     /// <summary>What he knows of his man at every step: how far along the lane, how far beside its middle, at what pace.</summary>
     public override void _PhysicsProcess(double delta)
@@ -62,7 +79,9 @@ public partial class LaneArcher : ArcherPost
         Way.At(_along + BendAhead, out Vector3 next);
         float sign = Mathf.Max(motion.Dot(new Vector2(here.X, here.Z)), motion.Dot(new Vector2(next.X, next.Z)));
         float now = motion.Length();
-        float kept = now < Reading.StopSpeed ? now : Mathf.Max(now, Mathf.Abs(_pace) - Reading.PaceFade * dt);
+        _sinceWound += dt;
+        // Just struck he staggers: the pace of before is gone.
+        float kept = now < Reading.StopSpeed || _sinceWound < Pool.Arrow.StaggerSeconds ? now : Mathf.Max(now, Mathf.Abs(_pace) - Reading.PaceFade * dt);
         _pace = ArrowRules.AlongWay(kept, sign);
     }
 
@@ -90,5 +109,5 @@ public partial class LaneArcher : ArcherPost
     /// <summary>Metres on where a bend already counts for the way he goes.</summary>
     private const float BendAhead = 0.5f;
 
-    private float _pace, _along, _side, _unseen;
+    private float _pace, _along, _side, _unseen, _sinceWound = float.PositiveInfinity;
 }

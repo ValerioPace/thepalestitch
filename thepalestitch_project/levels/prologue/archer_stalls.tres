@@ -5,4 +5,5 @@
 [resource]
 script = ExtResource("1_script")
 FlightSeconds = 0.8
-Zones = Array[Rect2]([Rect2(-42.2, -13.1, 2.4, 6.3), Rect2(-46.7, -9.2, 4.5, 2.4)])
+Zones = Array[Rect2]([Rect2(-42.2, -9.2, 2.4, 2.4), Rect2(-46.7, -9.2, 4.5, 2.4)])
+ShortBy = 0.5

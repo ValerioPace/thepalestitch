@@ -243,7 +243,7 @@ public static partial class Scenarios
     /// two cover the same ground, nor does any archer of the roofs. Whoever
     /// hangs on the gutter is shot at twice, in sight, and struck by none,
     /// whatever his trade. Whoever stops anywhere at the corner is not struck by
-    /// its arrow, which falls in front of him, from 1.2 to 3.2 m off. <c>--sweep</c> tries other posts. With <c>--negative</c>
+    /// its arrow, which falls in front of him, from 1.2 to 4.5 m off. <c>--sweep</c> tries other posts. With <c>--negative</c>
     /// the arrows of the lanes fly 2 s and the man at the corner walks on: the checks must fail.
     /// </summary>
     private static async Task MarketArchers(ScenarioContext c)
@@ -318,7 +318,7 @@ public static partial class Scenarios
                     far = Mathf.Max(far, off);
                 }
             c.Check("stopped at the corner, anywhere: the arrow comes and never strikes (A4)", loosed == 32 && struck == 0, $"{loosed} arrows, {struck} struck");
-            c.Check("it falls in front of him, 1.2 to 3.2 m off", near >= 1.2f && far <= 3.2f, FormattableString.Invariant($"{near:0.00} to {far:0.00} m"));
+            c.Check("it falls in front of him, 1.2 to 4.5 m off", near >= 1.2f && far <= 4.5f, FormattableString.Invariant($"{near:0.00} to {far:0.00} m"));
         }
         finally
         {

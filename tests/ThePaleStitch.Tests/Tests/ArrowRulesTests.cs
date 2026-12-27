@@ -192,4 +192,22 @@ public class ArrowRulesTests
         // A negative start (who waits behind) comes in along the first leg.
         Assert.Equal((0, 0f), PursuitRules.Locate(marks, -1.5f));
     }
+
+    [Fact]
+    public void A_lead_in_seconds_is_metres_already_run_or_seconds_to_wait()   // M2.15, the checkpoint at the drain
+    {
+        // On him 1 m before 41 m, at 4 m/s, in 8 s: 32 m to run, 8 already done.
+        Assert.Equal((8f, 0f), PursuitRules.Lead(41f, 1f, 4f, 8f));
+        // A short path: 20 m take 5 s, so they wait 3.
+        Assert.Equal((0f, 3f), PursuitRules.Lead(21f, 1f, 4f, 8f));
+        Assert.Equal((0f, 8f), PursuitRules.Lead(0.5f, 1f, 4f, 8f));
+    }
+
+    [Fact]
+    public void Along_a_lane_whoever_goes_back_has_a_negative_pace()   // M2.15
+    {
+        Assert.Equal(5.6f, ArrowRules.AlongWay(5.6f, 2f));
+        Assert.Equal(5.6f, ArrowRules.AlongWay(5.6f, 0f));
+        Assert.Equal(-3.2f, ArrowRules.AlongWay(3.2f, -0.1f));
+    }
 }

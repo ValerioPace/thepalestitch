@@ -321,25 +321,25 @@ size = Vector3(1, 2.2, 1.7)
 size = Vector3(1, 0.95, 1.7)
 
 [sub_resource type="BoxShape3D" id="market_pearrow1"]
-size = Vector3(1, 0.95, 2.3)
+size = Vector3(1, 0.45, 2.3)
 
 [sub_resource type="BoxShape3D" id="market_pearrow2"]
-size = Vector3(1, 0.95, 2.3)
+size = Vector3(1, 0.45, 2.3)
 
 [sub_resource type="BoxShape3D" id="market_beanrow1"]
 size = Vector3(2.08, 0.95, 1)
 
 [sub_resource type="BoxShape3D" id="market_beanrow2"]
-size = Vector3(2.08, 2.2, 1)
+size = Vector3(2.08, 0.45, 1)
 
 [sub_resource type="BoxShape3D" id="market_beanrow3"]
-size = Vector3(2.08, 1.1, 1)
+size = Vector3(2.08, 0.45, 1)
 
 [sub_resource type="BoxShape3D" id="market_beanrow4"]
-size = Vector3(2.08, 0.95, 1)
+size = Vector3(2.08, 0.45, 1)
 
 [sub_resource type="BoxShape3D" id="market_beanrow5"]
-size = Vector3(2.08, 0.95, 1)
+size = Vector3(2.08, 0.45, 1)
 
 [sub_resource type="BoxShape3D" id="market_raperow1"]
 size = Vector3(2.07, 0.95, 1)
@@ -1142,13 +1142,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.3, 0.475, -11.25)
 shape = SubResource("market_applerow2")
 
 [node name="PearRow1" type="StaticBody3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.7, 0.475, -10.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.7, 0.225, -10.65)
 
 [node name="Shape" type="CollisionShape3D" parent="Market/PearRow1"]
 shape = SubResource("market_pearrow1")
 
 [node name="PearRow2" type="StaticBody3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.7, 0.475, -8.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.7, 0.225, -8.15)
 
 [node name="Shape" type="CollisionShape3D" parent="Market/PearRow2"]
 shape = SubResource("market_pearrow2")
@@ -1160,25 +1160,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.96, 0.475, -14.7)
 shape = SubResource("market_beanrow1")
 
 [node name="BeanRow2" type="StaticBody3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.68, 1.1, -14.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.68, 0.225, -14.7)
 
 [node name="Shape" type="CollisionShape3D" parent="Market/BeanRow2"]
 shape = SubResource("market_beanrow2")
 
 [node name="BeanRow3" type="StaticBody3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.4, 0.55, -14.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.4, 0.225, -14.7)
 
 [node name="Shape" type="CollisionShape3D" parent="Market/BeanRow3"]
 shape = SubResource("market_beanrow3")
 
 [node name="BeanRow4" type="StaticBody3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.12, 0.475, -14.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.12, 0.225, -14.7)
 
 [node name="Shape" type="CollisionShape3D" parent="Market/BeanRow4"]
 shape = SubResource("market_beanrow4")
 
 [node name="BeanRow5" type="StaticBody3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.84, 0.475, -14.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.84, 0.225, -14.7)
 
 [node name="Shape" type="CollisionShape3D" parent="Market/BeanRow5"]
 shape = SubResource("market_beanrow5")
@@ -1491,7 +1491,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 [node name="Visual" parent="MarketArchers/Cross" instance=ExtResource("archer_visual")]
 
 [node name="Drain" type="Node3D" parent="MarketArchers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.5, 0, -16.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.5, 0, -17)
 script = ExtResource("lane")
 Score = ExtResource("score_drain")
 PoolPath = NodePath("../../Arrows")

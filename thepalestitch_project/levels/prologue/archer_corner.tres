@@ -8,3 +8,4 @@ FlightSeconds = 0.8
 Zones = Array[Rect2]([Rect2(-42.2, -18.2, 3.4, 5)])
 HaltSpeed = 1.5
 HaltAhead = 2.5
+ShortBy = 0.5

@@ -50,8 +50,12 @@ public partial class BarrageArcher : LaneArcher
         for (int i = 0; i < _places.Length; i++) _places[i] = places.GetChild<Node3D>(i).GlobalPosition;
     }
 
+    /// <summary>His one arrow waits for nobody.</summary>
+    protected override bool Holds => false;
+
     public override void _ExitTree()
     {
+        base._ExitTree();
         if (Pool != null && IsInstanceValid(Pool)) Pool.Ended -= OnEnded;
     }
 

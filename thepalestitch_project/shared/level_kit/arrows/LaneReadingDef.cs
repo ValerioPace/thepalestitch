@@ -25,8 +25,8 @@ public partial class LaneReadingDef : Resource
     [Export] public float BendCost { get; set; }
     /// <summary>How far to the outer side a bend carries him, metres.</summary>
     [Export] public float BendWide { get; set; }
-    /// <summary>He aims this much short of where a running man will be, metres: the arrow comes down across his legs, and one that is a little late still strikes.</summary>
-    [Export] public float ShortBy { get; set; }
+    /// <summary>Seconds after a wound in which he does not loose: the stagger, and a step more.</summary>
+    [Export] public float AfterWound { get; set; }
     /// <summary>Seconds he goes on reckoning a man in shadow.</summary>
     [Export] public float RemembersSeconds { get; set; }
 }
