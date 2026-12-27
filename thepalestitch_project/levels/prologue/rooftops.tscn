@@ -93,7 +93,7 @@ size = Vector3(5, 5, 7)
 size = Vector3(9, 5, 8)
 
 [sub_resource type="BoxShape3D" id="marketground_shape"]
-size = Vector3(14, 1, 44)
+size = Vector3(28, 1, 44)
 
 [sub_resource type="BoxShape3D" id="hoist_shape"]
 size = Vector3(1.2, 1.8, 1.2)
@@ -228,13 +228,115 @@ size = Vector3(0.8, 1.3, 3.2)
 size = Vector3(0.8, 1.3, 2.2)
 
 [sub_resource type="BoxShape3D" id="fall_shape"]
-size = Vector3(95, 14.2, 60)
+size = Vector3(79.9, 14.2, 60)
+
+[sub_resource type="BoxShape3D" id="fall_market_shape"]
+size = Vector3(27.1, 1.8, 60)
 
 [sub_resource type="BoxShape3D" id="fall_alleyend_shape"]
 size = Vector3(3, 0.4, 0.5)
 
 [sub_resource type="BoxShape3D" id="finish_shape"]
 size = Vector3(8.2, 2, 8)
+
+[sub_resource type="BoxShape3D" id="market_northwall1"]
+size = Vector3(5.4, 1.4, 1)
+
+[sub_resource type="BoxShape3D" id="market_lanecart1"]
+size = Vector3(2.6, 1.3, 1)
+
+[sub_resource type="BoxShape3D" id="market_shoprow1"]
+size = Vector3(2.3, 1.1, 1)
+
+[sub_resource type="BoxShape3D" id="market_shoprow2"]
+size = Vector3(2.3, 0.95, 1)
+
+[sub_resource type="BoxShape3D" id="market_leekrow1"]
+size = Vector3(1, 0.95, 2.43)
+
+[sub_resource type="BoxShape3D" id="market_leekrow2"]
+size = Vector3(1, 2.2, 2.44)
+
+[sub_resource type="BoxShape3D" id="market_leekrow3"]
+size = Vector3(1, 0.95, 2.43)
+
+[sub_resource type="BoxShape3D" id="market_onionrow1"]
+size = Vector3(1, 0.95, 2.05)
+
+[sub_resource type="BoxShape3D" id="market_onionrow2"]
+size = Vector3(1, 1.1, 2.05)
+
+[sub_resource type="BoxShape3D" id="market_onionrow3"]
+size = Vector3(1, 2.2, 2.05)
+
+[sub_resource type="BoxShape3D" id="market_onionrow4"]
+size = Vector3(1, 0.95, 2.05)
+
+[sub_resource type="BoxShape3D" id="market_southrow1"]
+size = Vector3(2.12, 0.95, 1)
+
+[sub_resource type="BoxShape3D" id="market_southrow2"]
+size = Vector3(2.12, 0.95, 1)
+
+[sub_resource type="BoxShape3D" id="market_southrow3"]
+size = Vector3(2.12, 2.2, 1)
+
+[sub_resource type="BoxShape3D" id="market_southrow4"]
+size = Vector3(2.12, 0.95, 1)
+
+[sub_resource type="BoxShape3D" id="market_southrow5"]
+size = Vector3(2.12, 1.1, 1)
+
+[sub_resource type="BoxShape3D" id="market_cabbagerow1"]
+size = Vector3(1.6, 0.95, 1)
+
+[sub_resource type="BoxShape3D" id="market_cabbagerow2"]
+size = Vector3(1.6, 1.1, 1)
+
+[sub_resource type="BoxShape3D" id="market_applerow1"]
+size = Vector3(1, 2.2, 1.7)
+
+[sub_resource type="BoxShape3D" id="market_applerow2"]
+size = Vector3(1, 0.95, 1.7)
+
+[sub_resource type="BoxShape3D" id="market_pearrow1"]
+size = Vector3(1, 0.95, 2.3)
+
+[sub_resource type="BoxShape3D" id="market_pearrow2"]
+size = Vector3(1, 0.95, 2.3)
+
+[sub_resource type="BoxShape3D" id="market_beanrow1"]
+size = Vector3(2.08, 0.95, 1)
+
+[sub_resource type="BoxShape3D" id="market_beanrow2"]
+size = Vector3(2.08, 2.2, 1)
+
+[sub_resource type="BoxShape3D" id="market_beanrow3"]
+size = Vector3(2.08, 1.1, 1)
+
+[sub_resource type="BoxShape3D" id="market_beanrow4"]
+size = Vector3(2.08, 0.95, 1)
+
+[sub_resource type="BoxShape3D" id="market_beanrow5"]
+size = Vector3(2.08, 0.95, 1)
+
+[sub_resource type="BoxShape3D" id="market_raperow1"]
+size = Vector3(2.07, 0.95, 1)
+
+[sub_resource type="BoxShape3D" id="market_raperow2"]
+size = Vector3(2.06, 1.1, 1)
+
+[sub_resource type="BoxShape3D" id="market_raperow3"]
+size = Vector3(2.07, 0.95, 1)
+
+[sub_resource type="BoxShape3D" id="market_westwall1"]
+size = Vector3(0.8, 1.4, 4.4)
+
+[sub_resource type="BoxShape3D" id="market_crosssteps"]
+size = Vector3(1.6, 0.5, 1.6)
+
+[sub_resource type="BoxShape3D" id="market_crossshaft"]
+size = Vector3(0.4, 4.2, 0.4)
 
 [node name="Rooftops" type="Node3D"]
 editor_description = "Moment G of the prologue, graybox (M2.7, CR-050, Design n. 6 and n. 7): the roofs of Woolgate from the dormer (G0) to the chandler's shop (G5), no guards. World holds the city of the street with the same names, positions and sizes as thepalestitch_prologue.tscn (the merchant's house as one block), Roofs what only the roofs have. RooftopsLevel wires the fall to LevelAttempt.Fail and raises Finished on G5."
@@ -402,7 +504,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 2.5, -19)
 shape = SubResource("chandlery_shape")
 
 [node name="MarketGround" type="StaticBody3D" parent="Roofs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, -0.5, -2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, -0.5, -2)
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/MarketGround"]
 shape = SubResource("marketground_shape")
@@ -887,6 +989,207 @@ OuterAcceleration = 5.5
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5EastSouth"]
 shape = SubResource("g5eastsouth_band")
 
+[node name="Market" type="Node3D" parent="."]
+editor_description = "The herb stalls under the market cross, closed for the night (M2.15, Design n. 7): rows of boards, crates and tents that make one bent way, about 34 m, from the foot of the gutter to the drain. Closed all round: nobody comes in or goes out on foot (market_is_closed). LaneCart shuts the lane behind the shop: only the watch climbs over it."
+
+[node name="NorthWall1" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.5, 0.7, -18.7)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/NorthWall1"]
+shape = SubResource("market_northwall1")
+
+[node name="LaneCart1" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.3, 0.65, -18.7)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/LaneCart1"]
+shape = SubResource("market_lanecart1")
+
+[node name="ShopRow1" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.65, 0.55, -15.3)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/ShopRow1"]
+shape = SubResource("market_shoprow1")
+
+[node name="ShopRow2" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.15, 0.475, -15.3)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/ShopRow2"]
+shape = SubResource("market_shoprow2")
+
+[node name="LeekRow1" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.3, 0.475, -13.385)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/LeekRow1"]
+shape = SubResource("market_leekrow1")
+
+[node name="LeekRow2" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.3, 1.1, -10.75)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/LeekRow2"]
+shape = SubResource("market_leekrow2")
+
+[node name="LeekRow3" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.3, 0.475, -8.115)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/LeekRow3"]
+shape = SubResource("market_leekrow3")
+
+[node name="OnionRow1" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.7, 0.475, -16.975)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/OnionRow1"]
+shape = SubResource("market_onionrow1")
+
+[node name="OnionRow2" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.7, 0.55, -14.725)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/OnionRow2"]
+shape = SubResource("market_onionrow2")
+
+[node name="OnionRow3" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.7, 1.1, -12.475)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/OnionRow3"]
+shape = SubResource("market_onionrow3")
+
+[node name="OnionRow4" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.7, 0.475, -10.225)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/OnionRow4"]
+shape = SubResource("market_onionrow4")
+
+[node name="SouthRow1" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.14, 0.475, -6.3)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/SouthRow1"]
+shape = SubResource("market_southrow1")
+
+[node name="SouthRow2" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.82, 0.475, -6.3)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/SouthRow2"]
+shape = SubResource("market_southrow2")
+
+[node name="SouthRow3" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.5, 1.1, -6.3)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/SouthRow3"]
+shape = SubResource("market_southrow3")
+
+[node name="SouthRow4" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.18, 0.475, -6.3)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/SouthRow4"]
+shape = SubResource("market_southrow4")
+
+[node name="SouthRow5" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.86, 0.55, -6.3)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/SouthRow5"]
+shape = SubResource("market_southrow5")
+
+[node name="CabbageRow1" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 0.475, -9.7)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/CabbageRow1"]
+shape = SubResource("market_cabbagerow1")
+
+[node name="CabbageRow2" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.2, 0.55, -9.7)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/CabbageRow2"]
+shape = SubResource("market_cabbagerow2")
+
+[node name="AppleRow1" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.3, 1.1, -13.15)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/AppleRow1"]
+shape = SubResource("market_applerow1")
+
+[node name="AppleRow2" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.3, 0.475, -11.25)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/AppleRow2"]
+shape = SubResource("market_applerow2")
+
+[node name="PearRow1" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.7, 0.475, -10.65)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/PearRow1"]
+shape = SubResource("market_pearrow1")
+
+[node name="PearRow2" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.7, 0.475, -8.15)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/PearRow2"]
+shape = SubResource("market_pearrow2")
+
+[node name="BeanRow1" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.96, 0.475, -14.7)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/BeanRow1"]
+shape = SubResource("market_beanrow1")
+
+[node name="BeanRow2" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.68, 1.1, -14.7)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/BeanRow2"]
+shape = SubResource("market_beanrow2")
+
+[node name="BeanRow3" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.4, 0.55, -14.7)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/BeanRow3"]
+shape = SubResource("market_beanrow3")
+
+[node name="BeanRow4" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.12, 0.475, -14.7)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/BeanRow4"]
+shape = SubResource("market_beanrow4")
+
+[node name="BeanRow5" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.84, 0.475, -14.7)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/BeanRow5"]
+shape = SubResource("market_beanrow5")
+
+[node name="RapeRow1" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.965, 0.475, -11.3)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/RapeRow1"]
+shape = SubResource("market_raperow1")
+
+[node name="RapeRow2" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.7, 0.55, -11.3)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/RapeRow2"]
+shape = SubResource("market_raperow2")
+
+[node name="RapeRow3" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.435, 0.475, -11.3)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/RapeRow3"]
+shape = SubResource("market_raperow3")
+
+[node name="WestWall1" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.6, 0.7, -13)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/WestWall1"]
+shape = SubResource("market_westwall1")
+
+[node name="CrossSteps" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.4, 0.25, -12.6)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/CrossSteps"]
+shape = SubResource("market_crosssteps")
+
+[node name="CrossShaft" type="StaticBody3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.4, 2.6, -12.6)
+
+[node name="Shape" type="CollisionShape3D" parent="Market/CrossShaft"]
+shape = SubResource("market_crossshaft")
+
 [node name="Tiles" type="Area3D" parent="."]
 editor_description = "Everything underfoot above 4.2 m is roof tiles (M2.14 §5 bis), as loud as cobbles. The planks have their own zone, of wood, with a higher priority."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 7.2, -4)
@@ -900,12 +1203,17 @@ Surface = 7
 shape = SubResource("tiles_shape")
 
 [node name="FallZone" type="Area3D" parent="."]
-editor_description = "Everything below 4.2 m (order M2.7 §4.3): whoever goes down there has fallen, on the ground or on a low roof."
+editor_description = "Everything below 4.2 m (order M2.7 §4.3): whoever goes down there has fallen, on the ground or on a low roof. West of the chandler's shop (X < -34.9) only a layer of air from 2.4 to 4.2 m (M2.15): whoever falls goes through it, whoever stands in the market is below it."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -2.9, -5)
 script = ExtResource("fall")
 
 [node name="Shape" type="CollisionShape3D" parent="FallZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.55, 0, 0)
 shape = SubResource("fall_shape")
+
+[node name="OverMarket" type="CollisionShape3D" parent="FallZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.95, 6.2, 0)
+shape = SubResource("fall_market_shape")
 
 [node name="AlleyEndTop" type="CollisionShape3D" parent="FallZone"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 7.6, -5.75)
