@@ -7,7 +7,7 @@
 | Branch del rapporto | `sub/m2.8/team-leader` |
 | Base | `task/m2.8-la-serva` a `6636680` |
 | Inizio · fine | 27 dicembre 2026, 21:45 · 23:48 UTC (cloud, Linux); rapporto il 28 dicembre, dopo un'interruzione della sessione |
-| Esito del verify | **Verde a blocchi** su `d161b5a`: 856 test, 146 scenari, 1.312 controlli, nessun fallito, nessuna riga `ERROR`/`WARNING` salvo l'avviso Jolt tollerato. Non in un solo processo (§6). `verify.ps1` su Windows non eseguito |
+| Esito del verify | **Verde a blocchi** su `d161b5a`: 856 test, 146 scenari (tre chiedono una finestra e qui non controllano nulla), 1.312 controlli, nessun fallito, nessuna riga `ERROR`/`WARNING` salvo l'avviso Jolt tollerato. Non in un solo processo (§6). `verify.ps1` su Windows non eseguito |
 
 ## 1. In breve
 
@@ -34,7 +34,7 @@ Nessun ordine di sincronizzazione rivolto a M2.8. **Nessuna verifica indipendent
 | A1 | `verify` verde; strada, cortile, trappola e tetti identici; `interior_reference` solo se cambia | **Verificato** su Linux, a blocchi | Nessuna partita rigenerata, nemmeno `interior_reference`. Il cortile, che su Linux si confronta solo sul tasso, è verde. I tetti non hanno partite registrate: verdi i loro scenari, file dei tetti non toccati |
 | A2 | Riferimento ≥ 80 % su 50 semi, senza mai svegliarla | **Verificato** | 50/50, nessun passo sentito |
 | A3 | Camminare al centro la sveglia sempre | **Verificato** per il personaggio predefinito a campana ferma, come deciso dal PM | 50/50. Altri abbinamenti al §4 |
-| A3 | Chi resta in luce è visto almeno 9 volte su 10 | **Verificato** per ogni abbinamento che la sveglia, con la candela più forte | 50/50; altri 259/259. Con il becchino i casi sono pochi, da 2 a 7 |
+| A3 | Chi resta in luce è visto almeno 9 volte su 10 | **Verificato** per ogni abbinamento che la sveglia, con la candela più forte | 50/50; tutti e sedici gli abbinamenti, 20 semi ciascuno, 259/259. Con il becchino i casi sono pochi, da 2 a 7 |
 | A4 | Chi si nasconde nel fondaco riesce almeno 7 volte su 10 | **Verificato** | 50/50, dietro le balle |
 | A5 | Ogni risveglio preceduto dal `?` | **Verificato** | Almeno 0,78 s a *normale*, dopo due rumori, dopo uno solo e quando la si sfiora |
 | A6 | Giaciglio, segno e candela si leggono | **Guardato da me** nelle immagini, da confermare | Immagine sopra. Ai piedi della scala il muro est la copre quasi tutta: restano il `?`, la cuffia e la luce |
