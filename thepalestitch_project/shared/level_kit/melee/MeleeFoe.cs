@@ -167,6 +167,9 @@ public abstract partial class MeleeFoe : CharacterBody3D, IMeleeFoe
         Rotation = new Vector3(0f, Mathf.LerpAngle(Rotation.Y, yaw, 1f - Mathf.Exp(-TurnRate * dt)), 0f);
     }
 
+    /// <summary>Whether somebody stands too near.</summary>
+    protected bool Crowded => Apart() != Vector3.Zero;
+
     /// <summary>A push away from whoever stands too near.</summary>
     private Vector3 Apart()
     {

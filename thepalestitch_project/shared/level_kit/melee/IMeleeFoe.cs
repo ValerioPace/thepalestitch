@@ -30,6 +30,8 @@ public interface IMeleeTarget
 {
     /// <summary>Under his feet, world position.</summary>
     Vector3 Feet { get; }
+    /// <summary>His velocity, m/s: a rat leaps where he is going.</summary>
+    Vector3 Motion { get; }
     /// <summary>False once he is dead: they leave him alone.</summary>
     bool Alive { get; }
     /// <summary>× what a rat's bite takes, from the trade (D-54: the poisoner's blood is no meal).</summary>

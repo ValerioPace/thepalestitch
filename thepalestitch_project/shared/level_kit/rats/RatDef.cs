@@ -23,6 +23,9 @@ public partial class RatDef : Resource
     [Export] public float WakeSpread { get; set; }
     /// <summary>This near it gathers itself to leap, metres.</summary>
     [Export] public float LeapFrom { get; set; }
+    /// <summary>It leaps where he will be in this many seconds if he keeps going as he is when it gathers itself, and at most how many more, drawn anew for every leap: not every rat judges well.</summary>
+    [Export] public float LeadSeconds { get; set; }
+    [Export] public float LeadSpread { get; set; }
     /// <summary>Seconds it gathers itself: the warning. The way of the leap is chosen when it begins.</summary>
     [Export] public float WarnSeconds { get; set; }
     /// <summary>The leap: metres and seconds.</summary>

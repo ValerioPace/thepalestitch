@@ -8,8 +8,8 @@ namespace ThePaleStitch.Rules;
 /// of a guard at <i>normal</i> difficulty at the end of the game. A profile
 /// holds two sets, one for the start and one for the end of the game; the
 /// effective set of an attempt is <see cref="DifficultyRules.Resolve"/>.
-/// Every field but <see cref="TimeUnrestCap"/> and <see cref="ExtraStopsPerPoint"/>
-/// is a factor (1 = base value).
+/// Every field but <see cref="TimeUnrestCap"/>, <see cref="ExtraStopsPerPoint"/> and <see cref="SleeperExtraNoises"/>
+/// (and <see cref="SleeperExtraNoises"/>) is a factor (1 = base value).
 /// </summary>
 /// <param name="ReactionTimeScale">Reaction: × the warning before a sharp turn (D-06).</param>
 /// <param name="SuspicionGainScale">Reaction: × the growth of suspicion from sight and presence; never touches the instant alarm of D-05.</param>
@@ -31,6 +31,7 @@ namespace ThePaleStitch.Rules;
 /// <param name="ArrowDamageScale">Roofs: × the health an arrow takes (M2.14).</param>
 /// <param name="PursuitDelayScale">Roofs: × the seconds before the pursuers set out (M2.14).</param>
 /// <param name="DescentDelayScale">Channel: × the seconds before the watch comes down the shaft (M2.16).</param>
+/// <param name="SleeperExtraNoises">House: noises a sleeper bears beyond those of her archetype before she wakes the first time (an integer, M2.8).</param>
 public readonly record struct DifficultyFactors(
     float ReactionTimeScale,
     float SuspicionGainScale,
@@ -51,7 +52,8 @@ public readonly record struct DifficultyFactors(
     float ArrowReloadScale,
     float ArrowDamageScale,
     float PursuitDelayScale,
-    float DescentDelayScale);
+    float DescentDelayScale,
+    int SleeperExtraNoises);
 
 /// <summary>
 /// Pure arithmetic of the difficulty profile (D-22): the effective factors of
@@ -103,6 +105,7 @@ public static class DifficultyRules
             Lerp(start.ArrowReloadScale, end.ArrowReloadScale, t),
             Lerp(start.ArrowDamageScale, end.ArrowDamageScale, t),
             Lerp(start.PursuitDelayScale, end.PursuitDelayScale, t),
-            Lerp(start.DescentDelayScale, end.DescentDelayScale, t));
+            Lerp(start.DescentDelayScale, end.DescentDelayScale, t),
+            LerpInt(start.SleeperExtraNoises, end.SleeperExtraNoises, t));
     }
 }

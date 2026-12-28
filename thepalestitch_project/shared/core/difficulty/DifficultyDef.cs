@@ -97,6 +97,11 @@ public partial class DifficultyDef : Resource
     [Export] public float DescentDelayScaleStart { get; set; }
     [Export] public float DescentDelayScaleEnd { get; set; }
 
+    [ExportGroup("The sleeping house")]
+    /// <summary>Noises a sleeper bears beyond those of her archetype before she first wakes (an integer, ≥ 0; M2.8: one more at novice).</summary>
+    [Export] public int SleeperExtraNoisesStart { get; set; }
+    [Export] public int SleeperExtraNoisesEnd { get; set; }
+
     /// <summary>The factors at the start of the game (progression 0).</summary>
     public DifficultyFactors Start => new(
         ReactionTimeScaleStart, SuspicionGainScaleStart, ForgetScaleStart,
@@ -104,7 +109,8 @@ public partial class DifficultyDef : Resource
         TimeUnrestCapStart, LevelEffectScaleStart,
         ExtraStopsPerPointStart, ExtraStopRadiusScaleStart, SearchPointsScaleStart, HidingGlanceScaleStart, SweepScaleStart,
         ScriptedGraceScaleStart, HeldWorkScaleStart,
-        ArrowReloadScaleStart, ArrowDamageScaleStart, PursuitDelayScaleStart, DescentDelayScaleStart);
+        ArrowReloadScaleStart, ArrowDamageScaleStart, PursuitDelayScaleStart, DescentDelayScaleStart,
+        SleeperExtraNoisesStart);
 
     /// <summary>The factors at the end of the game (progression 1).</summary>
     public DifficultyFactors End => new(
@@ -113,7 +119,8 @@ public partial class DifficultyDef : Resource
         TimeUnrestCapEnd, LevelEffectScaleEnd,
         ExtraStopsPerPointEnd, ExtraStopRadiusScaleEnd, SearchPointsScaleEnd, HidingGlanceScaleEnd, SweepScaleEnd,
         ScriptedGraceScaleEnd, HeldWorkScaleEnd,
-        ArrowReloadScaleEnd, ArrowDamageScaleEnd, PursuitDelayScaleEnd, DescentDelayScaleEnd);
+        ArrowReloadScaleEnd, ArrowDamageScaleEnd, PursuitDelayScaleEnd, DescentDelayScaleEnd,
+        SleeperExtraNoisesEnd);
 
     /// <summary>The effective factors at <paramref name="progression"/> through the game.</summary>
     public DifficultyFactors Resolve(float progression) => DifficultyRules.Resolve(Start, End, progression);
@@ -158,6 +165,8 @@ public partial class DifficultyDef : Resource
         Positive(errors, owner, nameof(f.ArrowDamageScale) + suffix, f.ArrowDamageScale);
         Positive(errors, owner, nameof(f.PursuitDelayScale) + suffix, f.PursuitDelayScale);
         Positive(errors, owner, nameof(f.DescentDelayScale) + suffix, f.DescentDelayScale);
+        if (f.SleeperExtraNoises < 0)
+            errors.Add($"{owner}: {nameof(f.SleeperExtraNoises)}{suffix} must be ≥ 0 (is {f.SleeperExtraNoises})");
     }
 
     private static void Positive(List<string> errors, string owner, string name, float value)

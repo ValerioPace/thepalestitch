@@ -131,14 +131,14 @@ Avanzamento: **6 di 8 task chiusi**, circa 13½ giornate su 18½ stimate (M1.6 p
 | M2.5 | Trappola (F) e banco per sezioni | **Unito** il 19 dic 2026 (`71b4fdc`); partite Windows da registrare | 3 g → 5 g | 16 dic 2026 | Quattro revisioni (FIX-020, imposta forzata, guardie vicine, scena di tensione); la prova vera è CR-060 |
 | M2.2 · M2.3 | Regia · Prologo vestito | Ordini approvati, §4 da riscrivere dal PM; partono dopo l'approvazione dello stile M2.1 | 3 · 4 g | — | Team Leader C |
 | M2.7 | Fuga dai tetti: il percorso, senza nemici (G0–G5) | **Unito** il 26 dic 2026 (`50c8955`); playtest sulla milestone da fare | 4 g | 26 dic 2026 | Team Leader B sul PC-1; qualità 68 % del tempo (difetto dei banchi) |
-| M2.8 | La serva che dorme | **In corso**, 27 dic 2026 | 2 g | — | Gameplay (A), in cloud |
+| M2.8 | La serva che dorme | **Chiuso** il 28 dic 2026 ([rapporto](tasks/M2.8/RAPPORTO.md)) | 2 g | — | Gameplay (A), in cloud |
 | M2.14 | Frecce, salute, arcieri, inseguitori, banco di G | **Unito** il 26 dic 2026 (`fc1e746`); playtest e misura sul PC da fare | 3½ g | 26 dic 2026 | Gameplay (A), in cloud |
 | M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino (G6–G8) | **Unito** il 27 dic 2026 (`d9ad525`); playtest da fare | 2 g | 27 dic 2026 | Livelli (B), in cloud |
 | M2.16 | Il Canale: pianta, acqua, trappole (H) | **In esecuzione**, avviato il 27 dicembre 2026. [Design n. 9](design/09-fogne-e-fiume.md); con M2.19 (diga), M2.20 (bastone e ratti), M2.21 (riva, resa, cella): 12½ g in tutto | 3 g | — | Livelli (B) |
 | M2.17 | Tetti che si leggono (D-57, D-58) | **Unito** il 26 dic 2026 (`3c859f8`); A6 sul PC | 1½ g | 26 dic 2026 | Resa (C), in cloud |
 | M2.18 | Il Topo di Tetto è di casa sui tetti (D-59) | **Unito** il 27 dic 2026 (`151245a`) | ½ g | 27 dic 2026 | Gameplay (A), in cloud |
 
-Avanzamento: **14 task chiusi su 18** (M2.14–M2.16 aggiunti il 26 dicembre 2026 con D-47, M2.17 con D-57), circa 19 giornate; restano M2.2 e M2.3 (in attesa), M2.8, M2.16 (circa 11 giornate, di cui 7 in attesa).
+Avanzamento: **15 task chiusi su 21** (con M2.19–M2.21 aggiunti il 27 dicembre 2026, D-60). In corso M2.16 e M2.20 (nella milestone i passi 1–2) e il passo 1 di M2.21; pronto M2.19; M2.2 e M2.3 in attesa.
 
 ---
 
@@ -585,6 +585,7 @@ D-16, D-17, D-18, D-19 e D-21 sono state prese il 28 novembre 2026 con le raccom
 | D-60 | Fine del prologo | Dal chiusino al fiume: scasso degli scarichi (D-62), trappole, al massimo 8 ratti, un bastone trovato a metà strada, poi il cerchio delle guardie. Ci si arrende in un punto preciso, con un'azione deliberata; ci si sveglia tramortiti **in cella**. L'arresto in taverna si conserva per un'altra fuga. Resta il dubbio su chi abbia tradito. Bastone: tre colpi per una guardia; spada: uno o due per il ladro. Studio nel [Design n. 9](design/09-fogne-e-fiume.md); con il via allo sviluppo il PM applica le scelte F1–F6 raccomandate, che il committente può ancora correggere | 27 dicembre 2026 |
 | D-61 | Dopo la bozza: il restyling | Finita la bozza di M2, **rifacimento completo del prologo** (CR-066) prima del capitolo 1, con l'obiettivo di convincere gli investitori. Riferimenti da studiare: *Out of This World* (*Another World*) e *Thief*; il gioco è l'incontro dei due stili | 27 dicembre 2026 |
 | D-62 | La diga al posto del rebus | Niente enigma: gioco di abilità di scassinamento per far defluire l'acqua sui canali di scarico e disinnescare la trappola sulla diga improvvisata dai malviventi | 27 dicembre 2026 |
+| D-63 | Lo Strangolatore | A lui bastano **due colpi ben assestati** per una guardia, contro i tre degli altri. Ben assestato: dato quando la guardia è scoperta; a caso ne servono tre (lettura del PM) | 28 dicembre 2026 |
 | — | Ordini della corsia Resa | Approvate come raccomandate: M2.1 revisioni 2 e 3; M2.2 S3 (`ScriptedBeat` in `shared/cinematics/`), S4 (testi del cartello del §8) e revisione (cartello come intermezzo del cambio di scena, contratto `GamePause`); M2.3 S2 (soglia decorativa 1,0), S3 (tolleranza 2 %/10 %), S4 (niente sagome delle guardie ai piani coperti) e revisione (copie «solo ombra», `LightCoherenceTests` anche su `shared/`, ombre obbligatorie per le luci di gioco, sagoma dal gruppo `player`) | 13 dicembre 2026 |
 | D-37 | Costo della qualità | Verifica a due livelli (controllo rapido a ogni passo, `verify` completo una volta per task); banco in due tempi (30 semi appaiati, 50 nella zona grigia, nell'accettazione dei cambi di gameplay, alla chiusura delle milestone e tra piattaforme); «prima» del banco riusato dal registro di `STATO.md` §5; Opus solo per la verifica indipendente finale; tempi divisi tra produzione e qualità, obiettivo qualità < 35 % del tempo dei subagenti. Motivo: in M1.6 la qualità ha preso il 56 % del tempo e il 48 % dei token dei subagenti. Regole in `CLAUDE.md` §5; in vigore per M1.7 e M1.8 con S-5 e S-6 | 12 dicembre 2026 |
 

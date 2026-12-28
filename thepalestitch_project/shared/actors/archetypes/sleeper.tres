@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://shared/actors/archetypes/ArchetypeDef.cs" id="1_script"]
+[ext_resource type="Resource" path="res://shared/actors/archetypes/sleeper_senses.tres" id="2_senses"]
+[ext_resource type="Resource" path="res://shared/actors/archetypes/sleeper_gaze.tres" id="3_gaze"]
+[ext_resource type="Resource" path="res://shared/actors/archetypes/sleeper_sleep.tres" id="4_sleep"]
+
+[resource]
+script = ExtResource("1_script")
+Senses = ExtResource("2_senses")
+Gaze = ExtResource("3_gaze")
+Sleep = ExtResource("4_sleep")
+InvestigateSpeed = 1.6
+LookAroundTime = 4.0
+StoreyTolerance = 1.5
+TurnSmoothing = 6.0
+RetargetDistance = 0.5

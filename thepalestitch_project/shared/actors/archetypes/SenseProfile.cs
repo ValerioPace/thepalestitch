@@ -40,6 +40,13 @@ public partial class SenseProfile : Resource
     /// </summary>
     [Export] public float VerticalBand { get; set; }
 
+    [ExportGroup("Hearing")]
+    /// <summary>
+    /// × the radius of every noise for these ears (M2.8): 1 for the watch, more
+    /// for the maid who sleeps lightly. The noise itself does not change.
+    /// </summary>
+    [Export] public float HearingScale { get; set; }
+
     public void Check(string owner, List<string> errors)
     {
         Archetypes.Positive(errors, owner, nameof(ViewRange), ViewRange);
@@ -50,5 +57,6 @@ public partial class SenseProfile : Resource
         Archetypes.Positive(errors, owner, nameof(MovementCatchesEye), MovementCatchesEye);
         Archetypes.Positive(errors, owner, nameof(BumpDistance), BumpDistance);
         Archetypes.Positive(errors, owner, nameof(VerticalBand), VerticalBand);
+        Archetypes.Positive(errors, owner, nameof(HearingScale), HearingScale);
     }
 }

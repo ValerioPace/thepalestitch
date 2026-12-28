@@ -44,3 +44,5 @@ PursuitDelayScaleStart = 1.0
 PursuitDelayScaleEnd = 1.0
 DescentDelayScaleStart = 0.75
 DescentDelayScaleEnd = 0.75
+SleeperExtraNoisesStart = 0
+SleeperExtraNoisesEnd = 0

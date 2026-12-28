@@ -37,6 +37,7 @@ public class ArchetypeTests
     [InlineData("MovementCatchesEye", 0.6)]
     [InlineData("BumpDistance", 1.3)]
     [InlineData("VerticalBand", 2.0)]
+    [InlineData("HearingScale", 1.0)]
     public void Watch_senses_are_the_documented_ones(string key, double expected) =>
         Assert.Equal(expected, Number(Resource("watch_senses.tres"), key));
 
@@ -152,6 +153,7 @@ public class ArchetypeTests
     [InlineData("MovementCatchesEye", 0.6)]
     [InlineData("BumpDistance", 1.3)]
     [InlineData("VerticalBand", 2.0)]
+    [InlineData("HearingScale", 1.0)]
     public void Sentry_senses_are_the_documented_ones(string key, double expected) =>
         Assert.Equal(expected, Number(Resource("sentry_senses.tres"), key));
 
@@ -229,6 +231,56 @@ public class ArchetypeTests
         Assert.Equal(14.0, Number(values, "ShoutRadius"));
     }
 
+    // ------------------------------------------------ the maid who sleeps (ORDINE M2.8 §2, §3)
+
+    /// <summary>The eyes of the watchman, ears a fifth sharper: the table of the bed (§2) stands on 1.2.</summary>
+    [Theory]
+    [InlineData("ViewRange", 20.0)]
+    [InlineData("ViewHalfAngleDegrees", 38.0)]
+    [InlineData("RecognizeRange", 10.0)]
+    [InlineData("PeripheralRange", 6.0)]
+    [InlineData("PeripheralHalfAngleDegrees", 90.0)]
+    [InlineData("MovementCatchesEye", 0.6)]
+    [InlineData("BumpDistance", 1.3)]
+    [InlineData("VerticalBand", 2.0)]
+    [InlineData("HearingScale", 1.2)]
+    public void Sleeper_senses_are_the_documented_ones(string key, double expected) =>
+        Assert.Equal(expected, Number(Resource("sleeper_senses.tres"), key));
+
+    [Theory]
+    [InlineData("NoisesToWake", 2.0)]
+    [InlineData("SettleSeconds", 20.0)]
+    [InlineData("SitUpSeconds", 2.0)]
+    [InlineData("TouchRadius", 0.8)]
+    [InlineData("BodyLength", 1.6)]
+    [InlineData("EyesLying", 0.5)]
+    [InlineData("EyesSitting", 0.9)]
+    [InlineData("EyesStanding", 1.5)]
+    [InlineData("ArriveWithin", 1.2)]
+    public void Sleeper_sleep_is_the_documented_one(string key, double expected) =>
+        Assert.Equal(expected, Number(Resource("sleeper_sleep.tres"), key));
+
+    [Theory]
+    [InlineData("InvestigateSpeed", 1.6)]
+    [InlineData("LookAroundTime", 4.0)]
+    [InlineData("StoreyTolerance", 1.5)]
+    [InlineData("TurnSmoothing", 6.0)]
+    [InlineData("RetargetDistance", 0.5)]
+    public void Sleeper_conduct_is_the_documented_one(string key, double expected) =>
+        Assert.Equal(expected, Number(Resource("sleeper.tres"), key));
+
+    /// <summary>Her numbers are her own: a change to the watch does not change her, nor the reverse.</summary>
+    [Fact]
+    public void The_sleeper_shares_no_profile_with_the_watch()
+    {
+        string text = File.ReadAllText(Path.Combine(Folder, "sleeper.tres"));
+        foreach (string profile in new[] { "sleeper_senses.tres", "sleeper_gaze.tres", "sleeper_sleep.tres" })
+            Assert.True(text.Contains($"res://shared/actors/archetypes/{profile}"), $"sleeper.tres does not use {profile}");
+        Assert.False(text.Contains("/watch"), "sleeper.tres uses a profile of the watch");
+        Assert.False(text.Contains("/sentry"), "sleeper.tres uses a profile of the sentry");
+        Assert.False(Resource("sleeper.tres").ContainsKey("Awareness"), "a sleeper has no awareness profile");
+    }
+
     [Fact]
     public void Archetype_resources_hold_no_numbers_in_code()
     {
@@ -248,6 +300,7 @@ public class ArchetypeTests
     /// </summary>
     [Theory]
     [InlineData("SenseProfile.cs", "VerticalBand")]
+    [InlineData("SenseProfile.cs", "HearingScale")]
     [InlineData("ArchetypeDef.cs", "StoreyTolerance")]
     public void The_validation_requires_the_storey_numbers(string file, string field)
     {

@@ -19,8 +19,16 @@ public partial class MarkComponent : Label3D, IActorComponent, IActorPresenter
     public void Present(float dt)
     {
         bool alarm = _actor.Brain.Alarmed;
-        bool warning = _actor.Gaze.Look == LookPhase.Warning;
-        Text = alarm ? "!" : warning || _actor.Awareness.Suspicion > _actor.Archetype.Awareness.UneasyAt ? "?" : "";
+        bool warning = _actor.Gaze.Look == LookPhase.Warning || _actor.Brain.Doubtful;
+        bool uneasy = _actor.Awareness != null && _actor.Awareness.Suspicion > _actor.Archetype.Awareness.UneasyAt;
+        Text = alarm ? "!" : warning || uneasy ? "?" : "";
         Modulate = alarm ? Alarm : warning ? Warning : Calm;
+    }
+
+    /// <summary>The red <c>!</c> without an alarm: a scream of the level's script that changes nothing (M2.8, the trap).</summary>
+    public void Scream()
+    {
+        Text = "!";
+        Modulate = Alarm;
     }
 }
