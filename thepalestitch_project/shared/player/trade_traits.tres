@@ -85,6 +85,6 @@ ManBlowWeight = {
 BiteScale = {
 "cutpurse": 1.0,
 "garrotter": 1.0,
-"poisoner": 0.6,
+"poisoner": 0.7,
 "roofrat": 1.0
 }

@@ -90,10 +90,10 @@ public class PlayerDataTests
     }
 
     [Theory]   // ORDINE M2.20 §2, tuned on the bench within its §6 (report M2.20 §4): seconds open after a blow, breath of a step, blows a man, a bite
-    [InlineData("cutpurse", 0.3375, 8.0, 3, 15.0)]
-    [InlineData("garrotter", 0.45, 8.0, 2, 15.0)]
-    [InlineData("poisoner", 0.45, 8.0, 3, 9.0)]
-    [InlineData("roofrat", 0.45, 4.0, 3, 15.0)]
+    [InlineData("cutpurse", 0.3375, 8.0, 3, 12.0)]
+    [InlineData("garrotter", 0.45, 8.0, 2, 12.0)]
+    [InlineData("poisoner", 0.45, 8.0, 3, 8.4)]
+    [InlineData("roofrat", 0.45, 4.0, 3, 12.0)]
     public void Each_trade_has_a_moment_in_the_fight(string trade, double open, double step, int blows, double bite)
     {
         string text = File.ReadAllText(Path.Combine(Folder, "trade_traits.tres"));
@@ -118,6 +118,9 @@ public class PlayerDataTests
     [InlineData("../level_kit/rats/rat.tres", "RunSpeed", 3.8)]
     [InlineData("../level_kit/rats/rat.tres", "LeashMetres", 14.0)]
     [InlineData("../level_kit/rats/rat.tres", "WarnSeconds", 0.4)]
+    [InlineData("../level_kit/rats/rat.tres", "LeapMetres", 1.5)]
+    [InlineData("../level_kit/rats/rat.tres", "BiteDamage", 12.0)]
+    [InlineData("../level_kit/rats/rat.tres", "PauseSeconds", 1.0)]
     [InlineData("../level_kit/melee/ring.tres", "MostAttackers", 2.0)]
     [InlineData("../level_kit/melee/swordsman.tres", "WalkSpeed", 2.6)]
     [InlineData("../level_kit/melee/swordsman.tres", "RunSpeed", 4.6)]

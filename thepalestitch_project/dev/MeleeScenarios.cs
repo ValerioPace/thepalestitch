@@ -584,6 +584,7 @@ public static partial class Scenarios
     {
         public Vector3 Place { get; init; }
         public Vector3 Feet => Place;
+        public Vector3 Motion => Vector3.Zero;
         public bool Alive => true;
         public float BiteScale => 1f;
         public float Lost { get; private set; }
