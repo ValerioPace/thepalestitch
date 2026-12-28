@@ -6,6 +6,7 @@
 | Base | `task/m2.21-la-riva` a `5e077f1` |
 | Passo dell'ordine | 1 · Riva e cella, con immagini. In più, su richiesta del PM, la resa e il collegamento riva → cella → menu |
 | Build e test | 0 avvisi · 913 test verdi |
+| Controllo rapido | **QUICK GREEN**, 37 controlli, 2 min 23 s; strada, cortile e casa identiche |
 
 Stessa sessione per codice e verifica, nessuna revisione indipendente.
 
@@ -24,6 +25,10 @@ La riva e la cella si giocano da sole, senza nemici: si cammina fino alla pietra
 | `stone_courses.gdshader` | **Copia identica** di quella di M2.16 (`4ce34a6`): arriverà anche da lì |
 
 La pietra è chiara, su un disco di pietra chiara, con un cavo che va a una barca: si riconosce prima delle lanterne.
+
+![La riva, prima e dopo il grido](../img/riva.jpg)
+
+![La cella](../img/cella.jpg)
 
 ## Numeri introdotti
 
