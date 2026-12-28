@@ -33,6 +33,8 @@ public static partial class Scenarios
         public float Needs { get; init; } = 1f;
         public float Taken { get; private set; }
 
+        public bool OpenTo(Vector3 from) => false;
+
         public bool Struck(Vector3 from, StaffBlow blow)
         {
             Taken += IsMan ? blow.Plain : 1f;
@@ -597,6 +599,17 @@ public static partial class Scenarios
             int good = trade == "garrotter" ? 2 : 3;
             c.Check($"{trade}: three blows in his face, {good} once he has missed, {good} from behind", front == 3 && missed == good && behind == good, $"{front}, {missed}, {behind}");
         }
+
+        // D-63: the moment that counts is also when the swing begins, though he has raised the sword again when it lands.
+        yard = await LoadMeleeYard(c, "garrotter");
+        yard.Ring.Target = new Sham { Place = MeleeYard.Court with { Y = 0f } };
+        yard.Put(MeleeYard.CorridorWest);
+        man = yard.AddMan(MeleeYard.Court with { Y = 0f } + new Vector3(0f, 0f, -4f));
+        await c.Frames(3);
+        man.Wake();
+        await Until(charged: false);
+        man.Struck(man.Place - man.GlobalBasis.Z, new StaffBlow(1f, 1.5f, Chosen: true));
+        c.Check("a swing begun while he was open is well placed", man.Taken == 1.5f && man.WellPlaced == 1, $"{man.Taken}");
 
         // Waiting: nothing moves him but a blow or a call.
         yard = await LoadMeleeYard(c, "cutpurse");
