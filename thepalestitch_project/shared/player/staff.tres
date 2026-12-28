@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 StrikeSeconds = 0.35
-RecoverSeconds = 0.48
+RecoverSeconds = 0.45
 Reach = 1.6
 ArcDegrees = 100.0
 StrikeCost = 10.0

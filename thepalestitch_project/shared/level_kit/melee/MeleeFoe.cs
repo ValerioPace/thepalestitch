@@ -50,7 +50,7 @@ public abstract partial class MeleeFoe : CharacterBody3D, IMeleeFoe
     public Vector3 Place => GlobalPosition;
     public abstract bool Standing { get; }
     public abstract bool IsMan { get; }
-    public abstract bool Struck(Vector3 from, float manWeight);
+    public abstract bool Struck(Vector3 from, StaffBlow blow);
 
     /// <summary>Metres he keeps from the others.</summary>
     protected abstract float Girth { get; }
@@ -166,6 +166,9 @@ public abstract partial class MeleeFoe : CharacterBody3D, IMeleeFoe
         float yaw = Mathf.Atan2(-way.X, -way.Z);
         Rotation = new Vector3(0f, Mathf.LerpAngle(Rotation.Y, yaw, 1f - Mathf.Exp(-TurnRate * dt)), 0f);
     }
+
+    /// <summary>Whether somebody stands too near.</summary>
+    protected bool Crowded => Apart() != Vector3.Zero;
 
     /// <summary>A push away from whoever stands too near.</summary>
     private Vector3 Apart()

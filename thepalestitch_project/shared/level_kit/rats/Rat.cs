@@ -7,8 +7,8 @@ namespace ThePaleStitch.LevelKit;
 /// <summary>
 /// A rat (M2.20, CR-070; Design n. 9 §4, §6). It sleeps at its place until the
 /// man comes near or something wakes it (<see cref="Wake"/>); then it runs at
-/// him, stops, gathers itself for a moment and leaps where he was when it began:
-/// whoever has moved aside is not bitten. One blow of the staff and it is out.
+/// him, stops, gathers itself for a moment and leaps where he was going when it
+/// began: whoever has turned, or sprung aside, is not bitten. One blow of the staff and it is out.
 /// Too far from the nest it gives up and goes home, the way it came.
 ///
 /// It passes through men, so it never blocks a drain; only its bite is felt.
@@ -49,6 +49,7 @@ public partial class Rat : MeleeFoe
     private Vector3 _way;
     private Vector3 _bed;
     private bool _bit;
+    private float _lead;
 
     public Mood Now { get; private set; } = Mood.Asleep;
     public override bool Standing => Now != Mood.Out;
@@ -75,6 +76,7 @@ public partial class Rat : MeleeFoe
             return;
         }
         _bed = GlobalPosition;
+        Judge();
         if (_warning != null) _warning.Visible = false;
     }
 
@@ -86,7 +88,7 @@ public partial class Rat : MeleeFoe
         Turn(Mood.Running, slept ? Dice.NextSingle() * Def.WakeSpread : 0f);
     }
 
-    public override bool Struck(Vector3 from, float manWeight)
+    public override bool Struck(Vector3 from, StaffBlow blow)
     {
         if (!Standing) return false;
         Turn(Mood.Out);
@@ -142,10 +144,9 @@ public partial class Rat : MeleeFoe
         Remember();
         // He has run out of its reach: somebody else may try.
         if (Far > Def.HoldMetres + Def.Girth) Ring.Release(this);
-        if (Sees && Far <= Def.LeapFrom && Ring.Ask(this))
+        Vector3 way = Meeting();
+        if (Sees && way.LengthSquared() <= Def.LeapFrom * Def.LeapFrom && Ring.Ask(this))
         {
-            Vector3 way = Ring.Target.Feet - GlobalPosition;
-            way.Y = 0f;
             _way = way.LengthSquared() > 1e-4f ? way.Normalized() : -GlobalBasis.Z;
             Turn(Mood.Gathering);
             return;
@@ -162,6 +163,14 @@ public partial class Rat : MeleeFoe
         }
         if (Pursue(Def.RunSpeed, dt)) _lost = 0f;
         else if ((_lost += dt) >= LostAfter) GiveUp();
+    }
+
+    /// <summary>The way to where he will be when the leap gets there, if he goes on as now; from above.</summary>
+    private Vector3 Meeting()
+    {
+        Vector3 way = Ring.Target.Feet + Ring.Target.Motion * _lead - GlobalPosition;
+        way.Y = 0f;
+        return way;
     }
 
     private void Gather(float dt)
@@ -192,6 +201,9 @@ public partial class Rat : MeleeFoe
         Turn(Mood.Pausing, Def.PauseSeconds + Dice.NextSingle() * Def.PauseSpread);
     }
 
+    /// <summary>How far ahead of him it will leap next time.</summary>
+    private void Judge() => _lead = Def.LeadSeconds + Dice.NextSingle() * Def.LeadSpread;
+
     /// <summary>Whether he was within the bite on the stretch of this step.</summary>
     private bool Reaches(Vector3 before, Vector3 now)
     {
@@ -204,6 +216,7 @@ public partial class Rat : MeleeFoe
         Halt(dt);
         if (_clock < _wait) return;
         Ring.Release(this);
+        Judge();
         Turn(Mood.Running);
     }
 

@@ -58,6 +58,17 @@ public static class MeleeRules
         return length < 1e-6f ? Vector2.Zero : way / length;
     }
 
+    /// <summary>
+    /// Whether a man is open to a blow (D-63): his own has just missed, or it
+    /// comes from more than <paramref name="beyondDegrees"/> away from where he
+    /// looks, from behind or well to the side.
+    /// </summary>
+    public static bool Open(bool hasMissed, Vector2 facing, Vector2 toStriker, float beyondDegrees) =>
+        hasMissed || Degrees(facing, toStriker) > beyondDegrees;
+
+    /// <summary>What a blow counts for: more if well placed, for the trade that knows how (D-63).</summary>
+    public static float Weight(bool open, float plain, float wellPlaced) => open ? wellPlaced : plain;
+
     /// <summary>Whether the blows taken put him down.</summary>
     public static bool Felled(float taken, float needed) => taken >= needed - Slack;
 

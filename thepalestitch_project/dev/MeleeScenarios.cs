@@ -33,9 +33,9 @@ public static partial class Scenarios
         public float Needs { get; init; } = 1f;
         public float Taken { get; private set; }
 
-        public bool Struck(Vector3 from, float manWeight)
+        public bool Struck(Vector3 from, StaffBlow blow)
         {
-            Taken += IsMan ? manWeight : 1f;
+            Taken += IsMan ? blow.Plain : 1f;
             Standing = !Rules.MeleeRules.Felled(Taken, Needs);
             return !Standing;
         }
@@ -319,7 +319,7 @@ public static partial class Scenarios
                 }
                 blows.Add(count);
             }
-            int wanted = trade == "garrotter" ? 2 : 3;
+            const int wanted = 3;   // plain blows: the well placed ones are in swords_behave
             c.Check($"{trade}: {wanted} blows a man", blows.All(b => b == wanted), string.Join(", ", blows));
             c.Check($"{trade}: it breaks on the last blow at the second, and the level hears it once", !p.HasStaff && yard.StaffsBroken == 1 && !c.Hud.StaffVisible, $"{yard.StaffsBroken}");
             float cost = trade == "roofrat" ? def.StepCost / 2f : def.StepCost;
@@ -414,23 +414,30 @@ public static partial class Scenarios
         await c.Frames(3);
         nest.Wake();
         Input.ActionPress(InputActions.Run);
+        var unseen = new int[nest.Rats.Length];   // steps each of them chased without seeing him
+        void CountUnseen()
+        {
+            for (int k = 0; k < unseen.Length; k++)
+                if (nest.Rats[k] is { Now: Rat.Mood.Running, Sees: false }) unseen[k]++;
+        }
         foreach (Vector3 to in new[] { new Vector3(-4f, 0f, 0.3f), new Vector3(-4.4f, 0f, 9.5f), new Vector3(-9f, 0f, 11f) })
             for (int i = 0; i < 300 && ScenarioContext.Flat(p.GlobalPosition, to) > 0.5f; i++)
             {
                 PressTowards(to - p.GlobalPosition);
                 await c.Frames(1);
+                CountUnseen();
             }
         ReleaseMovement();
         Input.ActionRelease(InputActions.Run);
-        bool hidden = nest.Rats.All(r => !r.Sees);
         float farthest = 0f;
         for (int i = 0; i < 420; i++)
         {
             await c.Frames(1);
+            CountUnseen();
             farthest = Mathf.Max(farthest, nest.Rats.Max(r => ScenarioContext.Flat(r.Place, nest.GlobalPosition)));
         }
         int inCourt = nest.Rats.Count(r => r.Place.Z > 8f);
-        c.Check("out of sight round two corners they still come", hidden && inCourt == 5, $"{inCourt} of 5 in the court");
+        c.Check("out of sight round two corners they still come", unseen.Min() >= 30 && inCourt == 5, $"{inCourt} of 5 in the court; each lost sight of him for {unseen.Min() / 60f:0.0} s at least");
         c.Check("never past the leash", farthest <= def.LeashMetres + 0.6f, $"{farthest:0.0} m from the nest");
 
         // Past the leash they turn back, and find the way home.
@@ -489,5 +496,245 @@ public static partial class Scenarios
         (long Print, int Steps) a = await Play(ScenarioContext.DefaultSeed), other = await Play(ScenarioContext.DefaultSeed + 1), b = await Play(ScenarioContext.DefaultSeed);
         c.Check("the same seed plays the same fight", a == b, $"{a} / {b}");
         c.Check("another seed plays another", a != other, $"{other}");
+    });
+
+    /// <summary>
+    /// CR-070, ORDINE M2.20 §2. How a man with a sword behaves: his warnings,
+    /// one blow in three charged, what a blow of the staff interrupts and what it
+    /// does not, how he goes down and how he gets over it, and that he waits when told.
+    /// </summary>
+    private static Task SwordsBehave(ScenarioContext c) => WithOwnProfile(async () =>
+    {
+        MeleeYard yard = await LoadMeleeYard(c, "cutpurse");
+        PlayerController p = c.Player;
+        SwordsmanDef def;
+
+        // The rhythm: the target stands out of the cut (never wounded), the man strikes again and again.
+        var sham = new Sham { Place = MeleeYard.Court with { Y = 0f } };
+        yard.Ring.Target = sham;
+        yard.Put(MeleeYard.CorridorWest);
+        Swordsman man = yard.AddMan(sham.Place + new Vector3(0f, 0f, -4f));
+        await c.Frames(3);
+        def = man.Def;
+        var warnings = new List<(bool Charged, float Seconds, bool Cut, bool Shone)>();
+        float raised = 0f;
+        bool charging = false, shone = false;
+        man.BladeFell += (_, cut) => warnings.Add((charging, raised, cut, shone));
+        man.Wake();
+        for (int i = 0; i < 6000 && warnings.Count < 30; i++)
+        {
+            await c.Frames(1);
+            if (man.Now != Swordsman.Mood.Raising) { raised = 0f; continue; }
+            raised += (float)ScenarioContext.Step;
+            charging = man.Charging;
+            shone = man.Shines;
+        }
+        int every = def.ChargedEvery;
+        bool groups = warnings.Count == 30 && Enumerable.Range(0, 30 / every).All(g => warnings.Skip(g * every).Take(every).Count(w => w.Charged) == 1);
+        c.Check("one blow in three is charged, in every three", groups, string.Concat(warnings.Select(w => w.Charged ? "C" : "q")));
+        c.Check("not always the same of the three", warnings.Select((w, i) => (w.Charged, i % every)).Where(w => w.Charged).Select(w => w.Item2).Distinct().Count() > 1);
+        c.Check("each blow has its whole warning", warnings.All(w => Mathf.Abs(w.Seconds - (w.Charged ? def.ChargedWarn : def.QuickWarn)) <= 2.1f / 60f),
+            $"quick {warnings.Where(w => !w.Charged).Min(w => w.Seconds):0.00} s, charged {warnings.Where(w => w.Charged).Min(w => w.Seconds):0.00} s");
+        c.Check("only the charged one shines", warnings.All(w => w.Shone == w.Charged));
+        c.Check("who stands still is cut every time, for the right damage", warnings.All(w => w.Cut) && Mathf.IsEqualApprox(sham.Lost, 20 * def.QuickDamage + 10 * def.ChargedDamage), $"{sham.Lost:0}");
+
+        // What a blow interrupts.
+        async Task Until(bool charged)
+        {
+            for (int i = 0; i < 1200 && !(man.Now == Swordsman.Mood.Raising && man.Charging == charged); i++) await c.Frames(1);
+            await c.Frames(6);
+        }
+        await Until(charged: false);
+        int fell = man.BlowsStruck;
+        man.Struck(sham.Place, new StaffBlow(1f, 1f));
+        c.Check("struck, he loses the quick blow", man.Now == Swordsman.Mood.Flinching && man.Taken == 1f);
+        await c.Frames(4);
+        c.Check("and it never falls", man.BlowsStruck == fell);
+        await c.Wait(def.ShakeSeconds);
+        c.Check("left alone he gets over it", man.Taken == 0f, $"{man.Taken}");
+        await Until(charged: true);
+        man.Struck(sham.Place, new StaffBlow(1f, 1f));
+        c.Check("struck, he does not lose the charged one", man.Now == Swordsman.Mood.Raising && man.Charging);
+        fell = man.ChargedStruck;
+        await c.Wait(def.ChargedWarn);
+        c.Check("and it falls", man.ChargedStruck == fell + 1);
+        int felled = 0;
+        yard.Ring.Fell += _ => felled++;
+        man.Struck(sham.Place, new StaffBlow(1f, 1f));
+        bool still = man.Standing;
+        man.Struck(sham.Place, new StaffBlow(1f, 1f));
+        await c.Wait(1.0);
+        c.Check("the third blow puts him down, and the level hears it once", still && !man.Standing && felled == 1 && man.CollisionLayer == 0 && !man.Shines);
+
+        // D-63: two well placed blows of the garrotter, three plain ones; three of any other, however placed.
+        foreach (string trade in MeleeTrades)
+        {
+            var blow = new StaffBlow(p.Traits.ManBlowWeight[trade].AsSingle(), p.Traits.OpenBlowWeight[trade].AsSingle());
+            async Task<int> Blows(Func<Swordsman, Vector3> from, bool afterMiss)
+            {
+                yard = await LoadMeleeYard(c, trade);
+                yard.Put(MeleeYard.CorridorWest);
+                var aside = new Dodger { Place = MeleeYard.Court with { Y = 0f } };
+                yard.Ring.Target = aside;
+                Swordsman one = yard.AddMan(aside.Place + new Vector3(0f, 0f, -4f));
+                await c.Frames(3);
+                one.Wake();
+                int count = 0;
+                while (one.Standing && count < 9)
+                {
+                    // Coming at him, or open after a blow that found nobody.
+                    aside.Man = afterMiss ? one : null;
+                    for (int i = 0; i < 1200 && one.Now != (afterMiss ? Swordsman.Mood.Open : Swordsman.Mood.Raising); i++) await c.Frames(1);
+                    if (!afterMiss) await c.Frames(12);   // his body has turned to his man
+                    one.Struck(from(one), blow);
+                    count++;
+                }
+                return count;
+            }
+            Vector3 Front(Swordsman m) => m.Place - m.GlobalBasis.Z;
+            Vector3 Back(Swordsman m) => m.Place + m.GlobalBasis.Z;
+            int front = await Blows(Front, false), missed = await Blows(Front, true), behind = await Blows(Back, false);
+            int good = trade == "garrotter" ? 2 : 3;
+            c.Check($"{trade}: three blows in his face, {good} once he has missed, {good} from behind", front == 3 && missed == good && behind == good, $"{front}, {missed}, {behind}");
+        }
+
+        // Waiting: nothing moves him but a blow or a call.
+        yard = await LoadMeleeYard(c, "cutpurse");
+        p = c.Player;
+        yard.Put(MeleeYard.Court);
+        man = yard.AddMan(MeleeYard.Court with { Y = 0f } + new Vector3(0f, 0f, -1.4f));
+        man.Waiting = true;
+        p.TakeStaff(yard.Ring);
+        bool provoked = false;
+        man.Provoked += _ => provoked = true;
+        Vector3 at = man.Place;
+        await c.Wait(3.0);
+        c.Check("told to wait he does not move, not even beside his man", man.Now == Swordsman.Mood.Idle && man.Place.DistanceTo(at) < 0.05f && p.WoundCount == 0);
+        await Stroke(c, InputActions.Attack);
+        await c.Wait(0.5);
+        c.Check("struck, he fights", provoked && !man.Waiting && man.Now != Swordsman.Mood.Idle, man.Now.ToString());
+        man.StandOff();
+        await c.Wait(2.5);
+        c.Check("called off, he stands again", man.Now == Swordsman.Mood.Idle, man.Now.ToString());
+    });
+
+    /// <summary>A target that is out of the cut as soon as <see cref="Man"/> raises his sword.</summary>
+    private sealed class Dodger : IMeleeTarget
+    {
+        public Vector3 Place { get; init; }
+        public Swordsman Man { get; set; }
+        public Vector3 Feet => Man is { Now: Swordsman.Mood.Raising } ? Place + Man.BlowWay.Rotated(Vector3.Up, Mathf.Pi / 2f) * 1.5f : Place;
+        public Vector3 Motion => Vector3.Zero;
+        public bool Alive => true;
+        public float BiteScale => 1f;
+        public void Wound(float damage, float staggerSeconds) { }
+    }
+
+    /// <summary>A target that stands still and only counts what it loses.</summary>
+    private sealed class Sham : IMeleeTarget
+    {
+        public Vector3 Place { get; init; }
+        public Vector3 Feet => Place;
+        public Vector3 Motion => Vector3.Zero;
+        public bool Alive => true;
+        public float BiteScale => 1f;
+        public float Lost { get; private set; }
+        public void Wound(float damage, float staggerSeconds) => Lost += damage;
+    }
+
+    /// <summary>
+    /// A6. Both blows are avoided by who springs aside 0.3 s after the warning
+    /// begins, from anywhere the man may strike; who stands still is always cut.
+    /// </summary>
+    private static Task SwordsCanBeDodged(ScenarioContext c) => WithOwnProfile(async () =>
+    {
+        int runs = MeleeRuns(20);
+        foreach (bool charged in new[] { false, true })
+        {
+            int avoided = 0, cut = 0, sides = 0;
+            for (int i = 0; i < runs; i++)
+                foreach (bool dodges in new[] { true, false })
+                {
+                    MeleeYard yard = await LoadMeleeYard(c, "cutpurse", ScenarioContext.DefaultSeed + i);
+                    var random = new Random(i);
+                    yard.Put(MeleeYard.Court, random.NextSingle() * 360f);
+                    c.Player.TakeStaff(yard.Ring);
+                    Vector3 way = Vector3.Forward.Rotated(Vector3.Up, random.NextSingle() * Mathf.Tau);
+                    Swordsman man = yard.AddMan(MeleeYard.Court with { Y = 0f } + way * 4f);
+                    await c.Frames(3);
+                    man.Wake();
+                    // Unarmed men wait for the kind of blow the check is about; the others fall short of him, who is moved away and back.
+                    for (int n = 0; n < 2400 && !(man.Now == Swordsman.Mood.Raising && man.Charging == charged); n++)
+                    {
+                        if (man.Now == Swordsman.Mood.Raising) { while (man.Now == Swordsman.Mood.Raising) { yard.Put(man.Place - man.BlowWay * 1.2f + Vector3.Up * 0.05f); await c.Frames(1); } yard.Put(MeleeYard.Court); }
+                        await c.Frames(1);
+                    }
+                    int wounds = c.Player.WoundCount;
+                    if (dodges)
+                    {
+                        await c.Frames(Mathf.RoundToInt(NoticeSeconds * 60f));
+                        bool left = random.Next(2) == 0;
+                        if (left) sides++;
+                        PressTowards(man.BlowWay.Rotated(Vector3.Up, left ? Mathf.Pi / 2f : -Mathf.Pi / 2f));
+                        Input.ActionPress(InputActions.Jump);
+                    }
+                    while (man.Now == Swordsman.Mood.Raising) await c.Frames(1);
+                    ReleaseMovement();
+                    Input.ActionRelease(InputActions.Jump);
+                    bool hurt = c.Player.WoundCount > wounds;
+                    if (dodges && !hurt) avoided++;
+                    if (!dodges && hurt) cut++;
+                }
+            string name = charged ? "charged" : "quick";
+            c.Check($"{name}: springing aside 0.3 s after the warning avoids it, 95 %", avoided >= 0.95f * runs, $"{avoided}/{runs}, {sides} to the left");
+            c.Check($"{name}: who stands still is cut", cut == runs, $"{cut}/{runs}");
+        }
+    });
+
+    /// <summary>
+    /// A8. Eight men around him: two attack at most, the others keep their
+    /// distance and do not pile up; their step of physics, measured, allocates nothing.
+    /// </summary>
+    private static Task EightSwords(ScenarioContext c) => WithOwnProfile(async () =>
+    {
+        MeleeYard yard = await LoadMeleeYard(c, "cutpurse");
+        var sham = new Sham { Place = MeleeYard.Court with { Y = 0f } };
+        yard.Ring.Target = sham;
+        yard.Put(MeleeYard.CorridorWest);
+        Swordsman[] men = RingOfMen(yard, 8, 6f);
+        await c.Frames(3);
+        foreach (Swordsman man in men) man.Wake();
+        await c.Wait(3.0);
+        int most = 0, near = 0, steps = 600;
+        float closest = float.PositiveInfinity;
+        var struck = new HashSet<Swordsman>();
+        foreach (Swordsman man in men) man.SetPhysicsProcess(false);
+        double total = 0, worst = 0;
+        long bytes = 0;
+        var watch = new System.Diagnostics.Stopwatch();
+        for (int i = 0; i < steps; i++)
+        {
+            await c.Frames(1);
+            int fell = men.Sum(m => m.BlowsStruck);
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            watch.Restart();
+            foreach (Swordsman man in men) man._PhysicsProcess(ScenarioContext.Step);
+            watch.Stop();
+            if (i >= 60) bytes += GC.GetAllocatedBytesForCurrentThread() - before;
+            total += watch.Elapsed.TotalMilliseconds;
+            worst = Math.Max(worst, watch.Elapsed.TotalMilliseconds);
+            most = Math.Max(most, men.Count(m => m.Now == Swordsman.Mood.Raising));
+            near = Math.Max(near, men.Count(m => ScenarioContext.Flat(m.Place, sham.Place) < m.Def.HoldMetres - 0.45f));
+            foreach (Swordsman man in men) if (man.Now == Swordsman.Mood.Raising) struck.Add(man);
+            for (int a = 0; a < men.Length; a++)
+                for (int b = 0; b < a; b++) closest = Mathf.Min(closest, ScenarioContext.Flat(men[a].Place, men[b].Place));
+        }
+        c.Check("two raise their swords at most", most == 2 && yard.Ring.MostSeenAttacking <= 2, $"{most}");
+        c.Check("the others keep their distance", near <= 4, $"at most {near} within the ring (two attacking, two drawing back)");
+        c.Check("they do not pile up", closest >= 0.6f, $"closest pair {closest:0.00} m");
+        c.Check("more than two of them take a turn", struck.Count >= 4, $"{struck.Count} of 8 in {steps / 60} s");
+        c.Check("their step allocates nothing", bytes == 0, $"{bytes} bytes in {steps - 60} steps");
+        double mean = total / steps;
+        c.Check($"eight men within the time budget of the load scenario ({BudgetMs:0.0} ms a step), by the mean", mean <= BudgetMs, $"mean {mean:0.000} ms, worst {worst:0.000} ms");
     });
 }

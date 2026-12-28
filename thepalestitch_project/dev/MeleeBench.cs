@@ -60,7 +60,7 @@ public static partial class Scenarios
         private Vector3 _heading;
         private float _strafe = 1f;
         private bool _resting;
-        private int _wounds;
+        private int _wounds, _held, _felt;
 
         public Fighter(ScenarioContext c, MeleeYard yard, int seed, bool attentive)
         {
@@ -79,6 +79,7 @@ public static partial class Scenarios
         private static Danger? Read(IMeleeFoe foe) => foe switch
         {
             Rat { Now: Rat.Mood.Gathering or Rat.Mood.Leaping } rat => new Danger(rat.Place, rat.LeapWay, rat.Def.LeapMetres + rat.Def.BiteMetres, rat.Def.BiteMetres),
+            Swordsman { Now: Swordsman.Mood.Raising } man => new Danger(man.Place, man.BlowWay, man.Def.Reach, man.Def.HalfWidth),
             _ => null,
         };
 
@@ -91,16 +92,37 @@ public static partial class Scenarios
                     _wounds = Me.WoundCount;
                     Log($"hurt {Me.HealthValue:0} ({Me.Arm?.Now}{(_dangers.Count > 0 ? ", seen" : "")})");
                 }
+                if (_yard.Ring.Foes.OfType<Swordsman>().Sum(m => (int)Math.Round(m.Taken * 2f)) is var felt && felt != _felt)
+                {
+                    Log($"blows felt {felt / 2f:0.0}");
+                    _felt = felt;
+                }
                 if (_attentive) Watch(); else Flail();
                 await _c.Frames(1);
-                Input.ActionRelease(InputActions.Attack);
-                Input.ActionRelease(InputActions.Jump);
+                if (_held > 0 && --_held == 0)
+                {
+                    Input.ActionRelease(InputActions.Attack);
+                    Input.ActionRelease(InputActions.Jump);
+                }
                 Time += ScenarioContext.Step;
             }
             ReleaseMovement();
+            Input.ActionRelease(InputActions.Attack);
+            Input.ActionRelease(InputActions.Jump);
             Log(Me.Alive ? won() ? "won" : "late" : "dead");
             if (Me.Alive && !won()) Log($"he at {Me.GlobalPosition}, breath {Me.StaminaValue:0}; left: " + string.Join(" ", _yard.Ring.Foes.Where(f => f.Standing).Select(f => $"{(f as Rat)?.Now} {f.Place}")));
             return Me.Alive && won();
+        }
+
+        /// <summary>
+        /// A key stroke. The engine reads it in the step after, so it stays down for three;
+        /// while a key is down there is no other: pressed anew at every step it would never be read.
+        /// </summary>
+        private void Press(StringName action)
+        {
+            if (_held > 0) return;
+            Input.ActionPress(action);
+            _held = 3;
         }
 
         private IMeleeFoe Nearest() => _yard.Ring.Foes.Where(f => f.Standing && !(f is Rat { Now: Rat.Mood.Asleep or Rat.Mood.GoingHome }))
@@ -120,7 +142,7 @@ public static partial class Scenarios
             Walk(_heading);
             if (Time < _nextClick) return;
             _nextClick = Time + ClickMin + _random.NextDouble() * (ClickMax - ClickMin);
-            Input.ActionPress(InputActions.Attack);
+            Press(InputActions.Attack);
         }
 
         /// <summary>They have gone home: he goes after them, by the bend if he is in the court.</summary>
@@ -157,7 +179,7 @@ public static partial class Scenarios
             {
                 Vector3 way = Escape(me, Me.Staff.StepMetres);
                 Walk(way);
-                if (free && !Me.Exhausted) Input.ActionPress(InputActions.Jump);
+                if (free && !Me.Exhausted) Press(InputActions.Jump);
                 return;
             }
             if (Nearest() is not { } foe1) { GoBack(me); return; }
@@ -165,7 +187,7 @@ public static partial class Scenarios
             to.Y = 0f;
             float far = to.Length();
             if (Me.StaminaValue < 2f * Me.Staff.StrikeCost) _resting = true;
-            else if (Me.StaminaValue > 0.6f * Me.StaminaMax) _resting = false;
+            else if (Me.StaminaValue > 0.45f * Me.StaminaMax) _resting = false;
 
             // Of those he could strike he takes the one he need turn least for.
             IMeleeFoe prey = null;
@@ -182,11 +204,11 @@ public static partial class Scenarios
             }
             // With another one about to gather itself beside him he does not open himself to it.
             bool safe = !_yard.Ring.Foes.Any(f => f != prey && f is Rat { Now: Rat.Mood.Running } && ScenarioContext.Flat(f.Place, me) < 2.2f && Speed(f) > 1f);
-            if (free && prey != null && !_resting && _dangers.Count == 0 && safe)
+            if (free && prey != null && !_resting && (_dangers.Count == 0 || prey is Swordsman) && safe)
             {
                 if (least <= Me.Staff.AimHelpDegrees)
                 {
-                    Input.ActionPress(InputActions.Attack);
+                    Press(InputActions.Attack);
                     ReleaseMovement();
                 }
                 else Walk(prey.Place - me);   // turns to him
@@ -198,8 +220,13 @@ public static partial class Scenarios
                 _strafeUntil = Time + 0.6 + _random.NextDouble();
                 _strafe = _random.Next(2) == 0 ? 1f : -1f;
             }
-            if (_dangers.Count > 0) { ReleaseMovement(); return; }   // out of the way of a blow: he does not walk into it
-            if (_resting && far < 3f) Walk(Escape(me, 1f));
+            if (_dangers.Count > 0 && !(foe1 is Swordsman && Open(foe1))) { ReleaseMovement(); return; }   // out of the way of a blow: he does not walk into it
+            if (!_resting && foe1 is Swordsman && Open(foe1) && _dangers.All(d => !d.Threatens(me + to.Normalized() * 0.5f, 0.1f)))
+            {
+                Walk(to);   // he has missed: now is the time to go in
+                return;
+            }
+            if (_resting && far < 2f) Walk(Escape(me, 1f));   // standing still the breath comes back sooner
             else if (far < 1f) Walk(-to);
             else if (far > 2.6f || angle > 40f) Walk(to);
             else ReleaseMovement();
@@ -209,6 +236,8 @@ public static partial class Scenarios
         private static bool Open(IMeleeFoe foe) => foe.Standing && foe switch
         {
             Rat rat => rat.Now is Rat.Mood.Running or Rat.Mood.Pausing,
+            // While his sword is down, or going up for a charged blow that falls elsewhere.
+            Swordsman man => man.Now is Swordsman.Mood.Open || man is { Now: Swordsman.Mood.Raising, Charging: true },
             _ => true,
         };
 
@@ -264,6 +293,32 @@ public static partial class Scenarios
         var man = new Fighter(c, yard, seed, attentive);
         bool won = await man.Fight(() => nest.Left == 0);
         return new Bout(trade, seed, won, c.Player.HealthValue, man.Time, c.Player.WoundCount, rats - nest.Left, man.Story);
+    }
+
+    /// <summary>So many men in the court, in front of him and to the sides, all awake.</summary>
+    private static async Task<Bout> FightMen(ScenarioContext c, string trade, int seed, bool attentive, int men)
+    {
+        MeleeYard yard = await LoadMeleeYard(c, trade, seed);
+        yard.Put(MeleeYard.Court);
+        c.Player.TakeStaff(yard.Ring);
+        Swordsman[] all = RingOfMen(yard, men, 6f);
+        await c.Frames(4);
+        foreach (Swordsman man in all) man.Wake();
+        var player = new Fighter(c, yard, seed, attentive);
+        bool won = await player.Fight(() => all.All(m => !m.Standing));
+        return new Bout(trade, seed, won, c.Player.HealthValue, player.Time, c.Player.WoundCount, all.Count(m => !m.Standing), player.Story);
+    }
+
+    /// <summary>Men on an arc in front of the middle of the court, 45 degrees apart; eight close it.</summary>
+    private static Swordsman[] RingOfMen(MeleeYard yard, int men, float metres)
+    {
+        var all = new Swordsman[men];
+        for (int i = 0; i < men; i++)
+        {
+            float angle = Mathf.DegToRad(45f * (i - (men - 1) / 2f));
+            all[i] = yard.AddMan(MeleeYard.Court with { Y = 0f } + Vector3.Forward.Rotated(Vector3.Up, angle) * metres);
+        }
+        return all;
     }
 
     private static int MeleeRuns(int least)
@@ -338,6 +393,96 @@ public static partial class Scenarios
         }
     });
 
+    /// <summary>
+    /// Step 2b (request of the PM, 27 December 2026): three rats on the two sides
+    /// of the corridor and a man without a staff who runs between them, from one end to
+    /// the other. Who keeps straight on is bitten 0.3 to 0.9 times in the mean, twice at
+    /// most, and lives; who turns as soon as he notices the warning, 0.3 at most.
+    /// </summary>
+    private static Task RatsBiteTheRunner(ScenarioContext c) => WithOwnProfile(async () =>
+    {
+        int runs = MeleeRuns(50);
+        foreach (bool turns in new[] { false, true })
+        {
+            var bites = new List<int>();
+            int dead = 0;
+            for (int i = 0; i < runs; i++)
+            {
+                int seed = ScenarioContext.DefaultSeed + FirstRun() + i;
+                bites.Add(await RunBetweenRats(c, seed, turns));
+                if (!c.Player.Alive) dead++;
+            }
+            string how = FormattableString.Invariant($"{bites.Average():0.00} in the mean, {string.Join(" · ", Enumerable.Range(0, bites.Max() + 1).Select(n => $"{n}: {bites.Count(b => b == n)}"))}, {dead} dead");
+            if (turns) c.Check("who turns at the warning is bitten 0.3 times at most", bites.Average() <= 0.3 && dead == 0, how);
+            else
+            {
+                c.Check("who runs straight between them is bitten 0.3 to 0.9 times", bites.Average() is >= 0.3 and <= 0.9, how);
+                c.Check("twice at most, and he lives", bites.Max() <= 2 && dead == 0, how);
+            }
+        }
+    });
+
+    private static async Task<int> RunBetweenRats(ScenarioContext c, int seed, bool turns)
+    {
+        MeleeYard yard = await LoadMeleeYard(c, "cutpurse", seed);
+        var random = new Random(unchecked(seed * 31 + 7));
+        yard.Put(new Vector3(-22f, 0.05f, (random.NextSingle() - 0.5f) * 1.0f), -90f);
+        // Two on one side and one on the other, a metre or so apart along the way.
+        float side = random.Next(2) == 0 ? 1f : -1f;
+        for (int i = 0; i < 3; i++)
+            yard.AddNest(new Vector3(-15f + 1.2f * (i - 1) + (random.NextSingle() - 0.5f) * 0.6f, 0f, (i == 1 ? -side : side) * (0.85f + random.NextSingle() * 0.2f)), 1);
+        await c.Frames(4);
+        PlayerController p = c.Player;
+        Rat[] rats = yard.Ring.Foes.OfType<Rat>().ToArray();
+        var noticeAt = new Dictionary<Rat, double>();
+        double time = 0, turnUntil = -1;
+        float lane = p.GlobalPosition.Z;
+        Vector3 aside = Vector3.Zero;
+        // Where he will be in a while if he turns that way now, as the legs of the player accelerate.
+        Vector3 Reaches(Vector3 way, float seconds)
+        {
+            Vector3 at = p.GlobalPosition, v = p.Velocity;
+            for (float t = 0f; t < seconds; t += 1f / 60f)
+            {
+                v = new Vector3(Mathf.MoveToward(v.X, way.X * p.RunSpeed, p.Acceleration / 60f), 0f, Mathf.MoveToward(v.Z, way.Z * p.RunSpeed, p.Acceleration / 60f));
+                at += v / 60f;
+                at.Z = Mathf.Clamp(at.Z, -0.95f, 0.95f);
+            }
+            return at;
+        }
+        Input.ActionPress(InputActions.Run);
+        while (time < 8.0 && p.Alive && p.GlobalPosition.X < -4.6f)
+        {
+            Vector3 way = new(1f, 0f, Mathf.Clamp((lane - p.GlobalPosition.Z) * 2f, -0.4f, 0.4f));
+            if (turns)
+            {
+                foreach (Rat rat in rats)
+                {
+                    if (rat.Now != Rat.Mood.Gathering) { noticeAt.Remove(rat); continue; }
+                    if (!noticeAt.TryGetValue(rat, out double at)) { noticeAt[rat] = time + NoticeSeconds; continue; }
+                    if (time < at || time < turnUntil) continue;
+                    // Would it get him if he went on? Then he turns: of eight ways, the nearest to his own that is out of it.
+                    var leap = new Danger(rat.Place, rat.LeapWay, rat.Def.LeapMetres + rat.Def.BiteMetres, rat.Def.BiteMetres);
+                    float left = Math.Max(0f, rat.Def.WarnSeconds - NoticeSeconds) + rat.Def.LeapSeconds * 0.5f;
+                    if (!leap.Threatens(Reaches(way.Normalized(), left), 0.05f)) continue;
+                    foreach (float degrees in new[] { 45f, -45f, 90f, -90f, 135f, -135f, 180f })
+                    {
+                        aside = Vector3.Right.Rotated(Vector3.Up, Mathf.DegToRad(degrees));
+                        if (!leap.Threatens(Reaches(aside, left), 0.05f)) break;
+                    }
+                    turnUntil = time + left + rat.Def.LeapSeconds * 0.5f;
+                }
+                if (time < turnUntil) way = aside;
+            }
+            PressTowards(way.Normalized());
+            await c.Frames(1);
+            time += ScenarioContext.Step;
+        }
+        Input.ActionRelease(InputActions.Run);
+        ReleaseMovement();
+        return p.WoundCount;
+    }
+
     private static async Task<(bool Reached, int Wounds, double Seconds)> MeetRats(ScenarioContext c, string trade, int seed, bool runs)
     {
         MeleeYard yard = await LoadMeleeYard(c, trade, seed);
@@ -367,4 +512,33 @@ public static partial class Scenarios
         ReleaseMovement();
         return (reached, c.Player.WoundCount, time);
     }
+
+    /// <summary>
+    /// A4, A5, A7: one man, two, three. The attentive player fells one most of
+    /// the times and almost never two; random clicks fell nobody.
+    /// </summary>
+    private static Task MeleeMenBench(ScenarioContext c) => WithOwnProfile(async () =>
+    {
+        int runs = MeleeRuns(5);
+        var one = new Dictionary<string, float>();
+        foreach (string trade in BenchTrades())
+        {
+            one[trade] = Share(await Bouts(c, "one man, attentive", trade, runs, (t, s) => FightMen(c, t, s, true, 1)), b => b.Won);
+            float random = Share(await Bouts(c, "one man, random clicks", trade, runs, (t, s) => FightMen(c, t, s, false, 1)), b => b.Won);
+            float two = Share(await Bouts(c, "two men, attentive", trade, runs, (t, s) => FightMen(c, t, s, true, 2)), b => b.Won);
+            float three = Share(await Bouts(c, "three men, attentive", trade, runs, (t, s) => FightMen(c, t, s, true, 3)), b => b.Won);
+            if (runs < JudgedRuns)
+            {
+                c.Check($"{trade}: reading the sword pays, and two men are too many", one[trade] > random && one[trade] > three, $"{one[trade]:0} % against {random:0} %; two {two:0} %, three {three:0} %; {runs} seeds: not judged under {JudgedRuns}");
+                continue;
+            }
+            c.Check($"{trade}: the attentive player fells a man, 70 %", one[trade] >= 70f, $"{one[trade]:0} %");
+            c.Check($"{trade}: random clicks do not, 15 % at most", random <= 15f, $"{random:0} %");
+            c.Check($"{trade}: two men at once, 25 % at most", two <= 25f, $"{two:0} %");
+            c.Check($"{trade}: three, 5 % at most", three <= 5f, $"{three:0} %");
+        }
+        if (runs < JudgedRuns) return;
+        if (one.TryGetValue(MeleeTrades[0], out float own))
+            c.Check("one man: no trade under the default one by more than 5 points", one.Values.All(r => r >= own - 5.001f), string.Join(", ", one.Select(r => $"{r.Key} {r.Value:0}")));
+    });
 }

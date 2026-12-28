@@ -71,7 +71,7 @@ public class PlayerDataTests
         var trades = Regex.Matches(catalog, @"new\(""(\w+)"",\s+new\[\]").Select(m => m.Groups[1].Value).ToList();
         Assert.Equal(4, trades.Count);
         string text = File.ReadAllText(Path.Combine(Folder, "trade_traits.tres"));
-        foreach (string table in new[] { "SlipScale", "PlankHoldScale", "LandingNoiseScale", "SecondWind", "StaggerScale", "JumpCostScale", "RoofRestScale", "GreaseHoldScale", "DescentTimeScale", "DrainWorkScale", "StaffRecoverScale", "StepCostScale", "ManBlowWeight", "BiteScale" })
+        foreach (string table in new[] { "SlipScale", "PlankHoldScale", "LandingNoiseScale", "SecondWind", "StaggerScale", "JumpCostScale", "RoofRestScale", "GreaseHoldScale", "DescentTimeScale", "DrainWorkScale", "StaffRecoverScale", "StepCostScale", "ManBlowWeight", "OpenBlowWeight", "BiteScale" })
             foreach (string trade in trades)
                 TableValue(text, table, trade);
     }
@@ -89,22 +89,24 @@ public class PlayerDataTests
         Assert.Equal(drain, 3.0 * TableValue(text, "DrainWorkScale", trade), 3);
     }
 
-    [Theory]   // ORDINE M2.20 §2, tuned on the bench within its §6 (report M2.20 §4): seconds open after a blow, breath of a step, blows a man, a bite
-    [InlineData("cutpurse", 0.432, 8.0, 3, 15.0)]
-    [InlineData("garrotter", 0.48, 8.0, 2, 15.0)]
-    [InlineData("poisoner", 0.48, 8.0, 3, 10.5)]
-    [InlineData("roofrat", 0.48, 4.0, 3, 15.0)]
+    [Theory]   // ORDINE M2.20 §2, D-63: seconds open after a blow, breath of a step, well placed blows a man (three plain ones for all), a bite
+    [InlineData("cutpurse", 0.3375, 8.0, 3, 12.0)]
+    [InlineData("garrotter", 0.45, 8.0, 2, 12.0)]
+    [InlineData("poisoner", 0.45, 8.0, 3, 8.4)]
+    [InlineData("roofrat", 0.45, 4.0, 3, 12.0)]
     public void Each_trade_has_a_moment_in_the_fight(string trade, double open, double step, int blows, double bite)
     {
         string text = File.ReadAllText(Path.Combine(Folder, "trade_traits.tres"));
         Assert.Equal(open, Number("staff.tres", "RecoverSeconds") * TableValue(text, "StaffRecoverScale", trade), 4);
         Assert.Equal(step, Number("staff.tres", "StepCost") * TableValue(text, "StepCostScale", trade), 4);
-        Assert.Equal(blows, (int)System.Math.Ceiling(3.0 / TableValue(text, "ManBlowWeight", trade)));
+        Assert.Equal(blows, (int)System.Math.Ceiling(3.0 / TableValue(text, "OpenBlowWeight", trade)));
+        Assert.Equal(1.0, TableValue(text, "ManBlowWeight", trade), 4);
         Assert.Equal(bite, Number("../level_kit/rats/rat.tres", "BiteDamage") * TableValue(text, "BiteScale", trade), 4);
     }
 
     [Theory]   // ORDINE M2.20 §2: what the order fixes and the bench did not move
     [InlineData("staff.tres", "StrikeSeconds", 0.35)]
+    [InlineData("staff.tres", "RecoverSeconds", 0.45)]
     [InlineData("staff.tres", "Reach", 1.6)]
     [InlineData("staff.tres", "ArcDegrees", 100.0)]
     [InlineData("staff.tres", "StrikeCost", 10.0)]
@@ -116,7 +118,19 @@ public class PlayerDataTests
     [InlineData("staff.tres", "MenPerStaff", 2.0)]
     [InlineData("../level_kit/rats/rat.tres", "RunSpeed", 3.8)]
     [InlineData("../level_kit/rats/rat.tres", "LeashMetres", 14.0)]
+    [InlineData("../level_kit/rats/rat.tres", "WarnSeconds", 0.4)]
+    [InlineData("../level_kit/rats/rat.tres", "LeapMetres", 1.5)]
+    [InlineData("../level_kit/rats/rat.tres", "BiteDamage", 12.0)]
+    [InlineData("../level_kit/rats/rat.tres", "PauseSeconds", 1.0)]
     [InlineData("../level_kit/melee/ring.tres", "MostAttackers", 2.0)]
+    [InlineData("../level_kit/melee/swordsman.tres", "WalkSpeed", 2.6)]
+    [InlineData("../level_kit/melee/swordsman.tres", "RunSpeed", 4.6)]
+    [InlineData("../level_kit/melee/swordsman.tres", "Blows", 3.0)]
+    [InlineData("../level_kit/melee/swordsman.tres", "ShakeSeconds", 4.0)]
+    [InlineData("../level_kit/melee/swordsman.tres", "QuickWarn", 0.5)]
+    [InlineData("../level_kit/melee/swordsman.tres", "QuickDamage", 60.0)]
+    [InlineData("../level_kit/melee/swordsman.tres", "ChargedDamage", 100.0)]
+    [InlineData("../level_kit/melee/swordsman.tres", "ChargedEvery", 3.0)]
     public void The_fight_is_the_ordered_one(string file, string key, double expected) => Assert.Equal(expected, Number(file, key), 4);
 
     /// <summary>The value of <paramref name="trade"/> in the dictionary <paramref name="table"/> of a .tres.</summary>

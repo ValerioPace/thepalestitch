@@ -282,7 +282,8 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         if (Staff == null || Traits == null || ring == null) return;
         string trade = Profile.TradeId;
         _arm = new StaffArm(Staff, ring, Traits.Of(Traits.StaffRecoverScale, trade, 1f),
-            Traits.Of(Traits.StepCostScale, trade, 1f), Traits.Of(Traits.ManBlowWeight, trade, 1f));
+            Traits.Of(Traits.StepCostScale, trade, 1f),
+            new StaffBlow(Traits.Of(Traits.ManBlowWeight, trade, 1f), Traits.Of(Traits.OpenBlowWeight, trade, 1f)));
         if (_staffLook == null && StaffVisual != null)
         {
             _staffLook = StaffVisual.Instantiate<Node3D>();
@@ -325,6 +326,7 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         HealthValue = HealthRules.Wound(HealthValue, damage);
         StaggerLeft = Mathf.Max(StaggerLeft, HealthRules.Stagger(staggerSeconds, _staggerScale));
         WoundCount++;
+        if (staggerSeconds > 0f) _arm?.Falter();
         GameEvents.Health(HealthValue, HealthMax);
     }
 
