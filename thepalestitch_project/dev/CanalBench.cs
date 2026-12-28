@@ -60,7 +60,8 @@ public static partial class Scenarios
         private readonly bool _missesBoards;
         private readonly float _error;
         private double _rumbled = -1, _heardAt, _glowSeen = -1;
-        private bool _holding, _sneakKey, _lost, _resting;
+        private Vector3 _ten;
+        private bool _struck, _holding, _sneakKey, _lost, _resting;
 
         public double Time { get; private set; }
         public int Bites { get; private set; }
@@ -110,12 +111,20 @@ public static partial class Scenarios
         {
             while (!_lost && !_level.Escaped && Time < CanalLimit)
             {
+                _struck = Input.IsActionPressed(InputActions.Attack) || Input.IsActionPressed(InputActions.Jump);
                 Input.ActionRelease(InputActions.Attack);
                 Input.ActionRelease(InputActions.Jump);
                 if (_pace == CanalPace.Straight) RunStraight();
                 else if (Careful) TakeCare();
                 await _c.Frames(1);
                 Time += ScenarioContext.Step;
+                // Stuck for ten seconds: the story says with whom.
+                if (Careful && (int)(Time / 10) != (int)((Time - ScenarioContext.Step) / 10))
+                {
+                    if (_ten.DistanceTo(Me.GlobalPosition) < 1f)
+                        Log(FormattableString.Invariant($"held up at {Me.GlobalPosition} moving {Me.Velocity} focus {Me.Focus?.Name} creeping {Me.SneakToggled} keys {Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack)} ") + $"(breath {Me.StaminaValue:0}, staff {Me.Arm?.Now}, locked {Me.InputLocked}): " + string.Join(" ", _ring.Foes.OfType<Rat>().Where(r => r.Standing && r.Now != Rat.Mood.Asleep).Select(r => FormattableString.Invariant($"{r.Now} {ScenarioContext.Flat(r.Place, Me.GlobalPosition):0.0} m off at {_way.Nearest(r.Place, out _):0.0}"))));
+                    _ten = Me.GlobalPosition;
+                }
                 if (_watch.Running)
                     foreach (Node child in _watch.GetChildren())
                         if (child is LanternBearer { Visible: true } man) NearestWatch = Mathf.Min(NearestWatch, man.GlobalPosition.DistanceTo(Me.GlobalPosition));
@@ -129,6 +138,9 @@ public static partial class Scenarios
             Log(end);
             return end;
         }
+
+        /// <summary>Metres from the middle of the channel.</summary>
+        private float Off(Vector3 point) => ScenarioContext.Flat(point, _way.At(_way.Nearest(point, out _), out _));
 
         private float Along => _way.Nearest(Me.GlobalPosition, out _);
 
@@ -154,7 +166,12 @@ public static partial class Scenarios
         private void Towards(Vector3 point) => SteerInCanal(point - Me.GlobalPosition);
 
         /// <summary>On down the channel, so far beside its middle.</summary>
-        private void Follow(float beside) => Towards(_way.Beside(Along + 1.3f, beside));
+        private void Follow(float beside)
+        {
+            // Backed into a tunnel: out again, to the fork he can see.
+            if (Off(Me.GlobalPosition) > 3.3f && CanalNodes.Where(n => _ring.Clear(Me.GlobalPosition, n.At)).OrderBy(n => ScenarioContext.Flat(n.At, Me.GlobalPosition)).FirstOrDefault() is { Name: not null } fork) Towards(fork.At);
+            else Towards(_way.Beside(Along + 1.3f, beside));
+        }
 
         private bool AtTheDam()
         {
@@ -259,7 +276,7 @@ public static partial class Scenarios
                 if (!_noticed.TryGetValue(rat, out double when)) _noticed[rat] = when = Time + Late();
                 if (Time >= when) leaping.Add(rat);
             }
-            bool free = Me.Arm is { Now: StaffArm.Phase.Ready };
+            bool free = !_struck && Me.Arm is { Now: StaffArm.Phase.Ready };   // a key is let go for a step before it is pressed again
             if (leaping.Any(r => Threatens(r, me, 0.05f)))
             {
                 SteerInCanal(Escape(me, Me.Staff.StepMetres, awake, leaping));
@@ -306,6 +323,7 @@ public static partial class Scenarios
                     if (_ring.Clear(me, me + way * (m + 0.4f))) room = m;
                 Vector3 end = me + way * room;
                 float s = room * 0.5f - 5f * leaping.Count(r => Threatens(r, end, 0.1f)) - awake.Sum(r => Mathf.Max(0f, 1.5f - ScenarioContext.Flat(r.Place, end)) * 0.6f);
+                s -= 2f * Mathf.Max(0f, Off(end) - 2.4f);   // not into a tunnel he does not know
                 if (s <= score) continue;
                 score = s;
                 best = way;

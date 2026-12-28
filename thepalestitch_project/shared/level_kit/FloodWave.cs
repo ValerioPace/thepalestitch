@@ -47,6 +47,8 @@ public partial class FloodWave : Node3D
     public event Action Rumbled;
     /// <summary>The surge begins.</summary>
     public event Action Surged;
+    /// <summary>The surge is over: the water falls.</summary>
+    public event Action Ebbed;
     /// <summary>It has taken the man: his legs are its own until <see cref="PutDown"/>.</summary>
     public event Action Swept;
     /// <summary>It has left him at a node.</summary>
@@ -144,6 +146,7 @@ public partial class FloodWave : Node3D
         if (Running && !surges && _clock >= RumbleSeconds && !Carrying)
         {
             Running = false;
+            Ebbed?.Invoke();
             if (_waiting > 0)
             {
                 _waiting--;

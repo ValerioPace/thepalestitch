@@ -359,6 +359,7 @@ ShutInSeconds = 3.0
 FightPath = NodePath("Fight")
 WakingThreadPath = NodePath("Threads/Thread2")
 WokenNestPath = NodePath("Rats/NestH3")
+RatsPath = NodePath("Rats")
 SoundPath = NodePath("Audio")
 VisualPath = NodePath("Visual")
 

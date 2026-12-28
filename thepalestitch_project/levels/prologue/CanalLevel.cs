@@ -70,6 +70,8 @@ public partial class CanalLevel : Node3D
     /// <summary>The thread that wakes a nest, and the nest (<see cref="RatNest"/>).</summary>
     [Export] public NodePath WakingThreadPath;
     [Export] public NodePath WokenNestPath;
+    /// <summary>Node whose <see cref="RatNest"/> children are the nests.</summary>
+    [Export] public NodePath RatsPath;
     /// <summary>The <see cref="SoundBoard"/> of the channel.</summary>
     [Export] public NodePath SoundPath;
     /// <summary>The visual scene: threads, boards, flood.</summary>
@@ -123,6 +125,7 @@ public partial class CanalLevel : Node3D
     private MeleeRing _fight;
     private Node _wakingThread;
     private RatNest _wokenNest;
+    private Node _nests;
     private SoundBoard _sound;
     private Node3D _visual;
     private Node3D _sheet;
@@ -162,6 +165,7 @@ public partial class CanalLevel : Node3D
         _fight = GetNode<MeleeRing>(FightPath);
         _wakingThread = GetNode(WakingThreadPath);
         _wokenNest = GetNode<RatNest>(WokenNestPath);
+        _nests = GetNode(RatsPath);
         _sound = GetNodeOrNull<SoundBoard>(SoundPath);
         _visual = GetNodeOrNull<Node3D>(VisualPath);
         _sheet = _visual?.GetNodeOrNull<Node3D>("Flood");
@@ -170,6 +174,8 @@ public partial class CanalLevel : Node3D
         ForEach<GratePatrol>(_patrols, g => { g.Spotted += OnSeenAtTheGrate; g.Watch(_player); });
         _flood.Watch(_player);
         _flood.Rumbled += OnWaterHeard;
+        _flood.Surged += OnSurge;
+        _flood.Ebbed += OnEbb;
         _flood.Swept += OnSwept;
         _flood.PutDown += OnPutDown;
         _pit.Fell += OnFellIn;
@@ -209,6 +215,8 @@ public partial class CanalLevel : Node3D
         if (_flood != null)
         {
             _flood.Rumbled -= OnWaterHeard;
+            _flood.Surged -= OnSurge;
+            _flood.Ebbed -= OnEbb;
             _flood.Swept -= OnSwept;
             _flood.PutDown -= OnPutDown;
         }
@@ -286,6 +294,15 @@ public partial class CanalLevel : Node3D
         _ringTold = true;
         _hud?.Notify(HintRing, RingSeconds);
     }
+
+    /// <summary>
+    /// The surge drives the rats off: for as long as it runs their nest is out of
+    /// their leash, so they let go of him and run home (<see cref="Rat.Nest"/>).
+    /// Whoever holds a ring is not eaten there.
+    /// </summary>
+    private void OnSurge() => ForEach<RatNest>(_nests, nest => { foreach (Rat rat in nest.Rats) rat.Nest = nest.GlobalPosition + Vector3.Down * 1000f + Vector3.Right * 1000f; });
+
+    private void OnEbb() => ForEach<RatNest>(_nests, nest => { foreach (Rat rat in nest.Rats) rat.Nest = nest.GlobalPosition; });
 
     private void OnRingHeld()
     {
