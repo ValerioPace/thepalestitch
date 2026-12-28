@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| Stato | **Pronto**: parte quando M2.20 e il passo 3 di M2.16 sono nella milestone |
+| Stato | **In esecuzione** dal 28 dicembre 2026: il passo 1 subito; i passi 2–4 dopo **S-15**, quando M2.20 è nella milestone |
 | Milestone | M2 · Il prologo completo |
 | Voci | CR-070, CR-065 |
 | Decisioni | D-60, D-61; D-52, D-53, D-56, D-59 |
 | Branch | `task/m2.21-la-riva` |
-| Corsia | Gameplay · il primo Team Leader libero tra A e C |
+| Corsia | Gameplay · Team Leader A |
 | Stima | 3 giornate |
 
 Riferimento: [Design n. 9](../../design/09-fogne-e-fiume.md) §7 e §8.
@@ -43,6 +43,10 @@ Scena nuova `levels/prologue/riverside.tscn`, con la sua visiva e `RiversideLeve
 Scena breve `levels/prologue/cell.tscn`. Buio, goccia, una grata alta con la luna. Il ladro è steso; si alza dopo 6 s; tre passi possibili. Il carceriere, da fuori: «Registro? Non avevi nessun registro.» Poi nero e *Capitolo primo*. Il prologo finisce qui: tentativo concluso, salvataggio cancellato, ritorno al menu.
 
 Il filo al polso (F5) **non** si mette: aspetta il committente.
+
+Il colpo alla nuca deve sembrare **un'altra morte**: stesso stacco, nero, 2 s di silenzio. Poi la goccia, e la cella (Design n. 10).
+
+**D'accordo con gli altri task.** File tuoi: `riverside*`, `cell*`, `RiversideLevel.cs`. La diga e `CanalLevel.cs` sono di M2.16 e poi M2.19: il collegamento dal Canale alla riva è una riga (`LeaveTo`) che si mette al passo 3, dopo che M2.16 è nella milestone.
 
 ## 5. Passi
 

@@ -11,6 +11,9 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 ## [Unreleased]
 
 ### Aggiunto
+
+- La serva che dorme in cucina: i gradini che scricchiolano la svegliano, viene a vedere con la candela e grida solo se vede il busto in luce. In più il suo giaciglio, l'archetipo `sleeper.tres`, le regole del sonno e il banco per ogni mestiere e veste (M2.8, CR-003, CR-036).
+- Bastone, ratti e tane nel cortile di prova (M2.20, passi 1–2, CR-070).
 - **Fuga dai tetti, il percorso** (M2.7, CR-050, D-47): dall'abbaino si passa ai tetti di Woolgate, da G0 alla bottega del candelaio, senza nemici; assi solide, marce e cedevoli, tegole che scivolano, cadute con ripartenza rapida; sezione `roofs` salvata su disco. Nel kit: `SlipEdge`, `BreakablePlank`, `FallZone`, `IRoofWalker`, `LevelAttempt.Fail()` e `LeaveTo()`.
 - **Salto su Spazio** (M2.7, CR-050), acceso solo sui tetti, con ombra che segna l'atterraggio.
 - **Fiato** (M2.7, CR-063, D-48) in tutto il gioco, con il filo nell'HUD che compare solo quando non è pieno.
