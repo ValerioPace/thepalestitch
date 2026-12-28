@@ -11,6 +11,7 @@ RunBeyond = 4.0
 WakeMetres = 8.0
 Blows = 3.0
 ShakeSeconds = 4.0
+OpenBeyondDegrees = 100.0
 FlinchSeconds = 0.05
 StrikeFrom = 2.2
 Reach = 2.3

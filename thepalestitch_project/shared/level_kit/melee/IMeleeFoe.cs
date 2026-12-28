@@ -16,11 +16,14 @@ public interface IMeleeFoe
     /// <summary>A man, not an animal: the staff lasts so many of them.</summary>
     bool IsMan { get; }
     /// <summary>
-    /// A blow lands. <paramref name="manWeight"/> is how many blows it counts
-    /// for on a man (the garrotter's counts for more). True if it put him down.
+    /// A blow of the staff lands, struck from <paramref name="from"/>. Who is
+    /// struck knows whether it was well placed. True if it put him down.
     /// </summary>
-    bool Struck(Vector3 from, float manWeight);
+    bool Struck(Vector3 from, StaffBlow blow);
 }
+
+/// <summary>What a blow of the staff counts for on a man, from the trade (D-63): any blow, and one on a man who is open.</summary>
+public readonly record struct StaffBlow(float Plain, float WellPlaced);
 
 /// <summary>
 /// Whom the rats and the swords are after (M2.20). The kit never knows the

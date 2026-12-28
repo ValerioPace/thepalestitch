@@ -33,7 +33,8 @@ public sealed class StaffArm
     private const float Tick0 = 1e-4f;
 
     private readonly StaffDef _def;
-    private readonly float _recoverScale, _stepCostScale, _manWeight;
+    private readonly float _recoverScale, _stepCostScale;
+    private readonly StaffBlow _blow;
     private float _left, _total;
     private float _sinceStrike = JumpRules.Never, _sinceStep = JumpRules.Never;
     private Flat _aim = new(0f, -1f);
@@ -42,14 +43,14 @@ public sealed class StaffArm
     /// <param name="ring">The fight whose foes it can strike.</param>
     /// <param name="recoverScale">× the seconds after the blow, from the trade.</param>
     /// <param name="stepCostScale">× the breath of a step, from the trade.</param>
-    /// <param name="manWeight">Blows that one of his counts for on a man, from the trade.</param>
-    public StaffArm(StaffDef def, MeleeRing ring, float recoverScale, float stepCostScale, float manWeight)
+    /// <param name="blow">What a blow of his counts for on a man, from the trade.</param>
+    public StaffArm(StaffDef def, MeleeRing ring, float recoverScale, float stepCostScale, StaffBlow blow)
     {
         _def = def;
         Ring = ring;
         _recoverScale = recoverScale;
         _stepCostScale = stepCostScale;
-        _manWeight = manWeight;
+        _blow = blow;
     }
 
     public MeleeRing Ring { get; }
@@ -183,7 +184,7 @@ public sealed class StaffArm
             if (!MeleeRules.Sweeps(from, _aim, ToFlat(place), _def.Reach, _def.ArcDegrees) || !Ring.Clear(feet, place)) continue;
             StruckNow++;
             Hits++;
-            if (!foe.Struck(feet, _manWeight) || !foe.IsMan) continue;
+            if (!foe.Struck(feet, _blow) || !foe.IsMan) continue;
             MenFelled++;
             if (MeleeRules.Breaks(MenFelled, _def.MenPerStaff))
             {

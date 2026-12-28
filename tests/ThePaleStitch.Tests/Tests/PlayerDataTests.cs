@@ -71,7 +71,7 @@ public class PlayerDataTests
         var trades = Regex.Matches(catalog, @"new\(""(\w+)"",\s+new\[\]").Select(m => m.Groups[1].Value).ToList();
         Assert.Equal(4, trades.Count);
         string text = File.ReadAllText(Path.Combine(Folder, "trade_traits.tres"));
-        foreach (string table in new[] { "SlipScale", "PlankHoldScale", "LandingNoiseScale", "SecondWind", "StaggerScale", "JumpCostScale", "RoofRestScale", "GreaseHoldScale", "DescentTimeScale", "DrainWorkScale", "StaffRecoverScale", "StepCostScale", "ManBlowWeight", "BiteScale" })
+        foreach (string table in new[] { "SlipScale", "PlankHoldScale", "LandingNoiseScale", "SecondWind", "StaggerScale", "JumpCostScale", "RoofRestScale", "GreaseHoldScale", "DescentTimeScale", "DrainWorkScale", "StaffRecoverScale", "StepCostScale", "ManBlowWeight", "OpenBlowWeight", "BiteScale" })
             foreach (string trade in trades)
                 TableValue(text, table, trade);
     }
@@ -89,7 +89,7 @@ public class PlayerDataTests
         Assert.Equal(drain, 3.0 * TableValue(text, "DrainWorkScale", trade), 3);
     }
 
-    [Theory]   // ORDINE M2.20 §2, tuned on the bench within its §6 (report M2.20 §4): seconds open after a blow, breath of a step, blows a man, a bite
+    [Theory]   // ORDINE M2.20 §2, D-63: seconds open after a blow, breath of a step, well placed blows a man (three plain ones for all), a bite
     [InlineData("cutpurse", 0.3375, 8.0, 3, 12.0)]
     [InlineData("garrotter", 0.45, 8.0, 2, 12.0)]
     [InlineData("poisoner", 0.45, 8.0, 3, 8.4)]
@@ -99,7 +99,8 @@ public class PlayerDataTests
         string text = File.ReadAllText(Path.Combine(Folder, "trade_traits.tres"));
         Assert.Equal(open, Number("staff.tres", "RecoverSeconds") * TableValue(text, "StaffRecoverScale", trade), 4);
         Assert.Equal(step, Number("staff.tres", "StepCost") * TableValue(text, "StepCostScale", trade), 4);
-        Assert.Equal(blows, (int)System.Math.Ceiling(3.0 / TableValue(text, "ManBlowWeight", trade)));
+        Assert.Equal(blows, (int)System.Math.Ceiling(3.0 / TableValue(text, "OpenBlowWeight", trade)));
+        Assert.Equal(1.0, TableValue(text, "ManBlowWeight", trade), 4);
         Assert.Equal(bite, Number("../level_kit/rats/rat.tres", "BiteDamage") * TableValue(text, "BiteScale", trade), 4);
     }
 
