@@ -12,8 +12,8 @@ namespace ThePaleStitch.LevelKit;
 /// the sword goes high and shines, and it kills.
 ///
 /// Three blows of the staff put him down: alive, gravely hurt, a witness
-/// (D-52); two of the garrotter's, if both find him open (D-63): just after he
-/// has missed, or from behind. Left alone for a while he gets over one. A blow makes him lose the
+/// (D-52); two of the garrotter's, if both find him open (D-63): after he has
+/// missed and until he raises the sword again, or from behind. Left alone for a while he gets over one. A blow makes him lose the
 /// quick one he was preparing, never the charged one.
 ///
 /// He is not the watchman on his round and has none of his senses: he knows
@@ -50,6 +50,7 @@ public partial class Swordsman : MeleeFoe
     private float _clock, _wait, _taken, _sinceBlow, _turnFor;
     private int _blow, _roll;
     private Vector3 _way;
+    /// <summary>His last blow found nobody, and he has not raised the sword since: he is open (D-63).</summary>
     private bool _missed;
 
     public Mood Now { get; private set; } = Mood.Idle;
@@ -62,6 +63,8 @@ public partial class Swordsman : MeleeFoe
     public float Taken => _taken;
     /// <summary>Blows he took while he was open (scenarios).</summary>
     public int WellPlaced { get; private set; }
+    /// <summary>Whether a plain look says that he is open now: he has missed and not raised the sword since.</summary>
+    public bool HasMissed => _missed;
     /// <summary>Whether the blow he is preparing is a charged one, and which way it falls.</summary>
     public bool Charging { get; private set; }
     public Vector3 BlowWay => _way;
@@ -105,10 +108,13 @@ public partial class Swordsman : MeleeFoe
         Turn(Mood.Idle);
     }
 
+    public override bool OpenTo(Vector3 from) => Standing
+        && MeleeRules.Open(_missed && Now != Mood.Raising, ToFlat(-GlobalBasis.Z), ToFlat(from - GlobalPosition), Def.OpenBeyondDegrees);
+
     public override bool Struck(Vector3 from, StaffBlow blow)
     {
         if (!Standing) return false;
-        bool open = MeleeRules.Open(Now == Mood.Open && _missed, ToFlat(-GlobalBasis.Z), ToFlat(from - GlobalPosition), Def.OpenBeyondDegrees);
+        bool open = blow.Chosen || OpenTo(from);
         _taken += MeleeRules.Weight(open, blow.Plain, blow.WellPlaced);
         if (open) WellPlaced++;
         _sinceBlow = 0f;
@@ -217,6 +223,7 @@ public partial class Swordsman : MeleeFoe
         }
         if (_blow % Def.ChargedEvery == 0) _roll = Dice.Next(Def.ChargedEvery);
         bool charged = MeleeRules.Charged(_blow, Def.ChargedEvery, _roll);
+        _missed = false;   // the sword goes up again: he is on his guard
         _blow++;
         _way = far > 0.01f ? to / far : -GlobalBasis.Z;
         Turn(Mood.Raising);

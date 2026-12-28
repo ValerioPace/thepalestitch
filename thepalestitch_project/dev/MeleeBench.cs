@@ -52,7 +52,7 @@ public static partial class Scenarios
         private readonly ScenarioContext _c;
         private readonly MeleeYard _yard;
         private readonly Random _random;
-        private readonly bool _attentive;
+        private readonly bool _attentive, _patient;
         private readonly Dictionary<IMeleeFoe, double> _noticeAt = new();
         private readonly List<string> _story = new();
         private readonly List<Danger> _dangers = new();
@@ -62,8 +62,9 @@ public static partial class Scenarios
         private bool _resting;
         private int _wounds, _held, _felt;
 
-        public Fighter(ScenarioContext c, MeleeYard yard, int seed, bool attentive)
+        public Fighter(ScenarioContext c, MeleeYard yard, int seed, bool attentive, bool patient = false)
         {
+            _patient = patient;
             _c = c;
             _yard = yard;
             _attentive = attentive;
@@ -233,10 +234,12 @@ public static partial class Scenarios
         }
 
         /// <summary>Whether a foe is open to a blow: he comes on, or has just missed.</summary>
-        private static bool Open(IMeleeFoe foe) => foe.Standing && foe switch
+        private bool Open(IMeleeFoe foe) => foe.Standing && foe switch
         {
             Rat rat => rat.Now is Rat.Mood.Running or Rat.Mood.Pausing,
             // While his sword is down, or going up for a charged blow that falls elsewhere.
+            // The patient one goes for the well placed blows only (D-63).
+            Swordsman man when _patient => man.HasMissed && man.Now != Swordsman.Mood.Raising,
             Swordsman man => man.Now is Swordsman.Mood.Open || man is { Now: Swordsman.Mood.Raising, Charging: true },
             _ => true,
         };
@@ -296,7 +299,7 @@ public static partial class Scenarios
     }
 
     /// <summary>So many men in the court, in front of him and to the sides, all awake.</summary>
-    private static async Task<Bout> FightMen(ScenarioContext c, string trade, int seed, bool attentive, int men)
+    private static async Task<Bout> FightMen(ScenarioContext c, string trade, int seed, bool attentive, int men, bool patient = false)
     {
         MeleeYard yard = await LoadMeleeYard(c, trade, seed);
         yard.Put(MeleeYard.Court);
@@ -304,7 +307,7 @@ public static partial class Scenarios
         Swordsman[] all = RingOfMen(yard, men, 6f);
         await c.Frames(4);
         foreach (Swordsman man in all) man.Wake();
-        var player = new Fighter(c, yard, seed, attentive);
+        var player = new Fighter(c, yard, seed, attentive, patient);
         bool won = await player.Fight(() => all.All(m => !m.Standing));
         return new Bout(trade, seed, won, c.Player.HealthValue, player.Time, c.Player.WoundCount, all.Count(m => !m.Standing), player.Story);
     }
@@ -514,19 +517,21 @@ public static partial class Scenarios
     }
 
     /// <summary>
-    /// A4, A5, A7: one man, two, three. The attentive player fells one most of
-    /// the times and almost never two; random clicks fell nobody.
+    /// A4, A5, A7, D-63: one man, two, three. The attentive player fells one most
+    /// of the times and seldom two; random clicks seldom fell anybody.
     /// </summary>
     private static Task MeleeMenBench(ScenarioContext c) => WithOwnProfile(async () =>
     {
         int runs = MeleeRuns(5);
         var one = new Dictionary<string, float>();
+        var patient = new Dictionary<string, List<Bout>>();
         foreach (string trade in BenchTrades())
         {
             one[trade] = Share(await Bouts(c, "one man, attentive", trade, runs, (t, s) => FightMen(c, t, s, true, 1)), b => b.Won);
             float random = Share(await Bouts(c, "one man, random clicks", trade, runs, (t, s) => FightMen(c, t, s, false, 1)), b => b.Won);
             float two = Share(await Bouts(c, "two men, attentive", trade, runs, (t, s) => FightMen(c, t, s, true, 2)), b => b.Won);
             float three = Share(await Bouts(c, "three men, attentive", trade, runs, (t, s) => FightMen(c, t, s, true, 3)), b => b.Won);
+            patient[trade] = await Bouts(c, "one man, patient", trade, runs, (t, s) => FightMen(c, t, s, true, 1, patient: true));
             if (runs < JudgedRuns)
             {
                 c.Check($"{trade}: reading the sword pays, and two men are too many", one[trade] > random && one[trade] > three, $"{one[trade]:0} % against {random:0} %; two {two:0} %, three {three:0} %; {runs} seeds: not judged under {JudgedRuns}");
@@ -534,10 +539,17 @@ public static partial class Scenarios
             }
             c.Check($"{trade}: the attentive player fells a man, 70 %", one[trade] >= 70f, $"{one[trade]:0} %");
             c.Check($"{trade}: random clicks do not, 15 % at most", random <= 15f, $"{random:0} %");
-            c.Check($"{trade}: two men at once, 25 % at most", two <= 25f, $"{two:0} %");
-            c.Check($"{trade}: three, 5 % at most", three <= 5f, $"{three:0} %");
+            // The garrotter knows how to fell a man (D-63): more is allowed to him.
+            (float ofTwo, float ofThree) = trade == "garrotter" ? (40f, 10f) : (25f, 5f);
+            c.Check($"{trade}: two men at once, {ofTwo:0} % at most", two <= ofTwo, $"{two:0.0} %");
+            c.Check($"{trade}: three, {ofThree:0} % at most", three <= ofThree, $"{three:0.0} %");
         }
         if (runs < JudgedRuns) return;
+        if (patient.TryGetValue("garrotter", out List<Bout> his) && patient.Count > 1)
+        {
+            float best = patient.Where(t => t.Key is "poisoner" or "roofrat").Max(t => Share(t.Value, b => b.Won));
+            c.Check("who waits for the right moment is far better off as the garrotter (D-63)", Share(his, b => b.Won) >= best + 20f, $"{Share(his, b => b.Won):0} % against {best:0} %");
+        }
         if (one.TryGetValue(MeleeTrades[0], out float own))
             c.Check("one man: no trade under the default one by more than 5 points", one.Values.All(r => r >= own - 5.001f), string.Join(", ", one.Select(r => $"{r.Key} {r.Value:0}")));
     });
