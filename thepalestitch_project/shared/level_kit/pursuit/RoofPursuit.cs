@@ -139,6 +139,18 @@ public partial class RoofPursuit : Node3D
         Start(target, delay, travelled);
     }
 
+    /// <summary>
+    /// Something told them where he is (M2.16: a bell, a shout from a grating): they
+    /// set out <paramref name="seconds"/> earlier. Once they are on their way it changes nothing.
+    /// </summary>
+    public void Hasten(float seconds)
+    {
+        if (!Running) _delay -= seconds;
+    }
+
+    /// <summary>Seconds before they set out, 0 once they are on their way (scenarios).</summary>
+    public float Coming => Running ? 0f : Mathf.Max(0f, _delay - _clock);
+
     /// <summary>He is out of their reach for good: they run on to the end of the path and take nobody.</summary>
     public void LetGo() => _letGo = true;
 

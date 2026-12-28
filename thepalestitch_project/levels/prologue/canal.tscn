@@ -12,6 +12,13 @@
 [ext_resource type="Script" path="res://shared/level_kit/FloodWave.cs" id="flood"]
 [ext_resource type="Script" path="res://shared/level_kit/MudPit.cs" id="pit"]
 [ext_resource type="Script" path="res://shared/level_kit/GratePatrol.cs" id="patrol"]
+[ext_resource type="Script" path="res://shared/level_kit/pursuit/RoofPursuit.cs" id="pursuit"]
+[ext_resource type="Resource" path="res://levels/prologue/pursuit_canal.tres" id="pursuit_def"]
+[ext_resource type="PackedScene" path="res://shared/level_kit/pursuit/LanternBearer.tscn" id="bearer"]
+[ext_resource type="Script" path="res://shared/level_kit/melee/MeleeRing.cs" id="fight"]
+[ext_resource type="Resource" path="res://shared/level_kit/melee/ring.tres" id="fight_def"]
+[ext_resource type="PackedScene" path="res://shared/level_kit/melee/StaffPickup.tscn" id="staff"]
+[ext_resource type="PackedScene" path="res://shared/level_kit/rats/RatNest.tscn" id="nest"]
 [ext_resource type="Script" path="res://shared/audio/SoundBoard.cs" id="soundboard"]
 [ext_resource type="Resource" path="res://levels/prologue/canal_sounds.tres" id="sounds"]
 [ext_resource type="Script" path="res://shared/player/CameraRig.cs" id="rig"]
@@ -345,6 +352,13 @@ RingsPath = NodePath("Rings")
 FloodPath = NodePath("Flood")
 PitPath = NodePath("Pit")
 PatrolsPath = NodePath("Patrols")
+PursuitPath = NodePath("Pursuit")
+HurrySeconds = 20.0
+LeadSeconds = 25.0
+ShutInSeconds = 3.0
+FightPath = NodePath("Fight")
+WakingThreadPath = NodePath("Threads/Thread2")
+WokenNestPath = NodePath("Rats/NestH3")
 SoundPath = NodePath("Audio")
 VisualPath = NodePath("Visual")
 
@@ -1339,36 +1353,86 @@ script = ExtResource("soundboard")
 Bank = ExtResource("sounds")
 LockPath = NodePath("../DamLock")
 
-[node name="Rats" type="Node3D" parent="."]
-editor_description = "Where the rats of M2.20 will stand (step 5, S-14): three at H1, five at H3. Markers only."
+[node name="Pursuit" type="Node3D" parent="."]
+editor_description = "Two men of the watch come down the shaft (M2.16). Their path keeps to the walkway beside the pit."
+script = ExtResource("pursuit")
+Def = ExtResource("pursuit_def")
+RoutePath = NodePath("Route")
 
-[node name="H1_1" type="Marker3D" parent="Rats"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.2, -4, -7)
+[node name="Route" type="Node3D" parent="Pursuit"]
+script = ExtResource("route")
+Loop = false
 
-[node name="H1_2" type="Marker3D" parent="Rats"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.6, -4, -9.4)
+[node name="P1" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -4, -13)
 
-[node name="H1_3" type="Marker3D" parent="Rats"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.2, -4, -4.5)
+[node name="P2" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, -4, -4)
 
-[node name="H3_1" type="Marker3D" parent="Rats"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -86.2, -4, 11.9)
+[node name="P3" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74, -4, 8)
 
-[node name="H3_2" type="Marker3D" parent="Rats"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -81.9, -4, 16.2)
+[node name="P4" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.3025, -4, 10.3144)
 
-[node name="H3_3" type="Marker3D" parent="Rats"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -86.2, -4, 16.2)
+[node name="P5" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.3894, -4, 12.1666)
 
-[node name="H3_4" type="Marker3D" parent="Rats"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84.6, -4, 10.6)
+[node name="P6" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84, -4, 14)
 
-[node name="H3_5" type="Marker3D" parent="Rats"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -81.8, -4, 13.6)
+[node name="P7" type="Marker3D" parent="Pursuit/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -93.7634, -4, 21.8107)
 
-[node name="StickNiche" type="Marker3D" parent="."]
-editor_description = "Where the mudlark's stick of M2.20 will lean (step 5, S-14)."
+[node name="First" parent="Pursuit" instance=ExtResource("bearer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -4, -13)
+
+[node name="Second" parent="Pursuit" instance=ExtResource("bearer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -4, -13)
+
+[node name="Fight" type="Node3D" parent="."]
+editor_description = "The fight with the rats (M2.20): before the nests and the staff."
+script = ExtResource("fight")
+Def = ExtResource("fight_def")
+
+[node name="StickNiche" parent="." instance=ExtResource("staff")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73.76, -4, 10.5)
+RingPath = NodePath("../Fight")
+
+[node name="Rats" type="Node3D" parent="."]
+editor_description = "Three rats at the kitchen's fork, on both sides of whoever comes; five in the basin. Never more than eight."
+
+[node name="NestH1" parent="Rats" instance=ExtResource("nest")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, -4, -4)
+RingPath = NodePath("../../Fight")
+
+[node name="H1_1" type="Marker3D" parent="Rats/NestH1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, -0.9)
+
+[node name="H1_2" type="Marker3D" parent="Rats/NestH1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, 0.8)
+
+[node name="H1_3" type="Marker3D" parent="Rats/NestH1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -1.8)
+
+[node name="NestH3" parent="Rats" instance=ExtResource("nest")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84, -4, 14)
+RingPath = NodePath("../../Fight")
+
+[node name="H3_1" type="Marker3D" parent="Rats/NestH3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, -2.1)
+
+[node name="H3_2" type="Marker3D" parent="Rats/NestH3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0, 2.2)
+
+[node name="H3_3" type="Marker3D" parent="Rats/NestH3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, 2.2)
+
+[node name="H3_4" type="Marker3D" parent="Rats/NestH3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -3.4)
+
+[node name="H3_5" type="Marker3D" parent="Rats/NestH3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, -0.4)
 
 [node name="Player" parent="." instance=ExtResource("player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -3.95, -13)

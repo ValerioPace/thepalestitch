@@ -42,3 +42,5 @@ ArrowDamageScaleStart = 1.0
 ArrowDamageScaleEnd = 1.0
 PursuitDelayScaleStart = 1.0
 PursuitDelayScaleEnd = 1.0
+DescentDelayScaleStart = 1.0
+DescentDelayScaleEnd = 1.0

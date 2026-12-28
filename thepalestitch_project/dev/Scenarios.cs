@@ -195,6 +195,8 @@ public static partial class Scenarios
         new("canal_ring_in_time", "M2.16, CR-065, A6", CanalRingInTime),
         new("canal_pit", "M2.16, CR-065", CanalPit),
         new("canal_patrols", "M2.16, CR-065", CanalPatrols),
+        new("canal_reference", "M2.16, CR-065, D-09, A3", CanalReference),
+        new("canal_careless", "M2.16, CR-065, D-09, A4", CanalCareless),
         // end M2.16
         // M2.20
         new("staff_needs_a_staff", "M2.20, CR-070, A1", StaffNeedsAStaff),

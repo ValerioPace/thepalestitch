@@ -92,6 +92,11 @@ public partial class DifficultyDef : Resource
     [Export] public float PursuitDelayScaleStart { get; set; }
     [Export] public float PursuitDelayScaleEnd { get; set; }
 
+    [ExportGroup("The abbey channel")]
+    /// <summary>× the seconds before the watch comes down the shaft (M2.16: 90 s at novice, 45 at hard, instead of 60).</summary>
+    [Export] public float DescentDelayScaleStart { get; set; }
+    [Export] public float DescentDelayScaleEnd { get; set; }
+
     /// <summary>The factors at the start of the game (progression 0).</summary>
     public DifficultyFactors Start => new(
         ReactionTimeScaleStart, SuspicionGainScaleStart, ForgetScaleStart,
@@ -99,7 +104,7 @@ public partial class DifficultyDef : Resource
         TimeUnrestCapStart, LevelEffectScaleStart,
         ExtraStopsPerPointStart, ExtraStopRadiusScaleStart, SearchPointsScaleStart, HidingGlanceScaleStart, SweepScaleStart,
         ScriptedGraceScaleStart, HeldWorkScaleStart,
-        ArrowReloadScaleStart, ArrowDamageScaleStart, PursuitDelayScaleStart);
+        ArrowReloadScaleStart, ArrowDamageScaleStart, PursuitDelayScaleStart, DescentDelayScaleStart);
 
     /// <summary>The factors at the end of the game (progression 1).</summary>
     public DifficultyFactors End => new(
@@ -108,7 +113,7 @@ public partial class DifficultyDef : Resource
         TimeUnrestCapEnd, LevelEffectScaleEnd,
         ExtraStopsPerPointEnd, ExtraStopRadiusScaleEnd, SearchPointsScaleEnd, HidingGlanceScaleEnd, SweepScaleEnd,
         ScriptedGraceScaleEnd, HeldWorkScaleEnd,
-        ArrowReloadScaleEnd, ArrowDamageScaleEnd, PursuitDelayScaleEnd);
+        ArrowReloadScaleEnd, ArrowDamageScaleEnd, PursuitDelayScaleEnd, DescentDelayScaleEnd);
 
     /// <summary>The effective factors at <paramref name="progression"/> through the game.</summary>
     public DifficultyFactors Resolve(float progression) => DifficultyRules.Resolve(Start, End, progression);
@@ -152,6 +157,7 @@ public partial class DifficultyDef : Resource
         Positive(errors, owner, nameof(f.ArrowReloadScale) + suffix, f.ArrowReloadScale);
         Positive(errors, owner, nameof(f.ArrowDamageScale) + suffix, f.ArrowDamageScale);
         Positive(errors, owner, nameof(f.PursuitDelayScale) + suffix, f.PursuitDelayScale);
+        Positive(errors, owner, nameof(f.DescentDelayScale) + suffix, f.DescentDelayScale);
     }
 
     private static void Positive(List<string> errors, string owner, string name, float value)

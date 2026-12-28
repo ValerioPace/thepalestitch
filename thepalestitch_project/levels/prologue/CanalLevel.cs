@@ -27,6 +27,13 @@ namespace ThePaleStitch.Levels.Prologue;
 /// names the rings; the threads are never named;</item>
 /// <item>rotten boards cover a pit (<see cref="MudPit"/>), on the water side only;</item>
 /// <item>the watch passes over two gratings (<see cref="GratePatrol"/>): seen there, somebody shouts;</item>
+/// <item>two men of the watch come down the shaft after their delay
+/// (<see cref="RoofPursuit"/>, × the difficulty's <c>DescentDelayScale</c>): every thread
+/// pulled and every shout from a grating brings them <see cref="HurrySeconds"/> nearer. Starting again from
+/// <c>basin</c> or <c>sluice</c> they are <see cref="LeadSeconds"/> away. If they reach him, or
+/// hold the dam before he is through it, the attempt is lost;</item>
+/// <item>rats sleep at two forks (<see cref="RatNest"/>, M2.20); the thread before the dam wakes those of the
+/// basin. A staff leans in the niche; starting again from the dam he has it;</item>
 /// <item>the dam gives to a plain lock of the kit until M2.19
 /// (<see cref="LockInteraction"/>). Open, it raises <see cref="Finished"/> once:
 /// the provisional end of the graybox. The attempt ends
@@ -50,6 +57,19 @@ public partial class CanalLevel : Node3D
     [Export] public NodePath PitPath;
     /// <summary>Node whose <see cref="GratePatrol"/> children are the gratings the watch passes over.</summary>
     [Export] public NodePath PatrolsPath;
+    /// <summary>The two men who come down the shaft (<see cref="RoofPursuit"/>).</summary>
+    [Export] public NodePath PursuitPath;
+    /// <summary>Seconds they gain for a thread pulled or a shout from a grating.</summary>
+    [Export] public float HurrySeconds;
+    /// <summary>Seconds they are away when the attempt starts from <c>basin</c> or <c>sluice</c>.</summary>
+    [Export] public float LeadSeconds;
+    /// <summary>Seconds between their shout at the dam, with nobody through it, and the end of the attempt.</summary>
+    [Export] public float ShutInSeconds;
+    /// <summary>The fight with the rats (<see cref="MeleeRing"/>, M2.20).</summary>
+    [Export] public NodePath FightPath;
+    /// <summary>The thread that wakes a nest, and the nest (<see cref="RatNest"/>).</summary>
+    [Export] public NodePath WakingThreadPath;
+    [Export] public NodePath WokenNestPath;
     /// <summary>The <see cref="SoundBoard"/> of the channel.</summary>
     [Export] public NodePath SoundPath;
     /// <summary>The visual scene: threads, boards, flood.</summary>
@@ -81,6 +101,8 @@ public partial class CanalLevel : Node3D
     private const string HintDam = "HINT_DAM";
     private const string HintRing = "HINT_RING";
     private const string ShoutAtTheGrate = "PROLOGUE_SHOUT_GRATE";
+    private const string WatchIsComing = "PROLOGUE_CANAL_WATCH";
+    private const string ShoutAtTheDam = "PROLOGUE_SHOUT_DAM";
     private const string BellCue = "thread_bell", FloodCue = "flood", ShoutCue = SoundBoard.ShoutKey;
     /// <summary>How fast he sinks and climbs, 1/s (presentation).</summary>
     private const float SinkRate = 9f;
@@ -97,6 +119,10 @@ public partial class CanalLevel : Node3D
     private FloodWave _flood;
     private MudPit _pit;
     private Node _patrols;
+    private RoofPursuit _pursuit;
+    private MeleeRing _fight;
+    private Node _wakingThread;
+    private RatNest _wokenNest;
     private SoundBoard _sound;
     private Node3D _visual;
     private Node3D _sheet;
@@ -129,6 +155,13 @@ public partial class CanalLevel : Node3D
         _flood = GetNode<FloodWave>(FloodPath);
         _pit = GetNode<MudPit>(PitPath);
         _patrols = GetNode(PatrolsPath);
+        _pursuit = GetNode<RoofPursuit>(PursuitPath);
+        _pursuit.SetOut += OnWatchComesDown;
+        _pursuit.Caught += OnTaken;
+        _pursuit.AtTheEnd += OnWatchAtTheDam;
+        _fight = GetNode<MeleeRing>(FightPath);
+        _wakingThread = GetNode(WakingThreadPath);
+        _wokenNest = GetNode<RatNest>(WokenNestPath);
         _sound = GetNodeOrNull<SoundBoard>(SoundPath);
         _visual = GetNodeOrNull<Node3D>(VisualPath);
         _sheet = _visual?.GetNodeOrNull<Node3D>("Flood");
@@ -164,6 +197,12 @@ public partial class CanalLevel : Node3D
             _dam.Cancelled -= OnDamLeft;
             _dam.Opened -= OnDamOpened;
         }
+        if (_pursuit != null)
+        {
+            _pursuit.SetOut -= OnWatchComesDown;
+            _pursuit.Caught -= OnTaken;
+            _pursuit.AtTheEnd -= OnWatchAtTheDam;
+        }
         if (_threads != null) ForEach<TripWire>(_threads, t => t.Rang -= OnThreadPulled);
         if (_rings != null) ForEach<HoldRing>(_rings, r => { r.Grabbed -= OnRingHeld; r.LetGo -= OnRingLeft; });
         if (_patrols != null) ForEach<GratePatrol>(_patrols, g => g.Spotted -= OnSeenAtTheGrate);
@@ -198,6 +237,15 @@ public partial class CanalLevel : Node3D
             if (_rig != null) _rig.GlobalPosition = marker.GlobalPosition;
         }
         _hud?.SetObjective(id == SectionSluice ? ObjectiveDam : ObjectiveWater);
+        if (!_loading) return;
+        // The niche of the staff is behind him.
+        if (id == SectionSluice) _player.TakeStaff(_fight);
+        if (id == SectionCanal)
+        {
+            GameState state = GameState.Instance;
+            _pursuit.Begin(_player, state?.Difficulty?.Resolve(state.Progression).DescentDelayScale ?? 1f);
+        }
+        else _pursuit.BeginBehind(_player, LeadSeconds);
     }
 
     private static void ForEach<T>(Node parent, Action<T> action) where T : Node
@@ -227,6 +275,8 @@ public partial class CanalLevel : Node3D
         if (_visual?.FindChild(thread.Name, owned: false)?.GetNodeOrNull<Node3D>("Linen") is { } linen) linen.Visible = false;
         _sound?.Cue(BellCue);
         _flood.Release();
+        _pursuit.Hasten(HurrySeconds);
+        if (thread == _wakingThread) _wokenNest.Wake();
     }
 
     private void OnWaterHeard()
@@ -286,6 +336,28 @@ public partial class CanalLevel : Node3D
     {
         _sound?.Cue(ShoutCue);
         _hud?.Notify(ShoutAtTheGrate, ShoutSeconds);
+        _pursuit.Hasten(HurrySeconds);
+    }
+
+    // ------------------------------------------------ the watch
+
+    /// <summary>The lid is off: he can see their light and hear them.</summary>
+    private void OnWatchComesDown()
+    {
+        _sound?.Cue(ShoutCue);
+        _hud?.Notify(WatchIsComing, ShoutSeconds);
+    }
+
+    /// <summary>They reached him: the attempt is lost.</summary>
+    private void OnTaken() => _attempt.Fail();
+
+    /// <summary>They stand at the dam and he is still behind them, hidden somewhere: there is no way out any more.</summary>
+    private void OnWatchAtTheDam()
+    {
+        if (_attempt.Over) return;
+        _sound?.Cue(ShoutCue);
+        _hud?.Notify(ShoutAtTheDam, ShutInSeconds);
+        After(ShutInSeconds, () => _attempt.Fail());
     }
 
     // ------------------------------------------------ the dam
@@ -342,6 +414,8 @@ public partial class CanalLevel : Node3D
     {
         if (_rig is { FirstPerson: true }) _rig.ExitFirstPerson();
         _player.InputLocked = true;
+        _pursuit.Halt();
+        _fight.Halt();
         _flood.Stop();
         _pit.Stop();
         ForEach<HoldRing>(_rings, r => r.Stop());
