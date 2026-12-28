@@ -340,7 +340,11 @@ public static partial class Scenarios
             Level = c.Scene as PrologueLevel;
         }
 
-        public bool Caught => Guard.Current == StateKind.Alert;
+        /// <summary>The maid of the house (M2.8), who can end the attempt too.</summary>
+        public Sleeper Maid => _maid ??= Level?.GetNodeOrNull<Sleeper>("House/Maid");
+        private Sleeper _maid;
+
+        public bool Caught => Guard.Current == StateKind.Alert || Maid is { Current: StateKind.Alert };
         public bool Done => Level.DoorOpened;
         public string Story => string.Join(" → ", _story);
 

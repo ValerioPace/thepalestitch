@@ -256,7 +256,7 @@ public partial class PerceptionComponent : Node, IActorComponent
 
     private void OnNoise(NoiseEvent noise)
     {
-        if (_actor == null || noise.Source == _actor || _actor.Brain.Alarmed || !_actor.IsInsideTree()) return;
+        if (_actor == null || !_actor.Attentive || noise.Source == _actor || _actor.Brain.Alarmed || !_actor.IsInsideTree()) return;
         if (AlertNetwork.AreCompanions(_actor, noise.Source))
         {
             // CR-015, CR-034: a companion's footsteps are no news; his shout is a call, kept for the next step (G8).
@@ -267,6 +267,8 @@ public partial class PerceptionComponent : Node, IActorComponent
                 return;
             }
         }
+        // Sharper ears hear the same noise from further away (M2.8): × 1 for the watch, exactly as before.
+        noise = noise with { Radius = noise.Radius * Profile.HearingScale };
         Vector3 ears = _eyes.GlobalPosition;
         if (!NoiseBus.CanHear(_space, noise, ears, Ears)) return;
         Heard?.Invoke(noise, noise.Origin.DistanceTo(ears));

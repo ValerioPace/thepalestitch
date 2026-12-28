@@ -14,6 +14,14 @@ public enum StateKind
     Alert,
     /// <summary>Hunting (alert level, CR-025): instead of the round, checks every hiding place in a cycle (CR-026).</summary>
     Hunt,
+    /// <summary>Sound asleep (M2.8): no eyes, only ears.</summary>
+    Asleep,
+    /// <summary>Asleep, disturbed by a noise: the next one may wake her.</summary>
+    Restless,
+    /// <summary>Awake, sitting up: the candle is not lit yet.</summary>
+    Waking,
+    /// <summary>On the way back to bed.</summary>
+    Return,
 }
 
 /// <summary>
@@ -48,6 +56,7 @@ public abstract partial class Brain : Node, IActorComponent
 {
     protected Actor Body { get; private set; }
     protected PerceptionComponent Perception { get; private set; }
+    /// <summary>Null for an actor without alert levels (a sleeper, M2.8).</summary>
     protected AwarenessComponent Awareness { get; private set; }
     protected GazeComponent Gaze { get; private set; }
     protected LocomotionComponent Locomotion { get; private set; }
@@ -55,6 +64,9 @@ public abstract partial class Brain : Node, IActorComponent
     public State Current { get; private set; }
     public StateKind CurrentKind => Current.Kind;
     public bool Alarmed => Current?.Kind == StateKind.Alert;
+
+    /// <summary>Something troubles him that his suspicion does not say (M2.8, a disturbed sleep): the <c>?</c> shows.</summary>
+    public virtual bool Doubtful => false;
 
     /// <summary>Where the last thing worth a look happened.</summary>
     public Vector3 Interest { get; protected set; }
@@ -85,8 +97,8 @@ public abstract partial class Brain : Node, IActorComponent
         Perception.Acquire();
         // CR-025: time in the level counts before anything is perceived, so
         // that the whole step sees the same time part. No randomness here.
-        Awareness.PassTime(dt);
-        Gaze.Prime(Awareness.GlanceExponent);
+        Awareness?.PassTime(dt);
+        Gaze.Prime(Awareness?.GlanceExponent ?? 0);
 
         if (!Alarmed)
         {
@@ -163,7 +175,7 @@ public abstract partial class Brain : Node, IActorComponent
     protected void LookAt(Vector3 point, float holdScale = 1f)
     {
         if (Alarmed) return;
-        if (Gaze.React(point, Gaze.Profile.LookHold * holdScale)) Awareness.OnGlimpse();
+        if (Gaze.React(point, Gaze.Profile.LookHold * holdScale)) Awareness?.OnGlimpse();
     }
 
     protected void SwitchTo(State next)

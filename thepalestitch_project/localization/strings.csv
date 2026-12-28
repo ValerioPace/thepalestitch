@@ -164,3 +164,5 @@ PROLOGUE_DRAIN_END_BODY,"The cover falls shut. All at once, silence: only the wa
 PROMPT_STAFF,"Take the staff","Prendi il bastone"
 HINT_STAFF,"{attack} to strike. {jump} to step back, or the way you are moving. Both cost breath.","{attack} per colpire. {jump} per scansarti, indietro o dove ti muovi. Costano fiato."
 KEY_MOUSE_LEFT,"Left click","Clic sinistro"
+CAUGHT_MAID_BODY,"The maid saw you by candlelight, and she screamed. The house begins again.","La serva ti ha visto al lume di candela, e ha gridato. Si ricomincia dalla casa."
+TRAP_SCREAM_MAID,"From the kitchen, a woman screams: «Murder! Murder in the house!»","Dalla cucina, un grido di donna: «Assassino! C'è un assassino in casa!»"
