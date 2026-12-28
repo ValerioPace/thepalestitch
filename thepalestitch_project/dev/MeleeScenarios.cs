@@ -414,23 +414,30 @@ public static partial class Scenarios
         await c.Frames(3);
         nest.Wake();
         Input.ActionPress(InputActions.Run);
+        var unseen = new int[nest.Rats.Length];   // steps each of them chased without seeing him
+        void CountUnseen()
+        {
+            for (int k = 0; k < unseen.Length; k++)
+                if (nest.Rats[k] is { Now: Rat.Mood.Running, Sees: false }) unseen[k]++;
+        }
         foreach (Vector3 to in new[] { new Vector3(-4f, 0f, 0.3f), new Vector3(-4.4f, 0f, 9.5f), new Vector3(-9f, 0f, 11f) })
             for (int i = 0; i < 300 && ScenarioContext.Flat(p.GlobalPosition, to) > 0.5f; i++)
             {
                 PressTowards(to - p.GlobalPosition);
                 await c.Frames(1);
+                CountUnseen();
             }
         ReleaseMovement();
         Input.ActionRelease(InputActions.Run);
-        bool hidden = nest.Rats.All(r => !r.Sees);
         float farthest = 0f;
         for (int i = 0; i < 420; i++)
         {
             await c.Frames(1);
+            CountUnseen();
             farthest = Mathf.Max(farthest, nest.Rats.Max(r => ScenarioContext.Flat(r.Place, nest.GlobalPosition)));
         }
         int inCourt = nest.Rats.Count(r => r.Place.Z > 8f);
-        c.Check("out of sight round two corners they still come", hidden && inCourt == 5, $"{inCourt} of 5 in the court");
+        c.Check("out of sight round two corners they still come", unseen.Min() >= 30 && inCourt == 5, $"{inCourt} of 5 in the court; each lost sight of him for {unseen.Min() / 60f:0.0} s at least");
         c.Check("never past the leash", farthest <= def.LeashMetres + 0.6f, $"{farthest:0.0} m from the nest");
 
         // Past the leash they turn back, and find the way home.
@@ -584,6 +591,7 @@ public static partial class Scenarios
     {
         public Vector3 Place { get; init; }
         public Vector3 Feet => Place;
+        public Vector3 Motion => Vector3.Zero;
         public bool Alive => true;
         public float BiteScale => 1f;
         public float Lost { get; private set; }

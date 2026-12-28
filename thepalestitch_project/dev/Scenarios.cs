@@ -191,6 +191,7 @@ public static partial class Scenarios
         new("rats_behave", "M2.20, CR-070", RatsBehave),
         new("melee_is_deterministic", "M2.20, G8", MeleeIsDeterministic),
         new("rats_without_staff", "M2.20, CR-070, A2", RatsWithoutStaff),
+        new("rats_bite_the_runner", "M2.20 step 2b, CR-070", RatsBiteTheRunner),
         new("melee_rats", "M2.20, CR-070, D-59, A3, A7", MeleeRatsBench),
         new("swords_behave", "M2.20, CR-070", SwordsBehave),
         new("swords_can_be_dodged", "M2.20, CR-070, A6", SwordsCanBeDodged),

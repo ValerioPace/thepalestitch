@@ -393,6 +393,96 @@ public static partial class Scenarios
         }
     });
 
+    /// <summary>
+    /// Step 2b (request of the PM, 27 December 2026): three rats on the two sides
+    /// of the corridor and a man without a staff who runs between them, from one end to
+    /// the other. Who keeps straight on is bitten 0.3 to 0.9 times in the mean, twice at
+    /// most, and lives; who turns as soon as he notices the warning, 0.3 at most.
+    /// </summary>
+    private static Task RatsBiteTheRunner(ScenarioContext c) => WithOwnProfile(async () =>
+    {
+        int runs = MeleeRuns(50);
+        foreach (bool turns in new[] { false, true })
+        {
+            var bites = new List<int>();
+            int dead = 0;
+            for (int i = 0; i < runs; i++)
+            {
+                int seed = ScenarioContext.DefaultSeed + FirstRun() + i;
+                bites.Add(await RunBetweenRats(c, seed, turns));
+                if (!c.Player.Alive) dead++;
+            }
+            string how = FormattableString.Invariant($"{bites.Average():0.00} in the mean, {string.Join(" · ", Enumerable.Range(0, bites.Max() + 1).Select(n => $"{n}: {bites.Count(b => b == n)}"))}, {dead} dead");
+            if (turns) c.Check("who turns at the warning is bitten 0.3 times at most", bites.Average() <= 0.3 && dead == 0, how);
+            else
+            {
+                c.Check("who runs straight between them is bitten 0.3 to 0.9 times", bites.Average() is >= 0.3 and <= 0.9, how);
+                c.Check("twice at most, and he lives", bites.Max() <= 2 && dead == 0, how);
+            }
+        }
+    });
+
+    private static async Task<int> RunBetweenRats(ScenarioContext c, int seed, bool turns)
+    {
+        MeleeYard yard = await LoadMeleeYard(c, "cutpurse", seed);
+        var random = new Random(unchecked(seed * 31 + 7));
+        yard.Put(new Vector3(-22f, 0.05f, (random.NextSingle() - 0.5f) * 1.0f), -90f);
+        // Two on one side and one on the other, a metre or so apart along the way.
+        float side = random.Next(2) == 0 ? 1f : -1f;
+        for (int i = 0; i < 3; i++)
+            yard.AddNest(new Vector3(-15f + 1.2f * (i - 1) + (random.NextSingle() - 0.5f) * 0.6f, 0f, (i == 1 ? -side : side) * (0.85f + random.NextSingle() * 0.2f)), 1);
+        await c.Frames(4);
+        PlayerController p = c.Player;
+        Rat[] rats = yard.Ring.Foes.OfType<Rat>().ToArray();
+        var noticeAt = new Dictionary<Rat, double>();
+        double time = 0, turnUntil = -1;
+        float lane = p.GlobalPosition.Z;
+        Vector3 aside = Vector3.Zero;
+        // Where he will be in a while if he turns that way now, as the legs of the player accelerate.
+        Vector3 Reaches(Vector3 way, float seconds)
+        {
+            Vector3 at = p.GlobalPosition, v = p.Velocity;
+            for (float t = 0f; t < seconds; t += 1f / 60f)
+            {
+                v = new Vector3(Mathf.MoveToward(v.X, way.X * p.RunSpeed, p.Acceleration / 60f), 0f, Mathf.MoveToward(v.Z, way.Z * p.RunSpeed, p.Acceleration / 60f));
+                at += v / 60f;
+                at.Z = Mathf.Clamp(at.Z, -0.95f, 0.95f);
+            }
+            return at;
+        }
+        Input.ActionPress(InputActions.Run);
+        while (time < 8.0 && p.Alive && p.GlobalPosition.X < -4.6f)
+        {
+            Vector3 way = new(1f, 0f, Mathf.Clamp((lane - p.GlobalPosition.Z) * 2f, -0.4f, 0.4f));
+            if (turns)
+            {
+                foreach (Rat rat in rats)
+                {
+                    if (rat.Now != Rat.Mood.Gathering) { noticeAt.Remove(rat); continue; }
+                    if (!noticeAt.TryGetValue(rat, out double at)) { noticeAt[rat] = time + NoticeSeconds; continue; }
+                    if (time < at || time < turnUntil) continue;
+                    // Would it get him if he went on? Then he turns: of eight ways, the nearest to his own that is out of it.
+                    var leap = new Danger(rat.Place, rat.LeapWay, rat.Def.LeapMetres + rat.Def.BiteMetres, rat.Def.BiteMetres);
+                    float left = Math.Max(0f, rat.Def.WarnSeconds - NoticeSeconds) + rat.Def.LeapSeconds * 0.5f;
+                    if (!leap.Threatens(Reaches(way.Normalized(), left), 0.05f)) continue;
+                    foreach (float degrees in new[] { 45f, -45f, 90f, -90f, 135f, -135f, 180f })
+                    {
+                        aside = Vector3.Right.Rotated(Vector3.Up, Mathf.DegToRad(degrees));
+                        if (!leap.Threatens(Reaches(aside, left), 0.05f)) break;
+                    }
+                    turnUntil = time + left + rat.Def.LeapSeconds * 0.5f;
+                }
+                if (time < turnUntil) way = aside;
+            }
+            PressTowards(way.Normalized());
+            await c.Frames(1);
+            time += ScenarioContext.Step;
+        }
+        Input.ActionRelease(InputActions.Run);
+        ReleaseMovement();
+        return p.WoundCount;
+    }
+
     private static async Task<(bool Reached, int Wounds, double Seconds)> MeetRats(ScenarioContext c, string trade, int seed, bool runs)
     {
         MeleeYard yard = await LoadMeleeYard(c, trade, seed);
