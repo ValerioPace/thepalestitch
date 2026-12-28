@@ -212,6 +212,8 @@ public static partial class Scenarios
         // M2.21
         new("riverside_is_closed", "CR-065, S1", RiversideIsClosed),
         new("riverside_yield", "CR-070, A7", RiversideYield),
+        new("riverside_two_groups", "CR-070, A5", RiversideTwoGroups),
+        new("riverside_playability", "CR-070, D-09, A3, A4", RiversidePlayability),
         new("cell_ends_the_prologue", "CR-065, A8", CellEndsThePrologue),
         new("riverside_pictures", "CR-065, A6 (window)", RiversidePictures),
         // end M2.21

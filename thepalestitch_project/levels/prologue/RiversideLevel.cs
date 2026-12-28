@@ -14,7 +14,8 @@ namespace ThePaleStitch.Levels.Prologue;
 /// Like the other levels it holds no mechanics of its own.
 /// <list type="bullet">
 /// <item>along the way the silent men come (<see cref="SilentCame"/>), then the
-/// watch (<see cref="WatchCame"/>): the sergeant shouts and five lanterns cross on the stone;</item>
+/// watch (<see cref="WatchCame"/>): the sergeant shouts, five men run in and their
+/// lanterns cross on the stone. Who they are and how they fight is in <see cref="RiversideMen"/>;</item>
 /// <item>in the circle, after the shout, and only there, the thief may leave his
 /// staff and kneel (<see cref="PickupItem"/> <c>Yield</c>, <see cref="RiverRules.MayYield"/>);</item>
 /// <item>kneeling is the end: a blow, black, and <see cref="CellLevel"/>. It must
@@ -34,6 +35,8 @@ public partial class RiversideLevel : Node3D
     [Export] public NodePath StonePath;
     /// <summary>The beams that cross on the stone, hidden until the shout.</summary>
     [Export] public NodePath LanternsPath;
+    /// <summary>The two groups (<see cref="RiversideMen"/>).</summary>
+    [Export] public NodePath MenPath;
     /// <summary>The way from the mouth to the stone (<see cref="PatrolRoute"/>).</summary>
     [Export] public NodePath WayPath;
     [Export] public NodePath YieldPath;
@@ -77,6 +80,7 @@ public partial class RiversideLevel : Node3D
     private Node3D _stone;
     private Node3D _lanterns;
     private PickupItem _yield;
+    private RiversideMen _men;
     private Node3D _droppedStaff;
     private float[] _way = Array.Empty<float>();
     private bool _loading;
@@ -93,15 +97,18 @@ public partial class RiversideLevel : Node3D
     public float Along { get; private set; }
     public float Seconds { get; private set; }
     public bool SilentThere { get; private set; }
-    /// <summary>The sergeant has shouted and the lanterns burn.</summary>
+    /// <summary>The sergeant has shouted, from the gate: the five are running in.</summary>
+    public bool Shouted { get; private set; }
+    /// <summary>The five are in their places and the lanterns burn on the stone.</summary>
     public bool WatchThere { get; private set; }
     /// <summary>He has struck one of the watch: from now on nobody wants him alive.</summary>
-    public bool StruckTheWatch { get; set; }
+    public bool StruckTheWatch { get; private set; }
     /// <summary>He has given himself up.</summary>
     public bool Yielded { get; private set; }
 
-    /// <summary>The fight of the bank.</summary>
+    /// <summary>The fight of the bank, and who fights it.</summary>
     public MeleeRing Ring => _ring;
+    public RiversideMen Men => _men;
 
     public override void _EnterTree() => GameEvents.HealthChanged += OnHealthChanged;
 
@@ -115,6 +122,7 @@ public partial class RiversideLevel : Node3D
         _stone = GetNode<Node3D>(StonePath);
         _lanterns = GetNode<Node3D>(LanternsPath);
         _yield = GetNode<PickupItem>(YieldPath);
+        _men = GetNode<RiversideMen>(MenPath);
         _droppedStaff = GetNodeOrNull<Node3D>(VisualPath)?.GetNodeOrNull<Node3D>("DroppedStaff");
         Vector3[] way = GetNode<PatrolRoute>(WayPath).Points;
         _way = new float[way.Length * 2];
@@ -126,6 +134,8 @@ public partial class RiversideLevel : Node3D
         _yield.Progress += OnYieldProgress;
         _yield.Cancelled += OnYieldLeft;
         _yield.Taken += OnYielded;
+        _men.WatchInPlace += OnWatchInPlace;
+        _men.WatchProvoked += OnWatchStruck;
         _player.JumpEnabled = false;
         _lanterns.Visible = false;
 
@@ -141,6 +151,11 @@ public partial class RiversideLevel : Node3D
         {
             _attempt.Caught -= OnCaught;
             _attempt.SectionStarted -= OnSectionStarted;
+        }
+        if (_men != null)
+        {
+            _men.WatchInPlace -= OnWatchInPlace;
+            _men.WatchProvoked -= OnWatchStruck;
         }
         if (_yield == null) return;
         _yield.Started -= OnYieldStarted;
@@ -184,9 +199,10 @@ public partial class RiversideLevel : Node3D
         if (!SilentThere && RiverRules.SilentCome(Along, SilentAfterMetres, RiverRules.WatchComes(Along, Seconds, WatchAfterMetres, WatchAfterSeconds)))
         {
             SilentThere = true;
+            _men.SendSilent();
             SilentCame?.Invoke();
         }
-        if (!WatchThere && RiverRules.WatchComes(Along, Seconds, WatchAfterMetres, WatchAfterSeconds)) Shout();
+        if (!Shouted && RiverRules.WatchComes(Along, Seconds, WatchAfterMetres, WatchAfterSeconds)) Shout();
         if (_yield.Taking) return;
         Vector3 off = feet - _stone.GlobalPosition;
         _yield.Enabled = RiverRules.MayYield(new Vector2(off.X, off.Z).Length(), CircleRadius, WatchThere, StruckTheWatch);
@@ -194,17 +210,28 @@ public partial class RiversideLevel : Node3D
 
     private void Shout()
     {
-        WatchThere = true;
-        _lanterns.Visible = true;
+        Shouted = true;
         _hud?.Notify(RiverRules.SergeantInsists(Deaths, InsistAfterDeaths) ? ShoutKneel : ShoutAlive, ShoutSeconds);
+        _men.SendWatch();
         WatchCame?.Invoke();
     }
+
+    /// <summary>Five beams cross on the stone: the only light of the bank, and the only way out.</summary>
+    private void OnWatchInPlace()
+    {
+        WatchThere = true;
+        _lanterns.Visible = true;
+    }
+
+    /// <summary>He has struck one of them: nobody wants him alive any more in this attempt.</summary>
+    private void OnWatchStruck() => StruckTheWatch = true;
 
     // ------------------------------------------------ the surrender
 
     private void OnYieldStarted()
     {
         _player.InputLocked = true;
+        _men.Witness(true);
         _hud?.SetProgress(0f);
     }
 
@@ -214,6 +241,7 @@ public partial class RiversideLevel : Node3D
     private void OnYieldLeft()
     {
         _player.InputLocked = false;
+        _men.Witness(false);
         _hud?.SetProgress(-1f);
     }
 
@@ -231,6 +259,7 @@ public partial class RiversideLevel : Node3D
             _droppedStaff.Visible = true;
         }
         _ring.Halt();
+        _men.Close(_player);
         Surrendered?.Invoke();
     }
 

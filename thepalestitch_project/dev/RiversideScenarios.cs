@@ -98,6 +98,7 @@ public static partial class Scenarios
         }
         level.WatchAfterMetres = 1000f;
         level.WatchAfterSeconds = 3f;
+        level.Men.PauseSeconds = 1000f;   // the silent stay in the dark: here only the rules of the surrender count
         PutOnBank(c, BankCircle);
         await c.Frames(10);
         c.Check("before the shout nothing shows, even at the stone", !level.WatchThere && !item.Enabled && c.Player.Focus == null);
@@ -120,15 +121,20 @@ public static partial class Scenarios
         await c.Frames(6);
         await HoldInteract(c, 1.0);
         c.Check("let go too soon: legs and staff are his again", !level.Yielded && !c.Player.InputLocked && c.Player.HasStaff);
-        level.StruckTheWatch = true;
-        await c.Frames(4);
-        c.Check("to men he has struck he cannot", c.Player.Focus == null);
-        level.StruckTheWatch = false;
-        await c.Frames(4);
         double held = await HoldInteract(c, 3.0, () => level.Yielded);
         c.Check("held for 1.5 s he leaves the staff and kneels", level.Yielded && !c.Player.HasStaff && Mathf.Abs(held - 1.5) < 0.1, $"{held:0.00} s");
         double t = await Pass(c, () => c.Scene is CellLevel, 6);
         c.Check("a blow, black, and the cell", c.Scene is CellLevel, $"{t:0.0} s");
+        await SettleRouter(c);
+
+        level = await LoadBank(c);
+        level.WatchAfterSeconds = 0f;
+        level.Men.PauseSeconds = 1000f;
+        await Pass(c, () => level.WatchThere, 5);
+        level.Men.Watch[4].Struck(BankCircle, new StaffBlow(1f, 1f));
+        PutOnBank(c, BankCircle);
+        await c.Frames(4);
+        c.Check("to men he has struck he cannot", level.StruckTheWatch && c.Player.Focus == null);
     }
 
     private static async Task<double> HoldInteract(ScenarioContext c, double seconds, System.Func<bool> until = null)
@@ -224,5 +230,93 @@ public static partial class Scenarios
             }
         }
         c.Check("the cell is there", c.Scene is CellLevel);
+    }
+
+    // ------------------------------------------------ riverside_two_groups
+
+    /// <summary>
+    /// Order §2, §3, A5. The three come out after 6 m, the five after 14 m or 12 s.
+    /// The five run to their places and stay there, sword down, whatever happens
+    /// to him; the three reach whoever stands between the groups in 5 to 8 s, and at
+    /// most two strike at once. Struck, the five fight, all of them. While he gives
+    /// himself up the three stop at the light, and come on again if he lets go. With
+    /// <c>--negative</c> the watch does not wait.
+    /// </summary>
+    private static async Task RiversideTwoGroups(ScenarioContext c)
+    {
+        RiversideLevel level = await LoadBank(c);
+        RiversideMen men = level.Men;
+        level.WatchAfterSeconds = 1000f;
+        PutOnBank(c, new Vector3(-104.4f, BankFloor, 35.2f));
+        await c.Frames(4);
+        c.Check("before 6 m nobody", men.Silent.Count == 0 && men.Watch.Count == 0, $"{level.Along:0.0} m");
+        PutOnBank(c, new Vector3(-105.2f, BankFloor, 37.6f));
+        await c.Frames(4);
+        c.Check("after 6 m the three, in silence", men.Silent.Count == 3 && men.Watch.Count == 0 && !level.Shouted && !c.Hud.VisibleHintKey.StartsWith("RIVER"), $"{level.Along:0.0} m, '{c.Hud.VisibleHintKey}'");
+
+        // As he would have walked: from 6 to 14 m at a walk, then he stands between the two groups.
+        Vector3 between = new(-107.9f, BankFloor, 45.2f);
+        await Pass(c, () =>
+        {
+            Vector3 to = between - c.Player.GlobalPosition;
+            to.Y = 0f;
+            PressTowards(to.Normalized());
+            return to.Length() < 0.4f;
+        }, 8);
+        ReleaseMovement();
+        c.Check("after 14 m the shout and the five", level.Shouted && men.Watch.Count == 5, $"{level.Along:0.0} m");
+        double reached = 0, first = -1;
+        var spots = level.GetNode<Node3D>("GuardSpots");
+        float strayed = 0f;
+        int most = 0, struck = 0;
+        double placed = await Pass(c, () => level.WatchThere, 5);
+        if (ScenarioContext.Negative) foreach (Swordsman man in men.Watch) man.Wake();
+        reached = placed;
+        float near = float.MaxValue;
+        await Pass(c, () =>
+        {
+            reached += ScenarioContext.Step;
+            foreach (Swordsman man in men.Silent)
+            {
+                near = Mathf.Min(near, ScenarioContext.Flat(man.GlobalPosition, c.Player.GlobalPosition));
+                if (first < 0 && ScenarioContext.Flat(man.GlobalPosition, c.Player.GlobalPosition) <= man.Def.StrikeFrom) first = reached;
+            }
+            for (int i = 0; i < men.Watch.Count; i++) strayed = Mathf.Max(strayed, ScenarioContext.Flat(men.Watch[i].GlobalPosition, spots.GetChild<Node3D>(i).GlobalPosition));
+            most = Mathf.Max(most, level.Ring.Attacking);
+            struck = Mathf.Max(struck, System.Linq.Enumerable.Sum(men.Watch, m => m.BlowsStruck));
+            return !c.Player.Alive;
+        }, 20);
+        c.Check("the five are in their places within 2 s of the shout", placed < 2.1, $"{placed:0.0} s");
+        c.Check("the three reach him in 5 to 8 s from the shout (A5)", first is >= 5 and <= 8, $"{first:0.0} s, nearest {near:0.0} m");
+        c.Check("the five neither advance nor strike", strayed < 0.4f && struck == 0, $"{strayed:0.00} m, {struck} blows");
+        c.Check("two at once at most", most is > 0 and <= 2, $"{most}");
+        c.Check("who stands there dies", !c.Player.Alive);
+
+        // Struck, all five fight.
+        level = await LoadBank(c);
+        level.WatchAfterSeconds = 0f;
+        await Pass(c, () => level.WatchThere, 5);
+        level.Men.Watch[0].Struck(BankCircle, new StaffBlow(1f, 1f));
+        await c.Frames(2);
+        c.Check("one struck, five fight", System.Linq.Enumerable.All(level.Men.Watch, m => !m.Waiting) && level.StruckTheWatch);
+
+        // In the light, with the three on him.
+        level = await LoadBank(c);
+        level.WatchAfterSeconds = 0f;
+        PutOnBank(c, BankMouth);
+        await Pass(c, () => level.WatchThere, 5);
+        PutOnBank(c, BankCircle);
+        Input.ParseInputEvent(new InputEventAction { Action = InputActions.Interact, Pressed = false });
+        await Pass(c, () => System.Linq.Enumerable.Any(level.Men.Silent, m => ScenarioContext.Flat(m.GlobalPosition, BankStone) < 4.2f), 15);
+        level.GetNode<PickupItem>("Yield").HoldSeconds = 100f;
+        float life = c.Player.HealthValue;
+        Input.ParseInputEvent(new InputEventAction { Action = InputActions.Interact, Pressed = true });
+        await Pass(c, () => System.Linq.Enumerable.All(level.Men.Silent, m => m.Waiting), 20);
+        await c.Wait(2.0);
+        c.Check("while he gives himself up the three stop at the light", System.Linq.Enumerable.All(level.Men.Silent, m => m.Waiting && m.Now == Swordsman.Mood.Idle) && c.Player.HealthValue >= life,
+            string.Join("; ", System.Linq.Enumerable.Select(level.Men.Silent, m => $"{m.Now} {ScenarioContext.Flat(m.GlobalPosition, BankStone):0.0} m")) + $", health {c.Player.HealthValue:0}");
+        Input.ParseInputEvent(new InputEventAction { Action = InputActions.Interact, Pressed = false });
+        await c.Frames(6);
+        c.Check("he lets go: they come on", System.Linq.Enumerable.All(level.Men.Silent, m => !m.Waiting));
     }
 }
