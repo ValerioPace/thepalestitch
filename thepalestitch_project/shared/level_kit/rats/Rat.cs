@@ -88,7 +88,7 @@ public partial class Rat : MeleeFoe
         Turn(Mood.Running, slept ? Dice.NextSingle() * Def.WakeSpread : 0f);
     }
 
-    public override bool Struck(Vector3 from, float manWeight)
+    public override bool Struck(Vector3 from, StaffBlow blow)
     {
         if (!Standing) return false;
         Turn(Mood.Out);

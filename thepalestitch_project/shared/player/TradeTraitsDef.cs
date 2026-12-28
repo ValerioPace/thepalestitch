@@ -51,8 +51,11 @@ public partial class TradeTraitsDef : Resource
     /// <summary>× the breath a step back costs (M2.20: half for the roof rat).</summary>
     [Export] public Godot.Collections.Dictionary StepCostScale { get; set; }
 
-    /// <summary>Blows that one of the staff counts for on a man (M2.20: two of the garrotter's make three).</summary>
+    /// <summary>What any blow of the staff counts for on a man (M2.20: 1 for all, over three).</summary>
     [Export] public Godot.Collections.Dictionary ManBlowWeight { get; set; }
+
+    /// <summary>What a well placed one counts for: on a man who has just missed, or from behind (D-63: two of the garrotter's make three).</summary>
+    [Export] public Godot.Collections.Dictionary OpenBlowWeight { get; set; }
 
     /// <summary>× what a rat's bite takes (M2.20: the rats fear the poisoner).</summary>
     [Export] public Godot.Collections.Dictionary BiteScale { get; set; }

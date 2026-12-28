@@ -50,7 +50,7 @@ public abstract partial class MeleeFoe : CharacterBody3D, IMeleeFoe
     public Vector3 Place => GlobalPosition;
     public abstract bool Standing { get; }
     public abstract bool IsMan { get; }
-    public abstract bool Struck(Vector3 from, float manWeight);
+    public abstract bool Struck(Vector3 from, StaffBlow blow);
 
     /// <summary>Metres he keeps from the others.</summary>
     protected abstract float Girth { get; }

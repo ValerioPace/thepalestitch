@@ -33,9 +33,9 @@ public static partial class Scenarios
         public float Needs { get; init; } = 1f;
         public float Taken { get; private set; }
 
-        public bool Struck(Vector3 from, float manWeight)
+        public bool Struck(Vector3 from, StaffBlow blow)
         {
-            Taken += IsMan ? manWeight : 1f;
+            Taken += IsMan ? blow.Plain : 1f;
             Standing = !Rules.MeleeRules.Felled(Taken, Needs);
             return !Standing;
         }
@@ -319,7 +319,7 @@ public static partial class Scenarios
                 }
                 blows.Add(count);
             }
-            int wanted = trade == "garrotter" ? 2 : 3;
+            const int wanted = 3;   // plain blows: the well placed ones are in swords_behave
             c.Check($"{trade}: {wanted} blows a man", blows.All(b => b == wanted), string.Join(", ", blows));
             c.Check($"{trade}: it breaks on the last blow at the second, and the level hears it once", !p.HasStaff && yard.StaffsBroken == 1 && !c.Hud.StaffVisible, $"{yard.StaffsBroken}");
             float cost = trade == "roofrat" ? def.StepCost / 2f : def.StepCost;
@@ -546,25 +546,57 @@ public static partial class Scenarios
         }
         await Until(charged: false);
         int fell = man.BlowsStruck;
-        man.Struck(sham.Place, 1f);
+        man.Struck(sham.Place, new StaffBlow(1f, 1f));
         c.Check("struck, he loses the quick blow", man.Now == Swordsman.Mood.Flinching && man.Taken == 1f);
         await c.Frames(4);
         c.Check("and it never falls", man.BlowsStruck == fell);
         await c.Wait(def.ShakeSeconds);
         c.Check("left alone he gets over it", man.Taken == 0f, $"{man.Taken}");
         await Until(charged: true);
-        man.Struck(sham.Place, 1f);
+        man.Struck(sham.Place, new StaffBlow(1f, 1f));
         c.Check("struck, he does not lose the charged one", man.Now == Swordsman.Mood.Raising && man.Charging);
         fell = man.ChargedStruck;
         await c.Wait(def.ChargedWarn);
         c.Check("and it falls", man.ChargedStruck == fell + 1);
         int felled = 0;
         yard.Ring.Fell += _ => felled++;
-        man.Struck(sham.Place, 1f);
+        man.Struck(sham.Place, new StaffBlow(1f, 1f));
         bool still = man.Standing;
-        man.Struck(sham.Place, 1f);
+        man.Struck(sham.Place, new StaffBlow(1f, 1f));
         await c.Wait(1.0);
         c.Check("the third blow puts him down, and the level hears it once", still && !man.Standing && felled == 1 && man.CollisionLayer == 0 && !man.Shines);
+
+        // D-63: two well placed blows of the garrotter, three plain ones; three of any other, however placed.
+        foreach (string trade in MeleeTrades)
+        {
+            var blow = new StaffBlow(p.Traits.ManBlowWeight[trade].AsSingle(), p.Traits.OpenBlowWeight[trade].AsSingle());
+            async Task<int> Blows(Func<Swordsman, Vector3> from, bool afterMiss)
+            {
+                yard = await LoadMeleeYard(c, trade);
+                yard.Put(MeleeYard.CorridorWest);
+                var aside = new Dodger { Place = MeleeYard.Court with { Y = 0f } };
+                yard.Ring.Target = aside;
+                Swordsman one = yard.AddMan(aside.Place + new Vector3(0f, 0f, -4f));
+                await c.Frames(3);
+                one.Wake();
+                int count = 0;
+                while (one.Standing && count < 9)
+                {
+                    // Coming at him, or open after a blow that found nobody.
+                    aside.Man = afterMiss ? one : null;
+                    for (int i = 0; i < 1200 && one.Now != (afterMiss ? Swordsman.Mood.Open : Swordsman.Mood.Raising); i++) await c.Frames(1);
+                    if (!afterMiss) await c.Frames(12);   // his body has turned to his man
+                    one.Struck(from(one), blow);
+                    count++;
+                }
+                return count;
+            }
+            Vector3 Front(Swordsman m) => m.Place - m.GlobalBasis.Z;
+            Vector3 Back(Swordsman m) => m.Place + m.GlobalBasis.Z;
+            int front = await Blows(Front, false), missed = await Blows(Front, true), behind = await Blows(Back, false);
+            int good = trade == "garrotter" ? 2 : 3;
+            c.Check($"{trade}: three blows in his face, {good} once he has missed, {good} from behind", front == 3 && missed == good && behind == good, $"{front}, {missed}, {behind}");
+        }
 
         // Waiting: nothing moves him but a blow or a call.
         yard = await LoadMeleeYard(c, "cutpurse");
@@ -585,6 +617,18 @@ public static partial class Scenarios
         await c.Wait(2.5);
         c.Check("called off, he stands again", man.Now == Swordsman.Mood.Idle, man.Now.ToString());
     });
+
+    /// <summary>A target that is out of the cut as soon as <see cref="Man"/> raises his sword.</summary>
+    private sealed class Dodger : IMeleeTarget
+    {
+        public Vector3 Place { get; init; }
+        public Swordsman Man { get; set; }
+        public Vector3 Feet => Man is { Now: Swordsman.Mood.Raising } ? Place + Man.BlowWay.Rotated(Vector3.Up, Mathf.Pi / 2f) * 1.5f : Place;
+        public Vector3 Motion => Vector3.Zero;
+        public bool Alive => true;
+        public float BiteScale => 1f;
+        public void Wound(float damage, float staggerSeconds) { }
+    }
 
     /// <summary>A target that stands still and only counts what it loses.</summary>
     private sealed class Sham : IMeleeTarget

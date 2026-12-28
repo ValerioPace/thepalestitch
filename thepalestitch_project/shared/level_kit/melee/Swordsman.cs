@@ -12,7 +12,8 @@ namespace ThePaleStitch.LevelKit;
 /// the sword goes high and shines, and it kills.
 ///
 /// Three blows of the staff put him down: alive, gravely hurt, a witness
-/// (D-52). Left alone for a while he gets over one. A blow makes him lose the
+/// (D-52); two of the garrotter's, if both find him open (D-63): just after he
+/// has missed, or from behind. Left alone for a while he gets over one. A blow makes him lose the
 /// quick one he was preparing, never the charged one.
 ///
 /// He is not the watchman on his round and has none of his senses: he knows
@@ -49,6 +50,7 @@ public partial class Swordsman : MeleeFoe
     private float _clock, _wait, _taken, _sinceBlow, _turnFor;
     private int _blow, _roll;
     private Vector3 _way;
+    private bool _missed;
 
     public Mood Now { get; private set; } = Mood.Idle;
     public override bool Standing => Now != Mood.Down;
@@ -58,6 +60,8 @@ public partial class Swordsman : MeleeFoe
 
     /// <summary>Blows he feels now.</summary>
     public float Taken => _taken;
+    /// <summary>Blows he took while he was open (scenarios).</summary>
+    public int WellPlaced { get; private set; }
     /// <summary>Whether the blow he is preparing is a charged one, and which way it falls.</summary>
     public bool Charging { get; private set; }
     public Vector3 BlowWay => _way;
@@ -101,10 +105,12 @@ public partial class Swordsman : MeleeFoe
         Turn(Mood.Idle);
     }
 
-    public override bool Struck(Vector3 from, float manWeight)
+    public override bool Struck(Vector3 from, StaffBlow blow)
     {
         if (!Standing) return false;
-        _taken += manWeight;
+        bool open = MeleeRules.Open(Now == Mood.Open && _missed, ToFlat(-GlobalBasis.Z), ToFlat(from - GlobalPosition), Def.OpenBeyondDegrees);
+        _taken += MeleeRules.Weight(open, blow.Plain, blow.WellPlaced);
+        if (open) WellPlaced++;
         _sinceBlow = 0f;
         bool provoked = Waiting;
         Waiting = false;
@@ -225,6 +231,7 @@ public partial class Swordsman : MeleeFoe
         Rotation = new Vector3(0f, Mathf.LerpAngle(Rotation.Y, Mathf.Atan2(-_way.X, -_way.Z), 1f - Mathf.Exp(-20f * dt)), 0f);
         if (_clock < (Charging ? Def.ChargedWarn : Def.QuickWarn) - 1e-4f) return;
         bool charged = Charging, cut = false;
+        _missed = true;
         BlowsStruck++;
         if (charged) ChargedStruck++;
         if (Ring.Live && Mathf.Abs(Ring.Target.Feet.Y - GlobalPosition.Y) < 1.2f
@@ -232,6 +239,7 @@ public partial class Swordsman : MeleeFoe
             && Ring.Clear(GlobalPosition, Ring.Target.Feet))
         {
             cut = true;
+            _missed = false;
             Cuts++;
             Ring.Target.Wound((charged ? Def.ChargedDamage : Def.QuickDamage) * Ring.DamageScale, Def.StaggerSeconds);
         }
