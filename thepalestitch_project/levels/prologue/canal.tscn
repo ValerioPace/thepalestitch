@@ -1359,6 +1359,7 @@ editor_description = "Two men of the watch come down the shaft (M2.16). Their pa
 script = ExtResource("pursuit")
 Def = ExtResource("pursuit_def")
 RoutePath = NodePath("Route")
+LeavesPathWithin = 4.0
 
 [node name="Route" type="Node3D" parent="Pursuit"]
 script = ExtResource("route")

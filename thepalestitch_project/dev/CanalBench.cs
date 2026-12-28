@@ -265,6 +265,21 @@ public static partial class Scenarios
             return Rules.MeleeRules.Cuts(new(from.X - way.X * margin, from.Z - way.Z * margin), new(way.X, way.Z), new(feet.X, feet.Z), rat.Def.LeapMetres + rat.Def.BiteMetres + 2f * margin, rat.Def.BiteMetres + margin);
         }
 
+        /// <summary>The rotten boards, or the open pit, which he sees: he does not back into it, unless he has missed them.</summary>
+        private bool OnBoards(Vector3 point)
+        {
+            float at = _way.Nearest(point, out float side);
+            return !_missesBoards && at > 32.1f && at < 35.1f && side > -0.5f;
+        }
+
+        /// <summary>A step of the fight, never onto the boards.</summary>
+        private void Step(Vector3 way)
+        {
+            way.Y = 0f;
+            if (way.Length() > 0.02f && OnBoards(Me.GlobalPosition + way.Normalized() * 0.6f)) ReleaseMovement();
+            else SteerInCanal(way);
+        }
+
         private void Fight(Rat[] awake)
         {
             Pace(false);
@@ -279,7 +294,7 @@ public static partial class Scenarios
             bool free = !_struck && Me.Arm is { Now: StaffArm.Phase.Ready };   // a key is let go for a step before it is pressed again
             if (leaping.Any(r => Threatens(r, me, 0.05f)))
             {
-                SteerInCanal(Escape(me, Me.Staff.StepMetres, awake, leaping));
+                Step(Escape(me, Me.Staff.StepMetres, awake, leaping));
                 if (free && !Me.Exhausted) Input.ActionPress(InputActions.Jump);
                 return;
             }
@@ -290,15 +305,15 @@ public static partial class Scenarios
             if (free && prey != null && !_resting && leaping.Count == 0)
             {
                 if (Turn(prey.Place - me) <= Me.Staff.AimHelpDegrees) { Input.ActionPress(InputActions.Attack); ReleaseMovement(); }
-                else SteerInCanal(prey.Place - me);
+                else Step(prey.Place - me);
                 return;
             }
             Vector3 to = near.Place - me;
             to.Y = 0f;
             if (leaping.Count > 0) ReleaseMovement();
-            else if (_resting && to.Length() < 3f) SteerInCanal(Escape(me, 1f, awake, leaping));
-            else if (to.Length() < 1f) SteerInCanal(-to);
-            else if (to.Length() > 2.6f || Turn(to) > 40f) SteerInCanal(to);
+            else if (_resting && to.Length() < 3f) Step(Escape(me, 1f, awake, leaping));
+            else if (to.Length() < 1f) Step(-to);
+            else if (to.Length() > 2.6f || Turn(to) > 40f) Step(to);
             else ReleaseMovement();
         }
 
@@ -323,6 +338,7 @@ public static partial class Scenarios
                     if (_ring.Clear(me, me + way * (m + 0.4f))) room = m;
                 Vector3 end = me + way * room;
                 float s = room * 0.5f - 5f * leaping.Count(r => Threatens(r, end, 0.1f)) - awake.Sum(r => Mathf.Max(0f, 1.5f - ScenarioContext.Flat(r.Place, end)) * 0.6f);
+                if (OnBoards(me + way * 0.5f * room) || OnBoards(end)) s -= 4f;
                 s -= 2f * Mathf.Max(0f, Off(end) - 2.4f);   // not into a tunnel he does not know
                 if (s <= score) continue;
                 score = s;
