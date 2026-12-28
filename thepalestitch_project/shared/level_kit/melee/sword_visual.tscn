@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.72, 0.75, 0.8, 1)
+metallic = 0.35
+roughness = 0.35
+emission_enabled = true
+emission = Color(0.55, 0.62, 0.75, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="StandardMaterial3D" id="hilt"]
+albedo_color = Color(0.2, 0.15, 0.1, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="shine"]
+shading_mode = 0
+albedo_color = Color(0.9, 0.96, 1, 1)
+emission_enabled = true
+emission = Color(0.8, 0.92, 1, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="BoxMesh" id="blade_mesh"]
+size = Vector3(0.07, 1.05, 0.025)
+
+[sub_resource type="BoxMesh" id="guard_mesh"]
+size = Vector3(0.3, 0.05, 0.05)
+
+[sub_resource type="BoxMesh" id="shine_mesh"]
+size = Vector3(0.12, 1.12, 0.06)
+
+[node name="SwordVisual" type="Node3D"]
+editor_description = "A sword and the arm that holds it (M2.20, CR-070): the shoulder at the origin, pointing up (+Y); Swordsman turns it. Shine shows only while a charged blow is up. Looks only."
+
+[node name="Arm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.45, 0, 0, 0, 1.6, 0, 0.24, 0)
+mesh = SubResource("blade_mesh")
+surface_material_override/0 = SubResource("hilt")
+
+[node name="Guard" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("guard_mesh")
+surface_material_override/0 = SubResource("hilt")
+
+[node name="Blade" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("blade_mesh")
+surface_material_override/0 = SubResource("steel")
+
+[node name="Shine" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+cast_shadow = 0
+mesh = SubResource("shine_mesh")
+surface_material_override/0 = SubResource("shine")

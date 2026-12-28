@@ -64,6 +64,17 @@ public partial class MeleeYard : Node3D
         return nest;
     }
 
+    /// <summary>A man with a sword at a point of the yard.</summary>
+    public Swordsman AddMan(Vector3 at)
+    {
+        var man = GD.Load<PackedScene>("res://shared/level_kit/melee/Swordsman.tscn").Instantiate<Swordsman>();
+        man.Name = $"Man{GetChildCount()}";
+        man.RingPath = "../Ring";
+        man.Position = at;
+        AddChild(man);
+        return man;
+    }
+
     /// <summary>Puts the player somewhere, still.</summary>
     public void Put(Vector3 feet, float yawDegrees = 0f)
     {
