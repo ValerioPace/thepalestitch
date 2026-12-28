@@ -204,6 +204,12 @@ public static partial class Scenarios
         new("sleeper_playability", "CR-003, D-09, A2, A3, A4", SleeperPlayability),
         new("sleeper_trades", "CR-003, A3", SleeperTrades),
         // end M2.8
+        // M2.21
+        new("riverside_is_closed", "CR-065, S1", RiversideIsClosed),
+        new("riverside_yield", "CR-070, A7", RiversideYield),
+        new("cell_ends_the_prologue", "CR-065, A8", CellEndsThePrologue),
+        new("riverside_pictures", "CR-065, A6 (window)", RiversidePictures),
+        // end M2.21
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).

@@ -20,6 +20,8 @@ public class LevelAttemptContractTests
     {
         "levels/prologue/PrologueLevel.cs",
         "levels/prologue/RooftopsLevel.cs",
+        "levels/prologue/RiversideLevel.cs",
+        "levels/prologue/CellLevel.cs",
         "dev/GroupYard.cs",
     };
 
@@ -27,6 +29,8 @@ public class LevelAttemptContractTests
     {
         "levels/prologue/thepalestitch_prologue.tscn",
         "levels/prologue/rooftops.tscn",
+        "levels/prologue/riverside.tscn",
+        "levels/prologue/cell.tscn",
         "dev/scenes/GroupYard.tscn",
     };
 

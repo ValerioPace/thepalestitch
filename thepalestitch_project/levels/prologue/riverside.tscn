@@ -1,0 +1,424 @@
+[gd_scene format=3 uid="uid://c5w2rv8mkq1t3"]
+
+[ext_resource type="Script" path="res://levels/prologue/RiversideLevel.cs" id="level"]
+[ext_resource type="Script" path="res://shared/level_kit/LevelAttempt.cs" id="attempt"]
+[ext_resource type="Script" path="res://shared/level_kit/LevelSection.cs" id="section"]
+[ext_resource type="Script" path="res://shared/player/CameraRig.cs" id="rig"]
+[ext_resource type="PackedScene" path="res://shared/player/Player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://shared/ui/Hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://levels/prologue/riverside_visual.tscn" id="visual"]
+[ext_resource type="Script" path="res://shared/senses/NoiseRingSpawner.cs" id="rings"]
+[ext_resource type="Script" path="res://shared/level_kit/PatrolRoute.cs" id="route"]
+[ext_resource type="Script" path="res://shared/level_kit/melee/MeleeRing.cs" id="ring"]
+[ext_resource type="Resource" path="res://shared/level_kit/melee/ring.tres" id="ringdef"]
+[ext_resource type="Script" path="res://shared/level_kit/PickupItem.cs" id="pickup"]
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(24, 1, 38)
+
+[sub_resource type="BoxShape3D" id="walleast1_shape"]
+size = Vector3(2.12, 2.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="moutha_shape"]
+size = Vector3(2.42, 2.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="mouthb_shape"]
+size = Vector3(2.62, 2.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="mouthc_shape"]
+size = Vector3(2.42, 2.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="walleast2_shape"]
+size = Vector3(1.52, 2.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="boatholenortha_shape"]
+size = Vector3(1.82, 2.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="boatholenorthb_shape"]
+size = Vector3(1.82, 2.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="boatholenorthc_shape"]
+size = Vector3(1.82, 2.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="walleast3_shape"]
+size = Vector3(2.02, 2.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="boatholesoutha_shape"]
+size = Vector3(1.82, 2.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="boatholesouthb_shape"]
+size = Vector3(1.82, 2.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="boatholesouthc_shape"]
+size = Vector3(1.82, 2.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="walleast4_shape"]
+size = Vector3(16.74, 2.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="wallsouth1_shape"]
+size = Vector3(4.52, 2.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="gatea_shape"]
+size = Vector3(2.62, 2.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="gateb_shape"]
+size = Vector3(3.02, 2.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="gatec_shape"]
+size = Vector3(2.62, 2.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="wallsouth2_shape"]
+size = Vector3(4.42, 2.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="kerb1_shape"]
+size = Vector3(5.5118, 0.8, 0.3)
+
+[sub_resource type="BoxShape3D" id="kerb2_shape"]
+size = Vector3(7.6757, 0.8, 0.3)
+
+[sub_resource type="BoxShape3D" id="kerb3_shape"]
+size = Vector3(7.6358, 0.8, 0.3)
+
+[sub_resource type="BoxShape3D" id="kerb4_shape"]
+size = Vector3(9.2742, 0.8, 0.3)
+
+[sub_resource type="BoxShape3D" id="eelfence_shape"]
+size = Vector3(6.02, 1.6, 0.3)
+
+[sub_resource type="CylinderShape3D" id="stone_shape"]
+height = 1.2
+radius = 0.34
+
+[sub_resource type="SphereShape3D" id="yield_shape"]
+radius = 1.5
+
+[node name="Riverside" type="Node3D"]
+editor_description = "The last scene of the prologue in graybox (M2.21, CR-065, CR-070, Design n. 9, 7): from the mouth of the abbey channel (-103; 31) down the river bank to the mooring stone (-109; 48), ground at y -4, coordinates of Harrowmere. Deep water to the west behind a kerb, the river wall to the east, eel stakes and nets to the north: there is only one way. RiversideLevel wires the kit components."
+script = ExtResource("level")
+PlayerPath = NodePath("Player")
+RigPath = NodePath("CameraRig")
+HudPath = NodePath("Hud")
+AttemptPath = NodePath("Attempt")
+RingPath = NodePath("Ring")
+StonePath = NodePath("Stone")
+LanternsPath = NodePath("Lanterns")
+WayPath = NodePath("Way")
+YieldPath = NodePath("Yield")
+VisualPath = NodePath("Visual")
+SilentAfterMetres = 6.0
+WatchAfterMetres = 14.0
+WatchAfterSeconds = 12.0
+CircleRadius = 1.5
+InsistAfterDeaths = 2
+BlowAfter = 2.4
+CellFade = 0.25
+
+[node name="Attempt" type="Node" parent="."]
+script = ExtResource("attempt")
+NavRegionPath = NodePath("../World")
+SectionsPath = NodePath("../Sections")
+RestartSeconds = 0.5
+RestartFade = 0.25
+
+[node name="Moon" type="DirectionalLight3D" parent="." groups=["stealth_light"]]
+transform = Transform3D(-0.866025, -0.371572, 0.334565, 0, 0.669131, 0.743145, -0.5, 0.643582, -0.579484, -100, 25, 40)
+light_color = Color(0.56, 0.67, 0.92, 1)
+light_energy = 0.6
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -107, -4.5, 43)
+
+[node name="Shape" type="CollisionShape3D" parent="World/Ground"]
+shape = SubResource("ground_shape")
+
+[node name="WallEast1" type="StaticBody3D" parent="World"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100.75, -2.8, 28.65)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallEast1"]
+shape = SubResource("walleast1_shape")
+
+[node name="MouthA" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -99.8, -2.8, 29.55)
+
+[node name="Shape" type="CollisionShape3D" parent="World/MouthA"]
+shape = SubResource("moutha_shape")
+
+[node name="MouthB" type="StaticBody3D" parent="World"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -98.45, -2.8, 31)
+
+[node name="Shape" type="CollisionShape3D" parent="World/MouthB"]
+shape = SubResource("mouthb_shape")
+
+[node name="MouthC" type="StaticBody3D" parent="World"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -99.8, -2.8, 32.45)
+
+[node name="Shape" type="CollisionShape3D" parent="World/MouthC"]
+shape = SubResource("mouthc_shape")
+
+[node name="WallEast2" type="StaticBody3D" parent="World"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100.75, -2.8, 33.05)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallEast2"]
+shape = SubResource("walleast2_shape")
+
+[node name="BoatholeNorthA" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100.1, -2.8, 33.65)
+
+[node name="Shape" type="CollisionShape3D" parent="World/BoatholeNorthA"]
+shape = SubResource("boatholenortha_shape")
+
+[node name="BoatholeNorthB" type="StaticBody3D" parent="World"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -99.05, -2.8, 34.7)
+
+[node name="Shape" type="CollisionShape3D" parent="World/BoatholeNorthB"]
+shape = SubResource("boatholenorthb_shape")
+
+[node name="BoatholeNorthC" type="StaticBody3D" parent="World"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -100.1, -2.8, 35.75)
+
+[node name="Shape" type="CollisionShape3D" parent="World/BoatholeNorthC"]
+shape = SubResource("boatholenorthc_shape")
+
+[node name="WallEast3" type="StaticBody3D" parent="World"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100.75, -2.8, 36.6)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallEast3"]
+shape = SubResource("walleast3_shape")
+
+[node name="BoatholeSouthA" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100.1, -2.8, 37.45)
+
+[node name="Shape" type="CollisionShape3D" parent="World/BoatholeSouthA"]
+shape = SubResource("boatholesoutha_shape")
+
+[node name="BoatholeSouthB" type="StaticBody3D" parent="World"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -99.05, -2.8, 38.5)
+
+[node name="Shape" type="CollisionShape3D" parent="World/BoatholeSouthB"]
+shape = SubResource("boatholesouthb_shape")
+
+[node name="BoatholeSouthC" type="StaticBody3D" parent="World"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -100.1, -2.8, 39.55)
+
+[node name="Shape" type="CollisionShape3D" parent="World/BoatholeSouthC"]
+shape = SubResource("boatholesouthc_shape")
+
+[node name="WallEast4" type="StaticBody3D" parent="World"]
+transform = Transform3D(-0.1196, 0, -0.9928, 0, 1, 0, 0.9928, 0, -0.1196, -101.7518, -2.8, 47.7299)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallEast4"]
+shape = SubResource("walleast4_shape")
+
+[node name="WallSouth1" type="StaticBody3D" parent="World"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -105.25, -2.8, 56.25)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallSouth1"]
+shape = SubResource("wallsouth1_shape")
+
+[node name="GateA" type="StaticBody3D" parent="World"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -107.35, -2.8, 57.3)
+
+[node name="Shape" type="CollisionShape3D" parent="World/GateA"]
+shape = SubResource("gatea_shape")
+
+[node name="GateB" type="StaticBody3D" parent="World"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -109, -2.8, 58.75)
+
+[node name="Shape" type="CollisionShape3D" parent="World/GateB"]
+shape = SubResource("gateb_shape")
+
+[node name="GateC" type="StaticBody3D" parent="World"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -110.65, -2.8, 57.3)
+
+[node name="Shape" type="CollisionShape3D" parent="World/GateC"]
+shape = SubResource("gatec_shape")
+
+[node name="WallSouth2" type="StaticBody3D" parent="World"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -112.7, -2.8, 56.25)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallSouth2"]
+shape = SubResource("wallsouth2_shape")
+
+[node name="Kerb1" type="StaticBody3D" parent="World"]
+transform = Transform3D(0.1821, 0, 0.9833, 0, 1, 0, -0.9833, 0, 0.1821, -107.1475, -3.6, 30.2727)
+
+[node name="Shape" type="CollisionShape3D" parent="World/Kerb1"]
+shape = SubResource("kerb1_shape")
+
+[node name="Kerb2" type="StaticBody3D" parent="World"]
+transform = Transform3D(0.4049, 0, 0.9143, 0, 1, 0, -0.9143, 0, 0.4049, -109.1872, -3.6, 36.4393)
+
+[node name="Shape" type="CollisionShape3D" parent="World/Kerb2"]
+shape = SubResource("kerb2_shape")
+
+[node name="Kerb3" type="StaticBody3D" parent="World"]
+transform = Transform3D(0.3939, 0, 0.9191, 0, 1, 0, -0.9191, 0, 0.3939, -112.2379, -3.6, 43.4409)
+
+[node name="Shape" type="CollisionShape3D" parent="World/Kerb3"]
+shape = SubResource("kerb3_shape")
+
+[node name="Kerb4" type="StaticBody3D" parent="World"]
+transform = Transform3D(0.1081, 0, 0.9941, 0, 1, 0, -0.9941, 0, 0.1081, -114.2491, -3.6, 51.5838)
+
+[node name="Shape" type="CollisionShape3D" parent="World/Kerb4"]
+shape = SubResource("kerb4_shape")
+
+[node name="EelFence" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -103.8, -3.2, 27.85)
+
+[node name="Shape" type="CollisionShape3D" parent="World/EelFence"]
+shape = SubResource("eelfence_shape")
+
+[node name="Stone" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -109, -4, 48)
+editor_description = "The mooring stone (-109; 48): the middle of the circle where one can give himself up."
+
+[node name="Shape" type="CollisionShape3D" parent="Stone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("stone_shape")
+
+[node name="Lanterns" type="Node3D" parent="."]
+editor_description = "Where the five of the watch hold their lanterns: a half circle beyond the stone. Each beam falls on the stone, together they make the circle of light of 1.5 m. Off until RiversideLevel lights them."
+visible = false
+
+[node name="GuardSpots" type="Node3D" parent="."]
+editor_description = "Feet of the five of the watch, in the order of Lanterns; the third is the sergeant."
+
+[node name="Guard1" type="Marker3D" parent="GuardSpots"]
+transform = Transform3D(0.2079, 0, 0.9781, 0, 1, 0, -0.9781, 0, 0.2079, -104.8918, -4, 48.8732)
+
+[node name="Lantern1" type="SpotLight3D" parent="Lanterns" groups=["stealth_light"]]
+transform = Transform3D(0.2079, -0.3569, 0.9107, 0, 0.9311, 0.3649, -0.9781, -0.0759, 0.1936, -105.3809, -2.5, 48.7693)
+light_color = Color(1, 0.72, 0.38, 1)
+light_energy = 2.2
+shadow_enabled = false
+spot_range = 7.0
+spot_angle = 17.0
+spot_angle_attenuation = 0.4
+
+[node name="Guard2" type="Marker3D" parent="GuardSpots"]
+transform = Transform3D(0.766, 0, 0.6428, 0, 1, 0, -0.6428, 0, 0.766, -106.3003, -4, 51.2174)
+
+[node name="Lantern2" type="SpotLight3D" parent="Lanterns" groups=["stealth_light"]]
+transform = Transform3D(0.766, -0.2345, 0.5985, 0, 0.9311, 0.3649, -0.6428, -0.2795, 0.7132, -106.6217, -2.5, 50.8344)
+light_color = Color(1, 0.72, 0.38, 1)
+light_energy = 2.2
+shadow_enabled = false
+spot_range = 7.0
+spot_angle = 17.0
+spot_angle_attenuation = 0.4
+
+[node name="Guard3" type="Marker3D" parent="GuardSpots"]
+transform = Transform3D(0.9994, 0, 0.0349, 0, 1, 0, -0.0349, 0, 0.9994, -108.8534, -4, 52.1974)
+
+[node name="Lantern3" type="SpotLight3D" parent="Lanterns" groups=["stealth_light"]]
+transform = Transform3D(0.9994, -0.0127, 0.0325, 0, 0.9311, 0.3649, -0.0349, -0.3647, 0.9305, -108.8709, -2.5, 51.6977)
+light_color = Color(1, 0.72, 0.38, 1)
+light_energy = 2.2
+shadow_enabled = true
+spot_range = 7.0
+spot_angle = 17.0
+spot_angle_attenuation = 0.4
+
+[node name="Guard4" type="Marker3D" parent="GuardSpots"]
+transform = Transform3D(0.809, 0, -0.5878, 0, 1, 0, 0.5878, 0, 0.809, -111.4687, -4, 51.3979)
+
+[node name="Lantern4" type="SpotLight3D" parent="Lanterns" groups=["stealth_light"]]
+transform = Transform3D(0.809, 0.2145, -0.5473, 0, 0.9311, 0.3649, 0.5878, -0.2952, 0.7532, -111.1748, -2.5, 50.9934)
+light_color = Color(1, 0.72, 0.38, 1)
+light_energy = 2.2
+shadow_enabled = false
+spot_range = 7.0
+spot_angle = 17.0
+spot_angle_attenuation = 0.4
+
+[node name="Guard5" type="Marker3D" parent="GuardSpots"]
+transform = Transform3D(0.2756, 0, -0.9613, 0, 1, 0, 0.9613, 0, 0.2756, -113.0373, -4, 49.1577)
+
+[node name="Lantern5" type="SpotLight3D" parent="Lanterns" groups=["stealth_light"]]
+transform = Transform3D(0.2756, 0.3507, -0.895, 0, 0.9311, 0.3649, 0.9613, -0.1006, 0.2566, -112.5567, -2.5, 49.0199)
+light_color = Color(1, 0.72, 0.38, 1)
+light_energy = 2.2
+shadow_enabled = false
+spot_range = 7.0
+spot_angle = 17.0
+spot_angle_attenuation = 0.4
+
+[node name="Yield" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -109, -3.1, 48)
+editor_description = "Leave the staff and kneel: held for 1.5 s. RiversideLevel turns it on only in the circle and only after the shout."
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("pickup")
+HoldSeconds = 1.5
+PromptKey = "PROMPT_YIELD"
+Enabled = false
+
+[node name="Shape" type="CollisionShape3D" parent="Yield"]
+shape = SubResource("yield_shape")
+
+[node name="SilentSpots" type="Node3D" parent="."]
+editor_description = "Where the three silent men come out of the dark: the mouth of the channel behind the player, the two boat holes in the wall."
+
+[node name="Mouth" type="Marker3D" parent="SilentSpots"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -99.4, -4, 31)
+
+[node name="BoatholeNorth" type="Marker3D" parent="SilentSpots"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -100, -4, 34.7)
+
+[node name="BoatholeSouth" type="Marker3D" parent="SilentSpots"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -100, -4, 38.5)
+
+[node name="Way" type="Node3D" parent="."]
+editor_description = "The way from the mouth to the stone: how far along it the player is decides when they come."
+script = ExtResource("route")
+
+[node name="Way1" type="Marker3D" parent="Way"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -103, -4, 31)
+
+[node name="Way2" type="Marker3D" parent="Way"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104.6, -4, 36)
+
+[node name="Way3" type="Marker3D" parent="Way"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -106.6, -4, 41.5)
+
+[node name="Way4" type="Marker3D" parent="Way"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -109, -4, 48)
+
+[node name="Ring" type="Node3D" parent="."]
+script = ExtResource("ring")
+Def = ExtResource("ringdef")
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -103, -3.95, 31)
+
+[node name="CameraRig" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -103, -4, 31)
+script = ExtResource("rig")
+TargetPath = NodePath("../Player")
+
+[node name="IsoCamera" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, 33)
+projection = 1
+current = true
+size = 17.0
+far = 200.0
+
+[node name="NoiseRings" type="Node3D" parent="."]
+script = ExtResource("rings")
+
+[node name="Hud" parent="." instance=ExtResource("hud")]
+
+[node name="Sections" type="Node3D" parent="."]
+
+[node name="Riverside" type="Marker3D" parent="Sections"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -103, -4, 31)
+script = ExtResource("section")
+Id = "riverside"
+
+[node name="Visual" parent="." instance=ExtResource("visual")]
