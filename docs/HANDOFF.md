@@ -36,6 +36,10 @@ Resta da fare: Backlog con CR-014 e FIX-007 *In corso* (M1.8) e CR-034, CR-035 *
 
 ## Prossima azione
 
+**28 dicembre 2026, 14:30.** M2.8 **chiuso** e nella milestone (verify verde a blocchi sul task, 1.312 controlli; controllo rapido verde sull'insieme, 899 test, 170 controlli; un verify intero sull'insieme va ancora fatto). M2.21 avviato con A, passo 1. **D-63**: Strangolatore, due colpi ben assestati. **PM:** quando C consegna M2.20, unirlo ed emettere S-15 per A.
+
+**28 dicembre 2026, 14:15.** La sessione cloud si è interrotta verso le 00:30; ripresa alle 14:05 senza perdite. M2.8: passi 1–4 fatti, mancano verify e rapporto. M2.16: passi 1–2 e revisione 2 nel task, passo 3 in corso, poi S-14 e passo 5. M2.20: passi 1–3 nel task (1–2 già nella milestone), passo 2b e banco in corso.
+
 **27 dicembre 2026, 23:00.** Via del committente allo sviluppo **fino a domattina**. Nel cloud, avviati dal PM: M2.8 (A, `/home/claude/wt/a`), [M2.16](tasks/M2.16/ORDINE.md) (B, `wt/b`), [M2.20](tasks/M2.20/ORDINE.md) (C, `wt/c`). F1–F6 del Design n. 9 come raccomandate, correggibili. **PM:** al passo 2 di M2.20 unirlo nella milestone ed emettere **S-14** per M2.16; ordini M2.19 e M2.21 pronti. **Dopo la bozza (D-61, [Design n. 10](design/10-restyling-e-investitori.md), da discutere):** restyling completo del prologo per gli investitori, riferimenti *Out of This World* e *Thief*.
 
 **27 dicembre 2026, 22:45.** Il committente approva [M2.8](tasks/M2.8/ORDINE.md): Team Leader A nel cloud, avviato dal PM. Detta il finale del prologo (**D-60**): Canale, ratti, bastone, cerchio delle guardie, resa, cella. **Studio da approvare:** [Design n. 9](design/09-fogne-e-fiume.md), sei scelte F1–F6. Playtest del committente in arrivo. Con il sì: ordini M2.16 (B) e M2.20 (A) in parallelo, poi M2.19 e M2.21.

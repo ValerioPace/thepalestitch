@@ -325,6 +325,7 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
         HealthValue = HealthRules.Wound(HealthValue, damage);
         StaggerLeft = Mathf.Max(StaggerLeft, HealthRules.Stagger(staggerSeconds, _staggerScale));
         WoundCount++;
+        if (staggerSeconds > 0f) _arm?.Falter();
         GameEvents.Health(HealthValue, HealthMax);
     }
 

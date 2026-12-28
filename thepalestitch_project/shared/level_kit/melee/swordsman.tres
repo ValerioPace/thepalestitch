@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SwordsmanDef" format=3]
+
+[ext_resource type="Script" path="res://shared/level_kit/melee/SwordsmanDef.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+WalkSpeed = 2.6
+RunSpeed = 4.6
+Acceleration = 14.0
+RunBeyond = 4.0
+WakeMetres = 8.0
+Blows = 3.0
+ShakeSeconds = 4.0
+FlinchSeconds = 0.05
+StrikeFrom = 2.2
+Reach = 2.3
+HalfWidth = 0.65
+QuickWarn = 0.5
+QuickDamage = 60.0
+ChargedWarn = 0.9
+ChargedDamage = 100.0
+ChargedEvery = 3
+StaggerSeconds = 0.5
+RecoverSeconds = 0.55
+RecoverSpread = 0.2
+HoldMetres = 3.2
+TurnSeconds = 3.0
+Girth = 1.1

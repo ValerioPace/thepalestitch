@@ -204,8 +204,24 @@ public static partial class Scenarios
         new("rats_behave", "M2.20, CR-070", RatsBehave),
         new("melee_is_deterministic", "M2.20, G8", MeleeIsDeterministic),
         new("rats_without_staff", "M2.20, CR-070, A2", RatsWithoutStaff),
+        new("rats_bite_the_runner", "M2.20 step 2b, CR-070", RatsBiteTheRunner),
         new("melee_rats", "M2.20, CR-070, D-59, A3, A7", MeleeRatsBench),
+        new("swords_behave", "M2.20, CR-070", SwordsBehave),
+        new("swords_can_be_dodged", "M2.20, CR-070, A6", SwordsCanBeDodged),
+        new("eight_swords", "M2.20, CR-070, A8", EightSwords),
+        new("melee_men", "M2.20, CR-070, D-59, A4, A5, A7", MeleeMenBench),
         // end M2.20
+        // M2.8
+        new("sleeper_bed_hears", "CR-003, CR-036, A3", SleeperBedHears),
+        new("sleeper_starts_with_the_house", "CR-003, D-21", SleeperStartsWithTheHouse),
+        new("sleeper_wakes_and_goes_back", "CR-003, A5", SleeperWakesAndGoesBack),
+        new("sleeper_screams_at_a_lit_torso", "CR-003, D-05", SleeperScreamsAtALitTorso),
+        new("sleeper_touch_and_bell", "CR-003", SleeperTouchAndBell),
+        new("sleeper_hiding_places", "CR-003, A4", SleeperHidingPlaces),
+        new("sleeper_candle_reach", "CR-003, D-05, A3", SleeperCandleReach),
+        new("sleeper_playability", "CR-003, D-09, A2, A3, A4", SleeperPlayability),
+        new("sleeper_trades", "CR-003, A3", SleeperTrades),
+        // end M2.8
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).

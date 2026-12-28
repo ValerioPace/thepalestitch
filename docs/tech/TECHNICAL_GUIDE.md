@@ -1539,7 +1539,7 @@ Su cono e vista agisce l'intensità `LevelEffectScale` della difficoltà: il bon
 
 Il comportamento delle guardie dipende dal **grado di difficoltà** e dall'**avanzamento nel gioco** (D-22). La taratura agisce soprattutto sui tempi di reazione, poi sui pattern di ricognizione, poi sull'inquietudine. Restano uguali a ogni grado: l'allarme istantaneo del busto in luce (D-05), il dimezzamento degli sguardi per livello (D-06), i quattro gradini dell'allerta (D-07) e l'assenza dell'allerta dall'HUD (D-07b).
 
-**Valori base e fattori.** I numeri degli archetipi (`watch_*.tres`, §22.0) sono i **valori base**: quelli di una guardia a *normale* a **fine gioco**. Un **profilo di difficoltà** (`DifficultyDef`) li moltiplica con due serie di fattori: una per l'inizio del gioco (campi `…Start`) e una per la fine (`…End`). A *normale* la fine vale 1 per i fattori che moltiplicano un valore base già esistente, con **un'eccezione**: `SearchPointsScale`, che a *normale* va da 1,0 a 1,33 (la perlustrazione passa da 3 a 4 nascondigli a fine gioco), come vuole la tabella dell'ordine M1.6 §4.3.1. Due campi non sono fattori ma valori: `TimeUnrestCap`, il gradino massimo raggiungibile con il solo tempo (da 0 a 3), e `ExtraStopsPerPoint`, un intero.
+**Valori base e fattori.** I numeri degli archetipi (`watch_*.tres`, §22.0) sono i **valori base**: quelli di una guardia a *normale* a **fine gioco**. Un **profilo di difficoltà** (`DifficultyDef`) li moltiplica con due serie di fattori: una per l'inizio del gioco (campi `…Start`) e una per la fine (`…End`). A *normale* la fine vale 1 per i fattori che moltiplicano un valore base già esistente, con **un'eccezione**: `SearchPointsScale`, che a *normale* va da 1,0 a 1,33 (la perlustrazione passa da 3 a 4 nascondigli a fine gioco), come vuole la tabella dell'ordine M1.6 §4.3.1. Tre campi non sono fattori ma valori: `TimeUnrestCap`, il gradino massimo raggiungibile con il solo tempo (da 0 a 3), e gli interi `ExtraStopsPerPoint` e `SleeperExtraNoises`.
 
 I fattori stanno in `Core`, non negli archetipi, perché sono numeri della **partita**, non di un attore (eccezione dichiarata a G4 nell'ordine M1.6 §5). `Core` non conosce `Actors`: lo controlla `ArchitectureTests`. Anche qui nessun valore predefinito nel C#: i numeri esistono solo nei `.tres`.
 
@@ -1577,6 +1577,7 @@ La formula è esatta ai due estremi: con `a` = 0 vale la serie d'inizio, con `a`
 | Tetti | `ArrowReloadScale` | 1,4 → 1,4 | 1,0 → 1,0 | 1,0 → 1,0 | × la ricarica degli arcieri (2,5 s; 3,5 a *principiante*) | M2.14, §26.21 |
 | Tetti | `ArrowDamageScale` | 0,667 → 0,667 | 1,0 → 1,0 | 1,0 → 1,0 | × il danno di una freccia (60; 40 a *principiante*: uccide la terza) | M2.14, §18.8 |
 | Tetti | `PursuitDelayScale` | 1,333 → 1,333 | 1,0 → 1,0 | 1,0 → 1,0 | × l'attesa degli inseguitori (12 s; 16 a *principiante*) | M2.14, §26.21 |
+| Casa | `SleeperExtraNoises` (intero) | 1 → 1 | 0 → 0 | 0 → 0 | Rumori in più prima che chi dorme si svegli la prima volta (base 2, `sleeper_sleep.tres`) | M2.8, §26.23 |
 | Ricognizione | `SweepScale` | 0,8 → 1,0 | 0,9 → 1,0 | 1,0 → 1,25 | Durata delle spazzate con la lanterna | M1.6, §22.6 |
 | Momenti scritti | `ScriptedGraceScale` | 1,5 → 1,5 | 1,0 → 1,0 | 1,0 → 1,0 | × i tempi scritti dei momenti di un livello: oggi solo l'arrivo delle guardie nella trappola (20 s a *normale* e *difficile*, 30 s a *principiante*). Lo legge il livello da `Actor.Pace` o dal profilo risolto, non un attore | M2.5 (S2), §23 |
 
@@ -2122,7 +2123,7 @@ La scena dei tetti è `levels/prologue/rooftops.tscn` (gioco) con `rooftops_visu
 | Obiettivo | `Hud.SetObjective("PROLOGUE_OBJ_ROOFS")` in `_Ready` (la scena non ha un `ObjectiveTracker`; gli obiettivi seguenti li mette lo script: grasso, grondaia, mercato, chiusino) |
 | Suggerimenti | `HINT_JUMP` a ogni avvio della sezione `roofs` (anche dopo una caduta), per `HintSeconds` (8 s, come un `TutorialTrigger`); `HINT_BREATH` la prima volta in un tentativo che il giocatore resta senza fiato (`GameEvents.StaminaChanged` con `PlayerController.Exhausted`; iscrizione in `_EnterTree`, disiscrizione in `_ExitTree`). Niente `TutorialTrigger` nella scena: li mostra lo script |
 | Caduta | `FallZone.Fallen` → `Fail()`: niente banner «visto», solo le gambe bloccate; `LevelAttempt` riparte dai tetti dopo 0,5 s |
-| Uscita (chiusino) | Nel passo fisico, dopo `Finished`: gambe bloccate, strada calma, `Attempt.LeaveTo(CanalLevel.ScenePath, CanalLevel.SectionCanal, CanalFade)` (M2.16): il salvataggio resta finché il Canale non entra nella sua sezione. La fine provvisoria del graybox è ora alla diga del Canale (§26.24) |
+| Uscita (chiusino) | Nel passo fisico, dopo `Finished`: gambe bloccate, strada calma, `Attempt.LeaveTo(CanalLevel.ScenePath, CanalLevel.SectionCanal, CanalFade)` (M2.16): il salvataggio resta finché il Canale non entra nella sua sezione. La fine provvisoria del graybox è ora alla diga del Canale (§26.25) |
 
 **Collegare un tetto o una scena nuova della stessa partita.** (1) La scena d'arrivo dichiara la sua sezione con un `LevelSection` sotto `SectionsPath` e la costante pubblica del percorso nel proprio script; (2) chi parte chiama `LeaveTo(percorso, sezione, dissolvenza)`, mai `End()`; (3) i testi nuovi (obiettivo, suggerimenti, `SAVE_PLACE_<SEZIONE>` per la riga di «Riprendi», banner) vanno in `strings.csv` in inglese e italiano con i prefissi controllati da `LocalizationTests` (`PROLOGUE_`, `HINT_`), poi si reimporta il progetto per rigenerare `strings.en.translation` e `strings.it.translation` (§26.6) e si committano anche quelli.
 
@@ -2157,13 +2158,29 @@ Niente mesh di navigazione, niente percorsi, niente codice: tre nodi e un colleg
 3. **La tana (`RatNest.tscn`, `shared/level_kit/rats/`).** Si istanzia dove i ratti tornano, con `RingPath`, e un `Marker3D` figlio per ogni ratto (o `PlacesPath` verso il nodo che li contiene, o `Count` senza segnaposti). Dormono finché il giocatore è a 5 m e in vista; `Wake()` li sveglia tutti da qualunque distanza (una campanella). Al massimo 8 in tutto il Canale.
 4. **La morte** arriva da `GameEvents.HealthChanged` a zero, come sui tetti: il livello chiama `LevelAttempt.Fail()`.
 
+**Il balzo.** Il ratto sceglie dove balzare quando si raccoglie, poi non segue più: il punto in cui il giocatore sarà tra `LeadSeconds` (0,6 s) più una parte dal seme (`LeadSpread`, fino a 0,15 s), se continua com'è. Chi corre dritto tra due tane rischia; chi cambia direzione al preavviso no. Due tane ai lati del passaggio mordono, una sola alle spalle quasi mai.
+
 **Come si muovono.** Dritti finché vedono il giocatore, altrimenti sulla sua traccia, quindi solo dove lui è già passato. Salgono un gradino fino a circa 0,3 m, non scendono dove manca il pavimento per più di 0,8 m, attraversano gli uomini (non tappano mai un cunicolo). A 14 m dalla tana, in linea d'aria, tornano a casa. Un ostacolo basso non li blocca se il giocatore può girargli intorno.
 
 **Il giocatore.** `StaffArm` esiste solo con il bastone in mano: senza, il clic non viene letto e Spazio non scansa. Dove `JumpEnabled` è acceso Spazio salta e non scansa. Numeri in `staff.tres`, `rat.tres`, `ring.tres`; vantaggi dei mestieri in `trade_traits.tres` (`StaffRecoverScale`, `StepCostScale`, `ManBlowWeight`, `BiteScale`). Regole in `MeleeRules`. Dopo ogni cambio di numeri: `melee_rats --runs=100`.
 
+**Gli uomini con la spada (`Swordsman.tscn`, `shared/level_kit/melee/`).** Si istanziano con `RingPath`. Vanno da soli verso il giocatore a 8 m e in vista, o con `Wake()`. `Waiting` li tiene fermi finché non sono colpiti (`Provoked`) o chiamati; `StandOff()` li richiama: abbassano la spada, ma un fendente già partito finisce. Il fendente va dove il giocatore era quando la spada si è alzata: rapido 0,5 s, caricato 0,9 s con la lama bianca, uno ogni tre. `BladeFell` dice se ha colpito, `MeleeRing.Fell` che è a terra (vivo). Non hanno i sensi della guardia di ronda: sanno dov'è il loro uomo. Numeri in `swordsman.tres`, banco `melee_men`. Un'altra veste sostituisce il nodo `Visual/Body`.
+
 **Un nemico nuovo** implementa `IMeleeFoe` ed entra con `MeleeRing.Join`; se insegue, eredita da `MeleeFoe`.
 
-### 26.24 Il Canale dell'Abbazia (M2.16, CR-065)
+### 26.24 Chi dorme in casa (M2.8, CR-003)
+
+La serva (`House/Maid`, `shared/actors/Maid.tscn`) è un `Actor` con un `SleeperBrain`. Non è della ronda: niente allerta a livelli, niente compagni, niente gruppo `guards`.
+
+1. **Quando c'è.** Finché il livello non chiama `BeginTheNight()` non sente nulla e non costa nulla: `PrologueLevel` lo fa entrando in casa, anche da un punto di controllo. Nella trappola `ScreamInTheTrap()` la mette seduta con il `!`; il grido è una riga dell'HUD (`TRAP_SCREAM_MAID`, dopo `MaidScreamAfter`), nessuna guardia lo sente.
+2. **Il sonno.** Primo rumore: *agitata*, con il `?`; 20 s di silenzio e torna a dormire. Al secondo (terzo a *principiante*, `SleeperExtraNoises`), o se qualcuno passa a meno di 0,8 m dal corpo, si siede 2 s. Il `?` è sempre apparso da almeno il preavviso di D-06, anche se i rumori arrivano insieme.
+3. **Sveglia.** Accende la candela (`stealth_light`, si porta dietro la luce: energia 2,4, raggio 4,3 m in `Maid.tscn`, più forte di quella dello studio; il petto del personaggio predefinito in piedi è in luce fino a 2,0 m dalla fiamma, accovacciato fino a 1,6), va al punto del rumore, guarda 4 s, torna **esattamente** sul posto e spegne: all'orecchio pochi centimetri contano. Un rumore nuovo mentre è in piedi è un punto nuovo. Da lì in poi ne basta uno per svegliarla.
+4. **La vista.** Solo in piedi. Testa o petto in luce: grida, `GameEvents.AlarmRaised`, si riparte da `house`. Tutto il resto la fa voltare una volta.
+5. **Spostare il letto.** `House/MaidBed` e `House/Maid` insieme, e il pagliericcio nella scena visiva. Poi `sleeper_bed_hears`: 30 cm più a nord il muro copre tutto.
+6. **Un altro dormiente.** Una copia di `sleeper.tres` con i suoi profili. I numeri del sonno sono in `SleepProfile`, le formule in `SleepRules`. `HearingScale` in `SenseProfile` moltiplica il raggio del rumore solo per quelle orecchie.
+7. **L'aspetto.** `maid_visual.tscn` ha tre figure, `Lying`, `Sitting`, `Standing`: `SleeperBody` ne mostra una e sposta occhi, orecchie e segno.
+
+### 26.25 Il Canale dell'Abbazia (M2.16, CR-065)
 
 La scena è `levels/prologue/canal.tscn` (gioco) con `canal_visual.tscn` (resa, nodo `Visual`) e lo script `CanalLevel.cs`. Coordinate di Harrowmere, pavimento a quota −4.
 
@@ -2436,7 +2453,17 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `market_resume` | M2.15, A6, A7 | «Riprendi» da `gutter` e `drain`, ripartenza sotto 2 s |
 | `staff_needs_a_staff` · `staff_strikes` · `staff_steps` · `staff_breaks_and_trades` | M2.20, CR-070 | Il bastone nel cortile `MeleeYard`: senza non si fa nulla, tempi, portata, arco, aiuto della mira, muro, fiato, rumore, scansata, rottura, mestieri |
 | `rats_behave` · `rats_without_staff` | M2.20, A2 | Preavviso prima di ogni morso, due alla volta, due angoli fuori vista, guinzaglio e ritorno, gradino, 0 byte per passo; chi corre si salva, chi sta fermo muore |
+| `swords_behave` · `swords_can_be_dodged` · `eight_swords` | M2.20, A6, A8 | Uno su tre caricato, preavvisi interi, che cosa interrompe un colpo, tre colpi, attesa e richiamo; scansarsi 0,3 s dopo il preavviso; otto uomini, due alla volta, tempi e 0 byte |
+| `melee_men` | M2.20, A4, A5, A7 | Uno, due, tre uomini nello spiazzo, per mestiere; si giudica da 50 semi |
+| `rats_bite_the_runner` | M2.20, passo 2b | Tre ratti ai due lati del corridoio: chi passa di corsa prende 0,3–0,9 morsi in media, due al massimo; chi cambia direzione al preavviso al massimo 0,3 |
 | `melee_rats` · `melee_is_deterministic` | M2.20, A3, A7, G8 | Cinque ratti nel corridoio: chi guarda i preavvisi e chi clicca a caso, per mestiere (`--runs`, `--trade=`, `--from=`, `--stories`); si giudica da 50 semi |
+| `sleeper_bed_hears` | M2.8, CR-036 | La tabella del letto per i sedici abbinamenti di mestiere e veste, a campana ferma; annota i passi sentiti in una salita |
+| `sleeper_starts_with_the_house` | M2.8, D-21 | Spenta in strada, accesa in casa anche da un punto di controllo; nella trappola solo testo |
+| `sleeper_wakes_and_goes_back` | M2.8, A5 | Tutto il giro, con i tempi; il `?` prima di ogni risveglio; tre rumori a *principiante* |
+| `sleeper_screams_at_a_lit_torso` · `sleeper_touch_and_bell` | M2.8, D-05 | Grida solo al busto in luce; 0,8 m dal corpo la svegliano; la campana copre |
+| `sleeper_hiding_places` · `sleeper_candle_reach` | M2.8, A4 | Accovacciato dietro le balle non si è visti; in piedi la candela tradisce entro 1,8–2,2 m. `--candle=energia,raggio` prova altri valori |
+| `sleeper_playability` · `sleeper_trades` | M2.8, D-09, A2–A4 | Quattro percorsi col personaggio predefinito, 10 semi; gli altri abbinamenti, 3 semi (`--runs`, `--maid-seed-base=`) |
+
 | `canal_is_closed` | M2.16, A5 | Ogni nodo, ramo e cunicolo si raggiunge e se ne torna; con la vasca chiusa la diga non si raggiunge; chi spinge contro i muri non esce |
 | `canal_man_is_seen` | M2.16, A2 | Ogni nodo, ogni capo e ogni metro e mezzo dei tratti, anche contro i muri, in quattro rotazioni e a tre altezze: niente di disegnato tra lui e la camera |
 | `canal_shows_only_here` | M2.16, revisione 2 | Da cinque luoghi si vedono solo i tratti giusti, con la sfumatura; tutto in prima persona; nessuna luce di gioco spenta |

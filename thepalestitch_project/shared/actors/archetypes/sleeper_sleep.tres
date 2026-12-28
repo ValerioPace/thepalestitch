@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SleepProfile" format=3]
+
+[ext_resource type="Script" path="res://shared/actors/archetypes/SleepProfile.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+NoisesToWake = 2
+SettleSeconds = 20.0
+SitUpSeconds = 2.0
+TouchRadius = 0.8
+BodyLength = 1.6
+EyesLying = 0.5
+EyesSitting = 0.9
+EyesStanding = 1.5
+ArriveWithin = 1.2

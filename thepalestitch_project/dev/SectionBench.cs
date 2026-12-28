@@ -139,8 +139,12 @@ public static partial class Scenarios
     private static async Task<Attempt> InteriorReferenceRoute(ScenarioContext c, int seed)
     {
         LevelAttempt.RequestedSection = "house";
-        Bot b = await Begin(c, seed);
-        double limit = 120;
+        return await UpToTheTrap(c, await Begin(c, seed), seed, 120);
+    }
+
+    /// <summary>The way of <see cref="InteriorReferenceRoute"/> from wherever <paramref name="b"/> stands in the storeroom.</summary>
+    private static async Task<Attempt> UpToTheTrap(ScenarioContext c, Bot b, int seed, double limit)
+    {
         var level = b.Level;
         var attempt = level.GetNode<LevelAttempt>("Attempt");
         bool trap = false;

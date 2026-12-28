@@ -399,6 +399,7 @@ Dal 28 novembre 2026 (M1.3, CR-030) la guardia è l'**attore a componenti** del 
 | `LightCarrierComponent` | `Node`, presentatore | Lanterna alzata durante lo sguardo |
 | `MarkComponent` | `Label3D`, presentatore | Segno sopra la testa |
 | `Brain` | `Node`, astratta | Metodo modello `Tick`: `Perceive` → `Appraise` → `Decide` → `Idle` → `Act`; `Appraise` di base è quella della guardia umana (D-05) |
+| `SleeperBrain` | `Brain` | Il sonno della serva (M2.8): dorme, si siede, va a vedere, torna, grida (`SleeperStates.cs`) |
 | `WatchBrain` | `Brain` | Stati e transizioni della ronda: `Investigate`, `BeginSearch`, `BackToPatrol`, allarme; udito |
 | `PatrolState`, `InvestigateState`, `SearchState`, `AlarmState` | `State` (classi C#, non nodi) | Un comportamento ciascuno, con i propri dati |
 
@@ -961,6 +962,7 @@ public abstract partial class Brain : Node
 ```
 
 - **Gli stati sono classi** (`PatrolState`, `InvestigateState`, `SearchState`, `HuntState`, `AlarmState`…) riusabili tra archetipi e testabili da soli. Quelli che spazzano un nascondiglio con la lanterna (perlustrazione, tappe della ronda estesa, caccia) condividono `WatchState.SweepAt`.
+- **Un attore può non avere allerta (M2.8).** `SleeperBrain` usa lo stesso `Brain.Tick`, ma `Awareness` è nullo: l'archetipo ha un `SleepProfile` al suo posto e i due campi si escludono. `Brain.Doubtful` accende il `?` senza passare dal sospetto; `Actor.Attentive` dice se i rumori gli arrivano. Per la ronda valgono i valori di sempre.
 - **Il livello d'allerta sceglie il giro (M1.6, CR-026).** «Il giro» non è uno stato solo: da *calmo* a *sospettoso* è `PatrolState` (da *sospettoso* con le tappe extra ai nascondigli vicini a ogni punto), *in caccia* è `HuntState`. La scelta sta in `WatchBrain`, non negli stati: `Idle` (nel passo di ronda o di caccia) chiama `FollowLevel`, che passa all'altro stato **al primo passo** in cui il livello lo chiede; il ritorno dal giro dopo indagine o perlustrazione (`BackToPatrol`) sceglie allo stesso modo. Scendendo dalla caccia la ronda riprende dal punto più vicino. Così l'ordine di `Brain.Tick` non cambia e il livello forzato (`AwarenessComponent.ForceLevel`, solo sviluppo) pilota anche ronda estesa e caccia.
 - **Geometria della ricognizione** in `shared/rules/ReconRules.cs`, pura e con test: nascondigli entro un raggio in ordine di distanza, rotazione delle tappe, ciclo della caccia (il più vicino non ancora visitato), arrotondamento dei conteggi scalati. `WatchBrain` calcola al `Setup` i candidati di ogni punto di ronda (il raggio effettivo è fisso per il tentativo) e prealloca i buffer del ciclo: nessuna allocazione per passo.
 - **`WatchBrain`** è il cervello della ronda umana di oggi. **La sentinella non ha un cervello suo** (M1.7, scelta S1): è un `WatchBrain` il cui archetipo dichiara `Duty = Post`. `WatchBrain.KeepsPost` (vero se l'archetipo dice `Post` o se l'istanza forza `Watchman.Sentry`, che vince quando è vero) fa restare `PatrolState` al posto e spegne la caccia (`Hunts`); `Decide` è lo stesso della ronda. Un `SentryBrain` servirà solo se una sentinella dovrà decidere in modo diverso, non solo restare al posto.
