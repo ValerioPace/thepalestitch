@@ -36,6 +36,8 @@ Resta da fare: Backlog con CR-014 e FIX-007 *In corso* (M1.8) e CR-034, CR-035 *
 
 ## Prossima azione
 
+**31 dicembre 2026, 16:10.** Video del committente (4:27, dal menu al chiusino, Strangolatore, una sola cattura): guardato tutto dal PM. Sette difetti in [M2.23](tasks/M2.23/ORDINE.md) (C). Bozza [M2.24](tasks/M2.24/ORDINE.md), guardie meno distratte, **da approvare**: il dubbio diventa un gesto; la campana tace quando le guardie entrano in casa. Conferma che la serva sembra «un letto informe»: M2.22 (A) in corso.
+
 **31 dicembre 2026, 16:00.** M2.20 **chiuso** (verify verde, 1.343 controlli). A7 raggiunto in parte: con due guardie Avvelenatore −8,5 punti e Topo di Tetto −5,5; accettato dal PM, si guarda nel playtest. C passa a M2.19, passo 1.
 
 **31 dicembre 2026, 15:50.** Playtest del committente: arrivato fino al chiusino, **non ha visto la serva**. Il PM ha filmato la salita: c'è e funziona, ma non si legge come una persona. Ordine [M2.22](tasks/M2.22/ORDINE.md) a A, prima di M2.21. I Team Leader erano fermi dal 28 dicembre (limite di utilizzo). M2.20 fino al passo 4 nella milestone (**S-17**), rapporto da finire; M2.16 al passo 3 con ratti già cablati, da consegnare; M2.21 passo 1 fatto, passo 2 da tarare. Il committente può mandare un video del gioco. **Lezione:** la leggibilità si giudica su fotogrammi interi, mai ritagliati.

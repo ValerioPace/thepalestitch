@@ -38,6 +38,8 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.19 | La diga: scasso degli scarichi e disinnesco (D-62) | Livelli | C | 3 | **Approvato**, `task/m2.19-la-diga` | **In esecuzione** nel cloud dal 31 dicembre 2026: passo 1 subito, in una scena di prova; il passo 2 quando M2.16 è chiuso |
 | M2.21 | La riva, la resa, la cella | Gameplay | A o C | 3 | **Approvato**, `task/m2.21-la-riva` | **In esecuzione** nel cloud dal 28 dicembre 2026 (A): passo 1 subito, i passi 2–4 dopo **S-15** (M2.20 nella milestone) |
 | M2.22 | La serva si deve notare (dal playtest) | Gameplay | A | 3 | **Approvato** il 31 dicembre 2026, `task/m2.22-la-serva-si-nota` | **In esecuzione** nel cloud; M2.21 riprende subito dopo |
+| M2.23 | I difetti visti nel video | Livelli | C | 3 | **Approvato** il 31 dicembre 2026, `task/m2.23-difetti-dal-video` | **In esecuzione** nel cloud, dopo il passo 1 di M2.19 |
+| M2.24 | Guardie meno distratte | Gameplay | — | 3 | **Bozza, da approvare** | In attesa del committente |
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.9-sensi-su-piu-piani` | **Chiuso** il 13 dicembre 2026 (`0f239fc`); playtest da fare |
 | M2.10 | Suono minimo | Livelli | B | 1–2, dopo M2.4 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.10-suono-minimo` | **Chiuso** il 13 dicembre 2026 (`3c459ea`); ascolto in cuffia sul PC da fare |
 | M2.11 | Interni visibili in graybox (piani che si scoperchiano, sagoma) | Resa | C | 1 | **Approvato** il 16 dicembre 2026 (S1 approvata), `task/m2.11-interni-visibili` | **Chiuso** il 16 dicembre 2026 (`7610e13`); muri interni da decidere (D-1 del rapporto); aspetto da guardare sul PC |

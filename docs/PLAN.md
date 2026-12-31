@@ -139,8 +139,10 @@ Avanzamento: **6 di 8 task chiusi**, circa 13½ giornate su 18½ stimate (M1.6 p
 | M2.18 | Il Topo di Tetto è di casa sui tetti (D-59) | **Unito** il 27 dic 2026 (`151245a`) | ½ g | 27 dic 2026 | Gameplay (A), in cloud |
 | M2.20 | Bastone, ratti, spada | **Chiuso** il 31 dic 2026 ([rapporto](tasks/M2.20/RAPPORTO.md)) | 3 g | — | Gameplay (C), in cloud |
 | M2.22 | La serva si deve notare (playtest del 31 dic) | **In corso** | ½ g | — | Gameplay (A), in cloud |
+| M2.23 | I difetti visti nel video | **In corso** | 1 g | — | Livelli (C), in cloud |
+| M2.24 | Guardie meno distratte | Bozza, da approvare | 2½ g | — | Gameplay |
 
-Avanzamento: **16 task chiusi su 22** (con M2.19–M2.21 aggiunti il 27 dicembre 2026, D-60). In corso M2.16, M2.19, M2.21 e M2.22; M2.2 e M2.3 in attesa.
+Avanzamento: **16 task chiusi su 24** (con M2.19–M2.21 aggiunti il 27 dicembre 2026, D-60). In corso M2.16, M2.19, M2.21, M2.22 e M2.23; da approvare M2.24; M2.2 e M2.3 in attesa.
 
 ---
 
