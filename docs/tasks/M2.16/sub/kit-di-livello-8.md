@@ -6,7 +6,7 @@
 | Base | `task/m2.16-il-canale` (`2e36ef2`, consegna 2) |
 | Passo dell'ordine | Revisione 4 (D-66), §4 e §1: l'acqua e la tana |
 | Build e test | 0 avvisi · 964 test verdi (tolti quelli di trasporto, pozzo e lanterna, che non esistono più) |
-| Verifica di `qualita` | @QUICK@ |
+| Verifica di `qualita` | QUICK: GREEN (7 min), partite di riferimento identiche, con gli scenari `canal`, `save`, `rats`, `staff`, `melee`, `drain` |
 
 ## Che cosa ho fatto
 
