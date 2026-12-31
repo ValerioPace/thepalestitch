@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_script")
+GiveSeconds = 1.2
 Lethal = 1000.0
 PartEased = 50.0
 PartEasedHeld = 25.0

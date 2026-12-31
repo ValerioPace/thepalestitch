@@ -151,7 +151,7 @@ public class SoundSynthTests
     public void Only_the_bell_loops_and_its_loop_closes_on_silence()
     {
         foreach (SoundGenerator g in Enum.GetValues<SoundGenerator>())
-            Assert.Equal(g == SoundGenerator.Bell, SoundSynth.Loops(g));
+            Assert.Equal(g is SoundGenerator.Bell or SoundGenerator.Grind, SoundSynth.Loops(g));
         Entry bell = Bank().Single(e => e.Key == "bell_toll");
         short[] pcm = SoundSynth.Generate(bell.Generator, bell.Params);
         Assert.True(Math.Abs((int)pcm[^1]) < 64 && Math.Abs((int)pcm[0]) < 64, $"loop ends {pcm[0]} … {pcm[^1]}");

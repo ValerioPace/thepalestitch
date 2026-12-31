@@ -1,0 +1,196 @@
+[gd_resource type="Resource" script_class="SoundBank" format=3]
+
+[ext_resource type="Script" path="res://shared/audio/SoundBank.cs" id="1_bank"]
+[ext_resource type="Script" path="res://shared/audio/SoundDef.cs" id="2_sound"]
+
+[sub_resource type="Resource" id="iron_rough"]
+script = ExtResource("2_sound")
+Key = "iron_rough"
+Generator = 8
+Seconds = 1.0
+Pitch = 1900.0
+PitchEnd = 0.0
+Tone = 0.25
+Grain = 0.95
+Body = 0.1
+Variants = 1
+Bus = "Effects"
+VolumeDb = -9.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="iron_full"]
+script = ExtResource("2_sound")
+Key = "iron_full"
+Generator = 8
+Seconds = 1.0
+Pitch = 620.0
+PitchEnd = 0.0
+Tone = 0.7
+Grain = 0.35
+Body = 0.8
+Variants = 1
+Bus = "Effects"
+VolumeDb = -6.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="iron_push"]
+script = ExtResource("2_sound")
+Key = "iron_push"
+Generator = 8
+Seconds = 1.0
+Pitch = 380.0
+PitchEnd = 0.0
+Tone = 0.55
+Grain = 0.55
+Body = 1.0
+Variants = 1
+Bus = "Effects"
+VolumeDb = -6.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="groove_set"]
+script = ExtResource("2_sound")
+Key = "groove_set"
+Generator = 4
+Seconds = 0.3
+Pitch = 1500.0
+PitchEnd = 0.0
+Tone = 0.6
+Grain = 0.0
+Body = 0.9
+Variants = 1
+Bus = "Effects"
+VolumeDb = 0.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="iron_slip"]
+script = ExtResource("2_sound")
+Key = "iron_slip"
+Generator = 3
+Seconds = 0.4
+Pitch = 2600.0
+PitchEnd = 0.0
+Tone = 0.4
+Grain = 1.0
+Body = 0.0
+Variants = 1
+Bus = "Effects"
+VolumeDb = -2.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="boards_groan"]
+script = ExtResource("2_sound")
+Key = "boards_groan"
+Generator = 9
+Seconds = 0.9
+Pitch = 26.0
+PitchEnd = 44.0
+Tone = 0.35
+Grain = 0.6
+Body = 0.9
+Variants = 1
+Bus = "Effects"
+VolumeDb = 0.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="water_strike"]
+script = ExtResource("2_sound")
+Key = "water_strike"
+Generator = 10
+Seconds = 1.1
+Pitch = 62.0
+PitchEnd = 0.0
+Tone = 0.45
+Grain = 0.5
+Body = 1.0
+Variants = 1
+Bus = "Effects"
+VolumeDb = 0.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="rope_run"]
+script = ExtResource("2_sound")
+Key = "rope_run"
+Generator = 8
+Seconds = 1.0
+Pitch = 900.0
+PitchEnd = 0.0
+Tone = 0.2
+Grain = 0.7
+Body = 0.3
+Variants = 1
+Bus = "Effects"
+VolumeDb = -9.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="rope_knot"]
+script = ExtResource("2_sound")
+Key = "rope_knot"
+Generator = 4
+Seconds = 0.2
+Pitch = 700.0
+PitchEnd = 0.0
+Tone = 0.4
+Grain = 0.0
+Body = 1.0
+Variants = 1
+Bus = "Effects"
+VolumeDb = -1.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="boards_strain"]
+script = ExtResource("2_sound")
+Key = "boards_strain"
+Generator = 8
+Seconds = 1.0
+Pitch = 240.0
+PitchEnd = 0.0
+Tone = 0.6
+Grain = 0.9
+Body = 1.0
+Variants = 1
+Bus = "Effects"
+VolumeDb = -7.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="dam_gives"]
+script = ExtResource("2_sound")
+Key = "dam_gives"
+Generator = 10
+Seconds = 2.6
+Pitch = 44.0
+PitchEnd = 0.0
+Tone = 0.6
+Grain = 1.0
+Body = 1.0
+Variants = 1
+Bus = "Effects"
+VolumeDb = 0.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[resource]
+script = ExtResource("1_bank")
+ReferenceRadius = 9.0
+Sounds = Array[ExtResource("2_sound")]([SubResource("iron_rough"), SubResource("iron_full"), SubResource("iron_push"), SubResource("groove_set"), SubResource("iron_slip"), SubResource("boards_groan"), SubResource("water_strike"), SubResource("rope_run"), SubResource("rope_knot"), SubResource("boards_strain"), SubResource("dam_gives")])

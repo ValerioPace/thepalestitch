@@ -1,0 +1,356 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shared/level_kit/dam/GrooveLook.cs" id="look"]
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.2, 0.15, 0.12, 1)
+metallic = 0.3
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="rim"]
+albedo_color = Color(0.33, 0.24, 0.18, 1)
+metallic = 0.3
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="hole"]
+albedo_color = Color(0.01, 0.01, 0.012, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="tool"]
+albedo_color = Color(0.56, 0.58, 0.62, 1)
+metallic = 0.4
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="skin"]
+albedo_color = Color(0.62, 0.5, 0.42, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="sleeve"]
+albedo_color = Color(0.12, 0.12, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="rust"]
+shading_mode = 0
+albedo_color = Color(0.95, 0.5, 0.16, 1)
+
+[sub_resource type="StandardMaterial3D" id="shine"]
+shading_mode = 0
+albedo_color = Color(0.72, 0.95, 1, 1)
+emission_enabled = true
+emission = Color(0.6, 0.9, 1, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="StandardMaterial3D" id="spray"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.86, 0.93, 0.97, 0.75)
+
+[sub_resource type="StandardMaterial3D" id="latch"]
+albedo_color = Color(0.74, 0.7, 0.6, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="m0"]
+size = Vector3(0.66, 0.62, 0.05)
+
+[sub_resource type="TorusMesh" id="m1"]
+inner_radius = 0.225
+outer_radius = 0.255
+
+[sub_resource type="CylinderMesh" id="m2"]
+top_radius = 0.075
+bottom_radius = 0.085
+height = 0.03
+
+[sub_resource type="CylinderMesh" id="m3"]
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.034
+
+[sub_resource type="SphereMesh" id="m4"]
+radius = 0.018
+height = 0.036
+
+[sub_resource type="BoxMesh" id="m5"]
+size = Vector3(0.3, 0.03, 0.02)
+
+[sub_resource type="BoxMesh" id="m6"]
+size = Vector3(0.05, 0.09, 0.035)
+
+[sub_resource type="BoxMesh" id="m7"]
+size = Vector3(0.026, 0.2, 0.012)
+
+[sub_resource type="TorusMesh" id="m8"]
+inner_radius = 0.05
+outer_radius = 0.068
+
+[sub_resource type="CylinderMesh" id="m9"]
+top_radius = 0.017
+bottom_radius = 0.013
+height = 0.26
+
+[sub_resource type="BoxMesh" id="m10"]
+size = Vector3(0.028, 0.2, 0.022)
+
+[sub_resource type="SphereMesh" id="m11"]
+radius = 0.05
+height = 0.1
+
+[sub_resource type="CapsuleMesh" id="m12"]
+radius = 0.017
+height = 0.08
+
+[sub_resource type="CylinderMesh" id="m13"]
+top_radius = 0.05
+bottom_radius = 0.062
+height = 0.24
+
+[sub_resource type="BoxMesh" id="m14"]
+size = Vector3(0.016, 0.01, 0.008)
+
+[sub_resource type="BoxMesh" id="m15"]
+size = Vector3(0.022, 0.01, 0.008)
+
+[sub_resource type="BoxMesh" id="m16"]
+size = Vector3(0.2, 0.014, 0.014)
+
+[node name="GrooveVisual" type="Node3D"]
+editor_description = "A sluice (M2.19, CR-065): it faces +Z, towards who works it. GrooveLook moves it. Looks only."
+script = ExtResource("look")
+LockPath = NodePath("..")
+PlatePath = NodePath("Plate")
+IronPath = NodePath("Plate/Iron")
+DepthPath = NodePath("Plate/Iron/Depth")
+RustPath = NodePath("Plate/Rust")
+ShinePath = NodePath("Plate/Iron/Shine")
+SprayPath = NodePath("Spray")
+LatchesPath = NodePath("Plate/Latches")
+AtWorkPath = NodePath("Plate/Iron")
+
+[node name="Plate" type="Node3D" parent="."]
+
+[node name="Sheet" type="MeshInstance3D" parent="Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -0.03)
+mesh = SubResource("m0")
+surface_material_override/0 = SubResource("iron")
+
+[node name="Rim" type="MeshInstance3D" parent="Plate"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("m1")
+surface_material_override/0 = SubResource("rim")
+
+[node name="Collar" type="MeshInstance3D" parent="Plate"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.005)
+mesh = SubResource("m2")
+surface_material_override/0 = SubResource("rim")
+
+[node name="Hole" type="MeshInstance3D" parent="Plate"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.006)
+mesh = SubResource("m3")
+surface_material_override/0 = SubResource("hole")
+
+[node name="Rivet0" type="MeshInstance3D" parent="Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 0.25, 0)
+mesh = SubResource("m4")
+surface_material_override/0 = SubResource("rim")
+
+[node name="Rivet1" type="MeshInstance3D" parent="Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 0.25, 0)
+mesh = SubResource("m4")
+surface_material_override/0 = SubResource("rim")
+
+[node name="Rivet2" type="MeshInstance3D" parent="Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, -0.29, 0)
+mesh = SubResource("m4")
+surface_material_override/0 = SubResource("rim")
+
+[node name="Rivet3" type="MeshInstance3D" parent="Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, -0.29, 0)
+mesh = SubResource("m4")
+surface_material_override/0 = SubResource("rim")
+
+[node name="Slot" type="MeshInstance3D" parent="Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.265, 0)
+mesh = SubResource("m5")
+surface_material_override/0 = SubResource("hole")
+
+[node name="Latches" type="Node3D" parent="Plate"]
+
+[node name="Latch0" type="MeshInstance3D" parent="Plate/Latches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, -0.17, 0.012)
+mesh = SubResource("m6")
+surface_material_override/0 = SubResource("latch")
+
+[node name="Latch1" type="MeshInstance3D" parent="Plate/Latches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.17, 0.012)
+mesh = SubResource("m6")
+surface_material_override/0 = SubResource("latch")
+
+[node name="Latch2" type="MeshInstance3D" parent="Plate/Latches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, -0.17, 0.012)
+mesh = SubResource("m6")
+surface_material_override/0 = SubResource("latch")
+
+[node name="Iron" type="Node3D" parent="Plate"]
+
+[node name="Shine" type="Node3D" parent="Plate/Iron"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
+
+[node name="Line" type="MeshInstance3D" parent="Plate/Iron/Shine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+cast_shadow = 0
+mesh = SubResource("m7")
+surface_material_override/0 = SubResource("shine")
+
+[node name="Halo" type="MeshInstance3D" parent="Plate/Iron/Shine"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.01)
+cast_shadow = 0
+mesh = SubResource("m8")
+surface_material_override/0 = SubResource("shine")
+
+[node name="Depth" type="Node3D" parent="Plate/Iron"]
+
+[node name="Shaft" type="MeshInstance3D" parent="Plate/Iron/Depth"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("m9")
+surface_material_override/0 = SubResource("tool")
+
+[node name="Arm" type="MeshInstance3D" parent="Plate/Iron/Depth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.12)
+mesh = SubResource("m10")
+surface_material_override/0 = SubResource("tool")
+
+[node name="Fist" type="MeshInstance3D" parent="Plate/Iron/Depth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.135)
+mesh = SubResource("m11")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Thumb" type="MeshInstance3D" parent="Plate/Iron/Depth"]
+transform = Transform3D(0.642788, -0.766044, 0, 0.766044, 0.642788, 0, 0, 0, 1, -0.03, 0.175, 0.165)
+mesh = SubResource("m12")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Sleeve" type="MeshInstance3D" parent="Plate/Iron/Depth"]
+transform = Transform3D(1, 0, 0, 0, 0.374607, -0.927184, 0, 0.927184, 0.374607, 0, 0.25, 0.27)
+mesh = SubResource("m13")
+surface_material_override/0 = SubResource("sleeve")
+
+[node name="Glim" type="OmniLight3D" parent="Plate/Iron"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.55)
+light_color = Color(0.75, 0.84, 1, 1)
+light_energy = 0.55
+omni_range = 1.6
+editor_description = "Readability light of the work: not in the stealth_light group."
+
+[node name="Rust" type="Node3D" parent="Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03)
+
+[node name="Fleck0" type="MeshInstance3D" parent="Plate/Rust"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, 0)
+cast_shadow = 0
+mesh = SubResource("m14")
+surface_material_override/0 = SubResource("rust")
+
+[node name="Fleck1" type="MeshInstance3D" parent="Plate/Rust"]
+transform = Transform3D(0.473669, -0.880703, 0, 0.880703, 0.473669, 0, 0, 0, 1, 0.095529, 0.085195, 0.01)
+cast_shadow = 0
+mesh = SubResource("m15")
+surface_material_override/0 = SubResource("rust")
+
+[node name="Fleck2" type="MeshInstance3D" parent="Plate/Rust"]
+transform = Transform3D(-0.551275, -0.834323, 0, 0.834323, -0.551275, 0, 0, 0, 1, 0.017783, 0.154983, 0)
+cast_shadow = 0
+mesh = SubResource("m14")
+surface_material_override/0 = SubResource("rust")
+
+[node name="Fleck3" type="MeshInstance3D" parent="Plate/Rust"]
+transform = Transform3D(-0.142315, -0.989821, 0, 0.989821, -0.142315, 0, 0, 0, 1, -0.014231, 0.098982, 0.01)
+cast_shadow = 0
+mesh = SubResource("m15")
+surface_material_override/0 = SubResource("rust")
+
+[node name="Fleck4" type="MeshInstance3D" parent="Plate/Rust"]
+transform = Transform3D(-0.939149, -0.343511, 0, 0.343511, -0.939149, 0, 0, 0, 1, -0.097923, 0.082432, 0)
+cast_shadow = 0
+mesh = SubResource("m14")
+surface_material_override/0 = SubResource("rust")
+
+[node name="Fleck5" type="MeshInstance3D" parent="Plate/Rust"]
+transform = Transform3D(-0.747377, 0.664401, 0, -0.664401, -0.747377, 0, 0, 0, 1, -0.155936, -0.004455, 0.01)
+cast_shadow = 0
+mesh = SubResource("m15")
+surface_material_override/0 = SubResource("rust")
+
+[node name="Fleck6" type="MeshInstance3D" parent="Plate/Rust"]
+transform = Transform3D(-0.959493, 0.281733, 0, -0.281733, -0.959493, 0, 0, 0, 1, -0.095949, -0.028173, 0)
+cast_shadow = 0
+mesh = SubResource("m14")
+surface_material_override/0 = SubResource("rust")
+
+[node name="Fleck7" type="MeshInstance3D" parent="Plate/Rust"]
+transform = Transform3D(-0.206359, 0.978476, 0, -0.978476, -0.206359, 0, 0, 0, 1, -0.067657, -0.108658, 0.01)
+cast_shadow = 0
+mesh = SubResource("m15")
+surface_material_override/0 = SubResource("rust")
+
+[node name="Fleck8" type="MeshInstance3D" parent="Plate/Rust"]
+transform = Transform3D(0.764001, 0.645215, 0, -0.645215, 0.764001, 0, 0, 0, 1, 0.026601, -0.153715, 0)
+cast_shadow = 0
+mesh = SubResource("m14")
+surface_material_override/0 = SubResource("rust")
+
+[node name="Fleck9" type="MeshInstance3D" parent="Plate/Rust"]
+transform = Transform3D(0.415415, 0.909632, 0, -0.909632, 0.415415, 0, 0, 0, 1, 0.041542, -0.090963, 0.01)
+cast_shadow = 0
+mesh = SubResource("m15")
+surface_material_override/0 = SubResource("rust")
+
+[node name="Fleck10" type="MeshInstance3D" parent="Plate/Rust"]
+transform = Transform3D(0.997885, 0.065007, 0, -0.065007, 0.997885, 0, 0, 0, 1, 0.11718, -0.051505, 0)
+cast_shadow = 0
+mesh = SubResource("m14")
+surface_material_override/0 = SubResource("rust")
+
+[node name="Spray" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0)
+
+[node name="Jet0" type="MeshInstance3D" parent="Spray"]
+transform = Transform3D(0.829699, -0.301986, -0.469472, 0.34202, 0.939693, 0, 0.441159, -0.160569, 0.882948, -0.36, 0.12, 0.05)
+cast_shadow = 0
+mesh = SubResource("m16")
+surface_material_override/0 = SubResource("spray")
+
+[node name="Jet1" type="MeshInstance3D" parent="Spray"]
+transform = Transform3D(0.852862, 0.228524, -0.469472, -0.258819, 0.965926, 0, 0.453475, 0.121508, 0.882948, -0.37, -0.12, 0.05)
+cast_shadow = 0
+mesh = SubResource("m16")
+surface_material_override/0 = SubResource("spray")
+
+[node name="Jet2" type="MeshInstance3D" parent="Spray"]
+transform = Transform3D(-0.829699, -0.301986, 0.469472, 0.34202, -0.939693, 0, 0.441159, 0.160569, 0.882948, 0.36, 0.16, 0.05)
+cast_shadow = 0
+mesh = SubResource("m16")
+surface_material_override/0 = SubResource("spray")
+
+[node name="Jet3" type="MeshInstance3D" parent="Spray"]
+transform = Transform3D(-0.852862, 0.228524, 0.469472, -0.258819, -0.965926, 0, 0.453475, -0.121508, 0.882948, 0.37, -0.1, 0.05)
+cast_shadow = 0
+mesh = SubResource("m16")
+surface_material_override/0 = SubResource("spray")
+
+[node name="Jet4" type="MeshInstance3D" parent="Spray"]
+transform = Transform3D(0.441474, 0.764655, -0.469472, -0.866025, 0.5, 0, 0.234736, 0.406574, 0.882948, -0.15, 0.33, 0.05)
+cast_shadow = 0
+mesh = SubResource("m16")
+surface_material_override/0 = SubResource("spray")
+
+[node name="Jet5" type="MeshInstance3D" parent="Spray"]
+transform = Transform3D(-0.301986, 0.829699, 0.469472, -0.939693, -0.34202, 0, 0.160569, -0.441159, 0.882948, 0.12, 0.34, 0.05)
+cast_shadow = 0
+mesh = SubResource("m16")
+surface_material_override/0 = SubResource("spray")
+
+[node name="Jet6" type="MeshInstance3D" parent="Spray"]
+transform = Transform3D(0, 0.882948, 0.469472, -1, 0, 0, -0, -0.469472, 0.882948, 0.02, 0.35, 0.05)
+cast_shadow = 0
+mesh = SubResource("m16")
+surface_material_override/0 = SubResource("spray")

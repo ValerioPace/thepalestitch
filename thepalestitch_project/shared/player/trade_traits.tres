@@ -94,3 +94,27 @@ OpenBlowWeight = {
 "poisoner": 1.0,
 "roofrat": 1.0
 }
+GrooveWidthScale = {
+"cutpurse": 1.333333,
+"garrotter": 1.0,
+"poisoner": 1.0,
+"roofrat": 1.0
+}
+GroovePushScale = {
+"cutpurse": 1.0,
+"garrotter": 1.0,
+"poisoner": 0.85,
+"roofrat": 1.0
+}
+WaterWarnScale = {
+"cutpurse": 1.0,
+"garrotter": 1.0,
+"poisoner": 1.0,
+"roofrat": 1.333333
+}
+SlipLossScale = {
+"cutpurse": 1.0,
+"garrotter": 0.5,
+"poisoner": 1.0,
+"roofrat": 1.0
+}

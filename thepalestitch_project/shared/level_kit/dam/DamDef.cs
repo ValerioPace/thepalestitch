@@ -14,6 +14,8 @@ public partial class DamDef : Resource
     /// <summary>Kept loaded for the whole run, see <see cref="ResidentResources"/> (ADR-022).</summary>
     public DamDef() => ResidentResources.Keep(this);
 
+    /// <summary>Seconds between the rope that no longer holds and the water: time to take hold of something.</summary>
+    [Export] public float GiveSeconds { get; set; }
     /// <summary>Health lost with no drain open.</summary>
     [Export] public float Lethal { get; set; }
     /// <summary>With some open: rope eased, rope eased and he holds on, rope lost.</summary>

@@ -26,12 +26,19 @@ public partial class Dam : Node3D
 
     /// <summary>A drain has opened: how many are.</summary>
     public event Action<int> Drained;
+    /// <summary>The rope no longer holds: the boards are going. Whether it was lost.</summary>
+    public event Action<bool> Giving;
     /// <summary>The dam has given, once: the health it takes, and whether the rope was lost.</summary>
     public event Action<float, bool> Gave;
 
     private GrooveLock[] _drains = Array.Empty<GrooveLock>();
     private TensionLine _line;
+    private float _giveIn = -1f;
+    private bool _lost;
 
+    /// <summary>The sluices and the rope, for who shows or plays them.</summary>
+    public System.Collections.Generic.IReadOnlyList<GrooveLock> Sluices => _drains;
+    public TensionLine Line => _line;
     /// <summary>Drains, and those open.</summary>
     public int Drains => _drains.Length;
     public int Open { get; private set; }
@@ -70,17 +77,25 @@ public partial class Dam : Node3D
 
     private void OnGone(bool lost)
     {
-        HasGiven = true;
         foreach (GrooveLock drain in _drains) drain.Stop();
-        float damage = DamRules.Damage(Open, Drains, lost, HoldsOn?.Invoke() ?? false,
-            Def.Lethal, Def.PartEased, Def.PartEasedHeld, Def.PartCut, Def.AllCut);
-        Gave?.Invoke(damage, lost);
+        _lost = lost;
+        _giveIn = Def.GiveSeconds;
+        SetPhysicsProcess(true);
+        Giving?.Invoke(lost);
     }
 
     public override void _PhysicsProcess(double delta)
     {
         float to = DamRules.Level(Open, Drains, Def.DryLevel);
         Level = Mathf.MoveToward(Level, to, (1f - Def.DryLevel) / Def.DrainSeconds * (float)delta);
-        if (Level == to) SetPhysicsProcess(false);
+        if (_giveIn >= 0f && (_giveIn -= (float)delta) < 0f) Give();
+        if (Level == to && _giveIn < 0f) SetPhysicsProcess(false);
+    }
+
+    private void Give()
+    {
+        HasGiven = true;
+        Gave?.Invoke(DamRules.Damage(Open, Drains, _lost, HoldsOn?.Invoke() ?? false,
+            Def.Lethal, Def.PartEased, Def.PartEasedHeld, Def.PartCut, Def.AllCut), _lost);
     }
 }

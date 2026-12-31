@@ -21,6 +21,12 @@ public enum SoundGenerator
     Shout,
     /// <summary>The alarm sting: a dark drone of detuned saws.</summary>
     AlarmChord,
+    /// <summary>Something dragged without end, iron on iron or a rope through a ring: steady narrow noise that judders, made to loop (M2.19).</summary>
+    Grind,
+    /// <summary>Boards under strain: a slow, deep stick-slip whose pitch slides (M2.19).</summary>
+    Groan,
+    /// <summary>A mass of water that strikes: a low blow, then a long hiss (M2.19).</summary>
+    Surge,
 }
 
 /// <summary>
@@ -60,8 +66,8 @@ public static class SoundSynth
     /// <summary>Number of samples of a sound of <paramref name="seconds"/>.</summary>
     public static int Samples(float seconds) => Math.Max(1, (int)MathF.Round(seconds * MixRate));
 
-    /// <summary>True for the generators whose sound is played in a loop (the bell).</summary>
-    public static bool Loops(SoundGenerator generator) => generator == SoundGenerator.Bell;
+    /// <summary>True for the generators whose sound is played in a loop (the bell, a grind).</summary>
+    public static bool Loops(SoundGenerator generator) => generator is SoundGenerator.Bell or SoundGenerator.Grind;
 
     /// <summary>
     /// The PCM samples of <paramref name="generator"/> with <paramref name="p"/>.
@@ -85,6 +91,9 @@ public static class SoundSynth
             case SoundGenerator.DoorCreak: DoorCreak(buffer, p, random); break;
             case SoundGenerator.Shout: Shout(buffer, p, random); break;
             case SoundGenerator.AlarmChord: AlarmChord(buffer, p); break;
+            case SoundGenerator.Grind: Grind(buffer, p, random); break;
+            case SoundGenerator.Groan: Groan(buffer, p, random); break;
+            case SoundGenerator.Surge: Surge(buffer, p, random); break;
             default: throw new ArgumentOutOfRangeException(nameof(generator));
         }
         return ToPcm(buffer);
@@ -292,6 +301,63 @@ public static class SoundSynth
             float shape = i < rise ? Smooth((float)i / rise) : 1f;
             if (i > end) shape *= 1f - Smooth((float)(i - end) / (n - end));
             b[i] = env * shape * low.Next(sum);
+        }
+    }
+
+    private static void Grind(float[] b, in SynthParams p, Random random)
+    {
+        int n = b.Length;
+        float pitch = Math.Max(60f, p.Pitch);
+        var band = Biquad.BandPass(pitch, 1.5f + 8f * Clamp01(p.Tone));
+        var band2 = Biquad.BandPass(pitch * 2.3f, 5f);
+        float grain = Clamp01(p.Grain);
+        // Whole cycles in the loop, so that it closes: the judder and the hum under it.
+        float judder = MathF.Max(1f, MathF.Round((7f + 16f * grain) * p.Seconds));
+        float hum = MathF.Max(1f, MathF.Round(pitch * 0.25f * p.Seconds));
+        // The noise is made longer than the loop and its tail is faded into the start.
+        int over = Math.Min(n / 4, MixRate / 10);
+        float[] raw = new float[n + over];
+        for (int i = 0; i < raw.Length; i++)
+        {
+            float noise = Noise(random);
+            raw[i] = band.Next(noise) + 0.5f * band2.Next(noise);
+        }
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / n;
+            float s = i < over ? raw[i] * i / over + raw[n + i] * (1f - (float)i / over) : raw[i];
+            float bite = MathF.Pow(0.5f + 0.5f * MathF.Sin(TwoPi * judder * t), 1f + 3f * grain);
+            b[i] = s * (1f - grain + grain * bite) + 0.12f * Clamp01(p.Body) * MathF.Sin(TwoPi * hum * t);
+        }
+    }
+
+    private static void Groan(float[] b, in SynthParams p, Random random)
+    {
+        int n = b.Length;
+        float to = p.PitchEnd > 0f ? p.PitchEnd : p.Pitch;
+        StickSlip(b, 0, n, Math.Max(12f, p.Pitch), Math.Max(12f, to), Clamp01(p.Grain), random, 240f + 400f * Clamp01(p.Tone), 900f);
+        float phase = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / n;
+            phase += TwoPi * (55f + 12f * t) / MixRate;
+            b[i] += 0.35f * Clamp01(p.Body) * MathF.Sin(phase) * Bump(t, 0.45f, 0.35f);
+        }
+    }
+
+    private static void Surge(float[] b, in SynthParams p, Random random)
+    {
+        int n = b.Length;
+        var low = new OnePole(180f + 2600f * Clamp01(p.Tone));
+        float phase = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / n;
+            phase += TwoPi * Math.Max(25f, p.Pitch) * (1f - 0.35f * t) / MixRate;
+            float blow = Clamp01(p.Body) * MathF.Sin(phase) * MathF.Exp(-9f * t);
+            float hiss = low.Next(Noise(random)) * (MathF.Exp(-3.5f * t) + 0.3f * Bump(t, 0.35f, 0.2f));
+            // Closed at the end: no click.
+            b[i] = Attack(i, 0.006f) * (blow + hiss * (0.6f + 0.8f * Clamp01(p.Grain))) * Math.Min(1f, (1f - t) * 12f);
         }
     }
 
