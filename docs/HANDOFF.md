@@ -36,7 +36,7 @@ Resta da fare: Backlog con CR-014 e FIX-007 *In corso* (M1.8) e CR-034, CR-035 *
 
 ## Prossima azione
 
-**31 dicembre 2026, 16:10.** Video del committente (4:27, dal menu al chiusino, Strangolatore, una sola cattura): guardato tutto dal PM. Sette difetti in [M2.23](tasks/M2.23/ORDINE.md) (C). Bozza [M2.24](tasks/M2.24/ORDINE.md), guardie meno distratte, **da approvare**: il dubbio diventa un gesto; la campana tace quando le guardie entrano in casa. Conferma che la serva sembra «un letto informe»: M2.22 (A) in corso.
+**31 dicembre 2026, 16:10.** Video del committente (4:27, dal menu al chiusino, Strangolatore, una sola cattura): guardato tutto dal PM. Sette difetti in [M2.23](tasks/M2.23/ORDINE.md) (C). Guardia della strada invariata; [M2.24](tasks/M2.24/ORDINE.md), la trappola, approvato (**D-64**). [M2.25](tasks/M2.25/ORDINE.md), tetti e mercato: parte 1 (suoni, corpo) a B dopo M2.16, parte 2 **approvata** (D-65). Canale (`17433d3`) unito nella milestone. Conferma che la serva sembra «un letto informe»: M2.22 (A) in corso.
 
 **31 dicembre 2026, 16:00.** M2.20 **chiuso** (verify verde, 1.343 controlli). A7 raggiunto in parte: con due guardie Avvelenatore −8,5 punti e Topo di Tetto −5,5; accettato dal PM, si guarda nel playtest. C passa a M2.19, passo 1.
 
