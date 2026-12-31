@@ -381,7 +381,8 @@ public partial class CanalLevel : Node3D
         FloodWave flood = _floods.First(f => f.Name == thread.Name);
         flood.Release();
         float seconds = flood.Whole;
-        if (thread.Name == "Den") GetNode<RatNest>(DenPath).Notice();
+        // A bell over their heads wakes the nest it hangs by; the pack that rang it itself runs from the water instead.
+        if (!_byRat) (thread.Name == "Den" ? GetNode<RatNest>(DenPath) : _pack).Notice();
         ForEach<HoldRing>(_rings, r => r.Enabled = true);
         if (_byRat)
         {

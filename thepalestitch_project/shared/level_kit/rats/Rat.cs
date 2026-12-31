@@ -311,6 +311,12 @@ public partial class Rat : MeleeFoe
             return;
         }
         if (Pursue(Def.RunSpeed, dt)) _lost = 0f;
+        // No trail in sight, but he is about the round: along it, the short way.
+        else if (Roams && Home.TowardsOnRound(GlobalPosition, Ring.Target.Feet, out Vector3 next))
+        {
+            _lost = 0f;
+            Go(next, Def.RunSpeed, dt);
+        }
         else if ((_lost += dt) >= LostAfter) GiveUp();
     }
 

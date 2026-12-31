@@ -199,7 +199,9 @@ public static partial class Scenarios
         new("canal_ring_in_time", "M2.16, CR-065, revision 4 §1", CanalRingInTime),
         new("canal_watch", "M2.16, CR-065, revision 4 §2", CanalWatch),
         new("canal_den", "M2.16, CR-065, revision 4, R4, R8", CanalDen),
-        // The bench of the whole channel (R3, R5) comes back with delivery 4 of revision 4.
+        new("canal_run", "M2.16, CR-065, revision 4, R3, R8", CanalRun),
+        new("canal_reference", "M2.16, CR-065, D-09, R5", CanalReference),
+        new("canal_careless", "M2.16, CR-065, D-09, R5", CanalCareless),
         // end M2.16
         // M2.20
         new("staff_needs_a_staff", "M2.20, CR-070, A1", StaffNeedsAStaff),

@@ -15,7 +15,7 @@
 [ext_resource type="Resource" path="res://levels/prologue/pursuit_canal.tres" id="pursuit_def"]
 [ext_resource type="PackedScene" path="res://shared/level_kit/pursuit/LanternBearer.tscn" id="bearer"]
 [ext_resource type="Script" path="res://shared/level_kit/melee/MeleeRing.cs" id="fight"]
-[ext_resource type="Resource" path="res://shared/level_kit/melee/ring.tres" id="fight_def"]
+[ext_resource type="Resource" path="res://levels/prologue/ring_canal.tres" id="fight_def"]
 [ext_resource type="PackedScene" path="res://shared/level_kit/melee/StaffPickup.tscn" id="staff"]
 [ext_resource type="PackedScene" path="res://shared/level_kit/rats/RatNest.tscn" id="nest"]
 [ext_resource type="Resource" path="res://levels/prologue/rat_pack.tres" id="pack_def"]
@@ -1980,7 +1980,7 @@ script = ExtResource("flood")
 WayPath = NodePath("Way")
 ExtentPath = NodePath("Extent")
 SilentSeconds = 1.0
-RumbleSeconds = 3.0
+RumbleSeconds = 2.4
 FrontSpeed = 14.0
 SurgeSeconds = 3.0
 EbbSeconds = 1.5
@@ -2279,7 +2279,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, -3)
 
 [node name="PackBehind" type="Marker3D" parent="."]
 editor_description = "Where the pack is when the grating falls, if he cannot see it: it always comes from behind."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, -9.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, -5)
 
 [node name="Pursuit" type="Node3D" parent="."]
 editor_description = "Two men of the watch: the crash calls them (75 s), every thread brings them 25 s nearer."

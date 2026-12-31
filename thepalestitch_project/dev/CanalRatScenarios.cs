@@ -157,13 +157,6 @@ public static partial class Scenarios
         c.Check("three upon him: a quarter of his pace is gone", Mathf.IsEqualApprox(share, 0.75f), FormattableString.Invariant($"{share:0.00}"));
     }
 
-    /// <summary>Into a blind branch, round its corner to the bottom, and back to the fork.</summary>
-    private static Vector3[] BlindAndBack(string fork, string end)
-    {
-        Vector3 from = CanalNode(fork), to = CanalEnds.First(n => n.Name == end).At, corner = new(to.X, CanalFloor, from.Z);
-        return new[] { corner, to, corner, from };
-    }
-
     /// <summary>
     /// R1 and R2, the first look (30 seeds with <c>--runs=30</c>; the bench proper is of delivery 4). He comes when he comes: the
     /// pack is anywhere on its round. Whoever waits in the dark until they have turned the corner and creeps behind them is not noticed (85 %);
@@ -204,29 +197,5 @@ public static partial class Scenarios
         c.Check("R1: who waits and creeps behind them is not noticed", unseen >= 0.85 * runs, $"{unseen} of {runs}");
         c.Check("R2: who walks across is found out", found >= 0.8 * runs, $"{found} of {runs}");
         if (how.Count > 0) c.Note(string.Join("; ", how.Take(10)));
-
-        // R3, only written down: the run from the grating to the niche, on the right road, with one blind branch to its bottom and back, with two.
-        foreach (int blind in new[] { 0, 1, 2 })
-        {
-            int hurt = 0, dead = 0, bites = 0;
-            for (int run = 0; run < runs; run++)
-            {
-                CanalLevel level = await LoadCanal(c, CanalLevel.SectionChase, 5200 + run, quiet: false);
-                await c.Wait(0.3);
-                var road = new List<Vector3> { CanalNode("the old grating"), CanalNode("the first fork") };
-                if (blind > 0) road.AddRange(BlindAndBack("the first fork", "the first blind end"));
-                road.AddRange(new[] { CanalNode("the second fork"), CanalNode("the third fork") });
-                if (blind > 1) road.AddRange(BlindAndBack("the third fork", "the third blind end"));
-                road.AddRange(new[] { CanalNode("the fourth fork"), CanalNode("the niche's corner") });
-                bool over = false;
-                level.GetNode<LevelAttempt>("Attempt").Caught += _ => over = true;
-                foreach (Vector3 to in road) await GoInCanal(c, to, run: true, until: () => over);
-                int wounds = c.Player.WoundCount;
-                bites += wounds;
-                if (wounds > 0) hurt++;
-                if (over || c.Player.HealthValue <= 0f) dead++;
-            }
-            c.Note(FormattableString.Invariant($"R3, {blind} blind branches: hurt {hurt} of {runs}, dead {dead}, {(float)bites / runs:0.0} bites each"));
-        }
     }
 }

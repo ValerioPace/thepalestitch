@@ -306,7 +306,7 @@ public static partial class Scenarios
     private static async Task CanalDen(ScenarioContext c)
     {
         int runs = Runs();
-        int crept = 0, drowned = 0, drownedAlive = 0, pack = 0;
+        int crept = 0, drowned = 0, drownedAlive = 0, fought = 0, pack = 0;
         float left = 0f;
         for (int run = 0; run < runs; run++)
         {
@@ -352,7 +352,7 @@ public static partial class Scenarios
             if (den.Left <= 1 && !lost && !level.Drowning) { drowned++; left += c.Player.HealthValue; }
             if (!lost && !level.Drowning) drownedAlive++;
 
-            // The pack, from the loop: he pulls their thread and holds on at C.
+            // The pack, from the loop: he pulls their thread and holds on at B.
             level = await LoadCanal(c, CanalLevel.SectionCanal, seed, quiet: false);
             var nest = level.GetNode<RatNest>("Rats/NestPack");
             thread = level.GetNode<TripWire>("Threads/Pack");
@@ -361,18 +361,37 @@ public static partial class Scenarios
             level.GetNode<LevelAttempt>("Attempt").Caught += _ => lost = true;
             PutInCanal(c, new Vector3(-63.6f, CanalFloor, -7.4f));
             // Behind them up the east side, low; at the thread upright.
-            for (double t = 0; t < 40 && !(nest.Walked is > 10f and < 11f); t += ScenarioContext.Step) await c.Frames(1);
+            // When he sets out is his own guess: the first of them has passed the thread, or they are already up the other side.
+            float set = 9f + 4f * (float)dice.NextDouble();
+            for (double t = 0; t < 40 && !(nest.Walked > set && nest.Walked < set + 1f); t += ScenarioContext.Step) await c.Frames(1);
             await GoInCanal(c, new Vector3(-67f, CanalFloor, -7f), low: true, until: () => lost);
             await GoInCanal(c, new Vector3(-67f, CanalFloor, -12.7f), low: true, until: () => lost);
             await GoInCanal(c, new Vector3(-71f, CanalFloor, -13f), until: () => lost || thread.Down);
             clock = 0;
+            for (double wait = 0.2 + dice.NextDouble() * 0.6; clock < wait; Tick()) await c.Frames(1);
             await GoInCanal(c, new Vector3(-66.9f, CanalFloor, -13f), until: Tick);
             await GoInCanal(c, new Vector3(-66.9f, CanalFloor, -10.4f), until: () => Tick() || c.Player.Focus is HoldRing);
             RoofBot.Interact(true);
             for (double t = 0; t < 14 && flood.Running && !lost; t += ScenarioContext.Step) await c.Frames(1);
             RoofBot.Interact(false);
             if (nest.Left == 0 && !lost && !level.Drowning) pack++;
+            if (OS.GetCmdlineUserArgs().Contains("--stories")) c.Note(FormattableString.Invariant($"R8 {seed}: at the ring after {clock:0.0} s, {c.Player.WoundCount} bites, health {c.Player.HealthValue:0}, pack left {nest.Left}, over {lost}"));
         }
+        // Five in the open, with the staff in hand.
+        for (int run = 0; run < runs; run++)
+        {
+            CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal, 6400 + run, quiet: false);
+            level.GetNode("Rats/NestPack").ProcessMode = Node.ProcessModeEnum.Disabled;
+            c.Player.TakeStaff(level.GetNode<MeleeRing>("Fight"));
+            var man = new CanalMan(c, level, 6400 + run);
+            PutInCanal(c, new Vector3(-85f, CanalFloor, 16.2f));
+            await c.Frames(6);
+            man.Den.Notice();
+            await man.Wait(0.6);
+            for (int i = 0; i < 4 && !man.Over && man.Den.Left > 0; i++) await man.Fight();
+            if (!man.Over && man.Den.Left == 0) fought++;
+        }
+        c.Check("R4: five in the open, with the staff: 40 % at most", fought <= 0.4 * runs, $"{fought} of {runs}");
         c.Check("R4: crept past along the wall, nobody wakes", crept >= 0.75 * runs, $"{crept} of {runs}");
         c.Note(FormattableString.Invariant($"R4, the water: den drowned and he alive {drowned} of {runs} (asked 65 %), alive {drownedAlive}, health left {(drowned > 0 ? left / drowned : 0f):0}; R8: the pack drowned, he alive {pack} of {runs} (asked 45-70 %)"));
         await SettleRouter(c);

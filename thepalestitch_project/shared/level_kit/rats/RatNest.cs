@@ -182,6 +182,20 @@ public partial class RatNest : Node3D
         return _round.At(at > _round.Length ? at - _round.Length : at, out _);
     }
 
+    /// <summary>The next step along the round, the short way, from a place to whoever stands on it; false if he is not on it.</summary>
+    public bool TowardsOnRound(Vector3 place, Vector3 him, out Vector3 next)
+    {
+        const float wide = 1.2f, step = 0.8f;
+        float to = _round.Nearest(him, out _);
+        Vector3 off = _round.At(to, out _) - him;
+        next = place;
+        if (off.X * off.X + off.Z * off.Z > wide * wide) return false;
+        float at = _round.Nearest(place, out _), ahead = Mathf.PosMod(to - at, _round.Length);
+        if (Mathf.Min(ahead, _round.Length - ahead) < step) return false;
+        next = _round.At(Mathf.PosMod(at + (ahead <= _round.Length / 2f ? step : -step), _round.Length), out _);
+        return true;
+    }
+
     /// <summary>The place in the round of the rat <paramref name="number"/>, now.</summary>
     public Vector3 PlaceInRound(int number)
     {

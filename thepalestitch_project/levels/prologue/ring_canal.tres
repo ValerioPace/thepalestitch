@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MeleeRingDef" format=3]
+
+[ext_resource type="Script" path="res://shared/level_kit/melee/MeleeRingDef.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+MostAttackers = 3
+TrailSpacing = 0.5
+TrailLength = 64
+SwarmCount = 3
+SwarmMetres = 2.8
+SwarmPace = 0.75

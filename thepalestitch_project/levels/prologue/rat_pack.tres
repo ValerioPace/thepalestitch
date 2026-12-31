@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_script")
-RunSpeed = 3.8
+RunSpeed = 4.8
 Acceleration = 24.0
 WakeMetres = 5.0
 WakeSpread = 0.4
@@ -15,13 +15,13 @@ WarnSeconds = 0.4
 LeapMetres = 1.5
 LeapSeconds = 0.2
 BiteMetres = 0.45
-BiteDamage = 20.0
-PauseSeconds = 1.0
+BiteDamage = 26.0
+PauseSeconds = 0.7
 PauseSpread = 0.3
 HoldMetres = 2.6
 LeashMetres = 80.0
 Girth = 0.6
-HearScale = 1.0
+HearScale = 1.3
 SeeMetres = 4.0
 SeeHalfDegrees = 60.0
 TouchMetres = 0.9
