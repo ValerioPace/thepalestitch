@@ -78,12 +78,6 @@ public partial class Hud : CanvasLayer
     /// <summary>Whether the staff in hand shows (scenarios).</summary>
     public bool StaffVisible => _staff.Visible;
 
-    /// <summary>
-    /// The one hint of the staff has been given (M2.20): it comes the first time
-    /// he takes one, and never again until the game is closed. The scenarios take it back.
-    /// </summary>
-    public static bool StaffHintGiven { get; set; }
-
     /// <summary>Seconds the hint of the staff stays.</summary>
     private const float StaffHintSeconds = 8f;
 
@@ -134,9 +128,7 @@ public partial class Hud : CanvasLayer
     {
         if (_staff == null) return;
         _staff.Visible = held;
-        if (!held || StaffHintGiven) return;
-        StaffHintGiven = true;
-        Notify("HINT_STAFF", StaffHintSeconds);
+        if (held) Notify("HINT_STAFF", StaffHintSeconds);
     }
 
     private void OnSuspicion(Node actor, float value) => _suspicion[actor.GetInstanceId()] = value;
@@ -239,9 +231,13 @@ public partial class Hud : CanvasLayer
         RefreshHint();
     }
 
-    /// <summary>Temporary hint shown for <paramref name="seconds"/>, over the context hint.</summary>
+    /// <summary>
+    /// Temporary line shown for <paramref name="seconds"/>, over the context hint.
+    /// A hint (<see cref="HintMemory.Prefix"/>) is shown once a game (M2.23): asked again, nothing changes.
+    /// </summary>
     public void Notify(string key, float seconds)
     {
+        if (!HintMemory.Tell(key)) return;
         _noticeKey = key ?? "";
         _noticeLeft = seconds;
         RefreshHint();

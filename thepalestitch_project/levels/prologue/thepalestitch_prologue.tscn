@@ -208,6 +208,9 @@ size = Vector3(1.5, 2, 1.9)
 [sub_resource type="BoxShape3D" id="surf_straw_3"]
 size = Vector3(1.5, 2, 1.5)
 
+[sub_resource type="BoxShape3D" id="surf_firstboards_1"]
+size = Vector3(9.6, 2, 7.6)
+
 [sub_resource type="BoxShape3D" id="surf_stairboards_1"]
 size = Vector3(1.5, 5, 3.6)
 
@@ -1328,6 +1331,18 @@ Surface = 3
 [node name="Shape1" type="CollisionShape3D" parent="House/Surfaces/StairBoards"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.75, 2.5, -12.2)
 shape = SubResource("surf_stairboards_1")
+
+[node name="FirstBoards" type="Area3D" parent="House/Surfaces"]
+collision_layer = 16
+collision_mask = 2
+monitorable = false
+script = ExtResource("surface")
+Surface = 3
+editor_description = "M2.23: the boards of the whole first floor. The stairs keep their own zones (higher priority)."
+
+[node name="Shape1" type="CollisionShape3D" parent="House/Surfaces/FirstBoards"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 4, -12)
+shape = SubResource("surf_firstboards_1")
 
 [node name="WornSteps" type="Area3D" parent="House/Surfaces"]
 collision_layer = 16

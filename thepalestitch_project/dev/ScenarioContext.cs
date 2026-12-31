@@ -56,6 +56,7 @@ public sealed class ScenarioContext
     {
         await SettleRouter();
         Core.Checkpoints.Clear();
+        Core.HintMemory.Clear();
         await LoadScene(path, seed);
     }
 
@@ -70,6 +71,7 @@ public sealed class ScenarioContext
     {
         await SettleRouter();
         Core.Checkpoints.Clear();
+        Core.HintMemory.Clear();
         Core.Checkpoints.Reach(path, sectionId, order);
         LevelKit.LevelAttempt.RequestedSection = sectionId;
         await LoadScene(path, seed);
