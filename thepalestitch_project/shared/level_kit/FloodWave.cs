@@ -177,7 +177,7 @@ public partial class FloodWave : Node3D
         return Runs(_body.GlobalPosition);
     }
 
-    /// <summary>Whether the water runs at a point of the plan.</summary>
+    /// <summary>Whether the water runs at a point; above the boxes one is dry (a step).</summary>
     public bool Runs(Vector3 point)
     {
         if (_way == null) return false;
@@ -186,7 +186,7 @@ public partial class FloodWave : Node3D
             foreach ((Transform3D toBox, Vector3 half) in _extent)
             {
                 Vector3 at = toBox * point;
-                if (Mathf.Abs(at.X) <= half.X + 0.01f && Mathf.Abs(at.Z) <= half.Z + 0.01f) return true;
+                if (Mathf.Abs(at.X) <= half.X + 0.01f && Mathf.Abs(at.Z) <= half.Z + 0.01f && at.Y <= half.Y) return true;
             }
             return false;
         }

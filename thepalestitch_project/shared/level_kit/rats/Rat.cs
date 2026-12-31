@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using ThePaleStitch.Rules;
+using ThePaleStitch.Senses;
 
 namespace ThePaleStitch.LevelKit;
 
@@ -157,7 +158,16 @@ public partial class Rat : MeleeFoe
         if (!Ring.Live || !Sees) return;
         Vector3 to = Ring.Target.Feet - GlobalPosition;
         to.Y = 0f;
-        if (Far < 0.9f || (Far < 4f && (-GlobalBasis.Z).Dot(to.Normalized()) > 0.5f)) Home.Wake();
+        if (Far < 0.9f || (Far < 4f && Lit() && (-GlobalBasis.Z).Dot(to.Normalized()) > 0.5f)) Home.Wake();
+    }
+
+    /// <summary>Whether the man stands in the light (revision 4: in the dark it needs to touch him).</summary>
+    private bool Lit()
+    {
+        if (Ring.Target is not IPerceivable man) return true;
+        for (int i = 0; i < man.BodyPointCount; i++)
+            if (man.IsTorso(i) && man.PointSalience(i) > 0.35f) return true;
+        return false;
     }
 
     /// <summary>Puts it somewhere else, as it is: only the level does, and only out of sight.</summary>
