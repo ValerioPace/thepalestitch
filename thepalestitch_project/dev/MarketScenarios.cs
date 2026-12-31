@@ -244,7 +244,7 @@ public static partial class Scenarios
     /// <summary>
     /// M2.15, order §2. The drain takes three seconds of the held action; let go
     /// half way with the step back, what is done stays; open, the flight is over:
-    /// <c>Finished</c> once, the banner, the legs locked. With <c>--negative</c>
+    /// <c>Finished</c> once, the legs locked, down to the channel (M2.16). With <c>--negative</c>
     /// the player only stands on it: the checks must fail.
     /// </summary>
     private static async Task MarketDrainScenario(ScenarioContext c)
@@ -274,8 +274,8 @@ public static partial class Scenarios
         if (!ScenarioContext.Negative) await Hold(3.0);
         c.Check("three seconds in all open it", level.Escaped && Math.Abs(held - 3.0) < 0.1, FormattableString.Invariant($"{held:0.00} s"));
         await c.Frames(6);
-        c.Check("Finished once, the attempt is over, the banner shows", finished == 1 && level.GetNode<LevelAttempt>("Attempt").Over && c.Player.InputLocked
-            && c.Hud.GetNode<Control>("%Banner").Visible && c.Hud.GetNode<Label>("%BannerTitle").Text == "PROLOGUE_DRAIN_END_TITLE", $"{finished}");
+        c.Check("Finished once, the attempt is over, the legs are locked", finished == 1 && level.GetNode<LevelAttempt>("Attempt").Over && c.Player.InputLocked, $"{finished}");
+        c.Check("it leads down to the channel", await AwaitScene(c, CanalLevel.ScenePath), c.Scene?.SceneFilePath);
         await SettleRouter(c);
     }
 
