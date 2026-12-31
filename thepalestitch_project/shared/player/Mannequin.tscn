@@ -28,6 +28,22 @@ height = 0.3
 radius = 0.23
 height = 0.5
 
+[sub_resource type="CapsuleMesh" id="arm_mesh"]
+radius = 0.085
+height = 0.74
+
+[sub_resource type="SphereMesh" id="hand_mesh"]
+radius = 0.11
+height = 0.22
+
+[sub_resource type="CapsuleMesh" id="thigh_mesh"]
+radius = 0.1
+height = 0.44
+
+[sub_resource type="CapsuleMesh" id="shin_mesh"]
+radius = 0.08
+height = 0.42
+
 [sub_resource type="TorusMesh" id="belt_mesh"]
 inner_radius = 0.27
 outer_radius = 0.33
@@ -35,27 +51,92 @@ outer_radius = 0.33
 [node name="Mannequin" type="Node3D"]
 script = ExtResource("1_mannequin")
 
-[node name="Body" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.994522, 0.104528, 0, -0.104528, 0.994522, 0, 0.6, 0)
+[node name="Trunk" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Trunk"]
+transform = Transform3D(1, 0, 0, 0, 0.994522, 0.104528, 0, -0.104528, 0.994522, 0, -0.02, 0)
 mesh = SubResource("body_mesh")
 surface_material_override/0 = SubResource("cloth")
 
-[node name="Belt" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -0.02)
+[node name="Belt" type="MeshInstance3D" parent="Trunk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, -0.02)
 mesh = SubResource("belt_mesh")
 surface_material_override/0 = SubResource("cloth")
 
-[node name="Cowl" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.24, -0.08)
+[node name="Cowl" type="MeshInstance3D" parent="Trunk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, -0.08)
 mesh = SubResource("cowl_mesh")
 surface_material_override/0 = SubResource("cloth")
 
-[node name="Head" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.24)
+[node name="Head" type="MeshInstance3D" parent="Trunk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, -0.24)
 mesh = SubResource("head_mesh")
 surface_material_override/0 = SubResource("skin")
 
-[node name="Hood" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.1)
+[node name="Hood" type="MeshInstance3D" parent="Trunk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.93, -0.1)
 mesh = SubResource("hood_mesh")
+surface_material_override/0 = SubResource("cloth")
+
+[node name="ArmLeft" type="Node3D" parent="Trunk"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.6, -0.04)
+
+[node name="Sleeve" type="MeshInstance3D" parent="Trunk/ArmLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.33, 0)
+mesh = SubResource("arm_mesh")
+surface_material_override/0 = SubResource("cloth")
+
+[node name="Hand" type="MeshInstance3D" parent="Trunk/ArmLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.74, 0)
+mesh = SubResource("hand_mesh")
+surface_material_override/0 = SubResource("skin")
+
+[node name="ArmRight" type="Node3D" parent="Trunk"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.6, -0.04)
+
+[node name="Sleeve" type="MeshInstance3D" parent="Trunk/ArmRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.33, 0)
+mesh = SubResource("arm_mesh")
+surface_material_override/0 = SubResource("cloth")
+
+[node name="Hand" type="MeshInstance3D" parent="Trunk/ArmRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.74, 0)
+mesh = SubResource("hand_mesh")
+surface_material_override/0 = SubResource("skin")
+
+[node name="LegLeft" type="Node3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 0.62, 0)
+
+[node name="Thigh" type="MeshInstance3D" parent="LegLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0)
+mesh = SubResource("thigh_mesh")
+surface_material_override/0 = SubResource("cloth")
+
+[node name="Knee" type="Node3D" parent="LegLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32, 0)
+
+[node name="Shin" type="MeshInstance3D" parent="LegLeft/Knee"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0)
+mesh = SubResource("shin_mesh")
+surface_material_override/0 = SubResource("cloth")
+
+[node name="LegRight" type="Node3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.62, 0)
+
+[node name="Thigh" type="MeshInstance3D" parent="LegRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0)
+mesh = SubResource("thigh_mesh")
+surface_material_override/0 = SubResource("cloth")
+
+[node name="Knee" type="Node3D" parent="LegRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32, 0)
+
+[node name="Shin" type="MeshInstance3D" parent="LegRight/Knee"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0)
+mesh = SubResource("shin_mesh")
 surface_material_override/0 = SubResource("cloth")

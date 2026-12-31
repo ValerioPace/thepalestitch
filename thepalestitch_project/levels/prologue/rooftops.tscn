@@ -41,6 +41,9 @@
 [ext_resource type="Resource" path="res://levels/prologue/archer_cross.tres" id="score_cross"]
 [ext_resource type="Resource" path="res://levels/prologue/archer_drain.tres" id="score_drain"]
 [ext_resource type="Resource" path="res://levels/prologue/pursuit_market.tres" id="pursuit_market"]
+[ext_resource type="Script" path="res://shared/audio/SoundBoard.cs" id="soundboard"]
+[ext_resource type="Resource" path="res://levels/prologue/rooftops_sounds.tres" id="sounds"]
+[ext_resource type="Script" path="res://levels/prologue/RoofSounds.cs" id="roof_sounds"]
 
 [sub_resource type="SphereShape3D" id="grease_shape"]
 radius = 0.3
@@ -1665,6 +1668,8 @@ RoutePath = NodePath("../SouthRoute")
 Speed = 4.0
 LanternPath = NodePath("Lantern")
 EyesPath = NodePath("Eyes")
+LookPath = NodePath("Look")
+GlassPath = NodePath("Look/Glass")
 RaiseHeight = 0.7
 
 [node name="NorthRoute" type="Node3D" parent="Street"]
@@ -1688,6 +1693,8 @@ RoutePath = NodePath("../NorthRoute")
 Speed = 4.0
 LanternPath = NodePath("Lantern")
 EyesPath = NodePath("Eyes")
+LookPath = NodePath("Look")
+GlassPath = NodePath("Look/Glass")
 RaiseHeight = 0.7
 
 [node name="CameraRig" type="Node3D" parent="."]
@@ -1727,3 +1734,22 @@ script = ExtResource("section")
 Id = "drain"
 
 [node name="Visual" parent="." instance=ExtResource("visual")]
+
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("soundboard")
+Bank = ExtResource("sounds")
+LockPath = NodePath("../Market/Drain")
+
+[node name="RoofSounds" type="Node" parent="."]
+editor_description = "What is heard on the roofs and in the market (M2.25). Presentation only: nobody of the game hears it."
+script = ExtResource("roof_sounds")
+BoardPath = NodePath("../Audio")
+PlayerPath = NodePath("../Player")
+PlanksPath = NodePath("../Roofs/Planks")
+FallZonePath = NodePath("../FallZone")
+ArrowsPath = NodePath("../Arrows")
+ArcherPaths = Array[NodePath]([NodePath("../Archers"), NodePath("../MarketArchers")])
+PursuitPaths = Array[NodePath]([NodePath("../Pursuit"), NodePath("../MarketWatch")])
+GutterPath = NodePath("../Market/Gutter")
+TilesPath = NodePath("../Visual/LooseTiles")
+PassMetres = 2.5

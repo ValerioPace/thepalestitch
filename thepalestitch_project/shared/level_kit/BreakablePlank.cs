@@ -65,6 +65,9 @@ public partial class BreakablePlank : StaticBody3D
     /// <summary>True once <see cref="Break"/> has been called and until the plank gives.</summary>
     public bool BreakRequested { get; private set; }
 
+    /// <summary>Raised once, at the first contact with a plank that can give: it creaks (M2.25).</summary>
+    public event Action<BreakablePlank> Stepped;
+
     private Area3D _sensor;
 
     public override void _Ready()
@@ -102,6 +105,7 @@ public partial class BreakablePlank : StaticBody3D
     {
         if (Touched || Broken || body is not IRoofWalker walker || !RoofRules.CanBreak(HoldSeconds)) return;
         Touched = true;
+        Stepped?.Invoke(this);
         Hold = HoldSeconds > 0f ? HoldSeconds * walker.PlankHoldFactor : HoldSeconds;
         SinceContact = 0.0;
         SetPhysicsProcess(true);

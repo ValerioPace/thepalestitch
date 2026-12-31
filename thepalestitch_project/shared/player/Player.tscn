@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://shared/player/health.tres" id="8_health"]
 [ext_resource type="Resource" path="res://shared/player/staff.tres" id="9_staff"]
 [ext_resource type="PackedScene" path="res://shared/player/staff_visual.tscn" id="10_staff_visual"]
+[ext_resource type="Script" path="res://shared/player/BodyPoses.cs" id="11_poses"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -68,3 +69,7 @@ target_position = Vector3(0, -40, 0)
 editor_description = "Finds the first body under the feet for the landing shadow (M2.7). Disabled: PlayerController updates it only while the jump is on."
 
 [node name="LandingShadow" parent="." instance=ExtResource("6_shadow")]
+
+[node name="BodyPoses" type="Node" parent="."]
+editor_description = "The poses of the graybox body in the air and on the tiles (M2.25). Looks only: the game reads nothing of it."
+script = ExtResource("11_poses")
