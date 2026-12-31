@@ -49,6 +49,8 @@ public partial class ArrowPool : Node3D
     private const float MarkLift = 0.03f;
     /// <summary>How far below the aim the ground is looked for, metres.</summary>
     private const float GroundSearch = 3f;
+    /// <summary>Seconds a stuck arrow takes to fade at the end of its time (presentation).</summary>
+    private const float FadeSeconds = 0.6f;
 
     private struct Flight
     {
@@ -62,6 +64,8 @@ public partial class ArrowPool : Node3D
     private Node3D[] _arrows = Array.Empty<Node3D>();
     private Node3D[] _trails = Array.Empty<Node3D>();
     private Node3D[] _marks = Array.Empty<Node3D>();
+    private float[] _stuckFor = Array.Empty<float>();
+    private GeometryInstance3D[][] _looks = Array.Empty<GeometryInstance3D[]>();
     private RayCast3D _ray;
     private Num _gravity;
     private long _stuck;
@@ -102,12 +106,15 @@ public partial class ArrowPool : Node3D
         _arrows = new Node3D[Size];
         _trails = new Node3D[Size];
         _marks = new Node3D[Size];
+        _stuckFor = new float[Size];
+        _looks = new GeometryInstance3D[Size][];
         for (int i = 0; i < Size; i++)
         {
             _arrows[i] = Make(ArrowVisual, $"Arrow{i}");
             _trails[i] = _arrows[i].GetNodeOrNull<Node3D>("Trail");
             _marks[i] = Make(MarkVisual, $"Mark{i}");
             _state[i] = ArrowRules.Free;
+            _looks[i] = Looks(_arrows[i]);
         }
         _ray = new RayCast3D
         {
@@ -116,6 +123,14 @@ public partial class ArrowPool : Node3D
         };
         AddChild(_ray);
         SetPhysicsProcess(false);
+    }
+
+    private static GeometryInstance3D[] Looks(Node3D arrow)
+    {
+        var looks = new System.Collections.Generic.List<GeometryInstance3D>();
+        foreach (Node child in arrow.GetChildren())
+            if (child is GeometryInstance3D look && child.Name != "Trail") looks.Add(look);
+        return looks.ToArray();
     }
 
     private Node3D Make(PackedScene scene, string name)
@@ -151,6 +166,7 @@ public partial class ArrowPool : Node3D
         _flying++;
         LastLoosed = i;
         LoosedCount++;
+        Fade(i, 0f);
         Show(i, _flights[i].Launch, inFlight: true);
         _arrows[i].ResetPhysicsInterpolation();
         PlaceMark(i, aim);
@@ -189,9 +205,36 @@ public partial class ArrowPool : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
+        bool stuck = false;
         for (int i = 0; i < _state.Length; i++)
-            if (_state[i] == ArrowRules.Flying) Step(i, (float)delta);
-        if (_flying == 0) SetPhysicsProcess(false);
+        {
+            if (_state[i] == ArrowRules.Flying)
+            {
+                Step(i, (float)delta);
+                stuck |= _state[i] != ArrowRules.Flying && _arrows[i].Visible;
+            }
+            else if (_arrows[i].Visible) stuck |= Linger(i, (float)delta);
+        }
+        if (_flying == 0 && !stuck) SetPhysicsProcess(false);
+    }
+
+    /// <summary>A stuck arrow stays for a while, then fades. Only its look goes: which arrow is used next does not change.</summary>
+    private bool Linger(int i, float dt)
+    {
+        _stuckFor[i] += dt;
+        float left = Arrow.StuckSeconds - _stuckFor[i];
+        if (left <= 0f)
+        {
+            _arrows[i].Visible = false;
+            return false;
+        }
+        if (left < FadeSeconds) Fade(i, 1f - left / FadeSeconds);
+        return true;
+    }
+
+    private void Fade(int i, float share)
+    {
+        foreach (GeometryInstance3D look in _looks[i]) look.Transparency = share;
     }
 
     private void Step(int i, float dt)
@@ -222,6 +265,7 @@ public partial class ArrowPool : Node3D
     private void End(int i, long state, Vector3 heading, bool struck)
     {
         _state[i] = state;
+        _stuckFor[i] = 0f;
         _flying--;
         _marks[i].Visible = false;
         Show(i, heading, inFlight: false);

@@ -2180,6 +2180,11 @@ La serva (`House/Maid`, `shared/actors/Maid.tscn`) è un `Actor` con un `Sleeper
 5. **Spostare il letto.** `House/MaidBed` e `House/Maid` insieme, e il pagliericcio nella scena visiva. Poi `sleeper_bed_hears`: 30 cm più a nord il muro copre tutto.
 6. **Un altro dormiente.** Una copia di `sleeper.tres` con i suoi profili. I numeri del sonno sono in `SleepProfile`, le formule in `SleepRules`. `HearingScale` in `SenseProfile` moltiplica il raggio del rumore solo per quelle orecchie.
 7. **L'aspetto.** `maid_visual.tscn` ha tre figure, `Lying`, `Sitting`, `Standing`: `SleeperBody` ne mostra una e sposta occhi, orecchie e segno.
+8. **Come si nota (M2.22).** Tutto solo per il giocatore, nessun numero di gioco cambia.
+   - *Il respiro.* `SleeperBody` alza e abbassa `Lying/Blanket` in 4 s e annuncia ogni respiro con `Breathed`; da agitata trattiene il fiato e la coperta si ferma: il silenzio è l'allarme. `MaidSounds` (`levels/prologue/`, nodo `MaidSounds`) traduce gli eventi in suoni della banca (`maid_breath`, `maid_turns`, `maid_candle`, `maid_scream`) con `SoundBoard.Cue` e `Hush`. Il volume segue la distanza dal letto e i muri con la regola dei rumori, letta e mai emessa: nessuna guardia lo sente.
+   - *La luce.* `HearthGlow` in `prologue_visual.tscn` illumina solo il livello di rendering 2 (lei, pagliericcio, cuscino) e non sta in `stealth_light`: il sensore non la conosce. Chi aggiunge una figura o un letto da illuminare gli dà `layers = 3`.
+   - *La scritta.* `HOUSE_BREATHING` entrando nella prima stanza, una volta per partita: non si ripete ripartendo da `house`, torna quando la serratura cede in una partita nuova.
+   - *Le immagini.* `maid_is_seen` con una finestra salva fotogrammi interi dalla porta e dal primo gradino nelle quattro rotazioni: la leggibilità si giudica su quelli, mai su un ritaglio.
 
 ### 26.25 Il Canale dell'Abbazia (M2.16, CR-065)
 
@@ -2488,6 +2493,7 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `canal_watch` | M2.16 | Ritardo ai tre gradi, 20 s in meno per un filo e per un grido, 25 s dalle sezioni, percorso fuori dal pozzo, fine del tentativo per chi si nasconde |
 | `canal_rats` | M2.16, CR-070 | Tane e segnaposti, inseguimento, bastone nella nicchia e da `sluice`, secondo filo, piena che li scaccia, morte |
 | `canal_reference` · `canal_careless` | M2.16, D-09, A3, A4 | Dal chiusino alla diga aperta, 10 semi per mestiere il riferimento, 50 i negligenti (`--runs`, `--from=`, `--trade=`, `--stories`). Il riferimento manca un filo il 15 % delle volte e le assi il 10 %. Negligenti: corre dritto; sta fermo |
+| `maid_breathes` · `maid_told_once` · `maid_is_seen` | M2.22, CR-003 | Il respiro ogni 4 s, più forte verso la scala, che si ferma quando è agitata; la scritta una volta per partita; la luce su di lei che il sensore non legge, e con una finestra i fotogrammi interi nelle quattro rotazioni |
 | `roofs_arrow_reuse` | CR-059, A6 | Insieme fisso, freccia riusata uguale a una nuova, insieme esaurito senza errori, 0 byte per passo; annota i tempi |
 | `roofs_planks_are_wood` | M2.14 | Le assi suonano di legno e il legno sparisce con l'asse |
 | `roofs_no_shortcut` | CR-050, D-54, A4 | Per ogni mestiere: per ogni coppia di tetti non collegata in avanti (più G1 → G2 sopra il cornicione, G4 → G5 senza asse, il tetto del mercante) la distanza tra i bordi supera la portata massima stimata larga (corsa × (volo + tolleranza del bordo) + un diametro della capsula), o il dislivello supera l'apice di 0,90 m; letti dalla scena e dal giocatore. Il bot prova G1 → G2 di corsa fuori dalle assi (cinque corsie, tre punti di stacco) e non sta mai su G2; il muretto del vicolo è una caduta (passo 3b); dopo il crollo dell'asse marcia il varco del cornicione (+1,0 m) non si scavalca (caso dello spigolo, §8 dell'ordine). Con `--negative` la portata raddoppia e il bot usa l'asse solida |

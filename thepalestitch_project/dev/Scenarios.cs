@@ -229,9 +229,27 @@ public static partial class Scenarios
         // M2.21
         new("riverside_is_closed", "CR-065, S1", RiversideIsClosed),
         new("riverside_yield", "CR-070, A7", RiversideYield),
+        new("riverside_two_groups", "CR-070, A5", RiversideTwoGroups),
+        new("riverside_playability", "CR-070, D-09, A3, A4", RiversidePlayability),
+        new("riverside_no_victory", "CR-070, A2", RiversideNoVictory),
         new("cell_ends_the_prologue", "CR-065, A8", CellEndsThePrologue),
+        new("drain_to_cell", "CR-065, CR-070, A8", DrainToCell),
         new("riverside_pictures", "CR-065, A6 (window)", RiversidePictures),
         // end M2.21
+        // M2.22
+        new("maid_breathes", "CR-003, A1", MaidBreathes),
+        new("maid_told_once", "CR-003, A4", MaidToldOnce),
+        new("maid_is_seen", "CR-003, A2, A3", MaidIsSeen),
+        // end M2.22
+        // M2.23
+        new("signs_stay_on_their_storey", "M2.23, FIX-022, A3", SignsStayOnTheirStorey),
+        new("first_floor_is_boards", "M2.23, FIX-022, A2", FirstFloorIsBoards),
+        new("stuck_arrows_fade", "M2.23, FIX-022", StuckArrowsFade),
+        new("hud_lines_do_not_overlap", "M2.23, FIX-022, A4", HudLinesDoNotOverlap),
+        new("study_has_moonlight", "M2.23, FIX-022", StudyHasMoonlight),
+        new("hints_are_given_once", "M2.23, FIX-022, D-56", HintsAreGivenOnce),
+        new("pointer_is_hidden_in_play", "M2.23, FIX-022", PointerIsHiddenInPlay),
+        // end M2.23
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).

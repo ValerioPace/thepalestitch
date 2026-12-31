@@ -50,7 +50,7 @@ public static partial class Scenarios
     private sealed class Fighter
     {
         private readonly ScenarioContext _c;
-        private readonly MeleeYard _yard;
+        private readonly MeleeRing _ring;
         private readonly Random _random;
         private readonly bool _attentive, _patient;
         private readonly Dictionary<IMeleeFoe, double> _noticeAt = new();
@@ -62,11 +62,11 @@ public static partial class Scenarios
         private bool _resting;
         private int _wounds, _held, _felt;
 
-        public Fighter(ScenarioContext c, MeleeYard yard, int seed, bool attentive, bool patient = false)
+        public Fighter(ScenarioContext c, MeleeRing ring, int seed, bool attentive, bool patient = false)
         {
             _patient = patient;
             _c = c;
-            _yard = yard;
+            _ring = ring;
             _attentive = attentive;
             _random = new Random(unchecked(seed * 7919 + 13));
         }
@@ -93,7 +93,7 @@ public static partial class Scenarios
                     _wounds = Me.WoundCount;
                     Log($"hurt {Me.HealthValue:0} ({Me.Arm?.Now}{(_dangers.Count > 0 ? ", seen" : "")})");
                 }
-                if (_yard.Ring.Foes.OfType<Swordsman>().Sum(m => (int)Math.Round(m.Taken * 2f)) is var felt && felt != _felt)
+                if (_ring.Foes.OfType<Swordsman>().Sum(m => (int)Math.Round(m.Taken * 2f)) is var felt && felt != _felt)
                 {
                     Log($"blows felt {felt / 2f:0.0}");
                     _felt = felt;
@@ -111,7 +111,7 @@ public static partial class Scenarios
             Input.ActionRelease(InputActions.Attack);
             Input.ActionRelease(InputActions.Jump);
             Log(Me.Alive ? won() ? "won" : "late" : "dead");
-            if (Me.Alive && !won()) Log($"he at {Me.GlobalPosition}, breath {Me.StaminaValue:0}; left: " + string.Join(" ", _yard.Ring.Foes.Where(f => f.Standing).Select(f => $"{(f as Rat)?.Now} {f.Place}")));
+            if (Me.Alive && !won()) Log($"he at {Me.GlobalPosition}, breath {Me.StaminaValue:0}; left: " + string.Join(" ", _ring.Foes.Where(f => f.Standing).Select(f => $"{(f as Rat)?.Now} {f.Place}")));
             return Me.Alive && won();
         }
 
@@ -126,7 +126,7 @@ public static partial class Scenarios
             _held = 3;
         }
 
-        private IMeleeFoe Nearest() => _yard.Ring.Foes.Where(f => f.Standing && !(f is Rat { Now: Rat.Mood.Asleep or Rat.Mood.GoingHome }))
+        private IMeleeFoe Nearest() => _ring.Foes.Where(f => f.Standing && !(f is Rat { Now: Rat.Mood.Asleep or Rat.Mood.GoingHome }))
             .OrderBy(f => ScenarioContext.Flat(f.Place, Me.GlobalPosition)).FirstOrDefault();
 
         private void Flail()
@@ -149,8 +149,8 @@ public static partial class Scenarios
         /// <summary>They have gone home: he goes after them, by the bend if he is in the court.</summary>
         private void GoBack(Vector3 me)
         {
-            if (_yard.Ring.Foes.FirstOrDefault(f => f.Standing) is not { } foe) { ReleaseMovement(); return; }
-            Vector3 goal = _yard.Ring.Clear(me, foe.Place) ? foe.Place : me.Z > 8.5f && Mathf.Abs(me.X + 4f) > 0.6f ? new Vector3(-4f, 0f, 9f) : new Vector3(-4f, 0f, 0f);
+            if (_ring.Foes.FirstOrDefault(f => f.Standing) is not { } foe) { ReleaseMovement(); return; }
+            Vector3 goal = _ring.Clear(me, foe.Place) ? foe.Place : me.Z > 8.5f && Mathf.Abs(me.X + 4f) > 0.6f ? new Vector3(-4f, 0f, 9f) : new Vector3(-4f, 0f, 0f);
             Walk(goal - me);
         }
 
@@ -164,7 +164,7 @@ public static partial class Scenarios
         {
             Vector3 me = Me.GlobalPosition;
             _dangers.Clear();
-            foreach (IMeleeFoe foe in _yard.Ring.Foes)
+            foreach (IMeleeFoe foe in _ring.Foes)
             {
                 if (!foe.Standing || Read(foe) is not { } danger)
                 {
@@ -194,7 +194,7 @@ public static partial class Scenarios
             IMeleeFoe prey = null;
             float least = float.PositiveInfinity;
             float jitter = (float)_random.NextDouble() * 0.15f;
-            foreach (IMeleeFoe foe in _yard.Ring.Foes)
+            foreach (IMeleeFoe foe in _ring.Foes)
             {
                 if (!Open(foe)) continue;
                 float then = ScenarioContext.Flat(foe.Place, me) - Speed(foe) * Me.Staff.StrikeSeconds;   // where he will be when the blow lands
@@ -204,7 +204,7 @@ public static partial class Scenarios
                 prey = foe;
             }
             // With another one about to gather itself beside him he does not open himself to it.
-            bool safe = !_yard.Ring.Foes.Any(f => f != prey && f is Rat { Now: Rat.Mood.Running } && ScenarioContext.Flat(f.Place, me) < 2.2f && Speed(f) > 1f);
+            bool safe = !_ring.Foes.Any(f => f != prey && f is Rat { Now: Rat.Mood.Running } && ScenarioContext.Flat(f.Place, me) < 2.2f && Speed(f) > 1f);
             if (free && prey != null && !_resting && (_dangers.Count == 0 || prey is Swordsman) && safe)
             {
                 if (least <= Me.Staff.AimHelpDegrees)
@@ -267,7 +267,7 @@ public static partial class Scenarios
                 Vector3 end = me + way * room;
                 float s = room * 0.5f;
                 foreach (Danger d in _dangers) if (d.Threatens(end, 0.1f)) s -= 5f;
-                foreach (IMeleeFoe foe in _yard.Ring.Foes)
+                foreach (IMeleeFoe foe in _ring.Foes)
                     if (foe.Standing) s -= Mathf.Max(0f, 1.5f - ScenarioContext.Flat(foe.Place, end)) * 0.6f;
                 if (s <= score) continue;
                 score = s;
@@ -279,7 +279,7 @@ public static partial class Scenarios
         private float Room(Vector3 me, Vector3 way, float metres)
         {
             for (float m = metres; m > 0.2f; m -= 0.2f)
-                if (_yard.Ring.Clear(me, me + way * (m + 0.4f))) return m;
+                if (_ring.Clear(me, me + way * (m + 0.4f))) return m;
             return 0f;
         }
     }
@@ -293,7 +293,7 @@ public static partial class Scenarios
         RatNest nest = yard.AddNest(new Vector3(-8f, 0f, 0f), rats);
         await c.Frames(4);
         nest.Wake();
-        var man = new Fighter(c, yard, seed, attentive);
+        var man = new Fighter(c, yard.Ring, seed, attentive);
         bool won = await man.Fight(() => nest.Left == 0);
         return new Bout(trade, seed, won, c.Player.HealthValue, man.Time, c.Player.WoundCount, rats - nest.Left, man.Story);
     }
@@ -307,7 +307,7 @@ public static partial class Scenarios
         Swordsman[] all = RingOfMen(yard, men, 6f);
         await c.Frames(4);
         foreach (Swordsman man in all) man.Wake();
-        var player = new Fighter(c, yard, seed, attentive, patient);
+        var player = new Fighter(c, yard.Ring, seed, attentive, patient);
         bool won = await player.Fight(() => all.All(m => !m.Standing));
         return new Bout(trade, seed, won, c.Player.HealthValue, player.Time, c.Player.WoundCount, all.Count(m => !m.Standing), player.Story);
     }

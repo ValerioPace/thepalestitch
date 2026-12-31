@@ -12,6 +12,9 @@
 [ext_resource type="Script" path="res://shared/level_kit/melee/MeleeRing.cs" id="ring"]
 [ext_resource type="Resource" path="res://shared/level_kit/melee/ring.tres" id="ringdef"]
 [ext_resource type="Script" path="res://shared/level_kit/PickupItem.cs" id="pickup"]
+[ext_resource type="Script" path="res://levels/prologue/RiversideMen.cs" id="men"]
+[ext_resource type="PackedScene" path="res://levels/prologue/riverside_silent.tscn" id="silent"]
+[ext_resource type="PackedScene" path="res://levels/prologue/riverside_watchman.tscn" id="watchman"]
 
 [sub_resource type="BoxShape3D" id="ground_shape"]
 size = Vector3(24, 1, 38)
@@ -102,6 +105,7 @@ AttemptPath = NodePath("Attempt")
 RingPath = NodePath("Ring")
 StonePath = NodePath("Stone")
 LanternsPath = NodePath("Lanterns")
+MenPath = NodePath("Men")
 WayPath = NodePath("Way")
 YieldPath = NodePath("Yield")
 VisualPath = NodePath("Visual")
@@ -393,6 +397,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -109, -4, 48)
 [node name="Ring" type="Node3D" parent="."]
 script = ExtResource("ring")
 Def = ExtResource("ringdef")
+
+[node name="Gate" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -109, -4, 57.4)
+editor_description = "Inside the gate of the quay: the five come running from here."
+
+[node name="Men" type="Node3D" parent="."]
+editor_description = "The two groups: three silent men who want him dead, five of the watch who want him alive (RiversideMen)."
+script = ExtResource("men")
+SilentScene = ExtResource("silent")
+WatchScene = ExtResource("watchman")
+RingPath = NodePath("../Ring")
+SilentSpotsPath = NodePath("../SilentSpots")
+GuardSpotsPath = NodePath("../GuardSpots")
+GatePath = NodePath("../Gate")
+StonePath = NodePath("../Stone")
+PauseSeconds = 4.0
+RunInSeconds = 1.6
+WitnessMetres = 3.7
+SergeantIndex = 2
 
 [node name="Player" parent="." instance=ExtResource("player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -103, -3.95, 31)
