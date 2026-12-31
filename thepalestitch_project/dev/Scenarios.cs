@@ -192,7 +192,9 @@ public static partial class Scenarios
         new("canal_resume", "M2.16, CR-065, CR-006, A7", CanalResume),
         new("canal_sounds", "M2.16, CR-065, A6", CanalSounds),
         new("canal_moments", "M2.16, CR-065, revision 4", CanalMoments),
-        // Revision 4 made it a new level: threads, water, watch, rats and the bench come back with its deliveries 2-4.
+        new("canal_rats", "M2.16, CR-065, revision 4 §3", CanalRats),
+        new("canal_pack", "M2.16, CR-065, revision 4, R1, R2", CanalPack),
+        // Revision 4 made it a new level: threads, water, watch and the bench come back with its deliveries 3-4.
         // end M2.16
         // M2.20
         new("staff_needs_a_staff", "M2.20, CR-070, A1", StaffNeedsAStaff),
@@ -220,6 +222,16 @@ public static partial class Scenarios
         new("sleeper_playability", "CR-003, D-09, A2, A3, A4", SleeperPlayability),
         new("sleeper_trades", "CR-003, A3", SleeperTrades),
         // end M2.8
+        // M2.21
+        new("riverside_is_closed", "CR-065, S1", RiversideIsClosed),
+        new("riverside_yield", "CR-070, A7", RiversideYield),
+        new("riverside_two_groups", "CR-070, A5", RiversideTwoGroups),
+        new("riverside_playability", "CR-070, D-09, A3, A4", RiversidePlayability),
+        new("riverside_no_victory", "CR-070, A2", RiversideNoVictory),
+        new("cell_ends_the_prologue", "CR-065, A8", CellEndsThePrologue),
+        new("drain_to_cell", "CR-065, CR-070, A8", DrainToCell),
+        new("riverside_pictures", "CR-065, A6 (window)", RiversidePictures),
+        // end M2.21
         // M2.22
         new("maid_breathes", "CR-003, A1", MaidBreathes),
         new("maid_told_once", "CR-003, A4", MaidToldOnce),

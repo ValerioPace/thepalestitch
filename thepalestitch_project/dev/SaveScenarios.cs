@@ -34,8 +34,11 @@ public static partial class Scenarios
     /// <summary>Metres the player may be from a section marker after "Resume".</summary>
     private const float SaveMarkerTolerance = 0.1f;
 
-    /// <summary>Seconds from the end of the flight (the drain) to the menu: 7 s of banner, the fade of 1.2 s, a margin (M2.7).</summary>
-    private const double SaveEndToMenu = 9.5;
+    /// <summary>Seconds from the end of the prologue (the title in the cell, M2.21) to the menu: 6 s of banner, the fade of 1.2 s, a margin.</summary>
+    private const double SaveEndToMenu = 8.5;
+
+    /// <summary>Seconds the cell may take at most from its start to the title (about 19).</summary>
+    private const double SaveCellTimeout = 30.0;
 
     /// <summary>Where the merchant's door is picked (as in the prologue's wiring scenario).</summary>
     private static readonly Vector3 SaveAtMerchantDoor = new(22f, 0.05f, -6.6f);
@@ -396,53 +399,73 @@ public static partial class Scenarios
     // ------------------------------------------------ save_cleared_at_end
 
     /// <summary>
-    /// A6 (S2), with the end of M2.16: the prologue ends at the dam of the
-    /// channel (the dormer and the drain keep the slot: <c>roofs_resume</c>, <c>canal_dam</c>). In the
-    /// channel, with a save of another scene in the slot, opening the dam leaves it
-    /// alone; with the channel's own save (written when it enters its section),
-    /// the dam deletes it, the end banner shows, and at the menu "Resume" is
-    /// dark. With <c>--negative</c> the dam is opened with the writing off (as in
-    /// every other scenario): the file stays and the checks must fail.
+    /// A6 (S2), with the end of M2.21: the prologue ends in the cell (the dormer,
+    /// the drain and the dam keep the slot: <c>roofs_resume</c>, <c>canal_dam</c>, <c>drain_to_cell</c>).
+    /// Opening the dam does not delete the channel's save: it stays until the river bank
+    /// writes its own over it. In the cell, with a save of another scene in the slot, the end leaves
+    /// it alone; with the cell's own save (written when it enters its section),
+    /// the end deletes it, with no temporary file, the banner of chapter one shows, the player is locked,
+    /// and at the menu "Resume" is dark. With <c>--negative</c> the cell ends with
+    /// the writing off (as in every other scenario): the file stays and the checks must fail.
     /// </summary>
     private static async Task SaveClearedAtEnd(ScenarioContext c)
     {
         if (!BeginSaveScenario(c, out SavedGameState state)) return;
         try
         {
-            // A save of another scene stays (the load itself writes nothing: writing off meanwhile).
-            SaveStore.WritingEnabled = false;
+            // The dam is not the end: the channel's save lives until the bank's.
             await c.Load(CanalLevel.ScenePath);
             await c.Frames(6);
-            var level = c.Scene as CanalLevel;
-            c.Check("the channel is loaded", level != null, c.Scene?.SceneFilePath);
-            if (level == null) return;
-            // At the dam first, so that its own section writes nothing.
+            var canal = c.Scene as CanalLevel;
+            c.Check("the channel is loaded", canal != null, c.Scene?.SceneFilePath);
+            if (canal == null) return;
+            bool read = SaveStore.TryLoad(out SaveGame own);
+            c.Check("the channel wrote its save when it entered its section", read && own.ScenePath == CanalLevel.ScenePath && own.SectionId == CanalLevel.SectionCanal,
+                read ? $"{own.ScenePath} · {own.SectionId}" : "none");
             PutInCanal(c, CanalNode("the dam"));
             await c.Frames(4);
+            await OpenDam(c);
+            c.Check("the dam ends the channel", canal.Escaped && canal.GetNode<LevelAttempt>("Attempt").Over);
+            read = SaveStore.TryLoad(out own);
+            c.Check("the dam does not delete the save", read && own.ScenePath == CanalLevel.ScenePath, read ? $"{own.ScenePath} · {own.SectionId}" : "none");
+            bool onBank = await AwaitScene(c, RiversideLevel.ScenePath);
+            await SettleRouter(c);
+            read = SaveStore.TryLoad(out own);
+            c.Check("it passes to the river bank", onBank && read && own.ScenePath == RiversideLevel.ScenePath && own.SectionId == RiversideLevel.SectionRiverside,
+                read ? $"{own.ScenePath} · {own.SectionId}" : "none");
+
+            // A save of another scene stays (the load itself writes nothing: writing off meanwhile).
+            SaveStore.WritingEnabled = false;
+            await c.Load(CellLevel.ScenePath);
+            await c.Frames(6);
+            var cell = c.Scene as CellLevel;
+            c.Check("the cell is loaded", cell != null, c.Scene?.SceneFilePath);
+            if (cell == null) return;
             SaveStore.WritingEnabled = true;
             SaveGame yard = PrologueSave("middle", 0) with { ScenePath = GroupYardScene };
             SaveStore.Write(yard);
             string yardJson = File.Exists(SlotOnDisk) ? File.ReadAllText(SlotOnDisk) : "";
-            await OpenDam(c);
-            c.Check("the dam ends the prologue", level.Escaped && level.GetNode<LevelAttempt>("Attempt").Over);
-            c.Check("a save of another scene stays", File.Exists(SlotOnDisk) && File.ReadAllText(SlotOnDisk) == yardJson);
+            await Pass(c, () => cell.Ended, SaveCellTimeout);
+            c.Check("the cell ends the prologue", cell.Ended && cell.GetNode<LevelAttempt>("Attempt").Over);
+            c.Check("a save of another scene stays", yardJson.Length > 0 && File.Exists(SlotOnDisk) && File.ReadAllText(SlotOnDisk) == yardJson);
 
-            // The channel's own save goes.
+            // The cell's own save goes.
             SaveStore.Delete();
-            await c.Load(CanalLevel.ScenePath);
+            await c.Load(CellLevel.ScenePath);
             await c.Frames(6);
-            level = c.Scene as CanalLevel;
-            bool read = SaveStore.TryLoad(out SaveGame own);
-            c.Check("the channel wrote its save when it entered its section", read && own.ScenePath == CanalLevel.ScenePath && own.SectionId == CanalLevel.SectionCanal,
+            cell = c.Scene as CellLevel;
+            read = SaveStore.TryLoad(out own);
+            c.Check("the cell wrote its save when it entered its section", read && own.ScenePath == CellLevel.ScenePath && own.SectionId == CellLevel.SectionCell,
                 read ? $"{own.ScenePath} · {own.SectionId}" : "none");
+            if (cell == null) return;
             if (ScenarioContext.Negative) SaveStore.WritingEnabled = false;
-            await OpenDam(c);
+            await Pass(c, () => cell.Ended, SaveCellTimeout);
             SaveStore.WritingEnabled = true;
-            c.Check("the dam ends the prologue again", level != null && level.Escaped && level.GetNode<LevelAttempt>("Attempt").Over);
-            c.Check("the channel's save is gone", !File.Exists(SlotOnDisk));
+            c.Check("the cell ends the prologue again", cell.Ended && cell.GetNode<LevelAttempt>("Attempt").Over);
+            c.Check("the cell's save is gone", !File.Exists(SlotOnDisk));
             c.Check("no temporary file is left", !File.Exists(SlotOnDisk + SaveStore.TempSuffix));
             c.Check("the end banner shows", c.Hud != null && c.Hud.GetNode<Control>("%Banner").Visible
-                && c.Hud.GetNode<Label>("%BannerTitle").Text == "PROLOGUE_DAM_END_TITLE");
+                && c.Hud.GetNode<Label>("%BannerTitle").Text == "CHAPTER_ONE_TITLE");
             c.Check("the player is locked", c.Player.InputLocked);
 
             await c.Wait(SaveEndToMenu);

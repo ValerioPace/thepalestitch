@@ -112,6 +112,11 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
     /// <summary>Seconds of stagger left after a wound: until zero, a held Shift only walks.</summary>
     public float StaggerLeft { get; private set; }
 
+    /// <summary>What the rats upon him leave of his pace (M2.16, revision 4).</summary>
+    public float PaceShare { get; private set; } = 1f;
+
+    public void Hamper(float paceShare) => PaceShare = paceShare;
+
     /// <summary>Wounds taken in this attempt (scenarios).</summary>
     public int WoundCount { get; private set; }
 
@@ -353,6 +358,7 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
 
         Vector3 wanted = direction * SpeedOf(CurrentStance);
         if (swinging) wanted *= Staff.StrikeMoveScale;
+        wanted *= PaceShare;
         Vector3 velocity = Velocity;
         velocity.X = Mathf.MoveToward(velocity.X, wanted.X, Acceleration * dt);
         velocity.Z = Mathf.MoveToward(velocity.Z, wanted.Z, Acceleration * dt);

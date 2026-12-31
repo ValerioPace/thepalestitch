@@ -52,6 +52,8 @@ public abstract partial class MeleeFoe : CharacterBody3D, IMeleeFoe
     public abstract bool IsMan { get; }
     public abstract bool Struck(Vector3 from, StaffBlow blow);
     public virtual bool OpenTo(Vector3 from) => false;
+    public virtual void Flinch(Vector3 from) { }
+    public virtual bool Roused => true;
 
     /// <summary>Metres he keeps from the others.</summary>
     protected abstract float Girth { get; }
@@ -91,6 +93,16 @@ public abstract partial class MeleeFoe : CharacterBody3D, IMeleeFoe
     {
         if (++_tick % LookEvery == 0) _sees = Ring.Target != null && Ring.Clear(GlobalPosition, Ring.Target.Feet);
         if (_keepTrail > 0) _keepTrail--;
+    }
+
+    /// <summary>Along the trail up to crumb <paramref name="last"/>, without looking for the man; true once there, or with no way there.</summary>
+    protected bool Retrace(int last, float speed, float dt)
+    {
+        if (_crumb < 0 || !Ring.Kept(_crumb)) _crumb = Ring.CrumbSeenFrom(GlobalPosition, last);
+        if (_crumb < 0 || _crumb > last) return true;
+        if (ToFlat(Ring.Crumb(_crumb) - GlobalPosition).Length() < AtCrumb && ++_crumb > last) return true;
+        Go(Ring.Crumb(_crumb), speed, dt);
+        return false;
     }
 
     /// <summary>Goes after the target; false if there is no way he knows.</summary>

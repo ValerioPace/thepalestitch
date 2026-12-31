@@ -12,6 +12,7 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 
 ### Aggiunto
 
+- **La riva, la resa, la cella** (M2.21, CR-065, CR-070): tre silenziosi che lo vogliono morto, cinque della ronda che lo vogliono vivo, la resa nella luce delle lanterne, il risveglio e il titolo del capitolo primo. La diga porta alla riva invece che al menu; il salvataggio si cancella nella cella.
 - **La serva si nota** (M2.22, CR-003): figura di donna su un fianco, respiro che si sente e che si ferma se la si disturba, luce del focolare, una scritta sola.
 
 - La serva che dorme in cucina: i gradini che scricchiolano la svegliano, viene a vedere con la candela e grida solo se vede il busto in luce. In più il suo giaciglio, l'archetipo `sleeper.tres`, le regole del sonno e il banco per ogni mestiere e veste (M2.8, CR-003, CR-036).

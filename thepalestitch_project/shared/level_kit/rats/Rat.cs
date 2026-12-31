@@ -18,7 +18,7 @@ namespace ThePaleStitch.LevelKit;
 [GlobalClass]
 public partial class Rat : MeleeFoe
 {
-    public enum Mood { Asleep, Running, Gathering, Leaping, Pausing, GoingHome, Out, Roaming }
+    public enum Mood { Asleep, Running, Gathering, Leaping, Pausing, GoingHome, Out, Roaming, Listening, Searching, Flinching }
 
     /// <summary>The numbers: <c>rat.tres</c>; the nest gives them.</summary>
     [Export] public RatDef Def { get; set; }
@@ -26,7 +26,7 @@ public partial class Rat : MeleeFoe
     [Export] public NodePath LookPath;
     [Export] public NodePath WarningPath;
 
-    /// <summary>The nest whose round it walks, or null if it sleeps (M2.16, revision 4), and its number in the row.</summary>
+    /// <summary>The nest it belongs to (M2.16, revision 4), and its number in the row.</summary>
     public RatNest Home { get; set; }
     public int Number { get; set; }
 
@@ -38,8 +38,10 @@ public partial class Rat : MeleeFoe
 
     /// <summary>Metres between two places it remembers on its way out, and how many: to go home.</summary>
     private const float StepBack = 0.5f;
-    private const int Places = 64;
+    private const int Places = 200;
     /// <summary>Within this of its place it is home, metres; and it must be so much nearer than the leash to come out again.</summary>
+    /// <summary>Farther than this from its place in the round it runs after it along the round, metres; a man is lit from this much light.</summary>
+    private const float CatchUp = 1.2f, LitFrom = 0.35f;
     private const float AtHome = 0.3f, LeashSlack = 2f;
     /// <summary>With no way to him for so long it gives up, seconds.</summary>
     private const float LostAfter = 2f;
@@ -59,6 +61,10 @@ public partial class Rat : MeleeFoe
     public Mood Now { get; private set; } = Mood.Asleep;
     public override bool Standing => Now != Mood.Out;
     public override bool IsMan => false;
+    public override bool Roused => Now is Mood.Running or Mood.Gathering or Mood.Leaping or Mood.Pausing;
+    /// <summary>Whether it walks a round instead of sleeping.</summary>
+    private bool Roams => Home is { HasRound: true };
+    private bool Hunts => Home != null && Def.LostCorners > 0;
     protected override float Girth => Def.Girth;
     protected override float Acceleration => Def.Acceleration;
 
@@ -81,7 +87,7 @@ public partial class Rat : MeleeFoe
             return;
         }
         _bed = GlobalPosition;
-        if (Home != null) Now = Mood.Roaming;
+        if (Roams) Now = Mood.Roaming;
         Judge();
         if (_warning != null) _warning.Visible = false;
     }
@@ -89,8 +95,8 @@ public partial class Rat : MeleeFoe
     /// <summary>Something woke it: a bell, a blow, another rat.</summary>
     public void Wake()
     {
-        if (Now is not (Mood.Asleep or Mood.GoingHome or Mood.Roaming)) return;
-        bool slept = Now != Mood.GoingHome;
+        if (Now is not (Mood.Asleep or Mood.GoingHome or Mood.Roaming or Mood.Listening or Mood.Searching)) return;
+        bool slept = Now is Mood.Asleep or Mood.Roaming or Mood.Listening;
         Turn(Mood.Running, slept ? Dice.NextSingle() * Def.WakeSpread : 0f);
     }
 
@@ -140,25 +146,45 @@ public partial class Rat : MeleeFoe
             case Mood.Leaping: Leap(dt); break;
             case Mood.Pausing: Pause(dt); break;
             case Mood.GoingHome: GoHome(dt); break;
+            case Mood.Listening: Halt(dt); break;
+            case Mood.Searching: Search(dt); break;
+            case Mood.Flinching: DrawBack(dt); break;
         }
         Pose(dt);
     }
 
     private void Sleep()
     {
-        if (Ring.Live && Sees && Far <= Def.WakeMetres) Wake();
+        if (Hunts) Senses();
+        else if (Ring.Live && Sees && Far <= Def.WakeMetres) Wake();
     }
 
-    /// <summary>Its place in the round. Rough until step 2 of the revision: it notices who is in front of it within its eyes, or at a hand's breadth.</summary>
+    /// <summary>Its place in the round; if it is elsewhere, along the round until it has caught up.</summary>
     private void Roam(float dt)
     {
+        if (Senses()) return;
         Vector3 place = Home.PlaceInRound(Number);
-        if (ToFlat(place - GlobalPosition).Length() > 0.08f) Go(place, Home.RoundSpeed * 1.6f, dt);
+        float off = ToFlat(place - GlobalPosition).Length();
+        if (off > CatchUp) Go(Home.AheadOnRound(GlobalPosition), Def.RunSpeed * 0.8f, dt);
+        else if (off > 0.08f) Go(place, Home.RoundSpeed * 1.6f, dt);
         else Halt(dt);
-        if (!Ring.Live || !Sees) return;
-        Vector3 to = Ring.Target.Feet - GlobalPosition;
-        to.Y = 0f;
-        if (Far < 0.9f || (Far < 4f && Lit() && (-GlobalBasis.Z).Dot(to.Normalized()) > 0.5f)) Home.Wake();
+    }
+
+    /// <summary>Whether it has just noticed him with its eyes or its whiskers: then the whole nest has.</summary>
+    private bool Senses()
+    {
+        if (!Ring.Live || !Sees || Home == null) return false;
+        Vector3 to = Ring.Target.Feet - GlobalPosition, nose = -GlobalBasis.Z;
+        if (!RatRules.Notices(new(nose.X, nose.Z), new(to.X, to.Z), Lit(), Def.TouchMetres, Def.SeeMetres, Def.SeeHalfDegrees)) return false;
+        Home.Notice();
+        return true;
+    }
+
+    /// <summary>Whether it still has him with eyes or whiskers while it chases him: any way round, but no farther than on its round, and in the dark only close.</summary>
+    private bool Tracks()
+    {
+        const float close = 2f;   // × the touch
+        return Sees && RatRules.Notices(System.Numerics.Vector2.UnitY, ToFlat(Ring.Target.Feet - GlobalPosition), Lit(), Def.TouchMetres * close, Def.SeeMetres, 180f);
     }
 
     /// <summary>Whether the man stands in the light (revision 4: in the dark it needs to touch him).</summary>
@@ -166,8 +192,44 @@ public partial class Rat : MeleeFoe
     {
         if (Ring.Target is not IPerceivable man) return true;
         for (int i = 0; i < man.BodyPointCount; i++)
-            if (man.IsTorso(i) && man.PointSalience(i) > 0.35f) return true;
+            if (man.IsTorso(i) && man.PointSalience(i) > LitFrom) return true;
         return false;
+    }
+
+    /// <summary>All of them have gone still: something is there. The nest says when they come.</summary>
+    public void Hush()
+    {
+        if (Now is Mood.Asleep or Mood.Roaming or Mood.Searching or Mood.GoingHome) Turn(Mood.Listening);
+    }
+
+    /// <summary>The trail has gone cold: to where he was last known, nosing about, then home.</summary>
+    private void Search(float dt)
+    {
+        if (Senses()) return;
+        if (_wait <= 0f)
+        {
+            if (Retrace(Home.LastCrumb, Def.RunSpeed * 0.6f, dt)) _wait = _clock + Def.SearchSeconds;
+            return;
+        }
+        Halt(dt);
+        Rotation += new Vector3(0f, Mathf.Sin(_clock * 2.6f + Number) * 1.8f * dt, 0f);
+        if (_clock >= _wait) GiveUp();
+    }
+
+    public override void Flinch(Vector3 from)
+    {
+        if (!Standing || Now is Mood.Asleep || Def.FlinchSeconds <= 0f) return;
+        Ring.Release(this);
+        _way = GlobalPosition - from;
+        _way.Y = 0f;
+        _way = _way.LengthSquared() > 1e-4f ? _way.Normalized() : GlobalBasis.Z;
+        Turn(Mood.Flinching);
+    }
+
+    private void DrawBack(float dt)
+    {
+        if (Ring.Ground(GlobalPosition + _way * 0.4f, out _)) Move(_way * Def.FlinchSpeed, dt); else Halt(dt);
+        if (_clock >= Def.FlinchSeconds) Turn(Mood.Running);
     }
 
     /// <summary>Puts it somewhere else, as it is: only the level does, and only out of sight.</summary>
@@ -187,6 +249,16 @@ public partial class Rat : MeleeFoe
             return;
         }
         if (_clock < _wait) return;
+        if (Hunts)
+        {
+            if (Tracks()) Home.Sensed(seen: true);
+            if (Home.HasLost)
+            {
+                Ring.Release(this);
+                Turn(Mood.Searching);
+                return;
+            }
+        }
         Remember();
         // He has run out of its reach: somebody else may try.
         if (Far > Def.HoldMetres + Def.Girth) Ring.Release(this);
@@ -275,17 +347,21 @@ public partial class Rat : MeleeFoe
 
     private void GoHome(float dt)
     {
-        if (Ring.Live && Sees && Far <= Def.WakeMetres && FromNest(Ring.Target.Feet) < Def.LeashMetres - LeashSlack)
+        if (Hunts)
+        {
+            if (Senses()) return;
+        }
+        else if (Ring.Live && Sees && Far <= Def.WakeMetres && FromNest(Ring.Target.Feet) < Def.LeashMetres - LeashSlack)
         {
             Wake();
             return;
         }
         while (_steps > 0 && ToFlat(_back[_steps - 1] - GlobalPosition).Length() < AtHome) _steps--;
         Vector3 next = _steps > 0 ? _back[_steps - 1] : _bed;
-        if (_steps == 0 && ToFlat(_bed - GlobalPosition).Length() < AtHome)
+        if (_steps == 0 && (Roams || ToFlat(_bed - GlobalPosition).Length() < AtHome))
         {
             Velocity = Vector3.Zero;
-            Turn(Mood.Asleep);
+            Turn(Roams ? Mood.Roaming : Mood.Asleep);
             return;
         }
         Go(next, Def.RunSpeed, dt);

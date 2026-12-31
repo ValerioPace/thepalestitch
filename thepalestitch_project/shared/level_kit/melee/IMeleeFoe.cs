@@ -22,6 +22,10 @@ public interface IMeleeFoe
     /// struck knows whether it was well placed. True if it put him down.
     /// </summary>
     bool Struck(Vector3 from, StaffBlow blow);
+    /// <summary>The blow took the one beside him: an animal draws back (M2.16, revision 4).</summary>
+    void Flinch(Vector3 from);
+    /// <summary>Whether he is after the target now.</summary>
+    bool Roused { get; }
 }
 
 /// <summary>What a blow of the staff counts for on a man, from the trade (D-63): any blow, and one on a man who is open.
@@ -44,6 +48,8 @@ public interface IMeleeTarget
     float BiteScale { get; }
     /// <summary>Health lost, points, and the seconds of stagger before the trade's factor.</summary>
     void Wound(float damage, float staggerSeconds);
+    /// <summary>They are upon him: only this share of his pace is left, 1 = all of it.</summary>
+    void Hamper(float paceShare) { }
 }
 
 /// <summary>Who can take a staff in hand (M2.20).</summary>

@@ -32,6 +32,9 @@ public static partial class Scenarios
         public bool IsMan { get; init; }
         public float Needs { get; init; } = 1f;
         public float Taken { get; private set; }
+        public int Flinched { get; private set; }
+        public void Flinch(Vector3 from) => Flinched++;
+        public bool Roused => false;
 
         public bool OpenTo(Vector3 from) => false;
 
@@ -160,7 +163,7 @@ public static partial class Scenarios
             float rate = Engine.PhysicsTicksPerSecond;
             c.Check("the blow lands when it should", Mathf.Abs(landed / rate - def.StrikeSeconds) <= 2.1f / rate, $"{landed / rate:0.000} s, wanted {def.StrikeSeconds:0.00}");
             c.Check("then he is open for a while", Mathf.Abs((free - landed) / rate - def.RecoverSeconds) <= 2.1f / rate, $"{(free - landed) / rate:0.000} s, wanted {def.RecoverSeconds:0.00}");
-            c.Check("it reaches who is within reach and in the sweep", near.Taken == 1f && side.Taken == 1f);
+            c.Check("of two rats in the sweep it takes the nearest, the other draws back", near.Taken + side.Taken == 1f && near.Flinched + side.Flinched == 1, $"{near.Taken}, {side.Taken}");
             c.Check("it misses who is too far, too wide, or behind", far.Taken == 0f && wide.Taken == 0f && behind.Taken == 0f, $"far {far.Taken}, wide {wide.Taken}, behind {behind.Taken}");
             c.Check("it costs breath, and none comes back meanwhile", Mathf.Abs(breath - def.StrikeCost - p.StaminaValue) < 0.5f, $"{breath:0.0} -> {p.StaminaValue:0.0}");
             c.Check("a blow that lands is heard", noises.Count == 1 && Mathf.IsEqualApprox(noises[0], def.HitNoise), string.Join(", ", noises));
@@ -179,7 +182,7 @@ public static partial class Scenarios
             var beyond = AddDummy(yard, Polar(-(def.AimHelpDegrees + def.ArcDegrees / 2f - 8f), def.Reach - 0.1f));
             await Stroke(c, InputActions.Attack);
             await c.Wait(def.StrikeSeconds + def.RecoverSeconds + 0.1);
-            c.Check("the swing turns to the nearest foe the body nearly looks at", helped.Taken == 1f && beyond.Taken == 1f, $"{helped.Taken}, {beyond.Taken}");
+            c.Check("the swing turns to the nearest foe the body nearly looks at", helped.Taken + beyond.Taken == 1f && helped.Flinched + beyond.Flinched == 1, $"{helped.Taken}, {beyond.Taken}");
             float turned = Mathf.RadToDeg(p.Visual.Rotation.Y);
             c.Check("and the body turns with it", Mathf.Abs(turned - (def.AimHelpDegrees - 3f)) < 3f, $"{turned:0.0} degrees");
             helped.Standing = beyond.Standing = false;

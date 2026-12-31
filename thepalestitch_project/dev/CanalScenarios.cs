@@ -544,10 +544,8 @@ public static partial class Scenarios
             if (!ScenarioContext.Negative) await Hold(4.0);
             c.Check("four seconds in all open it", level.Escaped && Math.Abs(held - 4.0) < 0.1, FormattableString.Invariant($"{held:0.00} s"));
             await c.Frames(6);
-            c.Check("Finished once, the banner, the save gone", finished == 1 && attempt.Over && c.Player.InputLocked && c.Hud.GetNode<Control>("%Banner").Visible
-                && c.Hud.GetNode<Label>("%BannerTitle").Text == "PROLOGUE_DAM_END_TITLE" && !SaveStore.TryLoad(out _), $"{finished}");
-            await c.Wait(SaveEndToMenu);
-            c.Check("back to the menu", c.Scene?.SceneFilePath == Routes.MainMenu, c.Scene?.SceneFilePath);
+            c.Check("Finished once, the attempt over, no banner", finished == 1 && attempt.Over && c.Player.InputLocked && !c.Hud.GetNode<Control>("%Banner").Visible, $"{finished}");
+            c.Check("out on the river bank (M2.21)", await AwaitScene(c, RiversideLevel.ScenePath), c.Scene?.SceneFilePath);
         }
         finally
         {

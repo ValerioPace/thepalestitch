@@ -30,8 +30,8 @@ namespace ThePaleStitch.Levels.Prologue;
 /// name: silence, rumble, water. Whoever is in it and holds no ring (<see cref="HoldRing"/>)
 /// drowns. The rings answer, and the HUD names them, only from a bell to the end of the water
 /// (revision 3); every thread brings the watch <see cref="HurrySeconds"/> nearer;</item>
-/// <item><b>The dam</b> gives to a plain lock of the kit until M2.19 (<see cref="LockInteraction"/>): the provisional end
-/// of the graybox, banner and menu.</item>
+/// <item><b>The dam</b> gives to a plain lock of the kit until M2.19 (<see cref="LockInteraction"/>);
+/// from there the river takes him (<see cref="RiversideLevel"/>).</item>
 /// </list>
 /// The sections <c>canal</c>, <c>chase</c>, <c>basin</c>, <c>sluice</c> start with a
 /// <see cref="Checkpoint"/>; at load the player goes to the marker. Nobody jumps down here (D-47).
@@ -81,9 +81,7 @@ public partial class CanalLevel : Node3D
     [Export] public float LessonToMetres = 18f;
     /// <summary>Seconds a shout stays on screen.</summary>
     [Export] public float ShoutSeconds = 3f;
-    /// <summary>Seconds the end banner stays before the menu.</summary>
-    [Export] public double EndSeconds = 7.0;
-    /// <summary>Seconds of each half of the fade to the menu after the end banner.</summary>
+    /// <summary>Seconds of each half of the fade to the river bank.</summary>
     [Export] public float EndFade = 1.2f;
 
     /// <summary>The scene of the channel, for the level that leads here (the drain of the market).</summary>
@@ -104,8 +102,6 @@ public partial class CanalLevel : Node3D
     private const string WatchIsComing = "PROLOGUE_CANAL_WATCH";
     private const string ShoutAtTheDam = "PROLOGUE_SHOUT_DAM";
     private const string BellCue = "thread_bell", FloodCue = "flood", CrashCue = "crash", ShoutCue = SoundBoard.ShoutKey;
-    private const string EndTitle = "PROLOGUE_DAM_END_TITLE";
-    private const string EndBody = "PROLOGUE_DAM_END_BODY";
     /// <summary>What he still sees behind him when the grating has fallen, and for how long, seconds.</summary>
     private static readonly string[] BehindParts = { "S05", "JE" };
     private const float DustSeconds = 1.1f;
@@ -359,6 +355,7 @@ public partial class CanalLevel : Node3D
         FloodWave flood = _floods.First(f => f.Name == thread.Name);
         flood.Release();
         float seconds = flood.SilentSeconds + flood.RumbleSeconds + flood.SurgeSeconds;
+        if (thread.Name == "Den") GetNode<RatNest>(DenPath).Notice();
         ForEach<HoldRing>(_rings, r => r.Enabled = true);
         if (_byRat)
         {
@@ -508,19 +505,16 @@ public partial class CanalLevel : Node3D
         _hud?.SetProgress(-1f);
     }
 
-    /// <summary>The dam gives, in the physics step: the provisional end of the graybox (until M2.19).</summary>
+    /// <summary>The dam gives, in the physics step: out on the river bank (M2.21), with the staff he found.</summary>
     private void OnDamOpened()
     {
         if (_attempt.Over) return;
         Escaped = true;
         Finished?.Invoke();
-        _attempt.End();
         Still();
-        if (_hud == null) return;
-        _hud.SetProgress(-1f);
-        _hud.SetContextHint("");
-        _hud.ShowBanner(EndTitle, EndBody);
-        After(EndSeconds, () => SceneRouter.Instance?.GoHome(EndFade));
+        _hud?.SetProgress(-1f);
+        _hud?.SetContextHint("");
+        RiversideLevel.ReachedFrom(_attempt, EndFade);
     }
 
     // ------------------------------------------------ the end of an attempt

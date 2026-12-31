@@ -1,5 +1,7 @@
 using System;
 using Godot;
+using ThePaleStitch.Rules;
+using ThePaleStitch.Senses;
 
 namespace ThePaleStitch.LevelKit;
 
@@ -44,6 +46,22 @@ public partial class RatNest : Node3D
     private WrittenRoute _round;
     private float[] _corners = Array.Empty<float>();
     private float _sniff;
+    private float _hush, _since;
+    private HearingProbe _ears;
+
+    /// <summary>Whether they walk a round.</summary>
+    public bool HasRound => _round != null;
+    /// <summary>Whether they have gone still, all at once (the ear of the player: silence is the alarm).</summary>
+    public bool Hushed => _hush > 0f;
+    /// <summary>The newest crumb of the trail when one of them last saw or heard him.</summary>
+    public int LastCrumb { get; private set; } = -1;
+    /// <summary>The same, when one of them last saw him: his corners are counted from there.</summary>
+    private int _seenAt = -1;
+    /// <summary>They go still; then, with a shriek, they come (sounds, scenarios).</summary>
+    public event Action WentStill;
+    public event Action Shrieked;
+
+    private MeleeRing _ring;
 
     /// <summary>With no markers they sleep on a ring this wide, metres.</summary>
     private const float Spread = 0.55f;
@@ -77,7 +95,13 @@ public partial class RatNest : Node3D
             _corners = new float[points.Length];
             for (int i = 1; i < points.Length; i++) _corners[i] = _corners[i - 1] + new Vector2(points[i].X - points[i - 1].X, points[i].Z - points[i - 1].Z).Length();
         }
-        SetPhysicsProcess(_round != null);
+        _ring = ring;
+        if (Def.HearScale > 0f)
+        {
+            _ears = new HearingProbe();
+            NoiseBus.Emitted += OnNoise;
+        }
+        SetPhysicsProcess(_round != null || Def.HearScale > 0f);
         Node places = PlacesPath is { IsEmpty: false } ? GetNodeOrNull(PlacesPath) : this;
         var beds = new System.Collections.Generic.List<Vector3>();
         if (places != null)
@@ -95,7 +119,7 @@ public partial class RatNest : Node3D
             rat.Ring = ring;
             rat.Def = Def;
             rat.Nest = GlobalPosition;
-            rat.Home = _round != null ? this : null;
+            rat.Home = this;
             rat.Number = i;
             rat.TopLevel = true;
             // Before it enters the tree: its bed is where it is when it is ready.
@@ -103,6 +127,59 @@ public partial class RatNest : Node3D
             AddChild(rat);
             Rats[i] = rat;
         }
+    }
+
+    public override void _ExitTree()
+    {
+        if (_ears != null) NoiseBus.Emitted -= OnNoise;
+    }
+
+    /// <summary>One pair of ears for all: the nearest that stands.</summary>
+    private void OnNoise(NoiseEvent noise)
+    {
+        if (!_ring.Live) return;
+        Rat near = null;
+        foreach (Rat rat in Rats)
+            if (rat.Standing && (near == null || rat.GlobalPosition.DistanceSquaredTo(noise.Origin) < near.GlobalPosition.DistanceSquaredTo(noise.Origin))) near = rat;
+        if (near == null) return;
+        float far = near.GlobalPosition.DistanceTo(noise.Origin);
+        if (!RatRules.Hears(far, noise.Radius, Def.HearScale)) return;   // walls only take away
+        float reaches = NoiseBus.AudibleRadius(GetWorld3D().DirectSpaceState, noise, near.GlobalPosition + Vector3.Up * 0.3f, _ears);
+        if (RatRules.Hears(far, reaches, Def.HearScale)) Notice();
+    }
+
+    /// <summary>One of them has seen, touched or heard him: still and silent for a moment, all of them, then they come.</summary>
+    public void Notice()
+    {
+        Sensed();
+        if (_hush > 0f) return;
+        bool idle = false;
+        foreach (Rat rat in Rats) idle |= rat.Now is Rat.Mood.Asleep or Rat.Mood.Roaming or Rat.Mood.Searching or Rat.Mood.GoingHome;
+        if (!idle) return;
+        foreach (Rat rat in Rats) rat.Hush();
+        _hush = Def.HushSeconds;
+        WentStill?.Invoke();
+    }
+
+    /// <summary>He was seen or heard just now.</summary>
+    public void Sensed(bool seen = false)
+    {
+        if (seen || _seenAt < 0) _seenAt = _ring.Newest;
+        _since = 0f;
+        LastCrumb = _ring.Newest;
+    }
+
+    /// <summary>Corners he has turned since one of them last saw him.</summary>
+    public int Corners => _ring.CornersFrom(_seenAt);
+
+    /// <summary>Whether they have lost him.</summary>
+    public bool HasLost => _since >= Def.LostSeconds && RatRules.Lost(Corners, _since, Def.LostCorners, Def.LostSeconds);
+
+    /// <summary>A point of the round a little ahead of a place on it.</summary>
+    public Vector3 AheadOnRound(Vector3 place)
+    {
+        float at = _round.Nearest(place, out _) + 0.8f;
+        return _round.At(at > _round.Length ? at - _round.Length : at, out _);
     }
 
     /// <summary>The place in the round of the rat <paramref name="number"/>, now.</summary>
@@ -116,10 +193,18 @@ public partial class RatNest : Node3D
     /// <summary>The round goes on as long as one of them walks it.</summary>
     public override void _PhysicsProcess(double delta)
     {
+        float dt = (float)delta;
+        _since += dt;
+        if (_hush > 0f)
+        {
+            _hush -= dt;
+            if (_hush <= 0f) Wake();
+            return;
+        }
+        if (_round == null) return;
         bool any = false;
         foreach (Rat rat in Rats) any |= rat.Now == Rat.Mood.Roaming;
         if (!any) return;
-        float dt = (float)delta;
         if (_sniff > 0f)
         {
             _sniff -= dt;
@@ -148,6 +233,9 @@ public partial class RatNest : Node3D
     /// <summary>Wakes them all: they come wherever he is, within the leash.</summary>
     public void Wake()
     {
+        _hush = 0f;
+        Sensed(seen: true);
         foreach (Rat rat in Rats) rat.Wake();
+        Shrieked?.Invoke();
     }
 }

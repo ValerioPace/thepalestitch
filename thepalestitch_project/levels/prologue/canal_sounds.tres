@@ -122,7 +122,58 @@ Positional = false
 UnitSize = 0.0
 MaxDistance = 0.0
 
+[sub_resource type="Resource" id="rat_paws"]
+script = ExtResource("2_sound")
+Key = "rat_paws"
+Generator = 0
+Seconds = 0.09
+Pitch = 420.0
+PitchEnd = 0.0
+Tone = 0.3
+Grain = 0.6
+Body = 0.1
+Variants = 1
+Bus = "Effects"
+VolumeDb = -6.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="rat_squeak"]
+script = ExtResource("2_sound")
+Key = "rat_squeak"
+Generator = 5
+Seconds = 0.16
+Pitch = 1500.0
+PitchEnd = 1900.0
+Tone = 0.7
+Grain = 0.3
+Body = 0.2
+Variants = 1
+Bus = "Effects"
+VolumeDb = -14.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="rat_shriek"]
+script = ExtResource("2_sound")
+Key = "rat_shriek"
+Generator = 5
+Seconds = 0.5
+Pitch = 1700.0
+PitchEnd = 2900.0
+Tone = 0.9
+Grain = 0.5
+Body = 0.2
+Variants = 1
+Bus = "Effects"
+VolumeDb = -4.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
 [resource]
 script = ExtResource("1_bank")
 ReferenceRadius = 9.0
-Sounds = Array[ExtResource("2_sound")]([SubResource("step_cobble"), SubResource("step_water"), SubResource("lock_open"), SubResource("guard_shout"), SubResource("thread_bell"), SubResource("flood"), SubResource("crash")])
+Sounds = Array[ExtResource("2_sound")]([SubResource("step_cobble"), SubResource("step_water"), SubResource("lock_open"), SubResource("guard_shout"), SubResource("thread_bell"), SubResource("flood"), SubResource("crash"), SubResource("rat_paws"), SubResource("rat_squeak"), SubResource("rat_shriek")])
