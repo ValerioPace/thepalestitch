@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 namespace ThePaleStitch.Actors;
@@ -20,8 +21,8 @@ public enum SleeperPose
 public partial class SleeperBody : Node, IActorComponent, IActorPresenter
 {
     // Presentation: nothing of the game reads these.
-    private const float BreathSeconds = 3.6f, RestlessBreathSeconds = 1.6f, BreathDepth = 0.16f;
-    private const float TurnedOver = 1.2f, TurnSmoothing = 5f;
+    /// <summary>Seconds of a breath, as long as its sound; how much the blanket rises and falls; how fast she turns over.</summary>
+    private const float BreathSeconds = 4f, BreathDepth = 0.24f, TurnSmoothing = 6f;
     private static readonly float[] MarkHeights = { 1.1f, 1.6f, 2.2f };
 
     private Actor _actor;
@@ -32,7 +33,13 @@ public partial class SleeperBody : Node, IActorComponent, IActorPresenter
     private Light3D _candle;
     private readonly Node3D[] _figures = new Node3D[3];
     private float _breath;
-    private float _side;
+    private float _side = 1f;
+
+    /// <summary>A breath begins, while she sleeps soundly (presentation: only the ear of the player hears it).</summary>
+    public event Action Breathed;
+    /// <summary>She turns over; she lights the candle.</summary>
+    public event Action TurnedOver;
+    public event Action Lit;
 
     public SleeperPose Pose { get; private set; }
 
@@ -40,7 +47,12 @@ public partial class SleeperBody : Node, IActorComponent, IActorPresenter
     public bool CandleLit
     {
         get => _candle.Visible;
-        set => _candle.Visible = value;
+        set
+        {
+            bool lights = value && !_candle.Visible;
+            _candle.Visible = value;
+            if (lights) Lit?.Invoke();
+        }
     }
 
     /// <summary>The light of the candle, for the scenarios.</summary>
@@ -75,15 +87,25 @@ public partial class SleeperBody : Node, IActorComponent, IActorPresenter
     }
 
     /// <summary>She turns over in her sleep, to the other side.</summary>
-    public void TurnOver() => _side = _side > 0f ? -TurnedOver : TurnedOver;
+    public void TurnOver()
+    {
+        _side = -_side;
+        TurnedOver?.Invoke();
+    }
 
     public void Present(float dt)
     {
         if (Pose != SleeperPose.Lying) return;
-        float period = _actor.Brain.Doubtful ? RestlessBreathSeconds : BreathSeconds;
-        _breath = Mathf.PosMod(_breath + dt / period, 1f);
-        _chest.Scale = new Vector3(1f, 1f + BreathDepth * Mathf.Sin(_breath * Mathf.Tau), 1f);
-        float roll = Mathf.Lerp(_roll.Rotation.Z, _side, 1f - Mathf.Exp(-TurnSmoothing * dt));
-        _roll.Rotation = new Vector3(0f, 0f, roll);
+        // Restless she holds her breath: the blanket stops, and so does the sound.
+        if (!_actor.Brain.Doubtful)
+        {
+            float before = _breath;
+            _breath = Mathf.PosMod(_breath + dt / BreathSeconds, 1f);
+            if (_breath < before || before == 0f) Breathed?.Invoke();
+        }
+        _chest.Scale = new Vector3(1f, 1f + BreathDepth * -Mathf.Cos(_breath * Mathf.Tau), 1f);
+        // To her other side: the figure narrows and opens again, mirrored.
+        float side = Mathf.Lerp(_roll.Scale.X, _side, 1f - Mathf.Exp(-TurnSmoothing * dt));
+        _roll.Scale = new Vector3(Mathf.Abs(side) < 0.15f ? 0.15f * _side : side, 1f, 1f);
     }
 }

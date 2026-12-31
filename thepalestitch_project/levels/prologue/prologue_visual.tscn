@@ -63,6 +63,13 @@ emission_enabled = true
 emission = Color(1, 0.62, 0.251, 1)
 emission_energy_multiplier = 3
 
+[sub_resource type="StandardMaterial3D" id="embers"]
+albedo_color = Color(0.35, 0.1, 0.04, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(1, 0.3, 0.08, 1)
+emission_energy_multiplier = 0.55
+
 [sub_resource type="BoxMesh" id="ground_mesh"]
 size = Vector3(70, 1, 44)
 
@@ -426,13 +433,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0.375, 2)
 mesh = SubResource("house_mesh_6")
 surface_material_override/0 = SubResource("timber")
 
+[node name="HearthGlow" type="SpotLight3D" parent="World/MerchantHouse/Ground/Kitchen"]
+transform = Transform3D(0.8756, 0.3827, -0.2948, 0.0000, 0.6102, 0.7922, 0.4831, -0.6937, 0.5343, -3.5000, 2.4000, 1.5000)
+editor_description = "M2.22: the light of the hearth on the maid, only for the eye. Not in the group stealth_light, and on layer 2 only (she and her pallet): it lights neither the room nor the player."
+light_color = Color(1, 0.72, 0.46, 1)
+light_energy = 6.0
+light_cull_mask = 2
+spot_range = 4.5
+spot_angle = 38.0
+
 [node name="Pallet" type="CSGBox3D" parent="World/MerchantHouse/Ground/Kitchen"]
+layers = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0.07, 0.1)
 editor_description = "M2.8: the maid's straw pallet, her head at House/MaidBed of the game scene, her feet to the north by the hearth. No collider: the paths of the guards do not change."
 size = Vector3(0.8, 0.14, 1.9)
 material = SubResource("straw")
 
 [node name="Pillow" type="CSGBox3D" parent="World/MerchantHouse/Ground/Kitchen"]
+layers = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0.18, 0.84)
 size = Vector3(0.5, 0.09, 0.3)
 material = SubResource("straw")
@@ -1565,10 +1583,10 @@ size = Vector3(0.05, 0.12, 0.05)
 material = SubResource("flame")
 
 [node name="Embers" type="CSGBox3D" parent="House/Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1, 1.02, -12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.85, 1.02, -12.2)
 cast_shadow = 0
-size = Vector3(0.5, 0.04, 1.0)
-material = SubResource("flame")
+size = Vector3(0.35, 0.04, 0.6)
+material = SubResource("embers")
 
 [node name="SilhouetteApplier" type="Node" parent="."]
 script = ExtResource("silhouette")
