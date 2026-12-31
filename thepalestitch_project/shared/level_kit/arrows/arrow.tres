@@ -6,6 +6,8 @@
 script = ExtResource("1_script")
 HitRadius = 0.45
 Scatter = 0.15
+HeardRadius = 6.0
+HeardScatter = 0.8
 DrawSeconds = 0.5
 ReloadSeconds = 2.5
 FirstArrowSeconds = 2.0

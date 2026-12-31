@@ -210,4 +210,28 @@ public class ArrowRulesTests
         Assert.Equal(5.6f, ArrowRules.AlongWay(5.6f, 0f));
         Assert.Equal(-3.2f, ArrowRules.AlongWay(3.2f, -0.1f));
     }
+
+    /// <summary>Men who follow traces (M2.25): at a run to the trace, 3 s there, then the search, back at the end.</summary>
+    [Fact]
+    public void Men_run_to_the_last_trace_listen_and_then_search()
+    {
+        const float dt = 1f / 60f;
+        var now = new PursuitRules.Trail(2f, 0f, 1, false, false);
+        float trace = 6f, listened = 0f, searched = 0f;
+        bool turned = false;
+        for (float t = 0f; t < 12f; t += dt)
+        {
+            now = PursuitRules.Follow(now.Travelled, trace, now.Listened, 3f, 4f, 2f, now.Way, 10f, dt);
+            if (now.Listening) listened += dt;
+            if (now.Searching) { searched += dt; trace = now.Travelled; }
+            if (t < 0.9f) Assert.False(now.Listening || now.Searching, $"still running at {t:0.00}");
+            turned |= now.Way < 0;
+            Assert.InRange(now.Travelled, 0f, 10f);
+        }
+        Assert.InRange(listened, 2.95f, 3.1f);
+        Assert.True(searched > 7f && turned, $"searched {searched:0.0} s, turned {turned}");
+        // Behind them: they turn round and run.
+        PursuitRules.Trail back = PursuitRules.Follow(5f, 1f, 3f, 3f, 4f, 2f, 1, 10f, dt);
+        Assert.True(back.Travelled < 5f && back.Way == -1 && back.Listened == 0f);
+    }
 }

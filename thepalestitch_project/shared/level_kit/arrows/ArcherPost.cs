@@ -2,6 +2,7 @@ using System;
 using Godot;
 using ThePaleStitch.Core;
 using ThePaleStitch.Rules;
+using ThePaleStitch.Senses;
 using Num = System.Numerics.Vector3;
 
 namespace ThePaleStitch.LevelKit;
@@ -50,6 +51,7 @@ public partial class ArcherPost : Node3D
     private bool _drawing;
     private bool _seenOnce;
     private Vector3 _lastSeen;
+    private bool _byEar;
 
     /// <summary>Whether the bow is drawn now.</summary>
     public bool Drawing => _drawing;
@@ -76,6 +78,33 @@ public partial class ArcherPost : Node3D
     protected virtual bool Holds => false;
 
     /// <summary>Whether he can follow his man now.</summary>
+    /// <summary>Noises of his man that reached him while he could not see him (scenarios).</summary>
+    public int Heard { get; private set; }
+
+    public override void _EnterTree() => NoiseBus.Emitted += OnNoise;
+
+    public override void _ExitTree() => NoiseBus.Emitted -= OnNoise;
+
+    /// <summary>
+    /// A loud noise of his man on the ground he covers: in the light it tells him nothing new, in
+    /// the shadow it tells him where (M2.25, D-65). Not the rule of the guards: from the covers of
+    /// the roofs to the street there are 10 to 20 m and the edge of the house between, and no step
+    /// would ever arrive. A walk stays under the threshold, a run and a leap go over it.
+    /// </summary>
+    private void OnNoise(NoiseEvent noise)
+    {
+        if (!IsPhysicsProcessing() || _target == null || !ReferenceEquals(noise.Source, _target) || !_target.InShadow) return;
+        if (noise.Radius < _pool.Arrow.HeardRadius || !(Score.Covers(noise.Origin) || Score.Approached(noise.Origin))) return;
+        Heard++;
+        _byEar = true;
+        _seenOnce = true;
+        _lastSeen = noise.Origin + (_target.Chest - _target.Feet);
+        OnHeard();
+    }
+
+    /// <summary>What else a noise tells whoever reckons more than a place.</summary>
+    protected virtual void OnHeard() { }
+
     protected virtual bool Sees => !_target.InShadow;
 
     /// <summary>
@@ -91,7 +120,7 @@ public partial class ArcherPost : Node3D
         _first = firstSeconds >= 0f ? firstSeconds : _pool.Arrow.FirstArrowSeconds;
         _clock = 0f;
         _since = float.PositiveInfinity;
-        _seenOnce = false;
+        _seenOnce = _byEar = false;
         SetDrawing(false);
         SetPhysicsProcess(target != null);
     }
@@ -112,6 +141,7 @@ public partial class ArcherPost : Node3D
         if (seen)
         {
             _seenOnce = true;
+            if (!_target.InShadow) _byEar = false;
             _lastSeen = _target.Chest;
         }
 
@@ -134,7 +164,7 @@ public partial class ArcherPost : Node3D
     private void Loose(bool seen)
     {
         SetDrawing(false);
-        Num aim = ArrowRules.Scatter(ToNum(AimPoint(seen)), _pool.Arrow.Scatter, _random.NextSingle(), _random.NextSingle());
+        Num aim = ArrowRules.Scatter(ToNum(AimPoint(seen)), _byEar ? _pool.Arrow.HeardScatter : _pool.Arrow.Scatter, _random.NextSingle(), _random.NextSingle());
         // Refused only with every arrow in flight: he tries again after a reload.
         LooseAt(new Vector3(aim.X, aim.Y, aim.Z));
         _since = 0f;

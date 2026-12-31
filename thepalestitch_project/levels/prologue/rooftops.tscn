@@ -727,9 +727,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 4.75, -16.6)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G0North"]
 shape = SubResource("g0north_band")
@@ -739,9 +739,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.9, 4.75, -12.4)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, 1)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G0South"]
 shape = SubResource("g0south_band")
@@ -751,9 +751,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 4.75, -14.5)
 script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G0West"]
 shape = SubResource("g0west_band")
@@ -763,9 +763,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 5.35, -10.6)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1NorthWest"]
 shape = SubResource("g1northwest_band")
@@ -775,9 +775,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.9, 5.35, -10.6)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1NorthEast"]
 shape = SubResource("g1northeast_band")
@@ -787,9 +787,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 5.35, -3.4)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, 1)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1South"]
 shape = SubResource("g1south_band")
@@ -799,9 +799,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 5.35, -6.9)
 script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1West"]
 shape = SubResource("g1west_band")
@@ -811,9 +811,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 5.35, -7)
 script = ExtResource("slip")
 Outward = Vector3(1, 0, 0)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1East"]
 shape = SubResource("g1east_band")
@@ -823,9 +823,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 6.35, -10.6)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G2North"]
 shape = SubResource("g2north_band")
@@ -835,9 +835,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 6.35, -3.4)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, 1)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G2South"]
 shape = SubResource("g2south_band")
@@ -847,9 +847,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 6.35, -7)
 script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G2West"]
 shape = SubResource("g2west_band")
@@ -859,9 +859,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 5.35, -10.6)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G3North"]
 shape = SubResource("g3north_band")
@@ -871,9 +871,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 5.35, -3.4)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, 1)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G3South"]
 shape = SubResource("g3south_band")
@@ -883,9 +883,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.6, 5.35, -7)
 script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G3West"]
 shape = SubResource("g3west_band")
@@ -895,9 +895,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 5.35, -7)
 script = ExtResource("slip")
 Outward = Vector3(1, 0, 0)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G3East"]
 shape = SubResource("g3east_band")
@@ -907,9 +907,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 5.35, -21.6)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4North"]
 shape = SubResource("g4north_band")
@@ -919,9 +919,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 5.35, -15.4)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, 1)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4South"]
 shape = SubResource("g4south_band")
@@ -931,9 +931,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.6, 5.35, -20.1)
 script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4WestNorth"]
 shape = SubResource("g4westnorth_band")
@@ -943,9 +943,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.6, 5.35, -16.9)
 script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4WestSouth"]
 shape = SubResource("g4westsouth_band")
@@ -955,9 +955,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.4, 5.35, -18.5)
 script = ExtResource("slip")
 Outward = Vector3(1, 0, 0)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4East"]
 shape = SubResource("g4east_band")
@@ -967,9 +967,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 5.35, -22.6)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5North"]
 shape = SubResource("g5north_band")
@@ -979,9 +979,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 5.35, -15.4)
 script = ExtResource("slip")
 Outward = Vector3(0, 0, 1)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5South"]
 shape = SubResource("g5south_band")
@@ -991,9 +991,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.6, 5.35, -19)
 script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5West"]
 shape = SubResource("g5west_band")
@@ -1003,9 +1003,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.4, 5.35, -20.6)
 script = ExtResource("slip")
 Outward = Vector3(1, 0, 0)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5EastNorth"]
 shape = SubResource("g5eastnorth_band")
@@ -1015,9 +1015,9 @@ process_physics_priority = -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.4, 5.35, -16.9)
 script = ExtResource("slip")
 Outward = Vector3(1, 0, 0)
-MaxSpeed = 3.0
+MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 5.5
+OuterAcceleration = 6.2
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5EastSouth"]
 shape = SubResource("g5eastsouth_band")
@@ -1603,6 +1603,7 @@ script = ExtResource("pursuit")
 Def = ExtResource("pursuit_market")
 RoutePath = NodePath("Route")
 KeepsToPath = true
+FollowsTraces = true
 
 [node name="Route" type="Node3D" parent="MarketWatch"]
 script = ExtResource("route")

@@ -32,6 +32,7 @@ public partial class LaneArcher : ArcherPost
 
     public override void _ExitTree()
     {
+        base._ExitTree();
         if (Pool != null && IsInstanceValid(Pool)) Pool.Ended -= OnArrowEnded;
     }
 
@@ -60,8 +61,9 @@ public partial class LaneArcher : ArcherPost
     /// <summary>What he knows of his man at every step: how far along the lane, how far beside its middle, at what pace.</summary>
     public override void _PhysicsProcess(double delta)
     {
-        if (Target.InShadow && _unseen + (float)delta < Reading.RemembersSeconds) _unseen += (float)delta;
-        else if (!Target.InShadow) Look((float)delta);
+        if (_heard || !Target.InShadow) Look((float)delta);
+        else if (_unseen + (float)delta < Reading.RemembersSeconds) _unseen += (float)delta;
+        _heard = false;
         base._PhysicsProcess(delta);
     }
 
@@ -109,5 +111,9 @@ public partial class LaneArcher : ArcherPost
     /// <summary>Metres on where a bend already counts for the way he goes.</summary>
     private const float BendAhead = 0.5f;
 
+    /// <summary>A step in the dark tells him where and which way, as if he had seen it.</summary>
+    protected override void OnHeard() => _heard = true;
+
+    private bool _heard;
     private float _pace, _along, _side, _unseen, _sinceWound = float.PositiveInfinity;
 }

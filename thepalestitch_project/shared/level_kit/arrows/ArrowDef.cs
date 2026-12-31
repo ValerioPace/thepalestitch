@@ -18,6 +18,10 @@ public partial class ArrowDef : Resource
     [Export] public float HitRadius { get; set; }
     /// <summary>Greatest error of the aim, metres.</summary>
     [Export] public float Scatter { get; set; }
+    /// <summary>A noise of at least this radius, on the ground he covers, is heard from the post, metres (M2.25).</summary>
+    [Export] public float HeardRadius { get; set; }
+    /// <summary>Greatest error of the aim at a man heard and not seen, metres (M2.25).</summary>
+    [Export] public float HeardScatter { get; set; }
     /// <summary>Seconds the bow is drawn, in sight, before the arrow leaves.</summary>
     [Export] public float DrawSeconds { get; set; }
     /// <summary>Seconds from an arrow to the next of the same archer.</summary>

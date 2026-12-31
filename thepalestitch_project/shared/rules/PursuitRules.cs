@@ -48,4 +48,23 @@ public static class PursuitRules
         float length = marks[leg + 1] - marks[leg];
         return (leg, length > 0f ? Math.Clamp((travelled - marks[leg]) / length, 0f, 1f) : 1f);
     }
+
+    /// <summary>One step of men who follow traces: how far along, how long they have listened, which way they search, and what they are doing.</summary>
+    public readonly record struct Trail(float Travelled, float Listened, int Way, bool Listening, bool Searching);
+
+    /// <summary>
+    /// Men who follow traces (M2.25, D-65): at a run to <paramref name="trace"/>, either way
+    /// along the path; there they stand <paramref name="listen"/> seconds; then they search the
+    /// path at <paramref name="search"/> m/s, turning back at its ends.
+    /// </summary>
+    public static Trail Follow(float travelled, float trace, float listened, float listen, float run, float search, int way, float length, float dt)
+    {
+        float left = trace - travelled;
+        if (MathF.Abs(left) > run * dt) return new Trail(travelled + MathF.Sign(left) * run * dt, 0f, left < 0f ? -1 : 1, false, false);
+        if (listened < listen) return new Trail(Math.Clamp(trace, 0f, length), listened + dt, way, true, false);
+        float to = travelled + way * search * dt;
+        if (to >= length) way = -1;
+        else if (to <= 0f) way = 1;
+        return new Trail(Math.Clamp(to, 0f, length), listened, way, false, true);
+    }
 }

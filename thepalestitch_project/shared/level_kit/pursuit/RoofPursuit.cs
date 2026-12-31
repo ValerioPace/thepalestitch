@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Godot;
 using ThePaleStitch.Core;
 using ThePaleStitch.Rules;
+using ThePaleStitch.Senses;
 
 namespace ThePaleStitch.LevelKit;
 
@@ -46,6 +47,11 @@ public partial class RoofPursuit : Node3D
     [Export] public float BridgeSeconds;
     /// <summary>They never leave the path to go straight for him.</summary>
     [Export] public bool KeepsToPath;
+    /// <summary>
+    /// They go along the path to where they last saw or heard him, not to its end (M2.25, D-65):
+    /// there they stop and listen, then go through the rest of it at the pace of a search.
+    /// </summary>
+    [Export] public bool FollowsTraces;
     /// <summary>They leave the path only for a man this near, metres; 0 = however far he is (M2.16: round a pit in a tunnel).</summary>
     [Export] public float LeavesPathWithin;
 
@@ -88,6 +94,10 @@ public partial class RoofPursuit : Node3D
     private bool _bridged;
     private bool _ended;
     private bool _letGo;
+    private readonly HearingProbe _probe = new();
+    private float _trace;
+    private float _listened;
+    private int _searchWay = 1;
 
     /// <summary>Metres the first of them has run.</summary>
     public float Travelled { get; private set; }
@@ -102,6 +112,35 @@ public partial class RoofPursuit : Node3D
     /// <summary>Whether they see him now, and whether they have lost him.</summary>
     public bool Sees { get; private set; }
     public bool Lost { get; private set; }
+    /// <summary>With <see cref="FollowsTraces"/>: they stand where they lost him and listen; noises of his that reached them (scenarios).</summary>
+    public bool Listening { get; private set; }
+    public int Heard { get; private set; }
+
+    public override void _EnterTree() => NoiseBus.Emitted += OnNoise;
+
+    public override void _ExitTree() => NoiseBus.Emitted -= OnNoise;
+
+    /// <summary>A noise of his that reaches one of them, by the rule of the guards: they know where he is, and run.</summary>
+    private void OnNoise(NoiseEvent noise)
+    {
+        if (!FollowsTraces || !Running || !IsPhysicsProcessing() || !ReferenceEquals(noise.Source, _target)) return;
+        foreach (LanternBearer man in _men)
+        {
+            if (!man.Visible || !NoiseBus.CanHear(GetWorld3D().DirectSpaceState, noise, man.Eyes, _probe)) continue;
+            Heard++;
+            _unseen = 0f;
+            Trace(noise.Origin);
+            return;
+        }
+    }
+
+    /// <summary>He is, or was, there: the place on the path nearest to it.</summary>
+    private void Trace(Vector3 at)
+    {
+        _trace = _route.Nearest(at, out _);
+        _listened = 0f;
+        Listening = false;
+    }
 
     public override void _Ready()
     {
@@ -165,6 +204,8 @@ public partial class RoofPursuit : Node3D
         _clock = 0f;
         _unseen = 0f;
         Travelled = travelled;
+        if (FollowsTraces && target != null) Trace(target.Feet);   // they saw him come down
+        _searchWay = 1;
         _laying = 0f;
         _bridged = _ended = _letGo = false;
         Running = Sees = Lost = Chasing = _chased = false;
@@ -186,6 +227,7 @@ public partial class RoofPursuit : Node3D
             Running = true;
             SetOut?.Invoke();
         }
+        else if (FollowsTraces) Follow(dt);
         else if (!Chasing) Advance(dt);
 
         float speed = PursuitRules.Speed(Lost, Def.RunSpeed, Def.SearchSpeed);
@@ -200,7 +242,7 @@ public partial class RoofPursuit : Node3D
             Vector3 place = _route.At(at, out Vector3 heading);
             bool arrived = man.Visible;
             Vector3 feet = arrived ? _at[i] : place;
-            bool sees = arrived && !Blocked(man.Eyes, _target.Chest);
+            bool sees = arrived && MakesOut(man.Eyes) && !Blocked(man.Eyes, _target.Chest);
             Sees |= sees;
             if (sees && !KeepsToPath && !_letGo && (LeavesPathWithin <= 0f || Flat(_target.Feet - feet).Length() <= LeavesPathWithin) && hisRoof.IsValid && RoofUnder(feet) == hisRoof && Towards(feet, _target.Feet, speed * dt) is { } nearer)
             {
@@ -218,7 +260,7 @@ public partial class RoofPursuit : Node3D
             float height = Height(new Vector3(feet.X, _off[i] ? feet.Y : place.Y, feet.Z));
             feet.Y = arrived ? Mathf.MoveToward(feet.Y, height, StepSpeed * dt) : height;
             _at[i] = feet;
-            man.Searching = Lost;
+            man.Searching = Lost || Listening;
             man.LooksAt = sees ? _target.Chest : null;
             man.Stand(feet, heading, arrived ? dt : 1f);
             if (!arrived)
@@ -233,10 +275,26 @@ public partial class RoofPursuit : Node3D
                 return;
             }
         }
+        if (FollowsTraces && Sees) Trace(_target.Feet);
         if (_chased && !chasing) Rejoin();
         Chasing = _chased = chasing;
         _unseen = PursuitRules.Unseen(_unseen, Sees, dt);
         Lost = PursuitRules.Lost(_unseen, Def.LostAfterSeconds);
+    }
+
+    /// <summary>Who follows traces loses a man who creeps far away (M2.25); the others see him however he goes, as before.</summary>
+    private bool MakesOut(Vector3 eyes) =>
+        !FollowsTraces || _target is not IPerceivable { Crouched: true } || eyes.DistanceTo(_target.Chest) <= Def.CreepingSight;
+
+    /// <summary>To the last trace of him, either way along the path; there they listen; then they search it from end to end.</summary>
+    private void Follow(float dt)
+    {
+        PursuitRules.Trail step = PursuitRules.Follow(Travelled, _trace, _listened, Def.ListenSeconds, Def.RunSpeed, Def.SearchSpeed, _searchWay, _route.Length, dt);
+        Travelled = step.Travelled;
+        _listened = step.Listened;
+        _searchWay = step.Way;
+        Listening = step.Listening;
+        if (step.Searching) _trace = Travelled;
     }
 
     /// <summary>On along the path; at a gap with no plank they stop to lay theirs.</summary>
