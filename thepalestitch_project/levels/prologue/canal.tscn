@@ -1443,12 +1443,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -3.95, -13)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -4, -13)
 script = ExtResource("rig")
 TargetPath = NodePath("../Player")
+OrthoSize = 12.5
 
 [node name="IsoCamera" type="Camera3D" parent="CameraRig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, 33)
 projection = 1
 current = true
-size = 17.0
+size = 12.5
 far = 200.0
 
 [node name="NoiseRings" type="Node3D" parent="."]

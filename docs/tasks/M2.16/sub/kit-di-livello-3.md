@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Branch | `sub/m2.16/kit-di-livello-3` |
-| Base | `task/m2.16-il-canale` a `4ce34a6`, poi con S-15 (`7d75f63`) |
+| Base | `task/m2.16-il-canale` a `4ce34a6`, poi con S-15 (`7d75f63`) e S-17 |
 | Passi dell'ordine | 3 · Inseguitori (la diga era già nel passo 1) e 5 · Ratti e bastone, insieme: si tarano sullo stesso banco |
 | Build e test | 0 avvisi · 947 test verdi (cloud, Linux) |
-| Verifica di `qualita` | @@V@@. Stessa sessione, nessuna revisione indipendente |
+| Verifica di `qualita` | QUICK GREEN: 204 controlli, 3 min 56 s; partite di riferimento identiche. Stessa sessione, nessuna revisione indipendente |
 
 ## Che cosa ho fatto
 
@@ -30,6 +30,7 @@ Il Canale è completo: due della ronda scendono dal chiusino, otto ratti, un bas
 | `canal.tscn` | Vantaggio ripartendo da `basin` e `sluice` | 25 s | Ordine §3, a ogni grado di difficoltà |
 | `canal.tscn` | Lasciano il percorso entro | 4 m | Mia |
 | `canal.tscn` | Dal grido alla diga alla fine del tentativo | 3 s | Mia |
+| `canal.tscn` | Ampiezza della vista | 12,5 m invece di 17 | Mia: a 17 m filo, anelli e ratti erano minuscoli |
 | `canal.tscn` | Tane di H1 | 1,05–1,3 m dalla mezzeria, ai due lati | S-15: circa 1 m, varco di 2,6 m |
 
 **Nessun numero del §3 dell'ordine è stato ritoccato**: danni 25 e 30, come in partenza.
@@ -40,6 +41,10 @@ Il Canale è completo: due della ronda scendono dal chiusino, otto ratti, un bas
 - `canal_rats`: i ratti dormono, si svegliano, inseguono; la piena li scaccia; in mezzo a loro si muore.
 - `canal_reference` e `canal_careless`: misure nel briefing di `qualita-4`.
 
+![Filo teso e ratti alle spalle, fotogramma intero](../immagini/filo-e-ratti.jpg)
+
+![Assi marce, anelli e vasca, fotogramma intero](../immagini/assi-e-vasca.jpg)
+
 ## Righe proposte per il Changelog
 
 ### Aggiunto
@@ -47,6 +52,7 @@ Il Canale è completo: due della ronda scendono dal chiusino, otto ratti, un bas
 
 ## Dubbi, scelte lasciate aperte, rischi
 
+- **La vista è più vicina** che sui tetti e in strada: 12,5 m invece di 17. È un cambio che si nota passando dal mercato al Canale.
 - **La piena scaccia i ratti** non è nell'ordine: è una scelta mia, da confermare. Senza, chi si aggrappava all'anello con i ratti addosso perdeva fino a 45 punti facendo la cosa giusta. Apre anche una mossa furba: far suonare il filo apposta. Costa 20 s di vantaggio e qualche morso.
 - **Chi si nasconde perde**: se la ronda arriva alla diga senza averlo trovato, grida e il tentativo finisce. Altrimenti restava una partita senza uscita.
 - I segnaposti si chiamano `Rats/NestH1/H1_1…3` e `Rats/NestH3/H3_1…5`: `RatNest` li vuole come figli.
