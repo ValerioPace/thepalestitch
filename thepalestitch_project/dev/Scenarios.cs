@@ -183,6 +183,23 @@ public static partial class Scenarios
         new("roofs_feet_follow_the_tiles", "CR-068, A5, R5", RoofsFeetFollowTheTiles),
         new("roofs_frame_time", "CR-068, A6 (window)", RoofsFrameTime),
         // end M2.17
+        // M2.16
+        new("canal_is_closed", "M2.16, CR-065, A5", CanalIsClosed),
+        new("canal_man_is_seen", "M2.16, CR-065, A2", CanalManIsSeen),
+        new("canal_shows_only_here", "M2.16, CR-065, revision 2", CanalShowsOnlyHere),
+        new("canal_water", "M2.16, CR-065", CanalWater),
+        new("canal_dam", "M2.16, CR-065, D-62", CanalDam),
+        new("canal_resume", "M2.16, CR-065, CR-006, A7", CanalResume),
+        new("canal_threads", "M2.16, CR-065", CanalThreads),
+        new("canal_flood", "M2.16, CR-065, A6", CanalFlood),
+        new("canal_ring_in_time", "M2.16, CR-065, A6", CanalRingInTime),
+        new("canal_pit", "M2.16, CR-065", CanalPit),
+        new("canal_patrols", "M2.16, CR-065", CanalPatrols),
+        new("canal_watch", "M2.16, CR-065", CanalWatch),
+        new("canal_rats", "M2.16, CR-065, CR-070", CanalRats),
+        new("canal_reference", "M2.16, CR-065, D-09, A3", CanalReference),
+        new("canal_careless", "M2.16, CR-065, D-09, A4", CanalCareless),
+        // end M2.16
         // M2.20
         new("staff_needs_a_staff", "M2.20, CR-070, A1", StaffNeedsAStaff),
         new("staff_strikes", "M2.20, CR-070", StaffStrikes),

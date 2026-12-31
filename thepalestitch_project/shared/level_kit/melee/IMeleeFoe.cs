@@ -15,6 +15,8 @@ public interface IMeleeFoe
     bool Standing { get; }
     /// <summary>A man, not an animal: the staff lasts so many of them.</summary>
     bool IsMan { get; }
+    /// <summary>Whether a blow from there would find him open (D-63); a rat never is, one blow is enough for it.</summary>
+    bool OpenTo(Vector3 from);
     /// <summary>
     /// A blow of the staff lands, struck from <paramref name="from"/>. Who is
     /// struck knows whether it was well placed. True if it put him down.
@@ -22,8 +24,9 @@ public interface IMeleeFoe
     bool Struck(Vector3 from, StaffBlow blow);
 }
 
-/// <summary>What a blow of the staff counts for on a man, from the trade (D-63): any blow, and one on a man who is open.</summary>
-public readonly record struct StaffBlow(float Plain, float WellPlaced);
+/// <summary>What a blow of the staff counts for on a man, from the trade (D-63): any blow, and one on a man who is open.
+/// <paramref name="Chosen"/>: he was open already when the swing began, which is when whoever strikes sees it.</summary>
+public readonly record struct StaffBlow(float Plain, float WellPlaced, bool Chosen = false);
 
 /// <summary>
 /// Whom the rats and the swords are after (M2.20). The kit never knows the

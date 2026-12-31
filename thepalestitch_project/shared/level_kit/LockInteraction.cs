@@ -88,6 +88,17 @@ public partial class LockInteraction : Interactable
     }
 
     /// <summary>
+    /// He is torn away from the work (M2.16: the flood): as when he steps back,
+    /// what is done stays and <see cref="Cancelled"/> is raised.
+    /// </summary>
+    public void TearAway()
+    {
+        if (!Picking) return;
+        Picking = false;
+        Cancelled?.Invoke();
+    }
+
+    /// <summary>
     /// Ends any attempt without raising events and refuses new ones: the match
     /// is over (the alarm). The level restores the view itself.
     /// </summary>

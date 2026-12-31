@@ -396,12 +396,12 @@ public static partial class Scenarios
     // ------------------------------------------------ save_cleared_at_end
 
     /// <summary>
-    /// A6 (S2), with the end of M2.15: the prologue ends at the drain of the
-    /// market, not at the dormer (the dormer keeps the slot: <c>roofs_resume</c>). On the
-    /// roofs, with a save of another scene in the slot, opening the drain leaves it
-    /// alone; with the roofs' own save (written when they enter their section),
-    /// the drain deletes it, the end banner shows, and at the menu "Resume" is
-    /// dark. With <c>--negative</c> the drain is opened with the writing off (as in
+    /// A6 (S2), with the end of M2.16: the prologue ends at the dam of the
+    /// channel (the dormer and the drain keep the slot: <c>roofs_resume</c>, <c>canal_dam</c>). In the
+    /// channel, with a save of another scene in the slot, opening the dam leaves it
+    /// alone; with the channel's own save (written when it enters its section),
+    /// the dam deletes it, the end banner shows, and at the menu "Resume" is
+    /// dark. With <c>--negative</c> the dam is opened with the writing off (as in
     /// every other scenario): the file stays and the checks must fail.
     /// </summary>
     private static async Task SaveClearedAtEnd(ScenarioContext c)
@@ -411,38 +411,38 @@ public static partial class Scenarios
         {
             // A save of another scene stays (the load itself writes nothing: writing off meanwhile).
             SaveStore.WritingEnabled = false;
-            await c.Load(RooftopsLevel.ScenePath);
+            await c.Load(CanalLevel.ScenePath);
             await c.Frames(6);
-            var roofs = c.Scene as RooftopsLevel;
-            c.Check("the roofs are loaded", roofs != null, c.Scene?.SceneFilePath);
-            if (roofs == null) return;
-            // At the drain first, so that its own section writes nothing.
-            PutOnRoof(c, MarketDrain + new Vector3(1.2f, 0f, 0f));
+            var level = c.Scene as CanalLevel;
+            c.Check("the channel is loaded", level != null, c.Scene?.SceneFilePath);
+            if (level == null) return;
+            // At the dam first, so that its own section writes nothing.
+            PutInCanal(c, CanalNodes[4].At);
             await c.Frames(4);
             SaveStore.WritingEnabled = true;
             SaveGame yard = PrologueSave("middle", 0) with { ScenePath = GroupYardScene };
             SaveStore.Write(yard);
             string yardJson = File.Exists(SlotOnDisk) ? File.ReadAllText(SlotOnDisk) : "";
-            await OpenDrain(c);
-            c.Check("the drain ends the flight", roofs.Escaped && roofs.GetNode<LevelAttempt>("Attempt").Over);
+            await OpenDam(c);
+            c.Check("the dam ends the prologue", level.Escaped && level.GetNode<LevelAttempt>("Attempt").Over);
             c.Check("a save of another scene stays", File.Exists(SlotOnDisk) && File.ReadAllText(SlotOnDisk) == yardJson);
 
-            // The roofs' own save goes.
+            // The channel's own save goes.
             SaveStore.Delete();
-            await c.Load(RooftopsLevel.ScenePath);
+            await c.Load(CanalLevel.ScenePath);
             await c.Frames(6);
-            roofs = c.Scene as RooftopsLevel;
+            level = c.Scene as CanalLevel;
             bool read = SaveStore.TryLoad(out SaveGame own);
-            c.Check("the roofs wrote their save when they entered their section", read && own.ScenePath == RooftopsLevel.ScenePath && own.SectionId == RooftopsLevel.SectionRoofs,
+            c.Check("the channel wrote its save when it entered its section", read && own.ScenePath == CanalLevel.ScenePath && own.SectionId == CanalLevel.SectionCanal,
                 read ? $"{own.ScenePath} · {own.SectionId}" : "none");
             if (ScenarioContext.Negative) SaveStore.WritingEnabled = false;
-            await OpenDrain(c);
+            await OpenDam(c);
             SaveStore.WritingEnabled = true;
-            c.Check("the drain ends the flight again", roofs != null && roofs.Escaped && roofs.GetNode<LevelAttempt>("Attempt").Over);
-            c.Check("the roofs' save is gone", !File.Exists(SlotOnDisk));
+            c.Check("the dam ends the prologue again", level != null && level.Escaped && level.GetNode<LevelAttempt>("Attempt").Over);
+            c.Check("the channel's save is gone", !File.Exists(SlotOnDisk));
             c.Check("no temporary file is left", !File.Exists(SlotOnDisk + SaveStore.TempSuffix));
             c.Check("the end banner shows", c.Hud != null && c.Hud.GetNode<Control>("%Banner").Visible
-                && c.Hud.GetNode<Label>("%BannerTitle").Text == "PROLOGUE_DRAIN_END_TITLE");
+                && c.Hud.GetNode<Label>("%BannerTitle").Text == "PROLOGUE_DAM_END_TITLE");
             c.Check("the player is locked", c.Player.InputLocked);
 
             await c.Wait(SaveEndToMenu);

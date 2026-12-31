@@ -38,6 +38,8 @@ public sealed class StaffArm
     private float _left, _total;
     private float _sinceStrike = JumpRules.Never, _sinceStep = JumpRules.Never;
     private Flat _aim = new(0f, -1f);
+    /// <summary>Whom the swing was aimed at, if he was open when it began (D-63).</summary>
+    private IMeleeFoe _open;
 
     /// <param name="def">The numbers of the staff.</param>
     /// <param name="ring">The fight whose foes it can strike.</param>
@@ -157,6 +159,7 @@ public sealed class StaffArm
     private Flat Aim(Vector3 feet, Flat facing)
     {
         Flat from = ToFlat(feet), best = facing;
+        IMeleeFoe mark = null;
         float nearest = float.PositiveInfinity;
         for (int i = 0; i < Ring.Foes.Count; i++)
         {
@@ -166,8 +169,10 @@ public sealed class StaffArm
             float far = Flat.Distance(from, to);
             if (far >= nearest || far < 0.01f || !MeleeRules.Sweeps(from, facing, to, _def.AimHelpMetres, 2f * _def.AimHelpDegrees)) continue;
             nearest = far;
+            mark = foe;
             best = (to - from) / far;
         }
+        _open = mark != null && mark.OpenTo(feet) ? mark : null;
         return best;
     }
 
@@ -184,7 +189,7 @@ public sealed class StaffArm
             if (!MeleeRules.Sweeps(from, _aim, ToFlat(place), _def.Reach, _def.ArcDegrees) || !Ring.Clear(feet, place)) continue;
             StruckNow++;
             Hits++;
-            if (!foe.Struck(feet, _blow) || !foe.IsMan) continue;
+            if (!foe.Struck(feet, _blow with { Chosen = ReferenceEquals(foe, _open) }) || !foe.IsMan) continue;
             MenFelled++;
             if (MeleeRules.Breaks(MenFelled, _def.MenPerStaff))
             {

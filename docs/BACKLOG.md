@@ -104,7 +104,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-057 | Controllo della forma dell'area raggiungibile | CR | P3 | S | Aperta |
 | CR-058 | Portata di `SceneSeparationTests` (mesh a runtime, `GridMap`, scene di `dev/`) | CR | P3 | S | Aperta |
 | CR-059 | Gestione della memoria degli oggetti transitori (sensi, raggi, oggetti di scena) | CR | P3 | M | Aperta |
-| CR-060 | La trappola F come prova vera | CR | P2 | M | Aperta (iterazione del prologo) |
+| CR-060 | La trappola F come prova vera | CR | P1 | M | In corso (M2.24) |
 | CR-061 | Scenari indipendenti dalla lingua del sistema (cultura invariante nel `ScenarioRunner`) | CR | P3 | XS | Aperta |
 | CR-062 | Suoni sintetizzati residenti per tutto il gioco (ADR-022) | CR | P4 | S | Aperta |
 | CR-063 | Salute e fatica | CR | P1 | M | In verifica (fatica M2.7, salute M2.14) |
@@ -115,6 +115,9 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | CR-068 | Tetti che si leggono | CR | P1 | S | In verifica (M2.17; A6 sul PC) |
 | CR-069 | Suono della fuga: corde, frecce, grida, chiusino | CR | P2 | S | Aperta |
 | CR-070 | Corpo a corpo: bastone, ratti, spada, resa | CR | P1 | L | In corso (M2.20, M2.21) |
+| CR-071 | Il dubbio diventa un gesto: la guardia guarda dietro il riparo | CR | P3 | M | Aperta, senza urgenza (D-64) |
+| CR-072 | Tetti e mercato: il rumore ha conseguenze, corpo leggibile | CR | P1 | M | In corso (M2.25) |
+| FIX-022 | Difetti del video del 31 dicembre 2026: segni tra i piani, superficie del primo piano, frecce, HUD, studio buio, suggerimenti, puntatore | FIX | P1 | M | In corso (M2.23) |
 | NTH-001 | Menu opzioni | NTH | P3 | M | Aperta |
 | NTH-002 | Accessibilità | NTH | P3 | M | Aperta |
 | NTH-003 | Livelli di difficoltà | NTH | P4 | S | In corso (dati e profili fatti in M1.6; resta il menu) |

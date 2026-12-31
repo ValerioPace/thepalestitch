@@ -46,6 +46,8 @@ public partial class RoofPursuit : Node3D
     [Export] public float BridgeSeconds;
     /// <summary>They never leave the path to go straight for him.</summary>
     [Export] public bool KeepsToPath;
+    /// <summary>They leave the path only for a man this near, metres; 0 = however far he is (M2.16: round a pit in a tunnel).</summary>
+    [Export] public float LeavesPathWithin;
 
     /// <summary>The plank they counted on is gone: they must lay their own.</summary>
     public bool BridgeGone { get; set; }
@@ -139,6 +141,18 @@ public partial class RoofPursuit : Node3D
         Start(target, delay, travelled);
     }
 
+    /// <summary>
+    /// Something told them where he is (M2.16: a bell, a shout from a grating): they
+    /// set out <paramref name="seconds"/> earlier. Once they are on their way it changes nothing.
+    /// </summary>
+    public void Hasten(float seconds)
+    {
+        if (!Running) _delay -= seconds;
+    }
+
+    /// <summary>Seconds before they set out, 0 once they are on their way (scenarios).</summary>
+    public float Coming => Running ? 0f : Mathf.Max(0f, _delay - _clock);
+
     /// <summary>He is out of their reach for good: they run on to the end of the path and take nobody.</summary>
     public void LetGo() => _letGo = true;
 
@@ -186,7 +200,7 @@ public partial class RoofPursuit : Node3D
             Vector3 feet = arrived ? _at[i] : place;
             bool sees = arrived && !Blocked(man.Eyes, _target.Chest);
             Sees |= sees;
-            if (sees && !KeepsToPath && !_letGo && hisRoof.IsValid && RoofUnder(feet) == hisRoof && Towards(feet, _target.Feet, speed * dt) is { } nearer)
+            if (sees && !KeepsToPath && !_letGo && (LeavesPathWithin <= 0f || Flat(_target.Feet - feet).Length() <= LeavesPathWithin) && hisRoof.IsValid && RoofUnder(feet) == hisRoof && Towards(feet, _target.Feet, speed * dt) is { } nearer)
             {
                 heading = Flat(_target.Feet - feet).Normalized();
                 feet = nearer;
