@@ -68,6 +68,10 @@ public partial class PrologueLevel : Node3D
     [Export] public NodePath MaidPath;
     /// <summary>Seconds from the start of the trap to her scream, after the hint of the bell (M2.8): only a line of text.</summary>
     [Export] public float MaidScreamAfter = 7f;
+    /// <summary>What the player hears of her (M2.22).</summary>
+    [Export] public NodePath MaidSoundsPath;
+    /// <summary>The first room of the house (an <see cref="InteriorZone"/>): entering it, he hears that someone sleeps.</summary>
+    [Export] public NodePath HearthRoomPath;
 
     private const string ObjectiveReach = "PROLOGUE_OBJ_REACH";
     private const string ObjectivePick = "PROLOGUE_OBJ_PICK";
@@ -77,7 +81,7 @@ public partial class PrologueLevel : Node3D
     private const string SectionHouse = "house";
     private const string SectionTrap = "trap";
     private const string ShoutAtTheDoor = "TRAP_SHOUT_DOOR";
-    private const string MaidScream = "TRAP_SCREAM_MAID";
+    private const string MaidScream = "TRAP_SCREAM_MAID", HouseBreathing = "HOUSE_BREATHING";
 
     private PlayerController _player;
     private CameraRig _rig;
@@ -100,6 +104,14 @@ public partial class PrologueLevel : Node3D
     private LockInteraction _shutterForce;
     private DoorLeaf _shutter;
     private Sleeper _maid;
+    private MaidSounds _maidSounds;
+    private InteriorZone _firstRoom;
+
+    /// <summary>
+    /// He has been told of the breathing in this game: not again when the house
+    /// starts over, again when the prologue starts from the street. A plain value (ADR-022).
+    /// </summary>
+    private static bool _breathingTold;
 
     private bool _over;
     private bool _declaring;
@@ -142,6 +154,9 @@ public partial class PrologueLevel : Node3D
         _shutterForce = GetNode<LockInteraction>(ShutterForcePath);
         _shutter = GetNode<DoorLeaf>(ShutterPath);
         _maid = GetNode<Sleeper>(MaidPath);
+        _maidSounds = GetNodeOrNull<MaidSounds>(MaidSoundsPath);
+        _firstRoom = GetNode<InteriorZone>(HearthRoomPath);
+        _firstRoom.Entered += OnFirstRoom;
         _shutterForce.Enabled = false;
         _dormer.Enabled = false;
 
@@ -195,6 +210,7 @@ public partial class PrologueLevel : Node3D
         if (_objective != null) _objective.Changed -= OnObjectiveChanged;
         if (_rig != null) _rig.ViewChanged -= OnViewChanged;
         if (_arrival != null) _arrival.Warned -= OnTrapWarned;
+        if (_firstRoom != null) _firstRoom.Entered -= OnFirstRoom;
         if (_shutterForce != null)
         {
             _shutterForce.Started -= OnShutterStarted;
@@ -277,6 +293,8 @@ public partial class PrologueLevel : Node3D
         {
             // Live, at the end of moment E: the level has applied the rest already.
             if (id == SectionTrap) SpringTheTrap();
+            // The lock has just given: a new game reaches the house (a restart does not pass here).
+            else if (id == SectionHouse) _breathingTold = false;
             return;
         }
         if (_attempt.FindSection(id) is { } marker)
@@ -318,9 +336,19 @@ public partial class PrologueLevel : Node3D
         tween.TweenCallback(Callable.From(OnMaidScreamed));
     }
 
+    /// <summary>The first time in the house: someone sleeps in the kitchen. It does not say what to do (D-56).</summary>
+    private void OnFirstRoom(InteriorZone zone, Node3D body)
+    {
+        if (_breathingTold || _attempt.Section != SectionHouse || body != _player) return;
+        _breathingTold = true;
+        _hud.Notify(HouseBreathing, ShoutSeconds);
+    }
+
     private void OnMaidScreamed()
     {
-        if (!_over) _hud.Notify(MaidScream, ShoutSeconds);
+        if (_over) return;
+        _maidSounds?.Scream();
+        _hud.Notify(MaidScream, ShoutSeconds);
     }
 
     /// <summary>

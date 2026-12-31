@@ -179,3 +179,4 @@ HINT_STAFF,"{attack} to strike. {jump} to step back, or the way you are moving. 
 KEY_MOUSE_LEFT,"Left click","Clic sinistro"
 CAUGHT_MAID_BODY,"The maid saw you by candlelight, and she screamed. The house begins again.","La serva ti ha visto al lume di candela, e ha gridato. Si ricomincia dalla casa."
 TRAP_SCREAM_MAID,"From the kitchen, a woman screams: «Murder! Murder in the house!»","Dalla cucina, un grido di donna: «Assassino! C'è un assassino in casa!»"
+HOUSE_BREATHING,"From the kitchen, breathing. Someone is asleep.","Dalla cucina, un respiro. Qualcuno dorme."

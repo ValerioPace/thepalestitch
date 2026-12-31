@@ -226,6 +226,11 @@ public static partial class Scenarios
         new("sleeper_playability", "CR-003, D-09, A2, A3, A4", SleeperPlayability),
         new("sleeper_trades", "CR-003, A3", SleeperTrades),
         // end M2.8
+        // M2.22
+        new("maid_breathes", "CR-003, A1", MaidBreathes),
+        new("maid_told_once", "CR-003, A4", MaidToldOnce),
+        new("maid_is_seen", "CR-003, A2, A3", MaidIsSeen),
+        // end M2.22
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).
