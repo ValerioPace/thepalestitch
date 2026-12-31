@@ -34,6 +34,7 @@
 [ext_resource type="Script" path="res://shared/level_kit/TimedArrival.cs" id="arrival"]
 [ext_resource type="PackedScene" path="res://levels/prologue/trap_guards.tscn" id="trap_guards"]
 [ext_resource type="PackedScene" path="res://shared/actors/Maid.tscn" id="maid"]
+[ext_resource type="Script" path="res://levels/prologue/MaidSounds.cs" id="maidsounds"]
 
 [sub_resource type="NavigationMesh" id="navmesh"]
 geometry_parsed_geometry_type = 1
@@ -207,6 +208,9 @@ size = Vector3(1.5, 2, 1.9)
 [sub_resource type="BoxShape3D" id="surf_straw_3"]
 size = Vector3(1.5, 2, 1.5)
 
+[sub_resource type="BoxShape3D" id="surf_firstboards_1"]
+size = Vector3(9.6, 2, 7.6)
+
 [sub_resource type="BoxShape3D" id="surf_stairboards_1"]
 size = Vector3(1.5, 5, 3.6)
 
@@ -252,6 +256,8 @@ ShutterForcePath = NodePath("House/DormerForce")
 ShutterPath = NodePath("World/MerchantHouse/First/Chamber/DormerShutter")
 MaidPath = NodePath("House/Maid")
 MaidScreamAfter = 7.0
+MaidSoundsPath = NodePath("MaidSounds")
+HearthRoomPath = NodePath("House/Rooms/Storeroom")
 
 [node name="Attempt" type="Node" parent="."]
 script = ExtResource("attempt")
@@ -1326,6 +1332,18 @@ Surface = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.75, 2.5, -12.2)
 shape = SubResource("surf_stairboards_1")
 
+[node name="FirstBoards" type="Area3D" parent="House/Surfaces"]
+collision_layer = 16
+collision_mask = 2
+monitorable = false
+script = ExtResource("surface")
+Surface = 3
+editor_description = "M2.23: the boards of the whole first floor. The stairs keep their own zones (higher priority)."
+
+[node name="Shape1" type="CollisionShape3D" parent="House/Surfaces/FirstBoards"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 4, -12)
+shape = SubResource("surf_firstboards_1")
+
 [node name="WornSteps" type="Area3D" parent="House/Surfaces"]
 collision_layer = 16
 collision_mask = 2
@@ -1491,3 +1509,10 @@ Bank = ExtResource("soundbank")
 BellPath = NodePath("../Bell")
 LockPath = NodePath("../MerchantDoor")
 DoorPaths = Array[NodePath]([NodePath("../World/Door"), NodePath("../World/MerchantHouse/First/Study/StudyDoor")])
+
+[node name="MaidSounds" type="Node" parent="."]
+script = ExtResource("maidsounds")
+MaidPath = NodePath("../House/Maid")
+BoardPath = NodePath("../Audio")
+PlayerPath = NodePath("../Player")
+NearMetres = 4.0

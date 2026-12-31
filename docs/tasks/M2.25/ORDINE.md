@@ -7,7 +7,7 @@
 | Voci | CR-069, CR-072 |
 | Decisioni | D-47, D-53, D-54, D-56 (il percorso non si alleggerisce), D-58, D-59, D-65 |
 | Branch | `task/m2.25-tetti-e-mercato` |
-| Corsia | Livelli · Team Leader B, dopo M2.16 |
+| Corsia | Livelli · Team Leader C |
 | Stima | Parte 1: 1½ g · Parte 2: 1½ g |
 
 ## 1. Che cosa si vede nel video (3:33–4:25)
