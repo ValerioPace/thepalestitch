@@ -35,8 +35,8 @@ public static partial class Scenarios
     private static readonly (string Name, Vector3 At)[] CanalEnds =
     {
         ("the loop, north-east", new(-67f, CanalFloor, -13f)), ("the loop, north-west", new(-73f, CanalFloor, -13f)),
-        ("the first blind end", new(-61.4f, CanalFloor, -1f)), ("the second blind end", new(-72.4f, CanalFloor, 5f)), ("the third blind end", new(-55.4f, CanalFloor, 5f)),
-        ("the fourth blind end", new(-61f, CanalFloor, 16.6f)), ("the fifth blind end", new(-73f, CanalFloor, 22f)),
+        ("the first blind end", new(-61f, CanalFloor, -3.5f)), ("the second blind end", new(-72f, CanalFloor, 2.5f)), ("the third blind end", new(-55f, CanalFloor, 7.5f)),
+        ("the fourth blind end", new(-63.5f, CanalFloor, 17f)), ("the fifth blind end", new(-75.5f, CanalFloor, 22.5f)),
         ("the dry tunnel, east", new(-79f, CanalFloor, 11f)), ("the dry tunnel, west", new(-91f, CanalFloor, 11f)), ("the niche", new(-73f, CanalFloor, 9.9f)),
     };
 
@@ -109,7 +109,7 @@ public static partial class Scenarios
         await map.Build(level, world, start, CanalBounds, CanalFloor);
         foreach ((string name, Vector3 at) in CanalNodes.Concat(CanalEnds))
             c.Check($"{name}: there and back", map.CanReach(start, at) && map.CanReach(at, start));
-        const float area = 400f;
+        const float area = 414f;
         c.Check("walkable ground as designed", Mathf.Abs(map.AreaSquareMetres - area) <= 8f, FormattableString.Invariant($"{map.AreaSquareMetres:0.#} m² (expected {area} ± 8)"));
         foreach (string png in map.SavePictures(c.ReportDir, "canal_reachability")) c.Note($"Map: {png}");
 
@@ -225,7 +225,14 @@ public static partial class Scenarios
         all.Add(("the loop, north side", End("the loop, north-east"), End("the loop, north-west")));
         all.Add(("the loop, west side", End("the loop, north-west"), CanalNode("the loop, west")));
         foreach ((string fork, string end) in new[] { ("the first fork", "the first blind end"), ("the second fork", "the second blind end"), ("the third fork", "the third blind end"), ("the fourth fork", "the fourth blind end"), ("the fifth fork", "the fifth blind end") })
-            all.Add((end, CanalNode(fork), End(end)));
+        {
+            // Straight on, then the corner that hides the bottom.
+            Vector3 from = CanalNode(fork), to = End(end);
+            bool alongX = fork is "the first fork" or "the second fork" or "the third fork";
+            Vector3 corner = alongX ? new Vector3(to.X, CanalFloor, from.Z) : new Vector3(from.X, CanalFloor, to.Z);
+            all.Add(($"{end}, before the corner", from, corner));
+            all.Add(($"{end}, past the corner", corner, to));
+        }
         all.Add(("the dry tunnel 1", CanalNode("the mouth of the den"), End("the dry tunnel, east")));
         all.Add(("the dry tunnel 2", End("the dry tunnel, east"), End("the dry tunnel, west")));
         all.Add(("the dry tunnel 3", End("the dry tunnel, west"), CanalNode("beyond the den")));
@@ -303,7 +310,7 @@ public static partial class Scenarios
         DisarmCanal(level);
         var reveal = level.GetNode<StretchReveal>("Visual/Stretches");
         if (ScenarioContext.Negative) reveal.SetProcess(false);
-        string[] all = reveal.GetChildren().Select(n => n.Name.ToString()).ToArray();
+        string[] all = reveal.GetChildren().Where(n => n.HasNode("Floor")).Select(n => n.Name.ToString()).ToArray();
         int lights = level.GetNode("Moonlight").GetChildren().OfType<Light3D>().Count(l => l.IsVisibleInTree());
         foreach ((string here, Vector3 at, string[] shown) in new[]
         {
@@ -323,12 +330,22 @@ public static partial class Scenarios
             c.Check($"from {here} he sees {string.Join(", ", shown)} and no more", reveal.Here == here && now.ToHashSet().SetEquals(shown) && now.All(n => reveal.ShownOf(n) == 1f), $"{reveal.Here}: {string.Join(", ", now)}");
             c.Check($"to {here} it fades, it does not jump", fading);
         }
+        // From a fork a blind mouth shows as much as the right one, and never its bottom.
+        foreach (string fork in new[] { "the first fork", "the second fork", "the third fork", "the fourth fork", "the fifth fork" })
+        {
+            PutInCanal(c, CanalNode(fork));
+            await c.Wait(0.6);
+            c.Check($"from {fork} every mouth goes dark within 4 m", reveal.Dark == 1f && reveal.MouthReach + reveal.MouthFade <= 4.01f, FormattableString.Invariant($"{reveal.MouthReach:0.0} m, then {reveal.MouthFade:0.0}"));
+        }
+        PutInCanal(c, new Vector3(-67f, CanalFloor, 2f));
+        await c.Wait(0.6);
+        c.Check("in a stretch it is all there", reveal.Dark == 0f);
         CameraRig.Current.EnterFirstPerson(null, false);
         await c.Frames(6);
         c.Check("in first person everything is there", all.All(n => reveal.ShownOf(n) == 1f) && level.GetNode<GeometryInstance3D>("Visual/High/Vault").Transparency == 0f);
         CameraRig.Current.ExitFirstPerson();
         await c.Wait(0.6);
-        c.Check("no light of the game has gone out", level.GetNode("Moonlight").GetChildren().OfType<Light3D>().Count(l => l.IsVisibleInTree()) == lights && lights == 21, $"{lights}");
+        c.Check("no light of the game has gone out", level.GetNode("Moonlight").GetChildren().OfType<Light3D>().Count(l => l.IsVisibleInTree()) == lights && lights == 24, $"{lights}");
     }
 
     // ------------------------------------------------ canal_water
@@ -346,7 +363,7 @@ public static partial class Scenarios
         if (ScenarioContext.Negative) parts.GetNode<GeometryInstance3D>("Blind1/Water").SetInstanceShaderParameter("flow", new Vector2(1f, 0f));
         static Vector2? Flow(Node part) => part.GetNodeOrNull<GeometryInstance3D>("Water") is { } water ? (Vector2)water.GetInstanceShaderParameter("flow") : null;
         string[] still = parts.GetChildren().Select(p => p.Name.ToString()).Where(n => n.StartsWith("Blind")).ToArray();
-        c.Check("still water in the five blind branches", still.Length == 10 && still.All(n => Flow(parts.GetNode(n)) == Vector2.Zero), string.Join(", ", still.Where(n => Flow(parts.GetNode(n)) != Vector2.Zero)));
+        c.Check("still water in the five blind branches", still.Length == 15 && still.All(n => Flow(parts.GetNode(n)) == Vector2.Zero), string.Join(", ", still.Where(n => Flow(parts.GetNode(n)) != Vector2.Zero)));
         var against = new List<string>();
         var way = CanalWay(level);
         foreach (Node part in parts.GetChildren())

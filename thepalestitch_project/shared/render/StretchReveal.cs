@@ -27,6 +27,12 @@ public partial class StretchReveal : Node3D
 
     /// <summary>Seconds of the fade.</summary>
     [Export] public float Seconds = 0.4f;
+    /// <summary>The dark beyond a corner (<c>dark_beyond.gdshader</c>): at a joint every mouth shows only its beginning, blind or not
+    /// (M2.16, revision 4); null = none.</summary>
+    [Export] public ShaderMaterial Veil { get; set; }
+    /// <summary>How far a mouth shows, metres past the edge of the joint, and over how many more it goes dark.</summary>
+    [Export] public float MouthMetres = 1.7f;
+    [Export] public float MouthFade = 1f;
 
     /// <summary>Seconds in which a face that covers him goes, or comes back.</summary>
     private const float ClearSeconds = 0.12f;
@@ -62,6 +68,10 @@ public partial class StretchReveal : Node3D
     private readonly List<Part> _parts = new();
     private Part _here;
     private Node3D _player;
+
+    /// <summary>How dark it is beyond the mouths now, 0..1, and how far they show from the middle of the joint, metres (scenarios).</summary>
+    public float Dark { get; private set; }
+    public float MouthReach { get; private set; }
 
     /// <summary>Name of the part he is in (scenarios).</summary>
     public string Here => _here?.Name ?? "";
@@ -124,6 +134,36 @@ public partial class StretchReveal : Node3D
                 b.With.Add(a);
             }
         foreach (Part part in _parts) Show(part, 0f);
+        if (Veil == null) return;
+        // One sheet over the whole view: the shader puts it there and reads how far each point is.
+        AddChild(new MeshInstance3D
+        {
+            Name = "Veil", TopLevel = true, Mesh = new QuadMesh { Size = Vector2.One * 2f }, MaterialOverride = Veil,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(Vector3.One * -500f, Vector3.One * 1000f),
+        });
+    }
+
+    /// <summary>At a joint the mouths go dark after their beginning; in a stretch it is all there.</summary>
+    private void Darken(bool isometric, float step)
+    {
+        if (Veil == null) return;
+        bool joint = isometric && _here is { Joint: true };
+        Dark = isometric ? Mathf.MoveToward(Dark, joint ? 1f : 0f, step) : 0f;
+        if (joint)
+        {
+            Vector2 low = _here.Plan[0], high = low;
+            foreach (Vector2 point in _here.Plan)
+            {
+                low = low.Min(point);
+                high = high.Max(point);
+            }
+            Vector2 half = (high - low) / 2f;
+            MouthReach = half.X + MouthMetres;
+            Veil.SetShaderParameter("middle", low + half);
+            Veil.SetShaderParameter("reach", half + Vector2.One * MouthMetres);
+            Veil.SetShaderParameter("fade", MouthFade);
+        }
+        Veil.SetShaderParameter("strength", Dark);
     }
 
     private static void Collect(Node node, Part part)
@@ -146,6 +186,7 @@ public partial class StretchReveal : Node3D
         if (_glimpse > 0f) _glimpse -= (float)delta;
         // The first look, and a cut to the eyes, are whole at once.
         float step = before == null || !isometric ? 1f : (float)delta / Mathf.Max(Seconds, 0.001f);
+        Darken(isometric, step);
         foreach (Part part in _parts)
         {
             float target = !isometric || part == _here || (_here != null && _here.With.Contains(part)) || (_glimpse > 0f && _glimpsed.Contains(part.Name)) ? 1f : 0f;

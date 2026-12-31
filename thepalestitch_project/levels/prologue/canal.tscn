@@ -106,19 +106,25 @@ points = PackedVector3Array(2.125, 0, -0.25, -1.875, 0, -0.25, -1.875, 0, 0.25, 
 points = PackedVector3Array(1, 0, -0.25, -1, 0, -0.25, -1, 0, 0.25, 1, 0, 0.25, 1, 2.2, -0.25, -1, 2.2, -0.25, -1, 2.2, 0.25, 1, 2.2, 0.25)
 
 [sub_resource type="ConvexPolygonShape3D" id="wallblind21"]
-points = PackedVector3Array(2, 0, -0.25, -2, 0, -0.25, -2, 0, 0.25, 2, 0, 0.25, 2, 2.2, -0.25, -2, 2.2, -0.25, -2, 2.2, 0.25, 2, 2.2, 0.25)
+points = PackedVector3Array(1.5, 0, -0.25, -1.5, 0, -0.25, -1.5, 0, 0.25, 1.5, 0, 0.25, 1.5, 2.2, -0.25, -1.5, 2.2, -0.25, -1.5, 2.2, 0.25, 1.5, 2.2, 0.25)
 
 [sub_resource type="ConvexPolygonShape3D" id="wallblind2end1"]
 points = PackedVector3Array(1.125, 0, -0.25, -0.875, 0, -0.25, -1.375, 0, 0.25, 1.125, 0, 0.25, 1.125, 2.2, -0.25, -0.875, 2.2, -0.25, -1.375, 2.2, 0.25, 1.125, 2.2, 0.25)
 
 [sub_resource type="ConvexPolygonShape3D" id="wallblind2end2"]
-points = PackedVector3Array(0.25, 0, 1, 0.25, 0, -1, -0.25, 0, -1.5, -0.25, 0, 1.5, 0.25, 2.2, 1, 0.25, 2.2, -1, -0.25, 2.2, -1.5, -0.25, 2.2, 1.5)
+points = PackedVector3Array(0.25, 0, 0.875, 0.25, 0, -1.125, -0.25, 0, -1.125, -0.25, 0, 1.375, 0.25, 2.2, 0.875, 0.25, 2.2, -1.125, -0.25, 2.2, -1.125, -0.25, 2.2, 1.375)
 
-[sub_resource type="ConvexPolygonShape3D" id="wallblind2end3"]
-points = PackedVector3Array(-0.875, 0, 0.25, 1.125, 0, 0.25, 1.125, 0, -0.25, -1.375, 0, -0.25, -0.875, 2.2, 0.25, 1.125, 2.2, 0.25, 1.125, 2.2, -0.25, -1.375, 2.2, -0.25)
+[sub_resource type="ConvexPolygonShape3D" id="wallblind2turn1"]
+points = PackedVector3Array(0.25, 0, 1.125, 0.25, 0, -0.875, -0.25, 0, -1.375, -0.25, 0, 1.125, 0.25, 2.2, 1.125, 0.25, 2.2, -0.875, -0.25, 2.2, -1.375, -0.25, 2.2, 1.125)
+
+[sub_resource type="ConvexPolygonShape3D" id="wallblind2turn2"]
+points = PackedVector3Array(-1, 0, 0.25, 1, 0, 0.25, 1.5, 0, -0.25, -1.5, 0, -0.25, -1, 2.2, 0.25, 1, 2.2, 0.25, 1.5, 2.2, -0.25, -1.5, 2.2, -0.25)
+
+[sub_resource type="ConvexPolygonShape3D" id="wallblind2turn3"]
+points = PackedVector3Array(-0.25, 0, -0.75, -0.25, 0, 1.25, 0.25, 0, 0.75, 0.25, 0, -1.25, -0.25, 2.2, -0.75, -0.25, 2.2, 1.25, 0.25, 2.2, 0.75, 0.25, 2.2, -1.25)
 
 [sub_resource type="ConvexPolygonShape3D" id="wallblind22"]
-points = PackedVector3Array(-1.875, 0, 0.25, 2.125, 0, 0.25, 1.625, 0, -0.25, -1.875, 0, -0.25, -1.875, 2.2, 0.25, 2.125, 2.2, 0.25, 1.625, 2.2, -0.25, -1.875, 2.2, -0.25)
+points = PackedVector3Array(-1.5, 0, 0.25, 1.5, 0, 0.25, 1, 0, -0.25, -1, 0, -0.25, -1.5, 2.2, 0.25, 1.5, 2.2, 0.25, 1, 2.2, -0.25, -1, 2.2, -0.25)
 
 [sub_resource type="ConvexPolygonShape3D" id="walls071"]
 points = PackedVector3Array(0.25, 0, 2, 0.25, 0, -2, -0.25, 0, -1.5, -0.25, 0, 1.5, 0.25, 2.2, 2, 0.25, 2.2, -2, -0.25, 2.2, -1.5, -0.25, 2.2, 1.5)
@@ -214,15 +220,21 @@ points = PackedVector3Array(-2.125, 0, 0.25, 1.875, 0, 0.25, 1.875, 0, -0.25, -1
 points = PackedVector3Array(-1, 0, 0.25, 1, 0, 0.25, 1, 0, -0.25, -1, 0, -0.25, -1, 2.2, 0.25, 1, 2.2, 0.25, 1, 2.2, -0.25, -1, 2.2, -0.25)
 
 [sub_resource type="ConvexPolygonShape3D" id="wallblind11"]
-points = PackedVector3Array(-2, 0, 0.25, 2, 0, 0.25, 2, 0, -0.25, -2, 0, -0.25, -2, 2.2, 0.25, 2, 2.2, 0.25, 2, 2.2, -0.25, -2, 2.2, -0.25)
+points = PackedVector3Array(-1.875, 0, 0.25, 2.125, 0, 0.25, 1.625, 0, -0.25, -1.875, 0, -0.25, -1.875, 2.2, 0.25, 2.125, 2.2, 0.25, 1.625, 2.2, -0.25, -1.875, 2.2, -0.25)
+
+[sub_resource type="ConvexPolygonShape3D" id="wallblind1turn1"]
+points = PackedVector3Array(0.25, 0, 1.25, 0.25, 0, -0.75, -0.25, 0, -1.25, -0.25, 0, 0.75, 0.25, 2.2, 1.25, 0.25, 2.2, -0.75, -0.25, 2.2, -1.25, -0.25, 2.2, 0.75)
+
+[sub_resource type="ConvexPolygonShape3D" id="wallblind1turn2"]
+points = PackedVector3Array(-1, 0, 0.25, 1, 0, 0.25, 1.5, 0, -0.25, -1.5, 0, -0.25, -1, 2.2, 0.25, 1, 2.2, 0.25, 1.5, 2.2, -0.25, -1.5, 2.2, -0.25)
+
+[sub_resource type="ConvexPolygonShape3D" id="wallblind1turn3"]
+points = PackedVector3Array(-0.25, 0, -0.875, -0.25, 0, 1.125, 0.25, 0, 1.125, 0.25, 0, -1.375, -0.25, 2.2, -0.875, -0.25, 2.2, 1.125, 0.25, 2.2, 1.125, 0.25, 2.2, -1.375)
 
 [sub_resource type="ConvexPolygonShape3D" id="wallblind1end1"]
-points = PackedVector3Array(-1.125, 0, 0.25, 0.875, 0, 0.25, 1.375, 0, -0.25, -1.125, 0, -0.25, -1.125, 2.2, 0.25, 0.875, 2.2, 0.25, 1.375, 2.2, -0.25, -1.125, 2.2, -0.25)
+points = PackedVector3Array(-0.25, 0, -1.125, -0.25, 0, 0.875, 0.25, 0, 1.375, 0.25, 0, -1.125, -0.25, 2.2, -1.125, -0.25, 2.2, 0.875, 0.25, 2.2, 1.375, 0.25, 2.2, -1.125)
 
 [sub_resource type="ConvexPolygonShape3D" id="wallblind1end2"]
-points = PackedVector3Array(-0.25, 0, -1, -0.25, 0, 1, 0.25, 0, 1.5, 0.25, 0, -1.5, -0.25, 2.2, -1, -0.25, 2.2, 1, 0.25, 2.2, 1.5, 0.25, 2.2, -1.5)
-
-[sub_resource type="ConvexPolygonShape3D" id="wallblind1end3"]
 points = PackedVector3Array(0.875, 0, -0.25, -1.125, 0, -0.25, -1.125, 0, 0.25, 1.375, 0, 0.25, 0.875, 2.2, -0.25, -1.125, 2.2, -0.25, -1.125, 2.2, 0.25, 1.375, 2.2, 0.25)
 
 [sub_resource type="ConvexPolygonShape3D" id="wallblind12"]
@@ -244,13 +256,19 @@ points = PackedVector3Array(-2, 0, 0.25, 2, 0, 0.25, 2, 0, -0.25, -2, 0, -0.25, 
 points = PackedVector3Array(-1.125, 0, 0.25, 0.875, 0, 0.25, 1.375, 0, -0.25, -1.125, 0, -0.25, -1.125, 2.2, 0.25, 0.875, 2.2, 0.25, 1.375, 2.2, -0.25, -1.125, 2.2, -0.25)
 
 [sub_resource type="ConvexPolygonShape3D" id="wallblind3end2"]
-points = PackedVector3Array(-0.25, 0, -1, -0.25, 0, 1, 0.25, 0, 1.5, 0.25, 0, -1.5, -0.25, 2.2, -1, -0.25, 2.2, 1, 0.25, 2.2, 1.5, 0.25, 2.2, -1.5)
+points = PackedVector3Array(-0.25, 0, -0.875, -0.25, 0, 1.125, 0.25, 0, 1.125, 0.25, 0, -1.375, -0.25, 2.2, -0.875, -0.25, 2.2, 1.125, 0.25, 2.2, 1.125, 0.25, 2.2, -1.375)
 
-[sub_resource type="ConvexPolygonShape3D" id="wallblind3end3"]
-points = PackedVector3Array(0.875, 0, -0.25, -1.125, 0, -0.25, -1.125, 0, 0.25, 1.375, 0, 0.25, 0.875, 2.2, -0.25, -1.125, 2.2, -0.25, -1.125, 2.2, 0.25, 1.375, 2.2, 0.25)
+[sub_resource type="ConvexPolygonShape3D" id="wallblind3turn1"]
+points = PackedVector3Array(-0.25, 0, -1.125, -0.25, 0, 0.875, 0.25, 0, 1.375, 0.25, 0, -1.125, -0.25, 2.2, -1.125, -0.25, 2.2, 0.875, 0.25, 2.2, 1.375, 0.25, 2.2, -1.125)
+
+[sub_resource type="ConvexPolygonShape3D" id="wallblind3turn2"]
+points = PackedVector3Array(1, 0, -0.25, -1, 0, -0.25, -1.5, 0, 0.25, 1.5, 0, 0.25, 1, 2.2, -0.25, -1, 2.2, -0.25, -1.5, 2.2, 0.25, 1.5, 2.2, 0.25)
+
+[sub_resource type="ConvexPolygonShape3D" id="wallblind3turn3"]
+points = PackedVector3Array(0.25, 0, 0.75, 0.25, 0, -1.25, -0.25, 0, -0.75, -0.25, 0, 1.25, 0.25, 2.2, 0.75, 0.25, 2.2, -1.25, -0.25, 2.2, -0.75, -0.25, 2.2, 1.25)
 
 [sub_resource type="ConvexPolygonShape3D" id="wallblind32"]
-points = PackedVector3Array(1.875, 0, -0.25, -2.125, 0, -0.25, -1.625, 0, 0.25, 1.875, 0, 0.25, 1.875, 2.2, -0.25, -2.125, 2.2, -0.25, -1.625, 2.2, 0.25, 1.875, 2.2, 0.25)
+points = PackedVector3Array(2, 0, -0.25, -2, 0, -0.25, -1.5, 0, 0.25, 1.5, 0, 0.25, 2, 2.2, -0.25, -2, 2.2, -0.25, -1.5, 2.2, 0.25, 1.5, 2.2, 0.25)
 
 [sub_resource type="ConvexPolygonShape3D" id="walls092"]
 points = PackedVector3Array(-0.25, 0, -2.125, -0.25, 0, 1.875, 0.25, 0, 1.875, 0.25, 0, -1.625, -0.25, 2.2, -2.125, -0.25, 2.2, 1.875, 0.25, 2.2, 1.875, 0.25, 2.2, -1.625)
@@ -265,13 +283,19 @@ points = PackedVector3Array(-0.25, 0, -2, -0.25, 0, 2, 0.25, 0, 2, 0.25, 0, -2, 
 points = PackedVector3Array(-0.25, 0, -1.125, -0.25, 0, 0.875, 0.25, 0, 1.375, 0.25, 0, -1.125, -0.25, 2.2, -1.125, -0.25, 2.2, 0.875, 0.25, 2.2, 1.375, 0.25, 2.2, -1.125)
 
 [sub_resource type="ConvexPolygonShape3D" id="wallblind4end2"]
-points = PackedVector3Array(1, 0, -0.25, -1, 0, -0.25, -1.5, 0, 0.25, 1.5, 0, 0.25, 1, 2.2, -0.25, -1, 2.2, -0.25, -1.5, 2.2, 0.25, 1.5, 2.2, 0.25)
+points = PackedVector3Array(0.875, 0, -0.25, -1.125, 0, -0.25, -1.125, 0, 0.25, 1.375, 0, 0.25, 0.875, 2.2, -0.25, -1.125, 2.2, -0.25, -1.125, 2.2, 0.25, 1.375, 2.2, 0.25)
 
-[sub_resource type="ConvexPolygonShape3D" id="wallblind4end3"]
-points = PackedVector3Array(0.25, 0, 0.875, 0.25, 0, -1.125, -0.25, 0, -1.125, -0.25, 0, 1.375, 0.25, 2.2, 0.875, 0.25, 2.2, -1.125, -0.25, 2.2, -1.125, -0.25, 2.2, 1.375)
+[sub_resource type="ConvexPolygonShape3D" id="wallblind4turn1"]
+points = PackedVector3Array(1.125, 0, -0.25, -0.875, 0, -0.25, -1.375, 0, 0.25, 1.125, 0, 0.25, 1.125, 2.2, -0.25, -0.875, 2.2, -0.25, -1.375, 2.2, 0.25, 1.125, 2.2, 0.25)
+
+[sub_resource type="ConvexPolygonShape3D" id="wallblind4turn2"]
+points = PackedVector3Array(0.25, 0, 1, 0.25, 0, -1, -0.25, 0, -1.5, -0.25, 0, 1.5, 0.25, 2.2, 1, 0.25, 2.2, -1, -0.25, 2.2, -1.5, -0.25, 2.2, 1.5)
+
+[sub_resource type="ConvexPolygonShape3D" id="wallblind4turn3"]
+points = PackedVector3Array(-0.75, 0, 0.25, 1.25, 0, 0.25, 0.75, 0, -0.25, -1.25, 0, -0.25, -0.75, 2.2, 0.25, 1.25, 2.2, 0.25, 0.75, 2.2, -0.25, -1.25, 2.2, -0.25)
 
 [sub_resource type="ConvexPolygonShape3D" id="wallblind42"]
-points = PackedVector3Array(0.25, 0, 1.875, 0.25, 0, -2.125, -0.25, 0, -1.625, -0.25, 0, 1.875, 0.25, 2.2, 1.875, 0.25, 2.2, -2.125, -0.25, 2.2, -1.625, -0.25, 2.2, 1.875)
+points = PackedVector3Array(0.25, 0, 2, 0.25, 0, -2, -0.25, 0, -1.5, -0.25, 0, 1.5, 0.25, 2.2, 2, 0.25, 2.2, -2, -0.25, 2.2, -1.5, -0.25, 2.2, 1.5)
 
 [sub_resource type="ConvexPolygonShape3D" id="walls102"]
 points = PackedVector3Array(4.85, 0, -0.25, -4.85, 0, -0.25, -4.35, 0, 0.25, 4.35, 0, 0.25, 4.85, 2.2, -0.25, -4.85, 2.2, -0.25, -4.35, 2.2, 0.25, 4.35, 2.2, 0.25)
@@ -295,13 +319,19 @@ points = PackedVector3Array(-0.25, 0, -1.725, -0.25, 0, 1.475, 0.25, 0, 1.475, 0
 points = PackedVector3Array(-0.25, 0, -1.125, -0.25, 0, 0.875, 0.25, 0, 1.375, 0.25, 0, -1.125, -0.25, 2.2, -1.125, -0.25, 2.2, 0.875, 0.25, 2.2, 1.375, 0.25, 2.2, -1.125)
 
 [sub_resource type="ConvexPolygonShape3D" id="wallblind5end2"]
-points = PackedVector3Array(1, 0, -0.25, -1, 0, -0.25, -1.5, 0, 0.25, 1.5, 0, 0.25, 1, 2.2, -0.25, -1, 2.2, -0.25, -1.5, 2.2, 0.25, 1.5, 2.2, 0.25)
+points = PackedVector3Array(0.875, 0, -0.25, -1.125, 0, -0.25, -1.125, 0, 0.25, 1.375, 0, 0.25, 0.875, 2.2, -0.25, -1.125, 2.2, -0.25, -1.125, 2.2, 0.25, 1.375, 2.2, 0.25)
 
-[sub_resource type="ConvexPolygonShape3D" id="wallblind5end3"]
-points = PackedVector3Array(0.25, 0, 0.875, 0.25, 0, -1.125, -0.25, 0, -1.125, -0.25, 0, 1.375, 0.25, 2.2, 0.875, 0.25, 2.2, -1.125, -0.25, 2.2, -1.125, -0.25, 2.2, 1.375)
+[sub_resource type="ConvexPolygonShape3D" id="wallblind5turn1"]
+points = PackedVector3Array(1.125, 0, -0.25, -0.875, 0, -0.25, -1.375, 0, 0.25, 1.125, 0, 0.25, 1.125, 2.2, -0.25, -0.875, 2.2, -0.25, -1.375, 2.2, 0.25, 1.125, 2.2, 0.25)
+
+[sub_resource type="ConvexPolygonShape3D" id="wallblind5turn2"]
+points = PackedVector3Array(0.25, 0, 1, 0.25, 0, -1, -0.25, 0, -1.5, -0.25, 0, 1.5, 0.25, 2.2, 1, 0.25, 2.2, -1, -0.25, 2.2, -1.5, -0.25, 2.2, 1.5)
+
+[sub_resource type="ConvexPolygonShape3D" id="wallblind5turn3"]
+points = PackedVector3Array(-0.75, 0, 0.25, 1.25, 0, 0.25, 0.75, 0, -0.25, -1.25, 0, -0.25, -0.75, 2.2, 0.25, 1.25, 2.2, 0.25, 0.75, 2.2, -0.25, -1.25, 2.2, -0.25)
 
 [sub_resource type="ConvexPolygonShape3D" id="wallblind52"]
-points = PackedVector3Array(0.25, 0, 1.475, 0.25, 0, -1.725, -0.25, 0, -1.225, -0.25, 0, 1.475, 0.25, 2.2, 1.475, 0.25, 2.2, -1.725, -0.25, 2.2, -1.225, -0.25, 2.2, 1.475)
+points = PackedVector3Array(0.25, 0, 1.6, 0.25, 0, -1.6, -0.25, 0, -1.1, -0.25, 0, 1.1, 0.25, 2.2, 1.6, 0.25, 2.2, -1.6, -0.25, 2.2, -1.1, -0.25, 2.2, 1.1)
 
 [sub_resource type="ConvexPolygonShape3D" id="walljl3"]
 points = PackedVector3Array(0.2, 0, -0.1, -0.1, 0, -0.1, -0.1, 0, 0.2, 0.2, 2.2, -0.1, -0.1, 2.2, -0.1, -0.1, 2.2, 0.2)
@@ -507,11 +537,17 @@ size = Vector3(2, 0.6, 2)
 [sub_resource type="BoxShape3D" id="w_blind1"]
 size = Vector3(4, 0.6, 2)
 
+[sub_resource type="BoxShape3D" id="w_blind1turn"]
+size = Vector3(2, 0.6, 2)
+
 [sub_resource type="BoxShape3D" id="w_blind2end"]
 size = Vector3(2, 0.6, 2)
 
 [sub_resource type="BoxShape3D" id="w_blind2"]
-size = Vector3(4, 0.6, 2)
+size = Vector3(3, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="w_blind2turn"]
+size = Vector3(2, 0.6, 2)
 
 [sub_resource type="BoxShape3D" id="w_blind3end"]
 size = Vector3(2, 0.6, 2)
@@ -519,17 +555,26 @@ size = Vector3(2, 0.6, 2)
 [sub_resource type="BoxShape3D" id="w_blind3"]
 size = Vector3(4, 0.6, 2)
 
+[sub_resource type="BoxShape3D" id="w_blind3turn"]
+size = Vector3(2, 0.6, 2)
+
 [sub_resource type="BoxShape3D" id="w_blind4end"]
 size = Vector3(2, 0.6, 2)
 
 [sub_resource type="BoxShape3D" id="w_blind4"]
 size = Vector3(2, 0.6, 4)
 
+[sub_resource type="BoxShape3D" id="w_blind4turn"]
+size = Vector3(2, 0.6, 2)
+
 [sub_resource type="BoxShape3D" id="w_blind5end"]
 size = Vector3(2, 0.6, 2)
 
 [sub_resource type="BoxShape3D" id="w_blind5"]
 size = Vector3(2, 0.6, 3.2)
+
+[sub_resource type="BoxShape3D" id="w_blind5turn"]
+size = Vector3(2, 0.6, 2)
 
 [sub_resource type="BoxShape3D" id="thread_shape"]
 size = Vector3(0.2, 0.6, 2)
@@ -733,31 +778,43 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -4, 6.25)
 shape = SubResource("walljh1")
 
 [node name="WallBlind21" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, -4, 6.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.5, -4, 6.25)
 
 [node name="Shape" type="CollisionShape3D" parent="World/WallBlind21"]
 shape = SubResource("wallblind21")
 
 [node name="WallBlind2End1" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73.125, -4, 6.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72.125, -4, 6.25)
 
 [node name="Shape" type="CollisionShape3D" parent="World/WallBlind2End1"]
 shape = SubResource("wallblind2end1")
 
 [node name="WallBlind2End2" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.25, -4, 5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73.25, -4, 5.125)
 
 [node name="Shape" type="CollisionShape3D" parent="World/WallBlind2End2"]
 shape = SubResource("wallblind2end2")
 
-[node name="WallBlind2End3" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73.125, -4, 3.75)
+[node name="WallBlind2Turn1" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73.25, -4, 2.875)
 
-[node name="Shape" type="CollisionShape3D" parent="World/WallBlind2End3"]
-shape = SubResource("wallblind2end3")
+[node name="Shape" type="CollisionShape3D" parent="World/WallBlind2Turn1"]
+shape = SubResource("wallblind2turn1")
+
+[node name="WallBlind2Turn2" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72, -4, 1.75)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallBlind2Turn2"]
+shape = SubResource("wallblind2turn2")
+
+[node name="WallBlind2Turn3" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.75, -4, 2.75)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallBlind2Turn3"]
+shape = SubResource("wallblind2turn3")
 
 [node name="WallBlind22" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.125, -4, 3.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.5, -4, 3.75)
 
 [node name="Shape" type="CollisionShape3D" parent="World/WallBlind22"]
 shape = SubResource("wallblind22")
@@ -949,28 +1006,40 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -4, -2.25)
 shape = SubResource("walljg1")
 
 [node name="WallBlind11" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, -4, -2.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.125, -4, -2.25)
 
 [node name="Shape" type="CollisionShape3D" parent="World/WallBlind11"]
 shape = SubResource("wallblind11")
 
+[node name="WallBlind1Turn1" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.25, -4, -3.25)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallBlind1Turn1"]
+shape = SubResource("wallblind1turn1")
+
+[node name="WallBlind1Turn2" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -4, -4.25)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallBlind1Turn2"]
+shape = SubResource("wallblind1turn2")
+
+[node name="WallBlind1Turn3" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59.75, -4, -3.125)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallBlind1Turn3"]
+shape = SubResource("wallblind1turn3")
+
 [node name="WallBlind1End1" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.875, -4, -2.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59.75, -4, -0.875)
 
 [node name="Shape" type="CollisionShape3D" parent="World/WallBlind1End1"]
 shape = SubResource("wallblind1end1")
 
 [node name="WallBlind1End2" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59.75, -4, -1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.875, -4, 0.25)
 
 [node name="Shape" type="CollisionShape3D" parent="World/WallBlind1End2"]
 shape = SubResource("wallblind1end2")
-
-[node name="WallBlind1End3" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.875, -4, 0.25)
-
-[node name="Shape" type="CollisionShape3D" parent="World/WallBlind1End3"]
-shape = SubResource("wallblind1end3")
 
 [node name="WallBlind12" type="StaticBody3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.875, -4, 0.25)
@@ -1009,19 +1078,31 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.875, -4, 3.75)
 shape = SubResource("wallblind3end1")
 
 [node name="WallBlind3End2" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.75, -4, 5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.75, -4, 4.875)
 
 [node name="Shape" type="CollisionShape3D" parent="World/WallBlind3End2"]
 shape = SubResource("wallblind3end2")
 
-[node name="WallBlind3End3" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.875, -4, 6.25)
+[node name="WallBlind3Turn1" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.75, -4, 7.125)
 
-[node name="Shape" type="CollisionShape3D" parent="World/WallBlind3End3"]
-shape = SubResource("wallblind3end3")
+[node name="Shape" type="CollisionShape3D" parent="World/WallBlind3Turn1"]
+shape = SubResource("wallblind3turn1")
+
+[node name="WallBlind3Turn2" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -4, 8.25)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallBlind3Turn2"]
+shape = SubResource("wallblind3turn2")
+
+[node name="WallBlind3Turn3" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56.25, -4, 7.25)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallBlind3Turn3"]
+shape = SubResource("wallblind3turn3")
 
 [node name="WallBlind32" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.875, -4, 6.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, -4, 6.25)
 
 [node name="Shape" type="CollisionShape3D" parent="World/WallBlind32"]
 shape = SubResource("wallblind32")
@@ -1051,19 +1132,31 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59.75, -4, 17.125)
 shape = SubResource("wallblind4end1")
 
 [node name="WallBlind4End2" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -4, 18.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.875, -4, 18.25)
 
 [node name="Shape" type="CollisionShape3D" parent="World/WallBlind4End2"]
 shape = SubResource("wallblind4end2")
 
-[node name="WallBlind4End3" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.25, -4, 17.125)
+[node name="WallBlind4Turn1" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.125, -4, 18.25)
 
-[node name="Shape" type="CollisionShape3D" parent="World/WallBlind4End3"]
-shape = SubResource("wallblind4end3")
+[node name="Shape" type="CollisionShape3D" parent="World/WallBlind4Turn1"]
+shape = SubResource("wallblind4turn1")
+
+[node name="WallBlind4Turn2" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.25, -4, 17)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallBlind4Turn2"]
+shape = SubResource("wallblind4turn2")
+
+[node name="WallBlind4Turn3" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.25, -4, 15.75)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallBlind4Turn3"]
+shape = SubResource("wallblind4turn3")
 
 [node name="WallBlind42" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.25, -4, 14.125)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.25, -4, 14)
 
 [node name="Shape" type="CollisionShape3D" parent="World/WallBlind42"]
 shape = SubResource("wallblind42")
@@ -1111,19 +1204,31 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71.75, -4, 22.625)
 shape = SubResource("wallblind5end1")
 
 [node name="WallBlind5End2" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, 23.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72.875, -4, 23.75)
 
 [node name="Shape" type="CollisionShape3D" parent="World/WallBlind5End2"]
 shape = SubResource("wallblind5end2")
 
-[node name="WallBlind5End3" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.25, -4, 22.625)
+[node name="WallBlind5Turn1" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75.125, -4, 23.75)
 
-[node name="Shape" type="CollisionShape3D" parent="World/WallBlind5End3"]
-shape = SubResource("wallblind5end3")
+[node name="Shape" type="CollisionShape3D" parent="World/WallBlind5Turn1"]
+shape = SubResource("wallblind5turn1")
+
+[node name="WallBlind5Turn2" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.25, -4, 22.5)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallBlind5Turn2"]
+shape = SubResource("wallblind5turn2")
+
+[node name="WallBlind5Turn3" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75.25, -4, 21.25)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallBlind5Turn3"]
+shape = SubResource("wallblind5turn3")
 
 [node name="WallBlind52" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.25, -4, 20.025)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.25, -4, 19.9)
 
 [node name="Shape" type="CollisionShape3D" parent="World/WallBlind52"]
 shape = SubResource("wallblind52")
@@ -1469,13 +1574,21 @@ shape = SubResource("w_blind1end")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, -3.7, -1)
 shape = SubResource("w_blind1")
 
+[node name="Blind1Turn" type="CollisionShape3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -3.7, -3)
+shape = SubResource("w_blind1turn")
+
 [node name="Blind2End" type="CollisionShape3D" parent="Water"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -3.7, 5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72, -3.7, 5)
 shape = SubResource("w_blind2end")
 
 [node name="Blind2" type="CollisionShape3D" parent="Water"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, -3.7, 5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.5, -3.7, 5)
 shape = SubResource("w_blind2")
+
+[node name="Blind2Turn" type="CollisionShape3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72, -3.7, 3)
+shape = SubResource("w_blind2turn")
 
 [node name="Blind3End" type="CollisionShape3D" parent="Water"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -3.7, 5)
@@ -1485,6 +1598,10 @@ shape = SubResource("w_blind3end")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, -3.7, 5)
 shape = SubResource("w_blind3")
 
+[node name="Blind3Turn" type="CollisionShape3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -3.7, 7)
+shape = SubResource("w_blind3turn")
+
 [node name="Blind4End" type="CollisionShape3D" parent="Water"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -3.7, 17)
 shape = SubResource("w_blind4end")
@@ -1493,6 +1610,10 @@ shape = SubResource("w_blind4end")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -3.7, 14)
 shape = SubResource("w_blind4")
 
+[node name="Blind4Turn" type="CollisionShape3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, -3.7, 17)
+shape = SubResource("w_blind4turn")
+
 [node name="Blind5End" type="CollisionShape3D" parent="Water"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -3.7, 22.5)
 shape = SubResource("w_blind5end")
@@ -1500,6 +1621,10 @@ shape = SubResource("w_blind5end")
 [node name="Blind5" type="CollisionShape3D" parent="Water"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -3.7, 19.9)
 shape = SubResource("w_blind5")
+
+[node name="Blind5Turn" type="CollisionShape3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, -3.7, 22.5)
+shape = SubResource("w_blind5turn")
 
 [node name="Moonlight" type="Node3D" parent="."]
 editor_description = "The moon through the gratings of the street: the only light down here, one to a stretch, blind or not. Counted by the light sensor."
@@ -1691,6 +1816,33 @@ light_energy = 6
 shadow_enabled = true
 spot_range = 7.0
 spot_angle = 19.0
+spot_attenuation = 0.6
+
+[node name="CrackA" type="SpotLight3D" parent="Moonlight" groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -79, 0.4, 13)
+light_color = Color(0.62, 0.74, 1, 1)
+light_energy = 4.0
+shadow_enabled = true
+spot_range = 7.0
+spot_angle = 8.0
+spot_attenuation = 0.6
+
+[node name="CrackB" type="SpotLight3D" parent="Moonlight" groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -85, 0.4, 11)
+light_color = Color(0.62, 0.74, 1, 1)
+light_energy = 4.0
+shadow_enabled = true
+spot_range = 7.0
+spot_angle = 8.0
+spot_attenuation = 0.6
+
+[node name="CrackC" type="SpotLight3D" parent="Moonlight" groups=["stealth_light"]]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -91, 0.4, 13)
+light_color = Color(0.62, 0.74, 1, 1)
+light_energy = 4.0
+shadow_enabled = true
+spot_range = 7.0
+spot_angle = 8.0
 spot_attenuation = 0.6
 
 [node name="Way" type="Node3D" parent="."]
@@ -1944,6 +2096,10 @@ shape = SubResource("w_blind5")
 [node name="Blind5End" type="CollisionShape3D" parent="Floods/Den/Extent"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -3.7, 22.5)
 shape = SubResource("w_blind5end")
+
+[node name="Blind5Turn" type="CollisionShape3D" parent="Floods/Den/Extent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, -3.7, 22.5)
+shape = SubResource("w_blind5turn")
 
 [node name="JL" type="CollisionShape3D" parent="Floods/Den/Extent"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -3.7, 17)

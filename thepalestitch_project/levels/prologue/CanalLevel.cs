@@ -108,11 +108,13 @@ public partial class CanalLevel : Node3D
     private const string EndBody = "PROLOGUE_DAM_END_BODY";
     /// <summary>What he still sees behind him when the grating has fallen, and for how long, seconds.</summary>
     private static readonly string[] BehindParts = { "S05", "JE" };
-    private const float BehindSeconds = 2.5f;
+    private const float DustSeconds = 1.1f;
+    private static readonly Vector3 BehindAside = new(-1.6f, 0f, -1.6f);
+    private const float BehindSeconds = 1.4f;
     /// <summary>What he glimpses of the loop when a rat pulls its thread.</summary>
     private static readonly string[] LoopParts = { "JD", "LoopE", "JP", "LoopN", "JQ" };
     /// <summary>How the bell of a thread swings, seconds, radians and 1/s, and how the grating of the vault falls, seconds and metres (presentation).</summary>
-    private const float BellSeconds = 3f, BellAngle = 0.9f, BellRate = 16f, FallSeconds = 0.5f, GratingHeight = 2f;
+    private const float BellSeconds = 3f, BellAngle = 0.9f, BellRate = 16f, FallSeconds = 0.5f, GratingHeight = 2.05f;
 
     private PlayerController _player;
     private CameraRig _rig;
@@ -364,8 +366,7 @@ public partial class CanalLevel : Node3D
             if (Along <= LessonToMetres)
             {
                 _stretches?.Glimpse(LoopParts, seconds + flood.EbbSeconds);
-                if (_rig != null) _rig.Aside = LoopAside;
-                After(seconds + flood.EbbSeconds, () => { if (_rig != null) _rig.Aside = Vector3.Zero; });
+                LookAside(LoopAside, seconds + flood.EbbSeconds);
             }
             _puller = _pack.Rats[^1];
             if (flood.Runs(_player.GlobalPosition)) _hud?.Notify(HintRing, seconds);
@@ -422,6 +423,8 @@ public partial class CanalLevel : Node3D
             _grating.Visible = true;
             _stretches?.Glimpse(BehindParts, BehindSeconds);
             CreateTween().TweenProperty(_grating, "position:y", _grating.Position.Y - GratingHeight, FallSeconds).SetTrans(Tween.TransitionType.Bounce).SetEase(Tween.EaseType.Out);
+            Dust();
+            LookAside(BehindAside, BehindSeconds);
         }
         GameState state = GameState.Instance;
         if (_pack.Left == 0)
@@ -431,6 +434,30 @@ public partial class CanalLevel : Node3D
         }
         _pursuit.Begin(_player, state?.Difficulty?.Resolve(state.Progression).DescentDelayScale ?? 1f);
         SendThePack(_packBehind.GlobalPosition, Vector3.Forward);
+    }
+
+    /// <summary>A pale cloud where it has fallen (presentation).</summary>
+    private void Dust()
+    {
+        if (_grating.GetParent().GetNodeOrNull<Node3D>("Dust") is not { } dust) return;
+        dust.Visible = true;
+        Tween cloud = CreateTween().SetParallel();
+        foreach (Node child in dust.GetChildren())
+        {
+            var puff = (GeometryInstance3D)child;
+            cloud.TweenProperty(puff, "scale", puff.Scale * 1.6f, DustSeconds).SetTrans(Tween.TransitionType.Quint).SetEase(Tween.EaseType.Out);
+            cloud.TweenProperty(puff, "position:y", puff.Position.Y + 0.5f, DustSeconds);
+            cloud.TweenMethod(Callable.From<float>(t => puff.Transparency = t), 0.62f, 1f, DustSeconds);
+        }
+        cloud.Chain().TweenCallback(Callable.From(() => dust.Visible = false));
+    }
+
+    /// <summary>The view goes a little towards something, and comes back.</summary>
+    private void LookAside(Vector3 way, float seconds)
+    {
+        if (_rig == null) return;
+        _rig.Aside = way;
+        After(seconds, () => _rig.Aside = Vector3.Zero);
     }
 
     /// <summary>The pack after him; from <paramref name="place"/>, unless he can see where it is.</summary>

@@ -6,7 +6,7 @@
 | Base | `task/m2.16-il-canale` (`17433d3`) + `sub/m2.16/qualita-4` + milestone con la revisione 4 aggiornata |
 | Passo dell'ordine | Revisione 4 (D-66), §7 consegna 1: pianta e sequenza grezza |
 | Build e test | 0 avvisi · 956 test verdi |
-| Verifica di `qualita` | @QUICK@ |
+| Verifica di `qualita` | QUICK: GREEN (3 min), con tutti gli scenari `canal` e `save` |
 
 ## Che cosa ho fatto
 
@@ -14,7 +14,7 @@ Il Canale è un labirinto nuovo: pianta della revisione 4, sette anelli, gradino
 
 | File | Modifica |
 |---|---|
-| `levels/prologue/canal.tscn`, `canal_visual.tscn` | Rifatte: 52 parti, 119 muri |
+| `levels/prologue/canal.tscn`, `canal_visual.tscn` | Rifatte: 57 parti, 129 muri |
 | `levels/prologue/CanalLevel.cs` | Branco, filo al terzo giro, grata, corsa, quattro sezioni, ratti e bastone nascosti dove non si vede |
 | `shared/level_kit/CrashTrigger.cs` | Nuovo: la grata che cade |
 | `shared/level_kit/FloodWave.cs` | Silenzio prima del rombo, riquadri `ExtentPath`, `Carries` |
@@ -51,9 +51,8 @@ In `docs/tasks/M2.16/immagini/`, fotogrammi interi a 1280 × 720: `r4-03-gradino
 ## Dubbi, scelte lasciate aperte, rischi
 
 - **Diga a z 24,9** e scarichi a z 22,7: con la sala nuova l'anello G a (−96,9; 24,3) finiva dietro la diga. G è a (−97,25; 24,3) ed E a z 18,05, per stare contro il muro. M2.19 deve saperlo.
-- **Il secondo ramo cieco** finisce a (−73; 5) invece di (−71; 5): i ciechi hanno gli ultimi 2 m come angolo a parte, così dal bivio sembrano un tratto qualunque.
+- **Correzioni del PM alla consegna 1:** dai bivi si vedono solo i primi 3 m di ogni imbocco e ogni cieco finisce con un gomito di 2 m; il secondo ha l'angolo a (−72; 5). La grata cade nella luce, storta, con la polvere. Tre crepe di luce nel cunicolo asciutto.
 - **Al filo tirato dal branco annega un solo ratto**, come da §2: gli altri due sono nell'acqua e si salvano per regola, non per ciò che si vede. Nella consegna 3 serve una ragione visibile.
-- **La grata che cade si vede poco:** è in alto nel fotogramma e scura; resta in vista 2,5 s. Serve luce o un grumo di polvere.
 - `canal_man_is_seen` non conta più il filo con corda e campanella, né i piedi dietro il gradino: coprono pochi centimetri.
 - L'ondata allaga tutti i riquadri insieme, non corre ancora lungo la strada: consegna 3.
 - Consegna 2, dal PM: zampe e squittii da due tratti di distanza, silenzio di colpo per mezzo secondo, poi lo squittio e arrivano (`SoundBoard.Cue` e `Hush` di M2.22).
