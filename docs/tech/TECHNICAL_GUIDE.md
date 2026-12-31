@@ -2124,7 +2124,7 @@ La scena dei tetti è `levels/prologue/rooftops.tscn` (gioco) con `rooftops_visu
 | Obiettivo | `Hud.SetObjective("PROLOGUE_OBJ_ROOFS")` in `_Ready` (la scena non ha un `ObjectiveTracker`; gli obiettivi seguenti li mette lo script: grasso, grondaia, mercato, chiusino) |
 | Suggerimenti | `HINT_JUMP` a ogni avvio della sezione `roofs` (anche dopo una caduta), per `HintSeconds` (8 s, come un `TutorialTrigger`); `HINT_BREATH` la prima volta in un tentativo che il giocatore resta senza fiato (`GameEvents.StaminaChanged` con `PlayerController.Exhausted`; iscrizione in `_EnterTree`, disiscrizione in `_ExitTree`). Niente `TutorialTrigger` nella scena: li mostra lo script |
 | Caduta | `FallZone.Fallen` → `Fail()`: niente banner «visto», solo le gambe bloccate; `LevelAttempt` riparte dai tetti dopo 0,5 s |
-| Uscita (chiusino) | Nel passo fisico, dopo `Finished`: gambe bloccate, strada calma, `Attempt.LeaveTo(CanalLevel.ScenePath, CanalLevel.SectionCanal, CanalFade)` (M2.16): il salvataggio resta finché il Canale non entra nella sua sezione. La fine provvisoria del graybox è ora alla diga del Canale (§26.25) |
+| Uscita (chiusino) | Nel passo fisico, dopo `Finished`: gambe bloccate, strada calma, `Attempt.LeaveTo(CanalLevel.ScenePath, CanalLevel.SectionCanal, CanalFade)` (M2.16): il salvataggio resta finché il Canale non entra nella sua sezione. La diga del Canale porta alla riva (§26.26) |
 
 **Collegare un tetto o una scena nuova della stessa partita.** (1) La scena d'arrivo dichiara la sua sezione con un `LevelSection` sotto `SectionsPath` e la costante pubblica del percorso nel proprio script; (2) chi parte chiama `LeaveTo(percorso, sezione, dissolvenza)`, mai `End()`; (3) i testi nuovi (obiettivo, suggerimenti, `SAVE_PLACE_<SEZIONE>` per la riga di «Riprendi», banner) vanno in `strings.csv` in inglese e italiano con i prefissi controllati da `LocalizationTests` (`PROLOGUE_`, `HINT_`), poi si reimporta il progetto per rigenerare `strings.en.translation` e `strings.it.translation` (§26.6) e si committano anche quelli.
 
@@ -2226,6 +2226,19 @@ Chi aggiunge un muro lo mette in `World` e, nel gruppo del suo tratto, come zocc
 - **La fine.** Presa a 1,2 m. Se arrivano alla diga e lui è nascosto altrove, gridano e dopo `ShutInSeconds` il tentativo è perso: nessuna partita resta aperta senza uscita.
 
 **I ratti (passo 5).** Il secondo filo sveglia la vasca (`WakingThreadPath`, `WokenNestPath`). La piena li scaccia: finché corre, il livello sposta fuori portata il punto `Rat.Nest`, e loro mollano la presa e tornano a casa. Così chi si tiene all'anello non viene mangiato lì. Nei tratti che non si vedono, di un ratto si vedono solo gli occhi. Ripartendo da `sluice` il ladro ha già il bastone.
+
+### 26.26 La riva e la cella (M2.21, CR-065, CR-070)
+
+L'ultima scena del prologo. Si arriva dalla diga con `RiversideLevel.ReachedFrom(attempt, dissolvenza)`, che azzera le morti sulla riva; si esce solo arrendendosi.
+
+1. **Il tempo.** `RiversideLevel` misura quanta strada è stata fatta lungo `Way`: dopo `SilentAfterMetres` chiama i tre silenziosi, dopo `WatchAfterMetres` o `WatchAfterSeconds` la ronda, con il grido. Le regole pure sono in `RiverRules`.
+2. **I due gruppi.** `RiversideMen` li crea come `Swordsman` dello stesso `MeleeRing`: non più di due colpiscono insieme. I silenziosi (`riverside_silent.tres`) restano fermi `PauseSeconds`, poi inseguono. La ronda corre ai `GuardSpots` e aspetta (`Waiting`): se uno è colpito, si svegliano tutti e cinque e la resa non è più possibile.
+3. **La resa.** Il `PickupItem` `Yield` è attivo solo nel cerchio, solo con la ronda al posto e solo se nessuno di loro è stato colpito (`RiverRules.MayYield`). Finché si tiene premuto, i silenziosi più vicini di `WitnessMetres` alla pietra si fermano; un colpo già partito finisce.
+4. **Nessun suggerimento.** La riva toglie anche quello del bastone. Dopo `InsistAfterDeaths` morti il sergente dice dove andare.
+5. **La cella.** `CellLevel` è la fine del prologo: `Attempt.End()` cancella il salvataggio, poi «Capitolo primo» e il menu.
+6. **Per provarla.** `riverside_is_closed`, `riverside_yield`, `riverside_two_groups`, `drain_to_cell` (dal chiusino al menu in una partita). Il banco: `riverside_playability` e `riverside_no_victory`, giudicati da 50 semi (`--runs`, `--trade=`, `--bank-seed-base=`). `riverside_pictures` con una finestra salva i fotogrammi interi dei tre momenti.
+
+Nei test il giocatore deve **camminare** fino alla riva: i silenziosi che non lo vedono seguono la sua traccia, e chi è teletrasportato non ne lascia.
 
 ## 27. Diagnosi dei problemi
 
@@ -2493,6 +2506,9 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `canal_watch` | M2.16 | Ritardo ai tre gradi, 20 s in meno per un filo e per un grido, 25 s dalle sezioni, percorso fuori dal pozzo, fine del tentativo per chi si nasconde |
 | `canal_rats` | M2.16, CR-070 | Tane e segnaposti, inseguimento, bastone nella nicchia e da `sluice`, secondo filo, piena che li scaccia, morte |
 | `canal_reference` · `canal_careless` | M2.16, D-09, A3, A4 | Dal chiusino alla diga aperta, 10 semi per mestiere il riferimento, 50 i negligenti (`--runs`, `--from=`, `--trade=`, `--stories`). Il riferimento manca un filo il 15 % delle volte e le assi il 10 %. Negligenti: corre dritto; sta fermo |
+| `riverside_is_closed` · `riverside_yield` · `riverside_two_groups` | M2.21, CR-070, A5, A7 | La riva è chiusa; la resa solo nel cerchio e dopo il grido; i due gruppi, i tempi, al massimo due che colpiscono, i testimoni |
+| `riverside_playability` · `riverside_no_victory` | M2.21, D-09, A2–A4 | Chi va subito alla pietra, chi aspetta 8 s, chi combatte fino in fondo; 5 semi per mestiere nel `verify`, giudicati da 50 (200 per le vittorie) |
+| `drain_to_cell` · `cell_ends_the_prologue` | M2.21, CR-065, A8 | Dal chiusino al «Capitolo primo» in una partita, con una morte sulla riva; la cella e la fine del prologo |
 | `maid_breathes` · `maid_told_once` · `maid_is_seen` | M2.22, CR-003 | Il respiro ogni 4 s, più forte verso la scala, che si ferma quando è agitata; la scritta una volta per partita; la luce su di lei che il sensore non legge, e con una finestra i fotogrammi interi nelle quattro rotazioni |
 | `roofs_arrow_reuse` | CR-059, A6 | Insieme fisso, freccia riusata uguale a una nuova, insieme esaurito senza errori, 0 byte per passo; annota i tempi |
 | `roofs_planks_are_wood` | M2.14 | Le assi suonano di legno e il legno sparisce con l'asse |
