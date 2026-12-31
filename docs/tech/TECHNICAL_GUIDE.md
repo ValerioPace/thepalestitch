@@ -1576,6 +1576,7 @@ La formula è esatta ai due estremi: con `a` = 0 vale la serie d'inizio, con `a`
 | Ricognizione | `HidingGlanceScale` | 0,6 → 0,9 | 0,8 → 1,0 | 1,0 → 1,4 | Quota degli sguardi rivolti ai nascondigli (base 0,5) | M1.6, §22.4 |
 | Tetti | `ArrowReloadScale` | 1,4 → 1,4 | 1,0 → 1,0 | 1,0 → 1,0 | × la ricarica degli arcieri (2,5 s; 3,5 a *principiante*) | M2.14, §26.21 |
 | Tetti | `ArrowDamageScale` | 0,667 → 0,667 | 1,0 → 1,0 | 1,0 → 1,0 | × il danno di una freccia (60; 40 a *principiante*: uccide la terza) | M2.14, §18.8 |
+| Canale | `DescentDelayScale` | 1,5 → 1,5 | 1,0 → 1,0 | 0,75 → 0,75 | × l'attesa della ronda che scende dal chiusino (60 s) | M2.16, §26.25 |
 | Tetti | `PursuitDelayScale` | 1,333 → 1,333 | 1,0 → 1,0 | 1,0 → 1,0 | × l'attesa degli inseguitori (12 s; 16 a *principiante*) | M2.14, §26.21 |
 | Casa | `SleeperExtraNoises` (intero) | 1 → 1 | 0 → 0 | 0 → 0 | Rumori in più prima che chi dorme si svegli la prima volta (base 2, `sleeper_sleep.tres`) | M2.8, §26.23 |
 | Ricognizione | `SweepScale` | 0,8 → 1,0 | 0,9 → 1,0 | 1,0 → 1,25 | Durata delle spazzate con la lanterna | M1.6, §22.6 |
@@ -2191,7 +2192,8 @@ La scena è `levels/prologue/canal.tscn` (gioco) con `canal_visual.tscn` (resa, 
 | `Water` | `SurfaceZone` `Water`: nodi, rami e la corsia d'acqua. Si ferma 0,2 m prima del marciapiede, perché conta il corpo e non il centro |
 | `Moonlight` | Un faretto per grata, contato dal sensore di luce |
 | `Dam`, `Spillway1`, `Spillway2`, `TensionLine` | Marcatori per M2.19 (D-62); `DamLock` è la serratura provvisoria |
-| `Rats/*`, `StickNiche` | Marcatori per il passo 5 (S-14) |
+| `Fight`, `Rats/NestH1`, `Rats/NestH3`, `StickNiche` | Il combattimento (§26.23): tre ratti ai due lati del bivio della Cucina, cinque nella vasca, il bastone nella nicchia. I segnaposti `H1_1…3` e `H3_1…5` stanno sotto la loro tana |
+| `Pursuit` | I due della ronda, con i numeri di `pursuit_canal.tres` |
 | `Sections/*` | `canal` (H0), `basin` (H2), `sluice` (H4) |
 
 **Che cosa si vede (revisione 2).** Sotto `Visual/Stretches` ogni tratto e ogni nodo ha il suo gruppo: pavimento (`Floor`), acqua, marciapiede, zoccoli e le cose che ci stanno dentro.
@@ -2211,6 +2213,14 @@ Chi aggiunge un muro lo mette in `World` e, nel gruppo del suo tratto, come zocc
 4. **Pozzo (`MudPit`).** Il primo che pesta le assi cade: `Damage`, 3 s in tutto, gli ultimi `ClimbSeconds` per risalire su `OutPath`. Poi il corpo `RimPath` entra nel mondo e il buco aperto non si calpesta più. Il marciapiede accanto è sano. In quel tratto il tasto «sinistra» della vista iniziale spinge verso il muro del marciapiede, non verso le assi.
 5. **Grata con la ronda (`GratePatrol`).** Ogni `Every` secondi la lanterna si annuncia per `WarnSeconds` e resta `Seconds`; chi sta entro `Radius` solleva `Spotted`, una volta per grata. Il primo passaggio viene dal seme e dal nome del nodo.
 6. **I suoni.** `canal_sounds.tres` è una banca propria del livello. `SoundBoard.Cue(chiave)` suona ciò che accade solo qui: campanella del filo, ondata (`Torrent`, che cresce dal primo istante e rompe a 3 s), grido.
+
+**Gli inseguitori (passo 3).** Il `RoofPursuit` dei tetti, con un percorso che sta sul marciapiede accanto al pozzo.
+
+- **Quando.** 60 s dopo l'ingresso, × `DescentDelayScale` della difficoltà (90 a *principiante*, 45 a *difficile*). `Hasten(secondi)` li anticipa: lo chiama il livello a ogni filo che suona e a ogni grido da una grata (`HurrySeconds`, 20 s). Ripartendo da `basin` o `sluice` sono a `LeadSeconds` (25 s).
+- **Come.** `LeavesPathWithin` (4 m): lasciano il percorso solo per chi è vicino, altrimenti taglierebbero sul pozzo. Zero, come sui tetti, vuol dire a qualunque distanza.
+- **La fine.** Presa a 1,2 m. Se arrivano alla diga e lui è nascosto altrove, gridano e dopo `ShutInSeconds` il tentativo è perso: nessuna partita resta aperta senza uscita.
+
+**I ratti (passo 5).** Il secondo filo sveglia la vasca (`WakingThreadPath`, `WokenNestPath`). La piena li scaccia: finché corre, il livello sposta fuori portata il punto `Rat.Nest`, e loro mollano la presa e tornano a casa. Così chi si tiene all'anello non viene mangiato lì. Nei tratti che non si vedono, di un ratto si vedono solo gli occhi. Ripartendo da `sluice` il ladro ha già il bastone.
 
 ## 27. Diagnosi dei problemi
 
@@ -2475,6 +2485,9 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `canal_ring_in_time` | M2.16, A6 | Da ogni punto del canale un anello prima della piena, camminando; nove prove giocate |
 | `canal_pit` | M2.16 | Marciapiede sicuro a ogni passo; sulle assi 30 di danno e fuori in 3 s; il buco aperto non si calpesta |
 | `canal_patrols` | M2.16 | Ogni 14 s per 3 s, un secondo di avviso; visto una volta, e solo nel cono |
+| `canal_watch` | M2.16 | Ritardo ai tre gradi, 20 s in meno per un filo e per un grido, 25 s dalle sezioni, percorso fuori dal pozzo, fine del tentativo per chi si nasconde |
+| `canal_rats` | M2.16, CR-070 | Tane e segnaposti, inseguimento, bastone nella nicchia e da `sluice`, secondo filo, piena che li scaccia, morte |
+| `canal_reference` · `canal_careless` | M2.16, D-09, A3, A4 | Dal chiusino alla diga aperta, 10 semi per mestiere il riferimento, 50 i negligenti (`--runs`, `--from=`, `--trade=`, `--stories`). Il riferimento manca un filo il 15 % delle volte e le assi il 10 %. Negligenti: corre dritto; sta fermo |
 | `roofs_arrow_reuse` | CR-059, A6 | Insieme fisso, freccia riusata uguale a una nuova, insieme esaurito senza errori, 0 byte per passo; annota i tempi |
 | `roofs_planks_are_wood` | M2.14 | Le assi suonano di legno e il legno sparisce con l'asse |
 | `roofs_no_shortcut` | CR-050, D-54, A4 | Per ogni mestiere: per ogni coppia di tetti non collegata in avanti (più G1 → G2 sopra il cornicione, G4 → G5 senza asse, il tetto del mercante) la distanza tra i bordi supera la portata massima stimata larga (corsa × (volo + tolleranza del bordo) + un diametro della capsula), o il dislivello supera l'apice di 0,90 m; letti dalla scena e dal giocatore. Il bot prova G1 → G2 di corsa fuori dalle assi (cinque corsie, tre punti di stacco) e non sta mai su G2; il muretto del vicolo è una caduta (passo 3b); dopo il crollo dell'asse marcia il varco del cornicione (+1,0 m) non si scavalca (caso dello spigolo, §8 dell'ordine). Con `--negative` la portata raddoppia e il bot usa l'asse solida |

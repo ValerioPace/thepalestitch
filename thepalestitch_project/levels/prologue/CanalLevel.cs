@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using ThePaleStitch.Audio;
 using ThePaleStitch.Core;
 using ThePaleStitch.LevelKit;
 using ThePaleStitch.Player;
+using ThePaleStitch.Render;
 using ThePaleStitch.Rules;
 using ThePaleStitch.UI;
 
@@ -128,7 +130,9 @@ public partial class CanalLevel : Node3D
     private Node _nests;
     private SoundBoard _sound;
     private Node3D _visual;
-    private Node3D _sheet;
+    private StretchReveal _stretches;
+    private readonly List<Node3D> _sheets = new();
+    private readonly List<(Rat Rat, MeshInstance3D Part, bool Eye)> _ratLooks = new();
     private bool _ringTold;
     private bool _loading;
 
@@ -166,9 +170,13 @@ public partial class CanalLevel : Node3D
         _wakingThread = GetNode(WakingThreadPath);
         _wokenNest = GetNode<RatNest>(WokenNestPath);
         _nests = GetNode(RatsPath);
+        KeepTheRatsLooks();
         _sound = GetNodeOrNull<SoundBoard>(SoundPath);
         _visual = GetNodeOrNull<Node3D>(VisualPath);
-        _sheet = _visual?.GetNodeOrNull<Node3D>("Flood");
+        _stretches = _visual?.GetNodeOrNull<StretchReveal>("Stretches");
+        if (_stretches != null)
+            foreach (Node part in _stretches.GetChildren())
+                if (part.GetNodeOrNull<Node3D>("Flood") is { } sheet) _sheets.Add(sheet);
         ForEach<TripWire>(_threads, t => t.Rang += OnThreadPulled);
         ForEach<HoldRing>(_rings, r => { r.Grabbed += OnRingHeld; r.LetGo += OnRingLeft; });
         ForEach<GratePatrol>(_patrols, g => { g.Spotted += OnSeenAtTheGrate; g.Watch(_player); });
@@ -267,15 +275,31 @@ public partial class CanalLevel : Node3D
     /// <summary>What is seen of the water and of the man in the mud (presentation only).</summary>
     public override void _Process(double delta)
     {
-        if (_sheet != null)
+        foreach (Node3D sheet in _sheets)
         {
-            _sheet.Visible = _flood.Level > 0f;
-            _sheet.Position = Vector3.Up * (FloodHeight * _flood.Level);
+            sheet.Visible = _flood.Level > 0f;
+            sheet.Position = Vector3.Up * (FloodHeight * _flood.Level);
         }
+        if (_stretches != null) HideTheRats();
         float sink = _pit.Inside != null && !_attempt.Over ? -PitDepth : 0f;
         Vector3 body = _player.Visual.Position;
         if (body.Y != sink) _player.Visual.Position = body with { Y = Mathf.Abs(body.Y - sink) < 0.005f ? sink : Mathf.Lerp(body.Y, sink, 1f - Mathf.Exp(-SinkRate * (float)delta)) };
     }
+
+    /// <summary>In the stretches he cannot see, of a rat only the eyes show; of a dead one nothing (presentation).</summary>
+    private void HideTheRats()
+    {
+        foreach ((Rat rat, MeshInstance3D part, bool eye) in _ratLooks)
+            part.Visible = _stretches.Shows(rat.GlobalPosition) || (eye && rat.Standing);
+    }
+
+    private void KeepTheRatsLooks() => ForEach<RatNest>(_nests, nest =>
+    {
+        foreach (Rat rat in nest.Rats)
+            if (rat.GetNodeOrNull(rat.LookPath) is { } look)
+                foreach (Node part in look.GetChildren())
+                    if (part is MeshInstance3D mesh) _ratLooks.Add((rat, mesh, mesh.Name.ToString().StartsWith("Eye", StringComparison.Ordinal)));
+    });
 
     /// <summary>The bell rings, the thread is down, the water comes.</summary>
     private void OnThreadPulled(TripWire thread)

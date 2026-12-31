@@ -462,6 +462,9 @@ public static partial class Scenarios
         PutInCanal(c, way.At(7f, out _));
         await c.Frames(4);
         c.Check("asleep while he is far", first.All(r => r.Now == Rat.Mood.Asleep));
+        await c.Wait(0.5);
+        static bool Drawn(Rat rat, string part) => rat.GetNode<Node3D>(rat.LookPath).GetNode<Node3D>(part).IsVisibleInTree();
+        c.Check("in the dark of the basin only their eyes show", first.Count(r => Drawn(r, "Body")) >= 2 && first.All(r => Drawn(r, "EyeLeft")) && second.All(r => !Drawn(r, "Body") && Drawn(r, "EyeLeft")));
         await WalkInCanal(c, way.At(18.5f, out _), true, 4.0);
         c.Check("they wake as he comes, and chase him", first.Count(r => r.Now is not Rat.Mood.Asleep) == 3, string.Join(", ", first.Select(r => r.Now)));
 
