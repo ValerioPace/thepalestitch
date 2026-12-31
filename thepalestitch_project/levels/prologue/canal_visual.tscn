@@ -8351,6 +8351,12 @@ mesh = SubResource("box_1p36_0p1_0p09")
 surface_material_override/0 = SubResource("rim")
 cast_shadow = 0
 
+[node name="StepRimS" type="MeshInstance3D" parent="Stretches/S03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.65, -3.32, -6.03)
+mesh = SubResource("box_1p36_0p1_0p09")
+surface_material_override/0 = SubResource("rim")
+cast_shadow = 0
+
 [node name="StepRimW" type="MeshInstance3D" parent="Stretches/S03"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.3, -3.32, -6.45)
 mesh = SubResource("box_0p09_0p1_0p96")

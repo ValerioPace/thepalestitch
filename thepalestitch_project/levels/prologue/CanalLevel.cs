@@ -429,6 +429,7 @@ public partial class CanalLevel : Node3D
         _player.InputLocked = true;
         _player.SetSlip(way * DrownSpeed);
         _rig?.CloseIn(DrownClose, DrownSeconds);
+        if (_stretches != null) _stretches.Alone = true;
         Tween end = CreateTween().SetParallel();
         end.TweenProperty(_player.Visual, "rotation:x", Mathf.Pi * 0.45f, DrownSeconds * 0.4f);
         end.TweenProperty(_player.Visual, "position:y", _player.Visual.Position.Y + DrownFloat, DrownSeconds * 0.4f);
