@@ -55,6 +55,7 @@ public partial class DamYard : Node3D
         Dam.Line.Started += OnWork;
         Dam.Line.Left += OnLeft;
         ShowWater();
+        _hud.SetObjective("");
     }
 
     /// <summary>What the trade changes, as every level does (D-54).</summary>

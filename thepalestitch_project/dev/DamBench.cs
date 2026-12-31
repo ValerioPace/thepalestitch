@@ -21,14 +21,14 @@ public static partial class Scenarios
 
     /// <summary>
     /// The hands of who plays: how late he notices (seconds), how long he presses to
-    /// feel his way once the iron bites, and how he times the rope: he lets go when
+    /// feel his way once the iron bites and waits before the next touch, how far off he remembers the place (degrees), and how he times the rope: he lets go when
     /// he expects the knot, a little after a second, more or less exactly.
     /// </summary>
-    private readonly record struct Picker(string Name, double Reaction, float Tap, float RopeMean, float RopeSpread, bool Holds = false);
+    private readonly record struct Picker(string Name, double Reaction, float Tap, float Rest, float Memory, float RopeMean, float RopeSpread, bool Holds = false);
 
-    private static readonly Picker Careful = new("attentive", 0.3, 0.10f, 1.14f, 0.07f);
-    private static readonly Picker Rough = new("imprecise", 0.6, 0.22f, 1.17f, 0.17f);
-    private static readonly Picker Holder = new("holds and nothing else", 0.3, 0.10f, 5f, 0f, Holds: true);
+    private static readonly Picker Careful = new("attentive", 0.3, 0.10f, 0.12f, 3f, 1.14f, 0.07f);
+    private static readonly Picker Rough = new("imprecise", 0.6, 0.20f, 0.45f, 12f, 1.17f, 0.17f);
+    private static readonly Picker Holder = new("holds and nothing else", 0.3, 0.10f, 0.12f, 3f, 5f, 0f, Holds: true);
 
     /// <summary>He is given this long; the pursuers of the drain are of step 2.</summary>
     private const double DamLimit = 60.0;
@@ -45,7 +45,7 @@ public static partial class Scenarios
         private readonly List<string> _story = new();
 
         /// <summary>What there was to see and hear at one step.</summary>
-        private readonly record struct Sight(float Grip, bool Groaning, bool Slipping, int Done, int Struck, float Strain);
+        private readonly record struct Sight(float Angle, float Grip, bool Groaning, bool Slipping, int Done, int Struck, float Strain);
         private readonly Queue<Sight> _seen = new();
         private Sight _knows;
         private int _struck;
@@ -68,7 +68,7 @@ public static partial class Scenarios
         {
             await _c.Frames(1);
             Time += ScenarioContext.Step;
-            _seen.Enqueue(new Sight(sluice?.Grip ?? 0f, sluice?.Groaning ?? false, sluice?.Slipping ?? false, sluice?.Done ?? 0, _struck, _yard.Dam.Line.Strain));
+            _seen.Enqueue(new Sight(sluice?.Angle ?? 0f, sluice?.Grip ?? 0f, sluice?.Groaning ?? false, sluice?.Slipping ?? false, sluice?.Done ?? 0, _struck, _yard.Dam.Line.Strain));
             while (_seen.Count > (int)Math.Round(_hands.Reaction / ScenarioContext.Step)) _knows = _seen.Dequeue();
         }
 
@@ -101,12 +101,17 @@ public static partial class Scenarios
             return work.Working;
         }
 
+        /// <summary>How far from the right place he remembers it, degrees.</summary>
+        private float Miss() => _hands.Memory * (2f * _random.NextSingle() - 1f);
+
         /// <summary>Works a sluice until it opens.</summary>
         public async Task Pick(GrooveLock sluice)
         {
             int way = _random.Next(2) == 0 ? -1 : 1;
             double until = 0, rest = 0;
-            float best = 0f;
+            float best = 0f, goal = -1f, error = Miss();
+            int probes = 0;
+            double arrived = 0;
             while (!Over && sluice.Working)
             {
                 if (_hands.Holds)
@@ -134,6 +139,8 @@ public static partial class Scenarios
                         while (!Over && Time < see) await Tick(sluice);
                         way = sluice.Angle < 90f ? 1 : -1;
                         best = 0f;
+                        goal = -1f;
+                        error = Miss();
                     }
                     continue;
                 }
@@ -141,34 +148,46 @@ public static partial class Scenarios
                 if (danger || _knows.Slipping)
                 {
                     Turn(0);
-                    best = 0f;
+                    arrived = Time;
                     await Tick(sluice);
                     continue;
                 }
-                if (_knows.Grip > 0f)
+                // Where it bit best he remembers, as he saw the hand then: not exactly.
+                if (_knows.Grip > best)
                 {
-                    // It bites: little touches, one after the other, and back if it bites less.
-                    if (_knows.Grip < best - 0.12f)
-                    {
-                        way = -way;
-                        best = _knows.Grip;
-                    }
-                    else best = Mathf.Max(best, _knows.Grip);
-                    if (Time >= until && Time >= rest)
-                    {
-                        until = Time + _hands.Tap;
-                        rest = until + 0.1;
-                    }
-                    Turn(Time < until ? way : 0);
+                    best = _knows.Grip;
+                    goal = Mathf.Clamp(_knows.Angle + error, 1f, GrooveRules.HalfCircle - 1f);
+                    probes = 0;
                 }
-                else
+                if (goal < 0f)
                 {
-                    // He has gone past it: back.
-                    if (best > 0f) way = -way;
-                    best = 0f;
+                    // Nothing yet: he sweeps, from one end to the other.
                     if (sluice.Angle <= 0.5f) way = 1;
                     if (sluice.Angle >= GrooveRules.HalfCircle - 0.5f) way = -1;
                     Turn(way);
+                }
+                else if (Mathf.Abs(sluice.Angle - goal) > 3f)
+                {
+                    // Back there by touches, waiting a little after each.
+                    if (Time >= until && Time >= rest)
+                    {
+                        until = Time + _hands.Tap;
+                        rest = until + _hands.Rest;
+                    }
+                    Turn(Time < until ? Math.Sign(goal - sluice.Angle) : 0);
+                    arrived = Time;
+                }
+                else
+                {
+                    Turn(0);
+                    if (Time - arrived > _hands.Reaction + 0.1)
+                    {
+                        // He is there and it is not in: a little to one side, then to the other, farther.
+                        probes++;
+                        goal = Mathf.Clamp(goal + (probes % 2 == 1 ? way : -way) * 7f * probes, 1f, GrooveRules.HalfCircle - 1f);
+                        arrived = Time;
+                        if (probes > 5) { goal = -1f; best = 0f; error = Miss(); }
+                    }
                 }
                 await Tick(sluice);
             }
