@@ -212,6 +212,29 @@ public partial class SoundBoard : Node
         Play(AlarmKey);
     }
 
+    /// <summary>
+    /// Plays the sound called <paramref name="key"/> for the level script, for what happens
+    /// only in that level, <paramref name="gainDb"/> louder or softer than its own volume;
+    /// nothing if the bank has none.
+    /// </summary>
+    public void Cue(string key, float gainDb = 0f)
+    {
+        if (!_live || !_players.TryGetValue(key, out Node node)) return;
+        float db = Math.Max(SilentDb, _defs[key].VolumeDb + gainDb);
+        if (node is AudioStreamPlayer flat) flat.VolumeDb = db;
+        else if (node is AudioStreamPlayer3D placed) placed.VolumeDb = db;
+        Play(key);
+        _lastVolumeDb[key] = db;
+    }
+
+    /// <summary>Cuts a sound short: the breath that stops (M2.22).</summary>
+    public void Hush(string key)
+    {
+        if (!_live || !_players.TryGetValue(key, out Node node)) return;
+        if (node is AudioStreamPlayer flat) flat.Stop();
+        else if (node is AudioStreamPlayer3D placed) placed.Stop();
+    }
+
     // ---- Playing --------------------------------------------------------------
 
     private void Step(float radius)

@@ -31,6 +31,8 @@ Documento di design n. 9 del 27 dicembre 2026. **Via allo sviluppo del committen
 
 ## 3. Il percorso
 
+> **Superato il 31 dicembre 2026 (D-66):** nuova pianta e nuova sequenza nella [revisione 4 di M2.16](../tasks/M2.16/REVISIONI.md). Quanto segue resta come storia.
+
 Dal chiusino del mercato verso sud-ovest, a −4 m, fino al Molo delle Anguille. Circa 85 m di strada giusta e 70 m di cunicoli laterali.
 
 | # | Luogo | X · Z | Che cosa succede | Emozione |

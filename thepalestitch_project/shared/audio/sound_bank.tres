@@ -241,7 +241,75 @@ Positional = false
 UnitSize = 0.0
 MaxDistance = 0.0
 
+[sub_resource type="Resource" id="maid_breath"]
+script = ExtResource("2_sound")
+Key = "maid_breath"
+Generator = 20
+Seconds = 4.0
+Pitch = 480.0
+PitchEnd = 300.0
+Tone = 0.35
+Grain = 0.55
+Body = 0.6
+Variants = 1
+Bus = "Voice"
+VolumeDb = -3.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="maid_turns"]
+script = ExtResource("2_sound")
+Key = "maid_turns"
+Generator = 0
+Seconds = 1.1
+Pitch = 70.0
+PitchEnd = 0.0
+Tone = 0.5
+Grain = 0.9
+Body = 0.15
+Variants = 1
+Bus = "Effects"
+VolumeDb = -6.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="maid_candle"]
+script = ExtResource("2_sound")
+Key = "maid_candle"
+Generator = 3
+Seconds = 0.4
+Pitch = 3200.0
+PitchEnd = 0.0
+Tone = 0.3
+Grain = 0.9
+Body = 0.0
+Variants = 1
+Bus = "Effects"
+VolumeDb = -8.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="maid_scream"]
+script = ExtResource("2_sound")
+Key = "maid_scream"
+Generator = 6
+Seconds = 1.5
+Pitch = 560.0
+PitchEnd = 1050.0
+Tone = 0.9
+Grain = 0.5
+Body = 0.0
+Variants = 1
+Bus = "Voice"
+VolumeDb = 0.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
 [resource]
 script = ExtResource("1_bank")
 ReferenceRadius = 9.0
-Sounds = Array[ExtResource("2_sound")]([SubResource("step_cobble"), SubResource("step_straw"), SubResource("step_gravel"), SubResource("step_wood"), SubResource("step_mud"), SubResource("step_creakingwood"), SubResource("step_wallwood"), SubResource("step_tiles"), SubResource("bell_toll"), SubResource("lock_scrape"), SubResource("lock_open"), SubResource("door_open"), SubResource("guard_shout"), SubResource("alarm_sting")])
+Sounds = Array[ExtResource("2_sound")]([SubResource("step_cobble"), SubResource("step_straw"), SubResource("step_gravel"), SubResource("step_wood"), SubResource("step_mud"), SubResource("step_creakingwood"), SubResource("step_wallwood"), SubResource("step_tiles"), SubResource("bell_toll"), SubResource("lock_scrape"), SubResource("lock_open"), SubResource("door_open"), SubResource("guard_shout"), SubResource("alarm_sting"), SubResource("maid_breath"), SubResource("maid_turns"), SubResource("maid_candle"), SubResource("maid_scream")])

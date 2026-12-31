@@ -36,7 +36,11 @@ Resta da fare: Backlog con CR-014 e FIX-007 *In corso* (M1.8) e CR-034, CR-035 *
 
 ## Prossima azione
 
-**31 dicembre 2026, 16:10.** Video del committente (4:27, dal menu al chiusino, Strangolatore, una sola cattura): guardato tutto dal PM. Sette difetti in [M2.23](tasks/M2.23/ORDINE.md) (C). Bozza [M2.24](tasks/M2.24/ORDINE.md), guardie meno distratte, **da approvare**: il dubbio diventa un gesto; la campana tace quando le guardie entrano in casa. Conferma che la serva sembra «un letto informe»: M2.22 (A) in corso.
+**31 dicembre 2026, 17:30.** Nella milestone la serva (M2.22, chiusa) e i difetti del video (M2.23, passo 1): 956 test, 364 controlli, verde. Team Leader fermi dalle 17:15 per il limite di utilizzo, ripartiti alle 17:35. C prende M2.25 parte 1; la diga aspetta il labirinto. Lavoro salvo: A `sub/m2.21/gameplay-ia-2` (`b2f3aac`, da pushare), B `sub/m2.16/kit-di-livello-6` (`4f9c2c0`, labirinto grezzo), C pulito. Briefing al committente alle 23:00.
+
+**31 dicembre 2026, 17:00.** Secondo video del committente, il Canale: «non ci ho capito molto». Arrivato alla diga con tre sconfitte. Errore di progetto: tutto insieme nei primi secondi. **Revisione 4 di [M2.16](tasks/M2.16/REVISIONI.md)** a B (D-66): nuova pianta tortuosa, branco da evitare in furtivo, corsa, poi il bastone, tana con tre soluzioni, acqua che annega. M2.25 dopo. M2.22 (serva) e M2.23 (difetti) in coda per il controllo, poi nella milestone. **Lezione:** ogni pericolo si mostra prima di colpire; il banco non misura se si capisce.
+
+**31 dicembre 2026, 16:10.** Video del committente (4:27, dal menu al chiusino, Strangolatore, una sola cattura): guardato tutto dal PM. Sette difetti in [M2.23](tasks/M2.23/ORDINE.md) (C). Guardia della strada invariata; [M2.24](tasks/M2.24/ORDINE.md), la trappola, approvato (**D-64**). [M2.25](tasks/M2.25/ORDINE.md), tetti e mercato: parte 1 (suoni, corpo) a B dopo M2.16, parte 2 **approvata** (D-65). Canale (`17433d3`) unito nella milestone. Conferma che la serva sembra «un letto informe»: M2.22 (A) in corso.
 
 **31 dicembre 2026, 16:00.** M2.20 **chiuso** (verify verde, 1.343 controlli). A7 raggiunto in parte: con due guardie Avvelenatore −8,5 punti e Topo di Tetto −5,5; accettato dal PM, si guarda nel playtest. C passa a M2.19, passo 1.
 
