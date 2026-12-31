@@ -56,6 +56,7 @@ public sealed class ScenarioContext
     {
         await SettleRouter();
         Core.Checkpoints.Clear();
+        Core.HintMemory.Clear();
         await LoadScene(path, seed);
     }
 
@@ -70,6 +71,7 @@ public sealed class ScenarioContext
     {
         await SettleRouter();
         Core.Checkpoints.Clear();
+        Core.HintMemory.Clear();
         Core.Checkpoints.Reach(path, sectionId, order);
         LevelKit.LevelAttempt.RequestedSection = sectionId;
         await LoadScene(path, seed);
@@ -83,7 +85,7 @@ public sealed class ScenarioContext
     /// section request are set, not in <c>LoadScene</c>: the level the router loads
     /// meanwhile would consume the section request.
     /// </summary>
-    private async Task SettleRouter()
+    public async Task SettleRouter()
     {
         while (Core.SceneRouter.Instance is { Busy: true })
             await _host.ToSignal(Tree, SceneTree.SignalName.PhysicsFrame);

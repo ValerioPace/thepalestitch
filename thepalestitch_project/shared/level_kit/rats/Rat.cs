@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using ThePaleStitch.Rules;
+using ThePaleStitch.Senses;
 
 namespace ThePaleStitch.LevelKit;
 
@@ -17,13 +18,17 @@ namespace ThePaleStitch.LevelKit;
 [GlobalClass]
 public partial class Rat : MeleeFoe
 {
-    public enum Mood { Asleep, Running, Gathering, Leaping, Pausing, GoingHome, Out }
+    public enum Mood { Asleep, Running, Gathering, Leaping, Pausing, GoingHome, Out, Roaming }
 
     /// <summary>The numbers: <c>rat.tres</c>; the nest gives them.</summary>
     [Export] public RatDef Def { get; set; }
     /// <summary>What it looks like, and in it what shows only while it gathers itself.</summary>
     [Export] public NodePath LookPath;
     [Export] public NodePath WarningPath;
+
+    /// <summary>The nest whose round it walks, or null if it sleeps (M2.16, revision 4), and its number in the row.</summary>
+    public RatNest Home { get; set; }
+    public int Number { get; set; }
 
     /// <summary>Its nest: farther than the leash from here it gives up.</summary>
     public Vector3 Nest { get; set; }
@@ -76,6 +81,7 @@ public partial class Rat : MeleeFoe
             return;
         }
         _bed = GlobalPosition;
+        if (Home != null) Now = Mood.Roaming;
         Judge();
         if (_warning != null) _warning.Visible = false;
     }
@@ -83,8 +89,8 @@ public partial class Rat : MeleeFoe
     /// <summary>Something woke it: a bell, a blow, another rat.</summary>
     public void Wake()
     {
-        if (Now is not (Mood.Asleep or Mood.GoingHome)) return;
-        bool slept = Now == Mood.Asleep;
+        if (Now is not (Mood.Asleep or Mood.GoingHome or Mood.Roaming)) return;
+        bool slept = Now != Mood.GoingHome;
         Turn(Mood.Running, slept ? Dice.NextSingle() * Def.WakeSpread : 0f);
     }
 
@@ -97,6 +103,15 @@ public partial class Rat : MeleeFoe
         _way = _way.LimitLength(1f);
         Ring.Down(this);
         return true;
+    }
+
+    /// <summary>The water has it.</summary>
+    public void Drown()
+    {
+        if (!Standing) return;
+        Turn(Mood.Out);
+        _way = Vector3.Zero;
+        Ring.Down(this);
     }
 
     private void Turn(Mood mood, float wait = 0f)
@@ -119,6 +134,7 @@ public partial class Rat : MeleeFoe
         {
             case Mood.Out: Fall(dt); return;
             case Mood.Asleep: Sleep(); break;
+            case Mood.Roaming: Roam(dt); break;
             case Mood.Running: Chase(dt); break;
             case Mood.Gathering: Gather(dt); break;
             case Mood.Leaping: Leap(dt); break;
@@ -131,6 +147,36 @@ public partial class Rat : MeleeFoe
     private void Sleep()
     {
         if (Ring.Live && Sees && Far <= Def.WakeMetres) Wake();
+    }
+
+    /// <summary>Its place in the round. Rough until step 2 of the revision: it notices who is in front of it within its eyes, or at a hand's breadth.</summary>
+    private void Roam(float dt)
+    {
+        Vector3 place = Home.PlaceInRound(Number);
+        if (ToFlat(place - GlobalPosition).Length() > 0.08f) Go(place, Home.RoundSpeed * 1.6f, dt);
+        else Halt(dt);
+        if (!Ring.Live || !Sees) return;
+        Vector3 to = Ring.Target.Feet - GlobalPosition;
+        to.Y = 0f;
+        if (Far < 0.9f || (Far < 4f && Lit() && (-GlobalBasis.Z).Dot(to.Normalized()) > 0.5f)) Home.Wake();
+    }
+
+    /// <summary>Whether the man stands in the light (revision 4: in the dark it needs to touch him).</summary>
+    private bool Lit()
+    {
+        if (Ring.Target is not IPerceivable man) return true;
+        for (int i = 0; i < man.BodyPointCount; i++)
+            if (man.IsTorso(i) && man.PointSalience(i) > 0.35f) return true;
+        return false;
+    }
+
+    /// <summary>Puts it somewhere else, as it is: only the level does, and only out of sight.</summary>
+    public void Put(Vector3 place)
+    {
+        GlobalPosition = place;
+        Velocity = Vector3.Zero;
+        _steps = 0;
+        ResetPhysicsInterpolation();
     }
 
     private void Chase(float dt)

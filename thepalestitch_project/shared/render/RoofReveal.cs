@@ -126,6 +126,21 @@ public partial class RoofReveal : Node3D
     private Node3D _player;
     private float _applied = -1f;
 
+    /// <summary>Whether a point (somebody's feet) is on this storey.</summary>
+    public bool Holds(Vector3 feet)
+    {
+        Vector3 local = ToLocal(feet + Vector3.Up * 0.1f);
+        return Mathf.Abs(local.X) <= Size.X / 2f && Mathf.Abs(local.Y) <= Size.Y / 2f && Mathf.Abs(local.Z) <= Size.Z / 2f;
+    }
+
+    /// <summary>Whether a player at <paramref name="player"/> sees the storey where <paramref name="who"/> is: no storey at all, or his own (M2.23).</summary>
+    public static bool SameStorey(Vector3 who, Vector3 player)
+    {
+        foreach (RoofReveal reveal in All)
+            if (reveal.Holds(who) && !reveal.Holds(player)) return false;
+        return true;
+    }
+
     public override void _EnterTree() => All.Add(this);
 
     public override void _ExitTree() => All.Remove(this);

@@ -417,7 +417,7 @@ public static partial class Scenarios
             c.Check("the channel is loaded", level != null, c.Scene?.SceneFilePath);
             if (level == null) return;
             // At the dam first, so that its own section writes nothing.
-            PutInCanal(c, CanalNodes[4].At);
+            PutInCanal(c, CanalNode("the dam"));
             await c.Frames(4);
             SaveStore.WritingEnabled = true;
             SaveGame yard = PrologueSave("middle", 0) with { ScenePath = GroupYardScene };

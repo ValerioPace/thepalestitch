@@ -26,6 +26,8 @@ public partial class FloodWave : Node3D
 {
     /// <summary>The channel, node by node, the way the water runs (a <see cref="PointSetNode"/>).</summary>
     [Export] public NodePath WayPath;
+    /// <summary>Seconds of silence after it is let go, before the rumble (revision 3).</summary>
+    [Export] public float SilentSeconds;
     /// <summary>Seconds of rumble and rising water before the surge.</summary>
     [Export] public float RumbleSeconds;
     /// <summary>Seconds of the surge.</summary>
@@ -40,10 +42,14 @@ public partial class FloodWave : Node3D
     [Export] public float StaggerSeconds;
     /// <summary>Within this distance from the path the water runs, metres.</summary>
     [Export] public float Reach;
+    /// <summary>Where it runs, box by box: the <see cref="CollisionShape3D"/> children of this node; empty = within <see cref="Reach"/> of the path.</summary>
+    [Export] public NodePath ExtentPath;
+    /// <summary>Whether it carries off the man it strikes; if not, it only wounds him (revision 4: whoever is not holding on drowns).</summary>
+    [Export] public bool Carries = true;
     /// <summary>He is carried at least this far, metres: to the last node that far behind.</summary>
     [Export] public float LeastCarry;
 
-    /// <summary>The water has been let go: it can be heard.</summary>
+    /// <summary>The silence is over: it can be heard.</summary>
     public event Action Rumbled;
     /// <summary>The surge begins.</summary>
     public event Action Surged;
@@ -72,6 +78,7 @@ public partial class FloodWave : Node3D
     private const float Arrived = 0.3f;
 
     private WrittenRoute _way;
+    private readonly System.Collections.Generic.List<(Transform3D In, Vector3 Half)> _extent = new();
     private float[] _marks = Array.Empty<float>();
     private Node3D _body;
     private IRoofWalker _walker;
@@ -89,6 +96,9 @@ public partial class FloodWave : Node3D
             GD.PushError($"FloodWave {Name}: no WayPath.");
             return;
         }
+        if (ExtentPath is { IsEmpty: false } && GetNodeOrNull(ExtentPath) is { } extent)
+            foreach (Node child in extent.GetChildren())
+                if (child is CollisionShape3D { Shape: BoxShape3D box } shape) _extent.Add((shape.GlobalTransform.AffineInverse(), box.Size / 2f));
         Vector3[] points = way.Points;
         _way = new WrittenRoute(points);
         _marks = new float[points.Length];
@@ -119,10 +129,10 @@ public partial class FloodWave : Node3D
     private void Begin()
     {
         Running = true;
-        _clock = 0f;
+        _clock = -SilentSeconds;
         _struck = false;
         SetPhysicsProcess(true);
-        Rumbled?.Invoke();
+        if (SilentSeconds <= 0f) Rumbled?.Invoke();
     }
 
     /// <summary>The attempt is over: it touches nobody any more, the water stays as it is.</summary>
@@ -136,8 +146,9 @@ public partial class FloodWave : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
-        bool before = _clock < RumbleSeconds;
+        bool before = _clock < RumbleSeconds, silent = _clock < 0f;
         _clock += (float)delta;
+        if (silent && _clock >= 0f) Rumbled?.Invoke();
         Level = CanalRules.Height(_clock, RumbleSeconds, SurgeSeconds, EbbSeconds, Brim);
         bool surges = Running && CanalRules.Surges(_clock, RumbleSeconds, SurgeSeconds);
         if (surges && before) Surged?.Invoke();
@@ -162,16 +173,31 @@ public partial class FloodWave : Node3D
     {
         along = 0f;
         if (_body == null || _walker == null || _man == null) return false;
-        Vector3 at = _body.GlobalPosition;
-        along = _way.Nearest(at, out _);
-        Vector3 off = at - _way.At(along, out _);
+        along = _way.Nearest(_body.GlobalPosition, out _);
+        return Runs(_body.GlobalPosition);
+    }
+
+    /// <summary>Whether the water runs at a point; above the boxes one is dry (a step).</summary>
+    public bool Runs(Vector3 point)
+    {
+        if (_way == null) return false;
+        if (_extent.Count > 0)
+        {
+            foreach ((Transform3D toBox, Vector3 half) in _extent)
+            {
+                Vector3 at = toBox * point;
+                if (Mathf.Abs(at.X) <= half.X + 0.01f && Mathf.Abs(at.Z) <= half.Z + 0.01f && at.Y <= half.Y) return true;
+            }
+            return false;
+        }
+        Vector3 off = point - _way.At(_way.Nearest(point, out _), out _);
         return new Vector2(off.X, off.Z).Length() <= Reach;
     }
 
     private void Strike(float along)
     {
         _struck = true;
-        if (!Wedged)
+        if (Carries && !Wedged)
         {
             _carriedTo = CanalRules.CarriedTo(_marks, along, LeastCarry);
             Carrying = true;

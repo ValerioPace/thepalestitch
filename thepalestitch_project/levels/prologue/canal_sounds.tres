@@ -105,7 +105,24 @@ Positional = false
 UnitSize = 0.0
 MaxDistance = 0.0
 
+[sub_resource type="Resource" id="crash"]
+script = ExtResource("2_sound")
+Key = "crash"
+Generator = 0
+Seconds = 1.4
+Pitch = 48.0
+PitchEnd = 0.0
+Tone = 0.95
+Grain = 0.95
+Body = 0.8
+Variants = 1
+Bus = "Effects"
+VolumeDb = 0.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
 [resource]
 script = ExtResource("1_bank")
 ReferenceRadius = 9.0
-Sounds = Array[ExtResource("2_sound")]([SubResource("step_cobble"), SubResource("step_water"), SubResource("lock_open"), SubResource("guard_shout"), SubResource("thread_bell"), SubResource("flood")])
+Sounds = Array[ExtResource("2_sound")]([SubResource("step_cobble"), SubResource("step_water"), SubResource("lock_open"), SubResource("guard_shout"), SubResource("thread_bell"), SubResource("flood"), SubResource("crash")])

@@ -190,15 +190,9 @@ public static partial class Scenarios
         new("canal_water", "M2.16, CR-065", CanalWater),
         new("canal_dam", "M2.16, CR-065, D-62", CanalDam),
         new("canal_resume", "M2.16, CR-065, CR-006, A7", CanalResume),
-        new("canal_threads", "M2.16, CR-065", CanalThreads),
-        new("canal_flood", "M2.16, CR-065, A6", CanalFlood),
-        new("canal_ring_in_time", "M2.16, CR-065, A6", CanalRingInTime),
-        new("canal_pit", "M2.16, CR-065", CanalPit),
-        new("canal_patrols", "M2.16, CR-065", CanalPatrols),
-        new("canal_watch", "M2.16, CR-065", CanalWatch),
-        new("canal_rats", "M2.16, CR-065, CR-070", CanalRats),
-        new("canal_reference", "M2.16, CR-065, D-09, A3", CanalReference),
-        new("canal_careless", "M2.16, CR-065, D-09, A4", CanalCareless),
+        new("canal_sounds", "M2.16, CR-065, A6", CanalSounds),
+        new("canal_moments", "M2.16, CR-065, revision 4", CanalMoments),
+        // Revision 4 made it a new level: threads, water, watch, rats and the bench come back with its deliveries 2-4.
         // end M2.16
         // M2.20
         new("staff_needs_a_staff", "M2.20, CR-070, A1", StaffNeedsAStaff),
@@ -226,6 +220,20 @@ public static partial class Scenarios
         new("sleeper_playability", "CR-003, D-09, A2, A3, A4", SleeperPlayability),
         new("sleeper_trades", "CR-003, A3", SleeperTrades),
         // end M2.8
+        // M2.22
+        new("maid_breathes", "CR-003, A1", MaidBreathes),
+        new("maid_told_once", "CR-003, A4", MaidToldOnce),
+        new("maid_is_seen", "CR-003, A2, A3", MaidIsSeen),
+        // end M2.22
+        // M2.23
+        new("signs_stay_on_their_storey", "M2.23, FIX-022, A3", SignsStayOnTheirStorey),
+        new("first_floor_is_boards", "M2.23, FIX-022, A2", FirstFloorIsBoards),
+        new("stuck_arrows_fade", "M2.23, FIX-022", StuckArrowsFade),
+        new("hud_lines_do_not_overlap", "M2.23, FIX-022, A4", HudLinesDoNotOverlap),
+        new("study_has_moonlight", "M2.23, FIX-022", StudyHasMoonlight),
+        new("hints_are_given_once", "M2.23, FIX-022, D-56", HintsAreGivenOnce),
+        new("pointer_is_hidden_in_play", "M2.23, FIX-022", PointerIsHiddenInPlay),
+        // end M2.23
     };
 
     // Prologue geometry (see thepalestitch_prologue.tscn).

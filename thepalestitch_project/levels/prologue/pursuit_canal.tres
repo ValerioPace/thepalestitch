@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_script")
-DelaySeconds = 60.0
+DelaySeconds = 75.0
 RunSpeed = 4.0
 SearchSpeed = 4.0
 LostAfterSeconds = 1.0

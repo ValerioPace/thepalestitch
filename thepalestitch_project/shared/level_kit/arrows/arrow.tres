@@ -11,3 +11,4 @@ ReloadSeconds = 2.5
 FirstArrowSeconds = 2.0
 Damage = 60.0
 StaggerSeconds = 0.5
+StuckSeconds = 6.0

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using ThePaleStitch.Audio;
 using ThePaleStitch.Core;
@@ -12,36 +13,28 @@ using ThePaleStitch.UI;
 namespace ThePaleStitch.Levels.Prologue;
 
 /// <summary>
-/// The abbey channel, moment H of the prologue in graybox (M2.16, CR-065,
-/// Design n. 9): from the shaft under the drain of the market (H0) down the
-/// water to the makeshift dam (H4). Like <see cref="RooftopsLevel"/> it holds no
-/// mechanics of its own: it wires kit components configured in the scene.
+/// The labyrinth under the abbey, moment H of the prologue in graybox (M2.16,
+/// revision 4, D-66; CR-065): from the shaft of the drain down the running water to
+/// the makeshift dam. Like <see cref="RooftopsLevel"/> it holds no mechanics
+/// of its own: it wires kit components configured in the scene.
 /// <list type="bullet">
-/// <item>the drain of the market comes here with <see cref="LevelAttempt.LeaveTo"/>
-/// (<see cref="ScenePath"/>, <see cref="SectionCanal"/>); with no section asked
-/// for, the channel declares <c>canal</c> itself;</item>
-/// <item>the sections <c>basin</c> (H2) and <c>sluice</c> (H4) start with a
-/// <see cref="Checkpoint"/>; at load the player goes to the marker;</item>
-/// <item>nobody jumps down here (D-47);</item>
-/// <item>a thread pulled (<see cref="TripWire"/>) lets the water go
-/// (<see cref="FloodWave"/>); whoever holds a ring (<see cref="HoldRing"/>) is
-/// spared, the others are carried back to the node before. The first time the water is heard, and only then, the HUD
-/// names the rings; the threads are never named;</item>
-/// <item>rotten boards cover a pit (<see cref="MudPit"/>), on the water side only;</item>
-/// <item>the watch passes over two gratings (<see cref="GratePatrol"/>): seen there, somebody shouts;</item>
-/// <item>two men of the watch come down the shaft after their delay
-/// (<see cref="RoofPursuit"/>, × the difficulty's <c>DescentDelayScale</c>): every thread
-/// pulled and every shout from a grating brings them <see cref="HurrySeconds"/> nearer. Starting again from
-/// <c>basin</c> or <c>sluice</c> they are <see cref="LeadSeconds"/> away. If they reach him, or
-/// hold the dam before he is through it, the attempt is lost;</item>
-/// <item>rats sleep at two forks (<see cref="RatNest"/>, M2.20); the thread before the dam wakes those of the
-/// basin. A staff leans in the niche; starting again from the dam he has it;</item>
-/// <item>the dam gives to a plain lock of the kit until M2.19
-/// (<see cref="LockInteraction"/>). Open, it raises <see cref="Finished"/> once:
-/// the provisional end of the graybox. The attempt ends
-/// (<see cref="LevelAttempt.End"/> deletes the save), the banner shows and the
-/// game goes home after <see cref="EndSeconds"/>, as the drain did before M2.16.</item>
+/// <item><b>The pack.</b> Three rats walk the loop (<see cref="RatNest.RoundPath"/>). The first time
+/// they pass its thread while he is near, one of them pulls it: from a distance he sees
+/// what a thread does (<see cref="StretchReveal.Glimpse"/>);</item>
+/// <item><b>The run.</b> Past the corner of <c>chase</c> a grating crashes behind him
+/// (<see cref="CrashTrigger"/>): the pack comes, always from behind, and the watch is called
+/// (<see cref="RoofPursuit"/>, × the difficulty's <c>DescentDelayScale</c>);</item>
+/// <item><b>The staff</b> in the niche of <c>basin</c>, after the run;</item>
+/// <item><b>The den.</b> Five rats, a thread at its mouth, a dry tunnel round it;</item>
+/// <item>a thread pulled (<see cref="TripWire"/>) lets go the <see cref="FloodWave"/> of the same
+/// name: silence, rumble, water. Whoever is in it and holds no ring (<see cref="HoldRing"/>)
+/// drowns. The rings answer, and the HUD names them, only from a bell to the end of the water
+/// (revision 3); every thread brings the watch <see cref="HurrySeconds"/> nearer;</item>
+/// <item><b>The dam</b> gives to a plain lock of the kit until M2.19 (<see cref="LockInteraction"/>): the provisional end
+/// of the graybox, banner and menu.</item>
 /// </list>
+/// The sections <c>canal</c>, <c>chase</c>, <c>basin</c>, <c>sluice</c> start with a
+/// <see cref="Checkpoint"/>; at load the player goes to the marker. Nobody jumps down here (D-47).
 /// </summary>
 public partial class CanalLevel : Node3D
 {
@@ -51,17 +44,17 @@ public partial class CanalLevel : Node3D
     [Export] public NodePath AttemptPath;
     /// <summary>The provisional lock of the dam, at the end of the channel.</summary>
     [Export] public NodePath DamPath;
-    /// <summary>Node whose <see cref="TripWire"/> children are the threads; the visual scene has a node of the same name for each, in its stretch.</summary>
+    /// <summary>Node whose <see cref="TripWire"/> children are the threads; the visual scene has a <c>Thread…</c> for each, in its stretch.</summary>
     [Export] public NodePath ThreadsPath;
+    /// <summary>Node whose <see cref="FloodWave"/> children have the names of the threads that let them go.</summary>
+    [Export] public NodePath FloodsPath;
     /// <summary>Node whose <see cref="HoldRing"/> children are the rings.</summary>
     [Export] public NodePath RingsPath;
-    [Export] public NodePath FloodPath;
-    [Export] public NodePath PitPath;
-    /// <summary>Node whose <see cref="GratePatrol"/> children are the gratings the watch passes over.</summary>
-    [Export] public NodePath PatrolsPath;
+    /// <summary>The grating that comes down (<see cref="CrashTrigger"/>).</summary>
+    [Export] public NodePath CrashPath;
     /// <summary>The two men who come down the shaft (<see cref="RoofPursuit"/>).</summary>
     [Export] public NodePath PursuitPath;
-    /// <summary>Seconds they gain for a thread pulled or a shout from a grating.</summary>
+    /// <summary>Seconds they gain for a thread pulled.</summary>
     [Export] public float HurrySeconds;
     /// <summary>Seconds they are away when the attempt starts from <c>basin</c> or <c>sluice</c>.</summary>
     [Export] public float LeadSeconds;
@@ -69,23 +62,25 @@ public partial class CanalLevel : Node3D
     [Export] public float ShutInSeconds;
     /// <summary>The fight with the rats (<see cref="MeleeRing"/>, M2.20).</summary>
     [Export] public NodePath FightPath;
-    /// <summary>The thread that wakes a nest, and the nest (<see cref="RatNest"/>).</summary>
-    [Export] public NodePath WakingThreadPath;
-    [Export] public NodePath WokenNestPath;
-    /// <summary>Node whose <see cref="RatNest"/> children are the nests.</summary>
+    /// <summary>Node whose <see cref="RatNest"/> children are the nests, the pack and the den among them.</summary>
     [Export] public NodePath RatsPath;
+    [Export] public NodePath PackPath;
+    [Export] public NodePath DenPath;
+    /// <summary>Where the pack comes from when the grating falls, if he cannot see it.</summary>
+    [Export] public NodePath PackBehindPath;
     /// <summary>The <see cref="SoundBoard"/> of the channel.</summary>
     [Export] public NodePath SoundPath;
-    /// <summary>The visual scene: threads, boards, flood.</summary>
+    /// <summary>The visual scene.</summary>
     [Export] public NodePath VisualPath;
-    /// <summary>Seconds the hint of the rings stays on screen: the rumble and the surge.</summary>
-    [Export] public float RingSeconds = 5f;
+    /// <summary>In this round of the pack one of them pulls the thread of the loop, if nobody has.</summary>
+    [Export] public int ThreadOnRound = 3;
+    /// <summary>With no pack left to run after him, the watch is on him so many seconds after the grating (revision 4).</summary>
+    [Export] public float WatchInsteadSeconds = 6f;
+    /// <summary>How far the view moves to show him the water in the loop, metres, and until when he is near, metres along the right road.</summary>
+    [Export] public Vector3 LoopAside = new(-3f, 0f, -3f);
+    [Export] public float LessonToMetres = 18f;
     /// <summary>Seconds a shout stays on screen.</summary>
     [Export] public float ShoutSeconds = 3f;
-    /// <summary>How high the flood stands over the floor at its fullest, metres (presentation).</summary>
-    [Export] public float FloodHeight = 0.95f;
-    /// <summary>How deep he sinks in the pit, metres (presentation).</summary>
-    [Export] public float PitDepth = 0.85f;
     /// <summary>Seconds the end banner stays before the menu.</summary>
     [Export] public double EndSeconds = 7.0;
     /// <summary>Seconds of each half of the fade to the menu after the end banner.</summary>
@@ -93,25 +88,33 @@ public partial class CanalLevel : Node3D
 
     /// <summary>The scene of the channel, for the level that leads here (the drain of the market).</summary>
     public const string ScenePath = "res://levels/prologue/canal.tscn";
-    /// <summary>The first section, at the foot of the shaft (H0).</summary>
+    /// <summary>The first section, at the foot of the shaft.</summary>
     public const string SectionCanal = "canal";
-    /// <summary>The section of the infirmary's fork (H2), before the basin.</summary>
+    /// <summary>The corner before the grating that falls.</summary>
+    public const string SectionChase = "chase";
+    /// <summary>The niche of the staff, after the run.</summary>
     public const string SectionBasin = "basin";
-    /// <summary>The section of the dam (H4).</summary>
+    /// <summary>The section of the dam.</summary>
     public const string SectionSluice = "sluice";
 
     private const string ObjectiveWater = "PROLOGUE_OBJ_CANAL";
     private const string ObjectiveDam = "PROLOGUE_OBJ_DAM";
     private const string HintDam = "HINT_DAM";
     private const string HintRing = "HINT_RING";
-    private const string ShoutAtTheGrate = "PROLOGUE_SHOUT_GRATE";
     private const string WatchIsComing = "PROLOGUE_CANAL_WATCH";
     private const string ShoutAtTheDam = "PROLOGUE_SHOUT_DAM";
-    private const string BellCue = "thread_bell", FloodCue = "flood", ShoutCue = SoundBoard.ShoutKey;
-    /// <summary>How fast he sinks and climbs, 1/s (presentation).</summary>
-    private const float SinkRate = 9f;
+    private const string BellCue = "thread_bell", FloodCue = "flood", CrashCue = "crash", ShoutCue = SoundBoard.ShoutKey;
     private const string EndTitle = "PROLOGUE_DAM_END_TITLE";
     private const string EndBody = "PROLOGUE_DAM_END_BODY";
+    /// <summary>What he still sees behind him when the grating has fallen, and for how long, seconds.</summary>
+    private static readonly string[] BehindParts = { "S05", "JE" };
+    private const float DustSeconds = 1.1f;
+    private static readonly Vector3 BehindAside = new(-1.6f, 0f, -1.6f);
+    private const float BehindSeconds = 1.4f;
+    /// <summary>What he glimpses of the loop when a rat pulls its thread.</summary>
+    private static readonly string[] LoopParts = { "JD", "LoopE", "JP", "LoopN", "JQ" };
+    /// <summary>How the bell of a thread swings, seconds, radians and 1/s, and how the grating of the vault falls, seconds and metres (presentation).</summary>
+    private const float BellSeconds = 3f, BellAngle = 0.9f, BellRate = 16f, FallSeconds = 0.5f, GratingHeight = 2.05f;
 
     private PlayerController _player;
     private CameraRig _rig;
@@ -120,20 +123,25 @@ public partial class CanalLevel : Node3D
     private LockInteraction _dam;
     private Node _threads;
     private Node _rings;
-    private FloodWave _flood;
-    private MudPit _pit;
-    private Node _patrols;
+    private readonly List<FloodWave> _floods = new();
+    private CrashTrigger _crash;
     private RoofPursuit _pursuit;
     private MeleeRing _fight;
-    private Node _wakingThread;
-    private RatNest _wokenNest;
     private Node _nests;
+    private RatNest _pack;
+    private Node3D _packBehind;
+    private WrittenRoute _way;
     private SoundBoard _sound;
     private Node3D _visual;
     private StretchReveal _stretches;
-    private readonly List<Node3D> _sheets = new();
-    private readonly List<(Rat Rat, MeshInstance3D Part, bool Eye)> _ratLooks = new();
-    private bool _ringTold;
+    private readonly List<(FloodWave[] Floods, Node3D Sheet)> _sheets = new();
+    private readonly List<(Rat Rat, Node3D Look)> _ratLooks = new();
+    private readonly List<(Node3D Bell, float Left)> _bells = new();
+    private Node3D _grating;
+    private int _rounds;
+    private Node3D _staff;
+    private bool _byRat;
+    private Rat _puller;
     private bool _loading;
 
     /// <summary>Raised once, in the physics step the dam gives.</summary>
@@ -141,6 +149,9 @@ public partial class CanalLevel : Node3D
 
     /// <summary>True once <see cref="Finished"/> has been raised.</summary>
     public bool Escaped { get; private set; }
+
+    /// <summary>Metres he has gone along the right road.</summary>
+    public float Along => _way.Nearest(_player.GlobalPosition, out _);
 
     public override void _EnterTree() => GameEvents.HealthChanged += OnHealthChanged;
 
@@ -157,43 +168,59 @@ public partial class CanalLevel : Node3D
         _dam.Progress += OnWork;
         _dam.Cancelled += OnDamLeft;
         _dam.Opened += OnDamOpened;
+        _way = new WrittenRoute(GetNode<PointSetNode>("Way").Points);
+
         _threads = GetNode(ThreadsPath);
+        ForEach<TripWire>(_threads, t => t.Rang += OnThreadPulled);
+        ForEach<FloodWave>(GetNode(FloodsPath), _floods.Add);
+        foreach (FloodWave flood in _floods)
+        {
+            flood.Watch(_player);
+            flood.Rumbled += OnWaterHeard;
+            flood.Surged += OnSurge;
+            flood.Ebbed += OnWaterGone;
+        }
         _rings = GetNode(RingsPath);
-        _flood = GetNode<FloodWave>(FloodPath);
-        _pit = GetNode<MudPit>(PitPath);
-        _patrols = GetNode(PatrolsPath);
+        ForEach<HoldRing>(_rings, r => { r.Grabbed += OnRingHeld; r.LetGo += OnRingLeft; });
+        _crash = GetNode<CrashTrigger>(CrashPath);
+        _crash.Fell += OnCrash;
         _pursuit = GetNode<RoofPursuit>(PursuitPath);
         _pursuit.SetOut += OnWatchComesDown;
         _pursuit.Caught += OnTaken;
         _pursuit.AtTheEnd += OnWatchAtTheDam;
         _fight = GetNode<MeleeRing>(FightPath);
-        _wakingThread = GetNode(WakingThreadPath);
-        _wokenNest = GetNode<RatNest>(WokenNestPath);
         _nests = GetNode(RatsPath);
-        KeepTheRatsLooks();
+        _pack = GetNode<RatNest>(PackPath);
+        _packBehind = GetNode<Node3D>(PackBehindPath);
+        _staff = GetNodeOrNull<Node3D>("StickNiche");
+        _pack.AtCorner += OnPackAtCorner;
         _sound = GetNodeOrNull<SoundBoard>(SoundPath);
-        _visual = GetNodeOrNull<Node3D>(VisualPath);
-        _stretches = _visual?.GetNodeOrNull<StretchReveal>("Stretches");
-        if (_stretches != null)
-            foreach (Node part in _stretches.GetChildren())
-                if (part.GetNodeOrNull<Node3D>("Flood") is { } sheet) _sheets.Add(sheet);
-        ForEach<TripWire>(_threads, t => t.Rang += OnThreadPulled);
-        ForEach<HoldRing>(_rings, r => { r.Grabbed += OnRingHeld; r.LetGo += OnRingLeft; });
-        ForEach<GratePatrol>(_patrols, g => { g.Spotted += OnSeenAtTheGrate; g.Watch(_player); });
-        _flood.Watch(_player);
-        _flood.Rumbled += OnWaterHeard;
-        _flood.Surged += OnSurge;
-        _flood.Ebbed += OnEbb;
-        _flood.Swept += OnSwept;
-        _flood.PutDown += OnPutDown;
-        _pit.Fell += OnFellIn;
-        _pit.Out += OnClimbedOut;
+        LookRound();
         _player.JumpEnabled = false;
 
         // LevelAttempt connected to the root's ready in its _EnterTree, before
         // this: at our turn it has already started the section it was asked for.
         _loading = true;
         Connect(Node.SignalName.Ready, Callable.From(OnLevelReady), (uint)ConnectFlags.OneShot);
+    }
+
+    /// <summary>The nodes of the visual scene that move (ADR-021): sheets of water, the grating, the rats.</summary>
+    private void LookRound()
+    {
+        _visual = GetNodeOrNull<Node3D>(VisualPath);
+        _stretches = _visual?.GetNodeOrNull<StretchReveal>("Stretches");
+        if (_stretches == null) return;
+        foreach (Node part in _stretches.GetChildren())
+        {
+            if (part.GetNodeOrNull<Node3D>("Flood") is not { } sheet || part.GetNodeOrNull<Node3D>("Floor") is not { } floor) continue;
+            _sheets.Add((_floods.Where(f => f.Runs(floor.GlobalPosition)).ToArray(), sheet));
+        }
+        _grating = _stretches.FindChild("Falling", owned: false) as Node3D;
+        ForEach<RatNest>(_nests, nest =>
+        {
+            foreach (Rat rat in nest.Rats)
+                if (rat.GetNodeOrNull<Node3D>(rat.LookPath) is { } look) _ratLooks.Add((rat, look));
+        });
     }
 
     public override void _ExitTree()
@@ -211,28 +238,20 @@ public partial class CanalLevel : Node3D
             _dam.Cancelled -= OnDamLeft;
             _dam.Opened -= OnDamOpened;
         }
-        if (_pursuit != null)
-        {
-            _pursuit.SetOut -= OnWatchComesDown;
-            _pursuit.Caught -= OnTaken;
-            _pursuit.AtTheEnd -= OnWatchAtTheDam;
-        }
         if (_threads != null) ForEach<TripWire>(_threads, t => t.Rang -= OnThreadPulled);
+        foreach (FloodWave flood in _floods)
+        {
+            flood.Rumbled -= OnWaterHeard;
+            flood.Surged -= OnSurge;
+            flood.Ebbed -= OnWaterGone;
+        }
         if (_rings != null) ForEach<HoldRing>(_rings, r => { r.Grabbed -= OnRingHeld; r.LetGo -= OnRingLeft; });
-        if (_patrols != null) ForEach<GratePatrol>(_patrols, g => g.Spotted -= OnSeenAtTheGrate);
-        if (_flood != null)
-        {
-            _flood.Rumbled -= OnWaterHeard;
-            _flood.Surged -= OnSurge;
-            _flood.Ebbed -= OnEbb;
-            _flood.Swept -= OnSwept;
-            _flood.PutDown -= OnPutDown;
-        }
-        if (_pit != null)
-        {
-            _pit.Fell -= OnFellIn;
-            _pit.Out -= OnClimbedOut;
-        }
+        if (_crash != null) _crash.Fell -= OnCrash;
+        if (_pack != null) _pack.AtCorner -= OnPackAtCorner;
+        if (_pursuit == null) return;
+        _pursuit.SetOut -= OnWatchComesDown;
+        _pursuit.Caught -= OnTaken;
+        _pursuit.AtTheEnd -= OnWatchAtTheDam;
     }
 
     /// <summary>Every node is ready: with no section asked for, the channel starts its own.</summary>
@@ -242,26 +261,34 @@ public partial class CanalLevel : Node3D
         _loading = false;
     }
 
-    /// <summary>A section starts: at load the player goes to its marker, the camera with him.</summary>
+    /// <summary>A section starts: at load the player goes to its marker, the camera with him, and what is behind him is over.</summary>
     private void OnSectionStarted(string id)
     {
-        if (_loading && _attempt.FindSection(id) is { } marker)
+        _hud?.SetObjective(id == SectionSluice ? ObjectiveDam : ObjectiveWater);
+        if (!_loading) return;
+        if (_attempt.FindSection(id) is { } marker)
         {
             _player.GlobalPosition = marker.GlobalPosition + Vector3.Up * 0.05f;
             _player.Velocity = Vector3.Zero;
             _player.ResetPhysicsInterpolation();
             if (_rig != null) _rig.GlobalPosition = marker.GlobalPosition;
         }
-        _hud?.SetObjective(id == SectionSluice ? ObjectiveDam : ObjectiveWater);
-        if (!_loading) return;
-        // The niche of the staff is behind him.
-        if (id == SectionSluice) _player.TakeStaff(_fight);
-        if (id == SectionCanal)
+        if (id is SectionBasin or SectionSluice)
         {
-            GameState state = GameState.Instance;
-            _pursuit.Begin(_player, state?.Difficulty?.Resolve(state.Progression).DescentDelayScale ?? 1f);
+            _crash.SetDeferred(Area3D.PropertyName.Monitoring, false);
+            if (_grating != null)
+            {
+                _grating.Visible = true;
+                _grating.Position += Vector3.Down * GratingHeight;
+            }
+            _pursuit.BeginBehind(_player, LeadSeconds);
         }
-        else _pursuit.BeginBehind(_player, LeadSeconds);
+        if (id == SectionBasin) SendThePack(new Vector3(-62f, _packBehind.GlobalPosition.Y, 11f), Vector3.Right);
+        if (id != SectionSluice) return;
+        _player.TakeStaff(_fight);
+        _pack.Visible = false;
+        _pack.ProcessMode = ProcessModeEnum.Disabled;
+        foreach (Rat rat in _pack.Rats) rat.Put(_packBehind.GlobalPosition);
     }
 
     private static void ForEach<T>(Node parent, Action<T> action) where T : Node
@@ -270,114 +297,175 @@ public partial class CanalLevel : Node3D
             if (child is T found) action(found);
     }
 
-    // ------------------------------------------------ the dangers
+    // ------------------------------------------------ what is seen
 
-    /// <summary>What is seen of the water and of the man in the mud (presentation only).</summary>
+    /// <summary>The water, the bells, the rats in the dark (presentation only).</summary>
     public override void _Process(double delta)
     {
-        foreach (Node3D sheet in _sheets)
+        foreach ((FloodWave[] floods, Node3D sheet) in _sheets)
         {
-            sheet.Visible = _flood.Level > 0f;
-            sheet.Position = Vector3.Up * (FloodHeight * _flood.Level);
+            float level = 0f;
+            foreach (FloodWave flood in floods) level = Mathf.Max(level, flood.Level);
+            sheet.Visible = level > 0f;
+            sheet.Scale = new Vector3(1f, Mathf.Max(level, 0.01f), 1f);
         }
-        if (_stretches != null) HideTheRats();
-        float sink = _pit.Inside != null && !_attempt.Over ? -PitDepth : 0f;
-        Vector3 body = _player.Visual.Position;
-        if (body.Y != sink) _player.Visual.Position = body with { Y = Mathf.Abs(body.Y - sink) < 0.005f ? sink : Mathf.Lerp(body.Y, sink, 1f - Mathf.Exp(-SinkRate * (float)delta)) };
+        // A rat where he cannot see is not there for his eyes either (revision 3).
+        if (_stretches != null)
+        {
+            foreach ((Rat rat, Node3D look) in _ratLooks) look.Visible = _stretches.Shows(rat.GlobalPosition);
+            if (IsInstanceValid(_staff)) _staff.Visible = _stretches.Shows(_staff.GlobalPosition);
+        }
+        for (int i = _bells.Count - 1; i >= 0; i--)
+        {
+            (Node3D bell, float left) = _bells[i];
+            left -= (float)delta;
+            float fade = Mathf.Max(0f, left / BellSeconds);
+            bell.Rotation = new Vector3(BellAngle * fade * Mathf.Sin(left * BellRate), 0f, 0f);
+            bell.Scale = Vector3.One * (1f + fade * (0.6f + 0.3f * Mathf.Sin(left * BellRate * 1.5f)));
+            if (left <= 0f) _bells.RemoveAt(i); else _bells[i] = (bell, left);
+        }
     }
 
-    /// <summary>In the stretches he cannot see, of a rat only the eyes show; of a dead one nothing (presentation).</summary>
-    private void HideTheRats()
+    // ------------------------------------------------ the pack and its thread
+
+    /// <summary>A round begins at the corner on his road.</summary>
+    private void OnPackAtCorner(int corner)
     {
-        foreach ((Rat rat, MeshInstance3D part, bool eye) in _ratLooks)
-            part.Visible = _stretches.Shows(rat.GlobalPosition) || (eye && rat.Standing);
+        if (corner == 0) _rounds++;
     }
 
-    private void KeepTheRatsLooks() => ForEach<RatNest>(_nests, nest =>
+    /// <summary>In the third round, if nobody has touched it, the last of them pulls the thread.</summary>
+    public override void _PhysicsProcess(double delta)
     {
-        foreach (Rat rat in nest.Rats)
-            if (rat.GetNodeOrNull(rat.LookPath) is { } look)
-                foreach (Node part in look.GetChildren())
-                    if (part is MeshInstance3D mesh) _ratLooks.Add((rat, mesh, mesh.Name.ToString().StartsWith("Eye", StringComparison.Ordinal)));
-    });
+        if (_attempt.Over || _threads.GetNodeOrNull<TripWire>("Pack") is not { Down: false } thread) return;
+        if (_pack.Rats.Length == 0 || _pack.Rats[^1].Now != Rat.Mood.Roaming || _rounds < ThreadOnRound - 1) return;
+        float behind = thread.GlobalPosition.X - _pack.Rats[^1].GlobalPosition.X;
+        bool there = Mathf.Abs(_pack.Rats[^1].GlobalPosition.Z - thread.GlobalPosition.Z) < 0.8f && behind is > 0.3f and < 0.8f;
+        if (!there) return;
+        _byRat = true;
+        thread.Pull();
+        _byRat = false;
+    }
 
-    /// <summary>The bell rings, the thread is down, the water comes.</summary>
+    /// <summary>The bell rings, the thread is down, its water comes; from now on the rings answer.</summary>
     private void OnThreadPulled(TripWire thread)
     {
-        if (_visual?.FindChild(thread.Name, owned: false)?.GetNodeOrNull<Node3D>("Linen") is { } linen) linen.Visible = false;
         _sound?.Cue(BellCue);
-        _flood.Release();
+        if (_visual?.FindChild($"Thread{thread.Name}", owned: false) is { } look)
+        {
+            if (look.GetNodeOrNull<Node3D>("Linen") is { } linen) linen.Visible = false;
+            if (look.GetNodeOrNull<Node3D>("Bell") is { } bell) _bells.Add((bell, BellSeconds));
+        }
+        FloodWave flood = _floods.First(f => f.Name == thread.Name);
+        flood.Release();
+        float seconds = flood.SilentSeconds + flood.RumbleSeconds + flood.SurgeSeconds;
+        ForEach<HoldRing>(_rings, r => r.Enabled = true);
+        if (_byRat)
+        {
+            // From a distance he sees what a thread does; caught in it, he needs a ring like anybody.
+            if (Along <= LessonToMetres)
+            {
+                _stretches?.Glimpse(LoopParts, seconds + flood.EbbSeconds);
+                LookAside(LoopAside, seconds + flood.EbbSeconds);
+            }
+            _puller = _pack.Rats[^1];
+            if (flood.Runs(_player.GlobalPosition)) _hud?.Notify(HintRing, seconds);
+            return;
+        }
+        _hud?.Notify(HintRing, seconds);
         _pursuit.Hasten(HurrySeconds);
-        if (thread == _wakingThread) _wokenNest.Wake();
     }
 
-    private void OnWaterHeard()
+    private void OnWaterHeard() => _sound?.Cue(FloodCue);
+
+    /// <summary>The rats in the water are gone; of a pack that pulled its own thread only the one that did (revision 4). Rough until delivery 3.</summary>
+    private void OnSurge()
     {
-        _sound?.Cue(FloodCue);
-        if (_ringTold) return;
-        _ringTold = true;
-        _hud?.Notify(HintRing, RingSeconds);
+        foreach (FloodWave flood in _floods)
+            if (flood.Running && flood.Level > 0f)
+                ForEach<RatNest>(_nests, nest =>
+                {
+                    foreach (Rat rat in nest.Rats)
+                        if (rat.Standing && flood.Runs(rat.GlobalPosition) && (_puller == null || rat == _puller || nest != _pack)) rat.Drown();
+                });
+        _puller = null;
     }
 
-    /// <summary>
-    /// The surge drives the rats off: for as long as it runs their nest is out of
-    /// their leash, so they let go of him and run home (<see cref="Rat.Nest"/>).
-    /// Whoever holds a ring is not eaten there.
-    /// </summary>
-    private void OnSurge() => ForEach<RatNest>(_nests, nest => { foreach (Rat rat in nest.Rats) rat.Nest = nest.GlobalPosition + Vector3.Down * 1000f + Vector3.Right * 1000f; });
-
-    private void OnEbb() => ForEach<RatNest>(_nests, nest => { foreach (Rat rat in nest.Rats) rat.Nest = nest.GlobalPosition; });
+    /// <summary>The water has passed: the rings are iron again.</summary>
+    private void OnWaterGone()
+    {
+        if (_floods.Any(f => f.Running)) return;
+        ForEach<HoldRing>(_rings, r => r.Enabled = false);
+        _hud?.Dismiss(HintRing);
+    }
 
     private void OnRingHeld()
     {
         _player.InputLocked = true;
-        _flood.Holding = true;
+        foreach (FloodWave flood in _floods) flood.Holding = true;
     }
 
     private void OnRingLeft()
     {
         _player.InputLocked = false;
-        _flood.Holding = false;
+        foreach (FloodWave flood in _floods) flood.Holding = false;
     }
 
-    /// <summary>The water has him: torn from the dam, over boards and threads without touching them.</summary>
-    private void OnSwept()
+    // ------------------------------------------------ the run
+
+    /// <summary>The grating comes down behind him: the pack comes, and somebody up there has heard.</summary>
+    private void OnCrash()
     {
-        _dam.TearAway();
-        _player.InputLocked = true;
-        Afloat(true);
+        if (_attempt.Over) return;
+        _sound?.Cue(CrashCue);
+        if (_grating != null)
+        {
+            _grating.Visible = true;
+            _stretches?.Glimpse(BehindParts, BehindSeconds);
+            CreateTween().TweenProperty(_grating, "position:y", _grating.Position.Y - GratingHeight, FallSeconds).SetTrans(Tween.TransitionType.Bounce).SetEase(Tween.EaseType.Out);
+            Dust();
+            LookAside(BehindAside, BehindSeconds);
+        }
+        GameState state = GameState.Instance;
+        if (_pack.Left == 0)
+        {
+            _pursuit.BeginBehind(_player, WatchInsteadSeconds);
+            return;
+        }
+        _pursuit.Begin(_player, state?.Difficulty?.Resolve(state.Progression).DescentDelayScale ?? 1f);
+        SendThePack(_packBehind.GlobalPosition, Vector3.Forward);
     }
 
-    private void OnPutDown()
+    /// <summary>A pale cloud where it has fallen (presentation).</summary>
+    private void Dust()
     {
-        _player.InputLocked = false;
-        Afloat(false);
+        if (_grating.GetParent().GetNodeOrNull<Node3D>("Dust") is not { } dust) return;
+        dust.Visible = true;
+        Tween cloud = CreateTween().SetParallel();
+        foreach (Node child in dust.GetChildren())
+        {
+            var puff = (GeometryInstance3D)child;
+            cloud.TweenProperty(puff, "scale", puff.Scale * 1.6f, DustSeconds).SetTrans(Tween.TransitionType.Quint).SetEase(Tween.EaseType.Out);
+            cloud.TweenProperty(puff, "position:y", puff.Position.Y + 0.5f, DustSeconds);
+            cloud.TweenMethod(Callable.From<float>(t => puff.Transparency = t), 0.62f, 1f, DustSeconds);
+        }
+        cloud.Chain().TweenCallback(Callable.From(() => dust.Visible = false));
     }
 
-    private void Afloat(bool on)
+    /// <summary>The view goes a little towards something, and comes back.</summary>
+    private void LookAside(Vector3 way, float seconds)
     {
-        _pit.Drowned = on;
-        ForEach<TripWire>(_threads, t => t.Slack = on);
+        if (_rig == null) return;
+        _rig.Aside = way;
+        After(seconds, () => _rig.Aside = Vector3.Zero);
     }
 
-    private void OnFellIn()
+    /// <summary>The pack after him; from <paramref name="place"/>, unless he can see where it is.</summary>
+    private void SendThePack(Vector3 place, Vector3 row)
     {
-        if (_visual?.FindChild("Boards", owned: false) is Node3D boards) boards.Visible = false;
-        _player.InputLocked = true;
-        _flood.Wedged = true;
-    }
-
-    private void OnClimbedOut()
-    {
-        _player.InputLocked = false;
-        _flood.Wedged = false;
-    }
-
-    private void OnSeenAtTheGrate(GratePatrol grate)
-    {
-        _sound?.Cue(ShoutCue);
-        _hud?.Notify(ShoutAtTheGrate, ShoutSeconds);
-        _pursuit.Hasten(HurrySeconds);
+        bool seen = !_loading && _stretches != null && _pack.Rats.Any(r => _stretches.Shows(r.GlobalPosition));
+        if (!seen) _pack.Gather(place, row);
+        _pack.Wake();
     }
 
     // ------------------------------------------------ the watch
@@ -457,11 +545,9 @@ public partial class CanalLevel : Node3D
         _player.InputLocked = true;
         _pursuit.Halt();
         _fight.Halt();
-        _flood.Stop();
-        _pit.Stop();
+        foreach (FloodWave flood in _floods) flood.Stop();
         ForEach<HoldRing>(_rings, r => r.Stop());
         ForEach<TripWire>(_threads, t => t.Slack = true);
-        ForEach<GratePatrol>(_patrols, g => g.Watch(null));
     }
 
     /// <summary>Runs <paramref name="action"/> later, unless the level is gone by then (FIX-014).</summary>
