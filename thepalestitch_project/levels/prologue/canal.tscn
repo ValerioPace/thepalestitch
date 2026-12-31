@@ -1514,9 +1514,9 @@ spot_angle = 19.0
 spot_attenuation = 0.6
 
 [node name="GrateDrowned" type="SpotLight3D" parent="Moonlight" groups=["stealth_light"]]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -61, 0.4, -10.4)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -61.4, 0.4, -10.2)
 light_color = Color(0.62, 0.74, 1, 1)
-light_energy = 5.5
+light_energy = 8
 shadow_enabled = true
 spot_range = 7.0
 spot_angle = 19.0
@@ -2188,13 +2188,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -3.95, -13)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -4, -13)
 script = ExtResource("rig")
 TargetPath = NodePath("../Player")
-OrthoSize = 12.5
+OrthoSize = 9.5
+LeadMetres = 1.5
 
 [node name="IsoCamera" type="Camera3D" parent="CameraRig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, 33)
 projection = 1
 current = true
-size = 12.5
+size = 9.5
 far = 200.0
 
 [node name="NoiseRings" type="Node3D" parent="."]

@@ -19,6 +19,8 @@ public partial class CameraRig : Node3D
     [Export] public float Distance = 40f;
     [Export] public float OrthoSize = 17f;
     [Export] public float FollowSpeed = 6f;
+    /// <summary>It looks so far ahead of him, the way he faces, metres (M2.16: the labyrinth); 0 = on him.</summary>
+    [Export] public float LeadMetres;
     [Export] public float TurnSpeed = 8f;
     [Export] public float StartYawDegrees = 45f;
     /// <summary>Lets the player enter first person at will to look around (legs locked).</summary>
@@ -75,6 +77,7 @@ public partial class CameraRig : Node3D
         // Follow what is drawn (the interpolated body), not the last physics step,
         // or the player would stutter against the camera on fast monitors.
         Vector3 target = _player.GetGlobalTransformInterpolated().Origin + Aside;
+        if (LeadMetres > 0f && _player.Visual is { } body) target -= body.GlobalBasis.Z.Normalized() * LeadMetres;
         GlobalPosition = GlobalPosition.Lerp(target, 1f - Mathf.Exp(-FollowSpeed * dt));
         Rotation = new Vector3(0f, Mathf.LerpAngle(Rotation.Y, _targetYaw, 1f - Mathf.Exp(-TurnSpeed * dt)), 0f);
     }

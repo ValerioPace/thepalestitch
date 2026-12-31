@@ -81,8 +81,6 @@ public partial class CanalLevel : Node3D
     [Export] public float LessonToMetres = 18f;
     /// <summary>Seconds a shout stays on screen.</summary>
     [Export] public float ShoutSeconds = 3f;
-    /// <summary>How high the flood stands over the floor at its fullest, metres (presentation).</summary>
-    [Export] public float FloodHeight = 1.35f;
     /// <summary>Seconds the end banner stays before the menu.</summary>
     [Export] public double EndSeconds = 7.0;
     /// <summary>Seconds of each half of the fade to the menu after the end banner.</summary>
@@ -110,8 +108,8 @@ public partial class CanalLevel : Node3D
     private const string EndBody = "PROLOGUE_DAM_END_BODY";
     /// <summary>What he glimpses of the loop when a rat pulls its thread.</summary>
     private static readonly string[] LoopParts = { "JD", "LoopE", "JP", "LoopN", "JQ" };
-    /// <summary>How the bell of a thread swings, seconds, radians and 1/s, and how the grating falls, seconds (presentation).</summary>
-    private const float BellSeconds = 3f, BellAngle = 0.9f, BellRate = 16f, FallSeconds = 0.35f;
+    /// <summary>How the bell of a thread swings, seconds, radians and 1/s, and how the grating of the vault falls, seconds and metres (presentation).</summary>
+    private const float BellSeconds = 3f, BellAngle = 0.9f, BellRate = 16f, FallSeconds = 0.5f, GratingHeight = 2f;
 
     private PlayerController _player;
     private CameraRig _rig;
@@ -136,6 +134,7 @@ public partial class CanalLevel : Node3D
     private readonly List<(Node3D Bell, float Left)> _bells = new();
     private Node3D _grating;
     private int _rounds;
+    private Node3D _staff;
     private bool _byRat;
     private Rat _puller;
     private bool _loading;
@@ -188,6 +187,7 @@ public partial class CanalLevel : Node3D
         _nests = GetNode(RatsPath);
         _pack = GetNode<RatNest>(PackPath);
         _packBehind = GetNode<Node3D>(PackBehindPath);
+        _staff = GetNodeOrNull<Node3D>("StickNiche");
         _pack.AtCorner += OnPackAtCorner;
         _sound = GetNodeOrNull<SoundBoard>(SoundPath);
         LookRound();
@@ -271,7 +271,11 @@ public partial class CanalLevel : Node3D
         if (id is SectionBasin or SectionSluice)
         {
             _crash.SetDeferred(Area3D.PropertyName.Monitoring, false);
-            if (_grating != null) _grating.Rotation = new Vector3(-Mathf.Pi / 2f, 0f, 0f);
+            if (_grating != null)
+            {
+                _grating.Visible = true;
+                _grating.Position += Vector3.Down * GratingHeight;
+            }
             _pursuit.BeginBehind(_player, LeadSeconds);
         }
         if (id == SectionBasin) SendThePack(new Vector3(-62f, _packBehind.GlobalPosition.Y, 11f), Vector3.Right);
@@ -298,11 +302,14 @@ public partial class CanalLevel : Node3D
             float level = 0f;
             foreach (FloodWave flood in floods) level = Mathf.Max(level, flood.Level);
             sheet.Visible = level > 0f;
-            sheet.Position = Vector3.Up * (FloodHeight * level);
+            sheet.Scale = new Vector3(1f, Mathf.Max(level, 0.01f), 1f);
         }
         // A rat where he cannot see is not there for his eyes either (revision 3).
         if (_stretches != null)
+        {
             foreach ((Rat rat, Node3D look) in _ratLooks) look.Visible = _stretches.Shows(rat.GlobalPosition);
+            if (IsInstanceValid(_staff)) _staff.Visible = _stretches.Shows(_staff.GlobalPosition);
+        }
         for (int i = _bells.Count - 1; i >= 0; i--)
         {
             (Node3D bell, float left) = _bells[i];
@@ -407,7 +414,11 @@ public partial class CanalLevel : Node3D
     {
         if (_attempt.Over) return;
         _sound?.Cue(CrashCue);
-        if (_grating != null) CreateTween().TweenProperty(_grating, "rotation:x", -Mathf.Pi / 2f, FallSeconds).SetTrans(Tween.TransitionType.Bounce).SetEase(Tween.EaseType.Out);
+        if (_grating != null)
+        {
+            _grating.Visible = true;
+            CreateTween().TweenProperty(_grating, "position:y", _grating.Position.Y - GratingHeight, FallSeconds).SetTrans(Tween.TransitionType.Bounce).SetEase(Tween.EaseType.Out);
+        }
         GameState state = GameState.Instance;
         if (_pack.Left == 0)
         {

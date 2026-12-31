@@ -61,6 +61,14 @@ public static partial class Scenarios
         return c.Scene as CanalLevel;
     }
 
+    /// <summary>Nothing happens down here any more: threads slack, the grating holds, the pack stands (scenarios about the place itself).</summary>
+    private static void DisarmCanal(CanalLevel level)
+    {
+        foreach (Node thread in level.GetNode("Threads").GetChildren()) ((TripWire)thread).Slack = true;
+        level.GetNode<Area3D>("Crash").Monitoring = false;
+        level.GetNode<RatNest>("Rats/NestPack").SetPhysicsProcess(false);
+    }
+
     private static void PutInCanal(ScenarioContext c, Vector3 at)
     {
         c.Player.GlobalPosition = at with { Y = CanalFloor + 0.05f };
@@ -92,6 +100,7 @@ public static partial class Scenarios
         CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal);
         c.Check("the channel is loaded", level != null);
         if (level == null) return;
+        DisarmCanal(level);
         var world = level.GetNode<Node3D>("World");
         if (ScenarioContext.Negative)
             foreach (string name in new[] { "WallS031", "WallDen1" }) world.GetNode(name).Free();
@@ -149,6 +158,7 @@ public static partial class Scenarios
         CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal);
         c.Check("the channel is loaded", level != null);
         if (level == null) return;
+        DisarmCanal(level);
         if (ScenarioContext.Negative)
         {
             level.GetNode<Node>("Visual/Reveal").ProcessMode = Node.ProcessModeEnum.Disabled;
@@ -171,7 +181,6 @@ public static partial class Scenarios
         bool quick = !OS.GetCmdlineUserArgs().Contains("--slow");
         c.Player.InputLocked = true;
         await c.Wait(0.5);
-        foreach (Node thread in level.GetNode("Threads").GetChildren()) ((TripWire)thread).Slack = true;
         int looks = 0;
         var covered = new List<string>();
         foreach ((string name, Vector3 at) in places)
@@ -190,8 +199,9 @@ public static partial class Scenarios
                     await c.Wait(quick ? 0.16 : 1.0);
                     Vector3 back = level.GetViewport().GetCamera3D().GlobalBasis.Z;
                     looks++;
+                    // Behind the step his feet may be hidden, nothing more.
                     foreach (float height in new[] { 0.15f, 1f, 1.6f })
-                        if (DrawnBetween(level.GetNode("Visual"), feet + Vector3.Up * height, back) is { } mesh)
+                        if (DrawnBetween(level.GetNode("Visual"), feet + Vector3.Up * height, back) is { } mesh && !(height < 0.5f && mesh.StartsWith("S03/Step")))
                             hidden.Add(FormattableString.Invariant($"({feet.X:0.0}; {feet.Z:0.0}) {45 + 90 * turn}°, {height:0.0} m: {mesh}"));
                 }
             }
@@ -245,7 +255,7 @@ public static partial class Scenarios
                 if (MeetsSlab(slab, a, b)) return $"{drawn.GetParent().Name}/{drawn.Name}";
                 continue;
             }
-            if (drawn.Name == "Linen") continue;   // two centimetres of thread hide nobody
+            if (drawn.GetPath().ToString().Contains("/Thread")) continue;   // a thread, its cord and its bell hide nobody
             // A face of one side is not there for a camera behind it.
             if (drawn is MeshInstance3D { Mesh: QuadMesh } && drawn.GlobalBasis.Z.Dot(towards) <= 0f) continue;
             if (drawn.GetAabb().IntersectsSegment(a, b)) return $"{drawn.GetParent().Name}/{drawn.Name}";
@@ -290,6 +300,7 @@ public static partial class Scenarios
     {
         CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal);
         if (level == null) { c.Check("the channel is loaded", false); return; }
+        DisarmCanal(level);
         var reveal = level.GetNode<StretchReveal>("Visual/Stretches");
         if (ScenarioContext.Negative) reveal.Joints.Clear();
         string[] all = reveal.GetChildren().Select(n => n.Name.ToString()).ToArray();
@@ -454,6 +465,16 @@ public static partial class Scenarios
         Mark("the dam");
         await Stay(2);
         c.Check("at the dam", there && level.GetNode<LevelAttempt>("Attempt").Section == CanalLevel.SectionSluice);
+
+        // The den from inside, only to look at it: the fight is halted, nobody wakes (delivery 3).
+        level = await LoadCanal(c, CanalLevel.SectionBasin);
+        PutInCanal(c, CanalNode("the mouth of the den"));
+        await Go(new Vector3(-81f, CanalFloor, 17f), false, low: true);
+        Mark("the den from its mouth");
+        await Stay(1.5);
+        await Go(new Vector3(-83.6f, CanalFloor, 17.6f), false, low: true);
+        Mark("in the den");
+        await Stay(2);
     }
 
     // ------------------------------------------------ canal_dam

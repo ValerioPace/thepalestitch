@@ -69,7 +69,7 @@ public partial class TripWire : Area3D
     /// <summary>Pulls it, whoever does (M2.16, revision 4: a rat).</summary>
     public void Pull()
     {
-        if (Down) return;
+        if (Down || Slack) return;
         Down = true;
         _over = null;
         SetPhysicsProcess(false);

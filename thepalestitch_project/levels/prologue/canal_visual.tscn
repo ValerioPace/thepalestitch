@@ -105,6 +105,24 @@ emission_enabled = true
 emission = Color(0.5, 0.34, 0.08, 1)
 emission_energy_multiplier = 0.3
 
+[sub_resource type="StandardMaterial3D" id="wet"]
+albedo_color = Color(0.2, 0.195, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="rim"]
+albedo_color = Color(0.68, 0.65, 0.58, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(0.3, 0.29, 0.26, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="StandardMaterial3D" id="rust3"]
+albedo_color = Color(1, 0.7, 0.35, 1)
+roughness = 0.35
+emission_enabled = true
+emission = Color(1, 0.55, 0.2, 1)
+emission_energy_multiplier = 0.9
+
 [sub_resource type="StandardMaterial3D" id="rust2"]
 albedo_color = Color(0.95, 0.55, 0.26, 1)
 roughness = 0.5
@@ -160,6 +178,15 @@ size = Vector3(0.07, 0.05, 1.6)
 
 [sub_resource type="BoxMesh" id="box_1p1_0p04_1p1"]
 size = Vector3(1.1, 0.04, 1.1)
+
+[sub_resource type="BoxMesh" id="box_1p18_0p02_0p78"]
+size = Vector3(1.18, 0.02, 0.78)
+
+[sub_resource type="BoxMesh" id="box_1p36_0p1_0p09"]
+size = Vector3(1.36, 0.1, 0.09)
+
+[sub_resource type="BoxMesh" id="box_0p09_0p1_0p96"]
+size = Vector3(0.09, 0.1, 0.96)
 
 [sub_resource type="BoxMesh" id="box_0p022_0p022_2"]
 size = Vector3(0.022, 0.022, 2)
@@ -381,12 +408,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(-1, 0)
 
 [node name="Flood" type="Node3D" parent="Stretches/JA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/JA/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -55, -4.02, -13)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -55, 0, -13)
 polygon = PackedVector2Array(-1, -1, 1, -1, 1, 1, -1, 1)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -408,12 +436,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(0, 1)
 
 [node name="Flood" type="Node3D" parent="Stretches/JB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/JB/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -61, -4.02, -13)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -61, 0, -13)
 polygon = PackedVector2Array(-1, -1, 1, -1, 1, 1, -1, 1)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -435,12 +464,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(-1, 0)
 
 [node name="Flood" type="Node3D" parent="Stretches/JC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/JC/Flood"]
-transform = Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, -61, -4.77, -7)
-polygon = PackedVector2Array(-1, -1, 1, -1, 1, 1, -1, 1)
-depth = 0.02
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62, 0, -8)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 0.6, 0, 0.6)
+depth = 2
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -462,12 +492,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(-1, 0)
 
 [node name="Flood" type="Node3D" parent="Stretches/JD"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/JD/Flood"]
-transform = Transform3D(0.9363, 0, 0.3511, -0.3511, 0, 0.9363, 0, -1, 0, -67, -4.395, -7)
-polygon = PackedVector2Array(-1.068, -1, 1.068, -1, 1.068, 1, -1.068, 1)
-depth = 0.02
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, 0, -6)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 0.6, 0, 1.35)
+depth = 2
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -489,12 +520,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(0, 1)
 
 [node name="Flood" type="Node3D" parent="Stretches/JE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/JE/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, -4.02, -7)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, 0, -7)
 polygon = PackedVector2Array(-1, -1, 1, -1, 1, 1, -1, 1)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -516,12 +548,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(1, 0)
 
 [node name="Flood" type="Node3D" parent="Stretches/JF"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/JF/Flood"]
-transform = Transform3D(0, 1, 0, -0.5595, 0, 0.8288, 0.8288, 0, 0.5595, -73, -4.695, -1)
-polygon = PackedVector2Array(-1.2065, -1, 1.2065, -1, 1.2065, 1, -1.2065, 1)
-depth = 0.02
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -74, 0, -2)
+polygon = PackedVector2Array(0, 0, 2, 0, 0, 1.35)
+depth = 2
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -611,12 +644,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(0, 1)
 
 [node name="Flood" type="Node3D" parent="Stretches/JK"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/JK/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, -4.02, 11)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, 0, 11)
 polygon = PackedVector2Array(-1.3, -1.3, 1.3, -1.3, 1.3, 1.3, -1.3, 1.3)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -638,12 +672,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(-1, 0)
 
 [node name="Flood" type="Node3D" parent="Stretches/JL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/JL/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, -4.02, 17)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, 0, 17)
 polygon = PackedVector2Array(-1.3, -1.3, 1.3, -1.3, 1.3, 1.3, -1.3, 1.3)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -665,12 +700,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(-1, 0)
 
 [node name="Flood" type="Node3D" parent="Stretches/JM"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/JM/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -79, -4.02, 17)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -79, 0, 17)
 polygon = PackedVector2Array(-1.3, -1.3, 1.3, -1.3, 1.3, 1.3, -1.3, 1.3)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -692,12 +728,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(-1, 0)
 
 [node name="Flood" type="Node3D" parent="Stretches/JN"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/JN/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -91, -4.02, 17)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -91, 0, 17)
 polygon = PackedVector2Array(-1, -1, 1, -1, 1, 1, -1, 1)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -719,12 +756,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(0, -1)
 
 [node name="Flood" type="Node3D" parent="Stretches/JP"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/JP/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -67, -4.02, -13)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -67, 0, -13)
 polygon = PackedVector2Array(-1, -1, 1, -1, 1, 1, -1, 1)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -746,12 +784,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(0, 1)
 
 [node name="Flood" type="Node3D" parent="Stretches/JQ"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/JQ/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, -4.02, -13)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, 0, -13)
 polygon = PackedVector2Array(-1, -1, 1, -1, 1, 1, -1, 1)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -791,12 +830,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(-1, 0)
 
 [node name="Flood" type="Node3D" parent="Stretches/S01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/S01/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -58, -4.02, -13)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -58, 0, -13)
 polygon = PackedVector2Array(-2, -1, 2, -1, 2, 1, -2, 1)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -818,12 +858,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(0, 1)
 
 [node name="Flood" type="Node3D" parent="Stretches/S02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/S02/Flood"]
-transform = Transform3D(0, 1, 0, -0.1843, 0, 0.9829, 0.9829, 0, 0.1843, -61, -4.395, -10)
-polygon = PackedVector2Array(-2.0349, -1, 2.0349, -1, 2.0349, 1, -2.0349, 1)
-depth = 0.02
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62, 0, -12)
+polygon = PackedVector2Array(0, 0, 4, 0, 4, 0.6, 0, 1.35)
+depth = 2
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -845,12 +886,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(-1, 0)
 
 [node name="Flood" type="Node3D" parent="Stretches/S03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/S03/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -64, -4.77, -7)
-polygon = PackedVector2Array(-2, -1, 2, -1, 2, 1, -2, 1)
-depth = 0.02
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, 0, -6)
+polygon = PackedVector2Array(0, 0, 4, 0, 4, 0.6, 0, 0.6)
+depth = 2
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -872,12 +914,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(-1, 0)
 
 [node name="Flood" type="Node3D" parent="Stretches/S04"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/S04/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -70, -4.02, -7)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -70, 0, -7)
 polygon = PackedVector2Array(-2, -1, 2, -1, 2, 1, -2, 1)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -899,12 +942,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(0, 1)
 
 [node name="Flood" type="Node3D" parent="Stretches/S05"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/S05/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, -4.02, -4)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, 0, -4)
 polygon = PackedVector2Array(-1, -2, 1, -2, 1, 2, -1, 2)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -994,12 +1038,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(-1, 0)
 
 [node name="Flood" type="Node3D" parent="Stretches/S10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/S10/Flood"]
-transform = Transform3D(0.9177, 0, 0.3973, -0.3973, 0, 0.9177, 0, -1, 0, -66.85, -6.12, 11)
-polygon = PackedVector2Array(-5.2851, -1, 5.2851, -1, 5.2851, 1, -5.2851, 1)
-depth = 0.02
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71.7, 0, 12)
+polygon = PackedVector2Array(0, 0, 3.1179, 0, 0, 1.35)
+depth = 2
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -1021,12 +1066,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(0, 1)
 
 [node name="Flood" type="Node3D" parent="Stretches/S11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/S11/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, -4.02, 14)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, 0, 14)
 polygon = PackedVector2Array(-1.3, -1.7, 1.3, -1.7, 1.3, 1.7, -1.3, 1.7)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -1048,12 +1094,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(-1, 0)
 
 [node name="Flood" type="Node3D" parent="Stretches/S12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/S12/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -76, -4.02, 17)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -76, 0, 17)
 polygon = PackedVector2Array(-1.7, -1.3, 1.7, -1.3, 1.7, 1.3, -1.7, 1.3)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -1075,12 +1122,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(0, -1)
 
 [node name="Flood" type="Node3D" parent="Stretches/LoopE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/LoopE/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -67, -4.02, -10)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -67, 0, -10)
 polygon = PackedVector2Array(-1, -2, 1, -2, 1, 2, -1, 2)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -1102,12 +1150,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(-1, 0)
 
 [node name="Flood" type="Node3D" parent="Stretches/LoopN"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/LoopN/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -70, -4.02, -13)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -70, 0, -13)
 polygon = PackedVector2Array(-2, -1, 2, -1, 2, 1, -2, 1)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -1129,12 +1178,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(0, 1)
 
 [node name="Flood" type="Node3D" parent="Stretches/LoopW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/LoopW/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, -4.02, -10)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, 0, -10)
 polygon = PackedVector2Array(-1, -2, 1, -2, 1, 2, -1, 2)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -1156,12 +1206,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(-1, 0)
 
 [node name="Flood" type="Node3D" parent="Stretches/Den"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/Den/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -85, -4.02, 17)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -85, 0, 17)
 polygon = PackedVector2Array(-3, -3, 3, -3, 3, 3, -3, 3)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -1183,12 +1234,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(-1, 0)
 
 [node name="Flood" type="Node3D" parent="Stretches/S13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/S13/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -81.15, -4.02, 17)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -81.15, 0, 17)
 polygon = PackedVector2Array(-0.85, -1, 0.85, -1, 0.85, 1, -0.85, 1)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -1210,12 +1262,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(-1, 0)
 
 [node name="Flood" type="Node3D" parent="Stretches/S14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/S14/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -89, -4.02, 17)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -89, 0, 17)
 polygon = PackedVector2Array(-1, -1, 1, -1, 1, 1, -1, 1)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -1237,12 +1290,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(0, 1)
 
 [node name="Flood" type="Node3D" parent="Stretches/DamHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/DamHall/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -93.75, -4.02, 22.5)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -93.75, 0, 22.5)
 polygon = PackedVector2Array(-3.75, -3, 3.75, -3, 3.75, 3, -3.75, 3)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -1264,12 +1318,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(0, 1)
 
 [node name="Flood" type="Node3D" parent="Stretches/S15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/S15/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -91, -4.02, 18.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -91, 0, 18.75)
 polygon = PackedVector2Array(-1, -0.75, 1, -0.75, 1, 0.75, -1, 0.75)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -1463,12 +1518,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(0, 0)
 
 [node name="Flood" type="Node3D" parent="Stretches/Blind5End"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/Blind5End/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, -4.02, 22.5)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, 0, 22.5)
 polygon = PackedVector2Array(-1, -1, 1, -1, 1, 1, -1, 1)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -1490,12 +1546,13 @@ cast_shadow = 0
 instance_shader_parameters/flow = Vector2(0, 0)
 
 [node name="Flood" type="Node3D" parent="Stretches/Blind5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 visible = false
 
 [node name="Sheet" type="CSGPolygon3D" parent="Stretches/Blind5/Flood"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, -4.02, 19.9)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, 0, 19.9)
 polygon = PackedVector2Array(-1, -1.6, 1, -1.6, 1, 1.6, -1, 1.6)
-depth = 0.02
+depth = 1.35
 material = SubResource("flood")
 cast_shadow = 0
 
@@ -1513,68 +1570,68 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallDamHall1Earth" type="CSGPolygon3D" parent="Stretches/DamHall"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -95.25, -3.81, 18.25)
-polygon = PackedVector2Array(-2.75, 0.75, 2.75, 0.75, 2.75, -0.75, -2.75, -0.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -96, -3.81, 18.25)
+polygon = PackedVector2Array(-3.5, 0.75, 3.5, 0.75, 3.5, -0.75, -3.5, -0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallDamHall1Stone0" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.2285, 0, 0.9735, 0, 1, 0, -0.9735, 0, 0.2285, -95.9507, -3.75, 18.2734)
+transform = Transform3D(0.2285, 0, 0.9735, 0, 1, 0, -0.9735, 0, 0.2285, -96.8918, -3.75, 18.2734)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall1Stone1" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(-0.328, 0, 0.9447, 0, 1, 0, -0.9447, 0, -0.328, -95.7079, -3.75, 18.0608)
+transform = Transform3D(-0.328, 0, 0.9447, 0, 1, 0, -0.9447, 0, -0.328, -96.5827, -3.75, 18.0608)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall1Stone2" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(-0.9592, 0, 0.2826, 0, 1, 0, -0.2826, 0, -0.9592, -97.7288, -3.75, 18.4875)
+transform = Transform3D(-0.9592, 0, 0.2826, 0, 1, 0, -0.2826, 0, -0.9592, -99.1548, -3.75, 18.4875)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall1Stone3" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.9981, 0, 0.0611, 0, 1, 0, -0.0611, 0, 0.9981, -94.7333, -3.75, 18.8234)
+transform = Transform3D(0.9981, 0, 0.0611, 0, 1, 0, -0.0611, 0, 0.9981, -95.3424, -3.75, 18.8234)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall1Stone4" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.1757, 0, 0.9844, 0, 1, 0, -0.9844, 0, 0.1757, -97.001, -3.75, 18.1227)
+transform = Transform3D(0.1757, 0, 0.9844, 0, 1, 0, -0.9844, 0, 0.1757, -98.2285, -3.75, 18.1227)
 mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall1Stone5" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.4666, 0, 0.8845, 0, 1, 0, -0.8845, 0, 0.4666, -94.7506, -3.75, 18.0057)
+transform = Transform3D(0.4666, 0, 0.8845, 0, 1, 0, -0.8845, 0, 0.4666, -95.3645, -3.75, 18.0057)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall1Stone6" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.0206, 0, 0.9998, 0, 1, 0, -0.9998, 0, 0.0206, -95.6534, -3.75, 18.7469)
+transform = Transform3D(0.0206, 0, 0.9998, 0, 1, 0, -0.9998, 0, 0.0206, -96.5134, -3.75, 18.7469)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall1Stone7" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.6612, 0, 0.7502, 0, 1, 0, -0.7502, 0, 0.6612, -96.9083, -3.75, 18.1748)
+transform = Transform3D(0.6612, 0, 0.7502, 0, 1, 0, -0.7502, 0, 0.6612, -98.1106, -3.75, 18.1748)
 mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall1Stone8" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.762, 0, 0.6476, 0, 1, 0, -0.6476, 0, 0.762, -97.357, -3.75, 17.6501)
+transform = Transform3D(0.762, 0, 0.6476, 0, 1, 0, -0.6476, 0, 0.762, -98.6816, -3.75, 17.6501)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall1Stone9" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.9806, 0, 0.1959, 0, 1, 0, -0.1959, 0, 0.9806, -96.9982, -3.75, 18.4849)
+transform = Transform3D(0.9806, 0, 0.1959, 0, 1, 0, -0.1959, 0, 0.9806, -98.225, -3.75, 18.4849)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -1625,26 +1682,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJN1Earth" type="CSGPolygon3D" parent="Stretches/JN"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -93.25, -3.81, 16.75)
-polygon = PackedVector2Array(0.75, 1.25, 0.75, -1.25, -0.75, -1.25, -0.75, 1.25)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -93.25, -3.81, 16)
+polygon = PackedVector2Array(0.75, 2, 0.75, -2, -0.75, -2, -0.75, 2)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJN1Stone0" type="MeshInstance3D" parent="Stretches/JN"]
-transform = Transform3D(-0.5231, 0, 0.8523, 0, 1, 0, -0.8523, 0, -0.5231, -93.2491, -3.75, 16.49)
+transform = Transform3D(-0.5231, 0, 0.8523, 0, 1, 0, -0.8523, 0, -0.5231, -93.2491, -3.75, 15.5841)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJN1Stone1" type="MeshInstance3D" parent="Stretches/JN"]
-transform = Transform3D(-0.3961, 0, 0.9182, 0, 1, 0, -0.9182, 0, -0.3961, -93.7261, -3.75, 15.7851)
+transform = Transform3D(-0.3961, 0, 0.9182, 0, 1, 0, -0.9182, 0, -0.3961, -93.7261, -3.75, 14.4561)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJN1Stone2" type="MeshInstance3D" parent="Stretches/JN"]
-transform = Transform3D(0.7754, 0, 0.6315, 0, 1, 0, -0.6315, 0, 0.7754, -93.0332, -3.75, 16.98)
+transform = Transform3D(0.7754, 0, 0.6315, 0, 1, 0, -0.6315, 0, 0.7754, -93.0332, -3.75, 16.368)
 mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -1744,20 +1801,20 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJT21Earth" type="CSGPolygon3D" parent="Stretches/JT2"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -92.85, -3.81, 10.75)
-polygon = PackedVector2Array(0.75, 0.85, 0.75, -0.85, -0.75, -0.85, -0.75, 0.85)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -92.85, -3.81, 10)
+polygon = PackedVector2Array(0.75, 1.6, 0.75, -1.6, -0.75, -1.6, -0.75, 1.6)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJT21Stone0" type="MeshInstance3D" parent="Stretches/JT2"]
-transform = Transform3D(-0.881, 0, 0.4731, 0, 1, 0, -0.4731, 0, -0.881, -93.2586, -3.75, 10.8532)
+transform = Transform3D(-0.881, 0, 0.4731, 0, 1, 0, -0.4731, 0, -0.881, -93.2586, -3.75, 10.1943)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJT21Stone1" type="MeshInstance3D" parent="Stretches/JT2"]
-transform = Transform3D(0.8505, 0, 0.5259, 0, 1, 0, -0.5259, 0, 0.8505, -92.7694, -3.75, 10.1618)
+transform = Transform3D(0.8505, 0, 0.5259, 0, 1, 0, -0.5259, 0, 0.8505, -92.7694, -3.75, 8.8928)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -1776,20 +1833,20 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJT22Earth" type="CSGPolygon3D" parent="Stretches/JT2"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -91.25, -3.81, 9.15)
-polygon = PackedVector2Array(-0.85, 0.75, 0.85, 0.75, 0.85, -0.75, -0.85, -0.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -92, -3.81, 9.15)
+polygon = PackedVector2Array(-1.6, 0.75, 1.6, 0.75, 1.6, -0.75, -1.6, -0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJT22Stone0" type="MeshInstance3D" parent="Stretches/JT2"]
-transform = Transform3D(-0.393, 0, 0.9195, 0, 1, 0, -0.9195, 0, -0.393, -90.9881, -3.75, 8.7592)
+transform = Transform3D(-0.393, 0, 0.9195, 0, 1, 0, -0.9195, 0, -0.393, -91.5071, -3.75, 8.7592)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJT22Stone1" type="MeshInstance3D" parent="Stretches/JT2"]
-transform = Transform3D(-0.9761, 0, 0.2172, 0, 1, 0, -0.2172, 0, -0.9761, -90.7076, -3.75, 9.1641)
+transform = Transform3D(-0.9761, 0, 0.2172, 0, 1, 0, -0.2172, 0, -0.9761, -90.9791, -3.75, 9.1641)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -1954,20 +2011,20 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJT11Earth" type="CSGPolygon3D" parent="Stretches/JT1"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -78.75, -3.81, 9.15)
-polygon = PackedVector2Array(-0.85, 0.75, 0.85, 0.75, 0.85, -0.75, -0.85, -0.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -78, -3.81, 9.15)
+polygon = PackedVector2Array(-1.6, 0.75, 1.6, 0.75, 1.6, -0.75, -1.6, -0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJT11Stone0" type="MeshInstance3D" parent="Stretches/JT1"]
-transform = Transform3D(0.5005, 0, 0.8657, 0, 1, 0, -0.8657, 0, 0.5005, -78.3869, -3.75, 9.0865)
+transform = Transform3D(0.5005, 0, 0.8657, 0, 1, 0, -0.8657, 0, 0.5005, -77.3165, -3.75, 9.0865)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJT11Stone1" type="MeshInstance3D" parent="Stretches/JT1"]
-transform = Transform3D(0.35, 0, 0.9368, 0, 1, 0, -0.9368, 0, 0.35, -78.5127, -3.75, 9.2497)
+transform = Transform3D(0.35, 0, 0.9368, 0, 1, 0, -0.9368, 0, 0.35, -77.5533, -3.75, 9.2497)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -1986,20 +2043,20 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJT12Earth" type="CSGPolygon3D" parent="Stretches/JT1"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -77.15, -3.81, 10.75)
-polygon = PackedVector2Array(-0.75, -0.85, -0.75, 0.85, 0.75, 0.85, 0.75, -0.85)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -77.15, -3.81, 10)
+polygon = PackedVector2Array(-0.75, -1.6, -0.75, 1.6, 0.75, 1.6, 0.75, -1.6)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJT12Stone0" type="MeshInstance3D" parent="Stretches/JT1"]
-transform = Transform3D(-0.3748, 0, 0.9271, 0, 1, 0, -0.9271, 0, -0.3748, -76.7083, -3.75, 10.5563)
+transform = Transform3D(-0.3748, 0, 0.9271, 0, 1, 0, -0.9271, 0, -0.3748, -76.7083, -3.75, 9.6353)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJT12Stone1" type="MeshInstance3D" parent="Stretches/JT1"]
-transform = Transform3D(-0.5956, 0, 0.8033, 0, 1, 0, -0.8033, 0, -0.5956, -76.6743, -3.75, 10.0247)
+transform = Transform3D(-0.5956, 0, 0.8033, 0, 1, 0, -0.8033, 0, -0.5956, -76.6743, -3.75, 8.6347)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -2205,38 +2262,38 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJK1Earth" type="CSGPolygon3D" parent="Stretches/JK"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -75.55, -3.81, 10.75)
-polygon = PackedVector2Array(0.75, 1.55, 0.75, -1.55, -0.75, -1.55, -0.75, 1.55)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -75.55, -3.81, 10)
+polygon = PackedVector2Array(0.75, 2.3, 0.75, -2.3, -0.75, -2.3, -0.75, 2.3)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJK1Stone0" type="MeshInstance3D" parent="Stretches/JK"]
-transform = Transform3D(-0.9722, 0, 0.234, 0, 1, 0, -0.234, 0, -0.9722, -75.1689, -3.75, 11.5409)
+transform = Transform3D(-0.9722, 0, 0.234, 0, 1, 0, -0.234, 0, -0.9722, -75.1689, -3.75, 11.1736)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJK1Stone1" type="MeshInstance3D" parent="Stretches/JK"]
-transform = Transform3D(0.9631, 0, 0.2692, 0, 1, 0, -0.2692, 0, 0.9631, -75.7239, -3.75, 11.7533)
+transform = Transform3D(0.9631, 0, 0.2692, 0, 1, 0, -0.2692, 0, 0.9631, -75.7239, -3.75, 11.4888)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJK1Stone2" type="MeshInstance3D" parent="Stretches/JK"]
-transform = Transform3D(0.5313, 0, 0.8472, 0, 1, 0, -0.8472, 0, 0.5313, -76.0776, -3.75, 11.423)
+transform = Transform3D(0.5313, 0, 0.8472, 0, 1, 0, -0.8472, 0, 0.5313, -76.0776, -3.75, 10.9986)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJK1Stone3" type="MeshInstance3D" parent="Stretches/JK"]
-transform = Transform3D(0.5358, 0, 0.8443, 0, 1, 0, -0.8443, 0, 0.5358, -75.8956, -3.75, 9.9457)
+transform = Transform3D(0.5358, 0, 0.8443, 0, 1, 0, -0.8443, 0, 0.5358, -75.8956, -3.75, 8.8065)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJK1Stone4" type="MeshInstance3D" parent="Stretches/JK"]
-transform = Transform3D(0.9979, 0, 0.0645, 0, 1, 0, -0.0645, 0, 0.9979, -75.5957, -3.75, 10.8649)
+transform = Transform3D(0.9979, 0, 0.0645, 0, 1, 0, -0.0645, 0, 0.9979, -75.5957, -3.75, 10.1705)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -2268,20 +2325,20 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallNook1Earth" type="CSGPolygon3D" parent="Stretches/Nook"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -74.95, -3.81, 8.65)
-polygon = PackedVector2Array(0.75, 0.55, 0.75, -0.55, -0.75, -0.55, -0.75, 0.55)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -74.95, -3.81, 7.9)
+polygon = PackedVector2Array(0.75, 1.3, 0.75, -1.3, -0.75, -1.3, -0.75, 1.3)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallNook1Stone0" type="MeshInstance3D" parent="Stretches/Nook"]
-transform = Transform3D(-0.0151, 0, 0.9999, 0, 1, 0, -0.9999, 0, -0.0151, -74.8382, -3.75, 8.1448)
+transform = Transform3D(-0.0151, 0, 0.9999, 0, 1, 0, -0.9999, 0, -0.0151, -74.8382, -3.75, 6.7059)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallNook1Stone1" type="MeshInstance3D" parent="Stretches/Nook"]
-transform = Transform3D(0.9916, 0, 0.1293, 0, 1, 0, -0.1293, 0, 0.9916, -74.9886, -3.75, 8.4498)
+transform = Transform3D(0.9916, 0, 0.1293, 0, 1, 0, -0.1293, 0, 0.9916, -74.9886, -3.75, 7.4269)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -2301,19 +2358,19 @@ surface_material_override/0 = SubResource("courses")
 
 [node name="WallNook2Earth" type="CSGPolygon3D" parent="Stretches/Nook"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, -3.81, 7.35)
-polygon = PackedVector2Array(-1.2, 0.75, 1.2, 0.75, 1.2, -0.75, -1.2, -0.75)
+polygon = PackedVector2Array(-2.7, 0.75, 2.7, 0.75, 2.7, -0.75, -2.7, -0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallNook2Stone0" type="MeshInstance3D" parent="Stretches/Nook"]
-transform = Transform3D(-0.9805, 0, 0.1967, 0, 1, 0, -0.1967, 0, -0.9805, -73.5231, -3.75, 7.5167)
+transform = Transform3D(-0.9805, 0, 0.1967, 0, 1, 0, -0.1967, 0, -0.9805, -74.177, -3.75, 7.5167)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallNook2Stone1" type="MeshInstance3D" parent="Stretches/Nook"]
-transform = Transform3D(-0.9552, 0, 0.296, 0, 1, 0, -0.296, 0, -0.9552, -72.2566, -3.75, 7.6564)
+transform = Transform3D(-0.9552, 0, 0.296, 0, 1, 0, -0.296, 0, -0.9552, -71.3274, -3.75, 7.6564)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -2332,20 +2389,20 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallNook3Earth" type="CSGPolygon3D" parent="Stretches/Nook"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -71.05, -3.81, 8.65)
-polygon = PackedVector2Array(-0.75, -0.55, -0.75, 0.55, 0.75, 0.55, 0.75, -0.55)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -71.05, -3.81, 7.9)
+polygon = PackedVector2Array(-0.75, -1.3, -0.75, 1.3, 0.75, 1.3, 0.75, -1.3)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallNook3Stone0" type="MeshInstance3D" parent="Stretches/Nook"]
-transform = Transform3D(-0.3502, 0, 0.9367, 0, 1, 0, -0.9367, 0, -0.3502, -71.249, -3.75, 8.5215)
+transform = Transform3D(-0.3502, 0, 0.9367, 0, 1, 0, -0.9367, 0, -0.3502, -71.249, -3.75, 7.5962)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallNook3Stone1" type="MeshInstance3D" parent="Stretches/Nook"]
-transform = Transform3D(-0.9722, 0, 0.234, 0, 1, 0, -0.234, 0, -0.9722, -71.162, -3.75, 9.1298)
+transform = Transform3D(-0.9722, 0, 0.234, 0, 1, 0, -0.234, 0, -0.9722, -71.162, -3.75, 9.0341)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -2742,26 +2799,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallBlind2End1Earth" type="CSGPolygon3D" parent="Stretches/Blind2End"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73.25, -3.81, 7.25)
-polygon = PackedVector2Array(1.25, -0.75, -1.25, -0.75, -1.25, 0.75, 1.25, 0.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -74, -3.81, 7.25)
+polygon = PackedVector2Array(2, -0.75, -2, -0.75, -2, 0.75, 2, 0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallBlind2End1Stone0" type="MeshInstance3D" parent="Stretches/Blind2End"]
-transform = Transform3D(0.9935, 0, 0.1138, 0, 1, 0, -0.1138, 0, 0.9935, -72.1536, -3.75, 7.055)
+transform = Transform3D(0.9935, 0, 0.1138, 0, 1, 0, -0.1138, 0, 0.9935, -72.2458, -3.75, 7.055)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind2End1Stone1" type="MeshInstance3D" parent="Stretches/Blind2End"]
-transform = Transform3D(-0.3454, 0, 0.9385, 0, 1, 0, -0.9385, 0, -0.3454, -74.1082, -3.75, 7.5922)
+transform = Transform3D(-0.3454, 0, 0.9385, 0, 1, 0, -0.9385, 0, -0.3454, -75.3731, -3.75, 7.5922)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind2End1Stone2" type="MeshInstance3D" parent="Stretches/Blind2End"]
-transform = Transform3D(-0.6962, 0, 0.7178, 0, 1, 0, -0.7178, 0, -0.6962, -72.9737, -3.75, 7.3342)
+transform = Transform3D(-0.6962, 0, 0.7178, 0, 1, 0, -0.7178, 0, -0.6962, -73.5579, -3.75, 7.3342)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -2781,25 +2838,25 @@ surface_material_override/0 = SubResource("courses")
 
 [node name="WallBlind2End2Earth" type="CSGPolygon3D" parent="Stretches/Blind2End"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -75.25, -3.81, 5)
-polygon = PackedVector2Array(0.75, 1.5, 0.75, -1.5, -0.75, -1.5, -0.75, 1.5)
+polygon = PackedVector2Array(0.75, 3, 0.75, -3, -0.75, -3, -0.75, 3)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallBlind2End2Stone0" type="MeshInstance3D" parent="Stretches/Blind2End"]
-transform = Transform3D(0.7928, 0, 0.6095, 0, 1, 0, -0.6095, 0, 0.7928, -74.9724, -3.75, 5.3293)
+transform = Transform3D(0.7928, 0, 0.6095, 0, 1, 0, -0.6095, 0, 0.7928, -74.9724, -3.75, 5.6585)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind2End2Stone1" type="MeshInstance3D" parent="Stretches/Blind2End"]
-transform = Transform3D(0.952, 0, 0.3061, 0, 1, 0, -0.3061, 0, 0.952, -75.65, -3.75, 3.8368)
+transform = Transform3D(0.952, 0, 0.3061, 0, 1, 0, -0.3061, 0, 0.952, -75.65, -3.75, 2.6735)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind2End2Stone2" type="MeshInstance3D" parent="Stretches/Blind2End"]
-transform = Transform3D(0.4325, 0, 0.9016, 0, 1, 0, -0.9016, 0, 0.4325, -75.5568, -3.75, 4.995)
+transform = Transform3D(0.4325, 0, 0.9016, 0, 1, 0, -0.9016, 0, 0.4325, -75.5568, -3.75, 4.9899)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -2818,26 +2875,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallBlind2End3Earth" type="CSGPolygon3D" parent="Stretches/Blind2End"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73.25, -3.81, 2.75)
-polygon = PackedVector2Array(-1.25, 0.75, 1.25, 0.75, 1.25, -0.75, -1.25, -0.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -74, -3.81, 2.75)
+polygon = PackedVector2Array(-2, 0.75, 2, 0.75, 2, -0.75, -2, -0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallBlind2End3Stone0" type="MeshInstance3D" parent="Stretches/Blind2End"]
-transform = Transform3D(0.3957, 0, 0.9184, 0, 1, 0, -0.9184, 0, 0.3957, -73.9457, -3.75, 2.3799)
+transform = Transform3D(0.3957, 0, 0.9184, 0, 1, 0, -0.9184, 0, 0.3957, -75.1131, -3.75, 2.3799)
 mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind2End3Stone1" type="MeshInstance3D" parent="Stretches/Blind2End"]
-transform = Transform3D(-0.1232, 0, 0.9924, 0, 1, 0, -0.9924, 0, -0.1232, -72.7799, -3.75, 2.9778)
+transform = Transform3D(-0.1232, 0, 0.9924, 0, 1, 0, -0.9924, 0, -0.1232, -73.2478, -3.75, 2.9778)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind2End3Stone2" type="MeshInstance3D" parent="Stretches/Blind2End"]
-transform = Transform3D(-0.9742, 0, 0.2257, 0, 1, 0, -0.2257, 0, -0.9742, -73.6977, -3.75, 2.5911)
+transform = Transform3D(-0.9742, 0, 0.2257, 0, 1, 0, -0.2257, 0, -0.9742, -74.7162, -3.75, 2.5911)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -3042,26 +3099,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJF1Earth" type="CSGPolygon3D" parent="Stretches/JF"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73.25, -3.81, 1.25)
-polygon = PackedVector2Array(1.25, -0.75, -1.25, -0.75, -1.25, 0.75, 1.25, 0.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -74, -3.81, 1.25)
+polygon = PackedVector2Array(2, -0.75, -2, -0.75, -2, 0.75, 2, 0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJF1Stone0" type="MeshInstance3D" parent="Stretches/JF"]
-transform = Transform3D(0.8756, 0, 0.4831, 0, 1, 0, -0.4831, 0, 0.8756, -72.6703, -3.75, 0.8475)
+transform = Transform3D(0.8756, 0, 0.4831, 0, 1, 0, -0.4831, 0, 0.8756, -73.0725, -3.75, 0.8475)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJF1Stone1" type="MeshInstance3D" parent="Stretches/JF"]
-transform = Transform3D(-0.1694, 0, 0.9856, 0, 1, 0, -0.9856, 0, -0.1694, -73.2043, -3.75, 1.7993)
+transform = Transform3D(-0.1694, 0, 0.9856, 0, 1, 0, -0.9856, 0, -0.1694, -73.9268, -3.75, 1.7993)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJF1Stone2" type="MeshInstance3D" parent="Stretches/JF"]
-transform = Transform3D(0.9875, 0, 0.1574, 0, 1, 0, -0.1574, 0, 0.9875, -73.2077, -3.75, 1.7091)
+transform = Transform3D(0.9875, 0, 0.1574, 0, 1, 0, -0.1574, 0, 0.9875, -73.9323, -3.75, 1.7091)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -3080,26 +3137,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJF2Earth" type="CSGPolygon3D" parent="Stretches/JF"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -75.25, -3.81, -0.75)
-polygon = PackedVector2Array(0.75, 1.25, 0.75, -1.25, -0.75, -1.25, -0.75, 1.25)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -75.25, -3.81, 0)
+polygon = PackedVector2Array(0.75, 2, 0.75, -2, -0.75, -2, -0.75, 2)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJF2Stone0" type="MeshInstance3D" parent="Stretches/JF"]
-transform = Transform3D(-0.884, 0, 0.4675, 0, 1, 0, -0.4675, 0, -0.884, -74.9164, -3.75, -1.6395)
+transform = Transform3D(-0.884, 0, 0.4675, 0, 1, 0, -0.4675, 0, -0.884, -74.9164, -3.75, -1.4232)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJF2Stone1" type="MeshInstance3D" parent="Stretches/JF"]
-transform = Transform3D(-0.4571, 0, 0.8894, 0, 1, 0, -0.8894, 0, -0.4571, -75.0533, -3.75, -1.1425)
+transform = Transform3D(-0.4571, 0, 0.8894, 0, 1, 0, -0.8894, 0, -0.4571, -75.0533, -3.75, -0.628)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJF2Stone2" type="MeshInstance3D" parent="Stretches/JF"]
-transform = Transform3D(-0.3419, 0, 0.9397, 0, 1, 0, -0.9397, 0, -0.3419, -75.5378, -3.75, -1.406)
+transform = Transform3D(-0.3419, 0, 0.9397, 0, 1, 0, -0.9397, 0, -0.3419, -75.5378, -3.75, -1.0496)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -3280,26 +3337,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJQ1Earth" type="CSGPolygon3D" parent="Stretches/JQ"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -75.25, -3.81, -13.25)
-polygon = PackedVector2Array(0.75, 1.25, 0.75, -1.25, -0.75, -1.25, -0.75, 1.25)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -75.25, -3.81, -14)
+polygon = PackedVector2Array(0.75, 2, 0.75, -2, -0.75, -2, -0.75, 2)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJQ1Stone0" type="MeshInstance3D" parent="Stretches/JQ"]
-transform = Transform3D(-0.948, 0, 0.3183, 0, 1, 0, -0.3183, 0, -0.948, -74.7274, -3.75, -13.8078)
+transform = Transform3D(-0.948, 0, 0.3183, 0, 1, 0, -0.3183, 0, -0.948, -74.7274, -3.75, -14.8925)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJQ1Stone1" type="MeshInstance3D" parent="Stretches/JQ"]
-transform = Transform3D(-0.3694, 0, 0.9293, 0, 1, 0, -0.9293, 0, -0.3694, -74.6551, -3.75, -12.6566)
+transform = Transform3D(-0.3694, 0, 0.9293, 0, 1, 0, -0.9293, 0, -0.3694, -74.6551, -3.75, -13.0506)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJQ1Stone2" type="MeshInstance3D" parent="Stretches/JQ"]
-transform = Transform3D(0.6153, 0, 0.7883, 0, 1, 0, -0.7883, 0, 0.6153, -75.2335, -3.75, -12.4216)
+transform = Transform3D(0.6153, 0, 0.7883, 0, 1, 0, -0.7883, 0, 0.6153, -75.2335, -3.75, -12.6745)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -3318,26 +3375,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJQ2Earth" type="CSGPolygon3D" parent="Stretches/JQ"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73.25, -3.81, -15.25)
-polygon = PackedVector2Array(-1.25, 0.75, 1.25, 0.75, 1.25, -0.75, -1.25, -0.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -74, -3.81, -15.25)
+polygon = PackedVector2Array(-2, 0.75, 2, 0.75, 2, -0.75, -2, -0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJQ2Stone0" type="MeshInstance3D" parent="Stretches/JQ"]
-transform = Transform3D(-0.8203, 0, 0.572, 0, 1, 0, -0.572, 0, -0.8203, -73.5088, -3.75, -15.1727)
+transform = Transform3D(-0.8203, 0, 0.572, 0, 1, 0, -0.572, 0, -0.8203, -74.414, -3.75, -15.1727)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJQ2Stone1" type="MeshInstance3D" parent="Stretches/JQ"]
-transform = Transform3D(0.9573, 0, 0.289, 0, 1, 0, -0.289, 0, 0.9573, -73.9488, -3.75, -15.6138)
+transform = Transform3D(0.9573, 0, 0.289, 0, 1, 0, -0.289, 0, 0.9573, -75.1181, -3.75, -15.6138)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJQ2Stone2" type="MeshInstance3D" parent="Stretches/JQ"]
-transform = Transform3D(0.7022, 0, 0.712, 0, 1, 0, -0.712, 0, 0.7022, -72.9946, -3.75, -15.1526)
+transform = Transform3D(0.7022, 0, 0.712, 0, 1, 0, -0.712, 0, 0.7022, -73.5914, -3.75, -15.1526)
 mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -3418,26 +3475,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJP1Earth" type="CSGPolygon3D" parent="Stretches/JP"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -66.75, -3.81, -15.25)
-polygon = PackedVector2Array(-1.25, 0.75, 1.25, 0.75, 1.25, -0.75, -1.25, -0.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -66, -3.81, -15.25)
+polygon = PackedVector2Array(-2, 0.75, 2, 0.75, 2, -0.75, -2, -0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJP1Stone0" type="MeshInstance3D" parent="Stretches/JP"]
-transform = Transform3D(0.9701, 0, 0.2425, 0, 1, 0, -0.2425, 0, 0.9701, -66.7434, -3.75, -15.6388)
+transform = Transform3D(0.9701, 0, 0.2425, 0, 1, 0, -0.2425, 0, 0.9701, -65.9894, -3.75, -15.6388)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJP1Stone1" type="MeshInstance3D" parent="Stretches/JP"]
-transform = Transform3D(-0.7186, 0, 0.6955, 0, 1, 0, -0.6955, 0, -0.7186, -66.6786, -3.75, -15.3028)
+transform = Transform3D(-0.7186, 0, 0.6955, 0, 1, 0, -0.6955, 0, -0.7186, -65.8857, -3.75, -15.3028)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJP1Stone2" type="MeshInstance3D" parent="Stretches/JP"]
-transform = Transform3D(-0.6501, 0, 0.7599, 0, 1, 0, -0.7599, 0, -0.6501, -67.4156, -3.75, -15.3863)
+transform = Transform3D(-0.6501, 0, 0.7599, 0, 1, 0, -0.7599, 0, -0.6501, -67.0649, -3.75, -15.3863)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -3456,26 +3513,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJP2Earth" type="CSGPolygon3D" parent="Stretches/JP"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -64.75, -3.81, -13.25)
-polygon = PackedVector2Array(-0.75, -1.25, -0.75, 1.25, 0.75, 1.25, 0.75, -1.25)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -64.75, -3.81, -14)
+polygon = PackedVector2Array(-0.75, -2, -0.75, 2, 0.75, 2, 0.75, -2)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJP2Stone0" type="MeshInstance3D" parent="Stretches/JP"]
-transform = Transform3D(0.9303, 0, 0.3669, 0, 1, 0, -0.3669, 0, 0.9303, -64.2475, -3.75, -14.2304)
+transform = Transform3D(0.9303, 0, 0.3669, 0, 1, 0, -0.3669, 0, 0.9303, -64.2475, -3.75, -15.5687)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJP2Stone1" type="MeshInstance3D" parent="Stretches/JP"]
-transform = Transform3D(0.9973, 0, 0.0734, 0, 1, 0, -0.0734, 0, 0.9973, -64.2499, -3.75, -12.3826)
+transform = Transform3D(0.9973, 0, 0.0734, 0, 1, 0, -0.0734, 0, 0.9973, -64.2499, -3.75, -12.6122)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJP2Stone2" type="MeshInstance3D" parent="Stretches/JP"]
-transform = Transform3D(-0.3585, 0, 0.9335, 0, 1, 0, -0.9335, 0, -0.3585, -65.2485, -3.75, -14.224)
+transform = Transform3D(-0.3585, 0, 0.9335, 0, 1, 0, -0.9335, 0, -0.3585, -65.2485, -3.75, -15.5584)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -3680,26 +3737,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJB1Earth" type="CSGPolygon3D" parent="Stretches/JB"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -63.25, -3.81, -13.25)
-polygon = PackedVector2Array(0.75, 1.25, 0.75, -1.25, -0.75, -1.25, -0.75, 1.25)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -63.25, -3.81, -14)
+polygon = PackedVector2Array(0.75, 2, 0.75, -2, -0.75, -2, -0.75, 2)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJB1Stone0" type="MeshInstance3D" parent="Stretches/JB"]
-transform = Transform3D(-0.3311, 0, 0.9436, 0, 1, 0, -0.9436, 0, -0.3311, -63.2262, -3.75, -12.9169)
+transform = Transform3D(-0.3311, 0, 0.9436, 0, 1, 0, -0.9436, 0, -0.3311, -63.2262, -3.75, -13.467)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJB1Stone1" type="MeshInstance3D" parent="Stretches/JB"]
-transform = Transform3D(0.0822, 0, 0.9966, 0, 1, 0, -0.9966, 0, 0.0822, -63.6367, -3.75, -13.263)
+transform = Transform3D(0.0822, 0, 0.9966, 0, 1, 0, -0.9966, 0, 0.0822, -63.6367, -3.75, -14.0208)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJB1Stone2" type="MeshInstance3D" parent="Stretches/JB"]
-transform = Transform3D(-0.9603, 0, 0.2789, 0, 1, 0, -0.2789, 0, -0.9603, -63.239, -3.75, -12.398)
+transform = Transform3D(-0.9603, 0, 0.2789, 0, 1, 0, -0.2789, 0, -0.9603, -63.239, -3.75, -12.6368)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -3718,26 +3775,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJB2Earth" type="CSGPolygon3D" parent="Stretches/JB"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -61.25, -3.81, -15.25)
-polygon = PackedVector2Array(-1.25, 0.75, 1.25, 0.75, 1.25, -0.75, -1.25, -0.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -62, -3.81, -15.25)
+polygon = PackedVector2Array(-2, 0.75, 2, 0.75, 2, -0.75, -2, -0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJB2Stone0" type="MeshInstance3D" parent="Stretches/JB"]
-transform = Transform3D(0.241, 0, 0.9705, 0, 1, 0, -0.9705, 0, 0.241, -60.4484, -3.75, -14.9672)
+transform = Transform3D(0.241, 0, 0.9705, 0, 1, 0, -0.9705, 0, 0.241, -60.7174, -3.75, -14.9672)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJB2Stone1" type="MeshInstance3D" parent="Stretches/JB"]
-transform = Transform3D(-0.6035, 0, 0.7973, 0, 1, 0, -0.7973, 0, -0.6035, -61.9612, -3.75, -15.6227)
+transform = Transform3D(-0.6035, 0, 0.7973, 0, 1, 0, -0.7973, 0, -0.6035, -63.1379, -3.75, -15.6227)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJB2Stone2" type="MeshInstance3D" parent="Stretches/JB"]
-transform = Transform3D(-0.8863, 0, 0.463, 0, 1, 0, -0.463, 0, -0.8863, -60.7532, -3.75, -15.087)
+transform = Transform3D(-0.8863, 0, 0.463, 0, 1, 0, -0.463, 0, -0.8863, -61.205, -3.75, -15.087)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -3818,26 +3875,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJA1Earth" type="CSGPolygon3D" parent="Stretches/JA"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -54.75, -3.81, -15.25)
-polygon = PackedVector2Array(-1.25, 0.75, 1.25, 0.75, 1.25, -0.75, -1.25, -0.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -54, -3.81, -15.25)
+polygon = PackedVector2Array(-2, 0.75, 2, 0.75, 2, -0.75, -2, -0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJA1Stone0" type="MeshInstance3D" parent="Stretches/JA"]
-transform = Transform3D(0.7755, 0, 0.6314, 0, 1, 0, -0.6314, 0, 0.7755, -53.6735, -3.75, -15.7321)
+transform = Transform3D(0.7755, 0, 0.6314, 0, 1, 0, -0.6314, 0, 0.7755, -52.2776, -3.75, -15.7321)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJA1Stone1" type="MeshInstance3D" parent="Stretches/JA"]
-transform = Transform3D(-0.7541, 0, 0.6567, 0, 1, 0, -0.6567, 0, -0.7541, -53.6288, -3.75, -15.7443)
+transform = Transform3D(-0.7541, 0, 0.6567, 0, 1, 0, -0.6567, 0, -0.7541, -52.2061, -3.75, -15.7443)
 mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJA1Stone2" type="MeshInstance3D" parent="Stretches/JA"]
-transform = Transform3D(-0.978, 0, 0.2086, 0, 1, 0, -0.2086, 0, -0.978, -54.3761, -3.75, -14.9155)
+transform = Transform3D(-0.978, 0, 0.2086, 0, 1, 0, -0.2086, 0, -0.978, -53.4018, -3.75, -14.9155)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -3857,25 +3914,25 @@ surface_material_override/0 = SubResource("courses")
 
 [node name="WallJA2Earth" type="CSGPolygon3D" parent="Stretches/JA"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -52.75, -3.81, -13)
-polygon = PackedVector2Array(-0.75, -1.5, -0.75, 1.5, 0.75, 1.5, 0.75, -1.5)
+polygon = PackedVector2Array(-0.75, -3, -0.75, 3, 0.75, 3, 0.75, -3)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJA2Stone0" type="MeshInstance3D" parent="Stretches/JA"]
-transform = Transform3D(-0.0692, 0, 0.9976, 0, 1, 0, -0.9976, 0, -0.0692, -53.2304, -3.75, -12.5446)
+transform = Transform3D(-0.0692, 0, 0.9976, 0, 1, 0, -0.9976, 0, -0.0692, -53.2304, -3.75, -12.0892)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJA2Stone1" type="MeshInstance3D" parent="Stretches/JA"]
-transform = Transform3D(-0.0966, 0, 0.9953, 0, 1, 0, -0.9953, 0, -0.0966, -53.0747, -3.75, -11.8953)
+transform = Transform3D(-0.0966, 0, 0.9953, 0, 1, 0, -0.9953, 0, -0.0966, -53.0747, -3.75, -10.7905)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJA2Stone2" type="MeshInstance3D" parent="Stretches/JA"]
-transform = Transform3D(0.6544, 0, 0.7561, 0, 1, 0, -0.7561, 0, 0.6544, -52.2101, -3.75, -11.8063)
+transform = Transform3D(0.6544, 0, 0.7561, 0, 1, 0, -0.7561, 0, 0.6544, -52.2101, -3.75, -10.6126)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -3894,26 +3951,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJA3Earth" type="CSGPolygon3D" parent="Stretches/JA"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -54.75, -3.81, -10.75)
-polygon = PackedVector2Array(1.25, -0.75, -1.25, -0.75, -1.25, 0.75, 1.25, 0.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -54, -3.81, -10.75)
+polygon = PackedVector2Array(2, -0.75, -2, -0.75, -2, 0.75, 2, 0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJA3Stone0" type="MeshInstance3D" parent="Stretches/JA"]
-transform = Transform3D(0.6121, 0, 0.7908, 0, 1, 0, -0.7908, 0, 0.6121, -54.1322, -3.75, -10.1571)
+transform = Transform3D(0.6121, 0, 0.7908, 0, 1, 0, -0.7908, 0, 0.6121, -53.0115, -3.75, -10.1571)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJA3Stone1" type="MeshInstance3D" parent="Stretches/JA"]
-transform = Transform3D(-0.2142, 0, 0.9768, 0, 1, 0, -0.9768, 0, -0.2142, -54.3519, -3.75, -11.0606)
+transform = Transform3D(-0.2142, 0, 0.9768, 0, 1, 0, -0.9768, 0, -0.2142, -53.3631, -3.75, -11.0606)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJA3Stone2" type="MeshInstance3D" parent="Stretches/JA"]
-transform = Transform3D(0.8772, 0, 0.4802, 0, 1, 0, -0.4802, 0, 0.8772, -55.6083, -3.75, -11.0087)
+transform = Transform3D(0.8772, 0, 0.4802, 0, 1, 0, -0.4802, 0, 0.8772, -55.3732, -3.75, -11.0087)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -4056,26 +4113,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJC1Earth" type="CSGPolygon3D" parent="Stretches/JC"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -58.75, -3.81, -6.75)
-polygon = PackedVector2Array(-0.75, -1.25, -0.75, 1.25, 0.75, 1.25, 0.75, -1.25)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -58.75, -3.81, -6)
+polygon = PackedVector2Array(-0.75, -2, -0.75, 2, 0.75, 2, 0.75, -2)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJC1Stone0" type="MeshInstance3D" parent="Stretches/JC"]
-transform = Transform3D(0.3432, 0, 0.9393, 0, 1, 0, -0.9393, 0, 0.3432, -58.9526, -3.75, -5.6368)
+transform = Transform3D(0.3432, 0, 0.9393, 0, 1, 0, -0.9393, 0, 0.3432, -58.9526, -3.75, -4.2188)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJC1Stone1" type="MeshInstance3D" parent="Stretches/JC"]
-transform = Transform3D(-0.9649, 0, 0.2627, 0, 1, 0, -0.2627, 0, -0.9649, -58.5221, -3.75, -6.8443)
+transform = Transform3D(-0.9649, 0, 0.2627, 0, 1, 0, -0.2627, 0, -0.9649, -58.5221, -3.75, -6.1509)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJC1Stone2" type="MeshInstance3D" parent="Stretches/JC"]
-transform = Transform3D(0.8363, 0, 0.5482, 0, 1, 0, -0.5482, 0, 0.8363, -58.2424, -3.75, -6.9293)
+transform = Transform3D(0.8363, 0, 0.5482, 0, 1, 0, -0.5482, 0, 0.8363, -58.2424, -3.75, -6.2869)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -4094,26 +4151,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJC2Earth" type="CSGPolygon3D" parent="Stretches/JC"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -60.75, -3.81, -4.75)
-polygon = PackedVector2Array(1.25, -0.75, -1.25, -0.75, -1.25, 0.75, 1.25, 0.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -60, -3.81, -4.75)
+polygon = PackedVector2Array(2, -0.75, -2, -0.75, -2, 0.75, 2, 0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJC2Stone0" type="MeshInstance3D" parent="Stretches/JC"]
-transform = Transform3D(-0.4851, 0, 0.8745, 0, 1, 0, -0.8745, 0, -0.4851, -60.9533, -3.75, -4.8881)
+transform = Transform3D(-0.4851, 0, 0.8745, 0, 1, 0, -0.8745, 0, -0.4851, -60.3252, -3.75, -4.8881)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJC2Stone1" type="MeshInstance3D" parent="Stretches/JC"]
-transform = Transform3D(0.6759, 0, 0.737, 0, 1, 0, -0.737, 0, 0.6759, -61.7843, -3.75, -4.9455)
+transform = Transform3D(0.6759, 0, 0.737, 0, 1, 0, -0.737, 0, 0.6759, -61.6549, -3.75, -4.9455)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJC2Stone2" type="MeshInstance3D" parent="Stretches/JC"]
-transform = Transform3D(0.2309, 0, 0.973, 0, 1, 0, -0.973, 0, 0.2309, -59.6351, -3.75, -4.821)
+transform = Transform3D(0.2309, 0, 0.973, 0, 1, 0, -0.973, 0, 0.2309, -58.2161, -3.75, -4.821)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -4518,26 +4575,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallBlind1End1Earth" type="CSGPolygon3D" parent="Stretches/Blind1End"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -60.75, -3.81, -3.25)
-polygon = PackedVector2Array(-1.25, 0.75, 1.25, 0.75, 1.25, -0.75, -1.25, -0.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -60, -3.81, -3.25)
+polygon = PackedVector2Array(-2, 0.75, 2, 0.75, 2, -0.75, -2, -0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallBlind1End1Stone0" type="MeshInstance3D" parent="Stretches/Blind1End"]
-transform = Transform3D(0.8279, 0, 0.5609, 0, 1, 0, -0.5609, 0, 0.8279, -59.7801, -3.75, -2.7039)
+transform = Transform3D(0.8279, 0, 0.5609, 0, 1, 0, -0.5609, 0, 0.8279, -58.4481, -3.75, -2.7039)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind1End1Stone1" type="MeshInstance3D" parent="Stretches/Blind1End"]
-transform = Transform3D(-0.3341, 0, 0.9425, 0, 1, 0, -0.9425, 0, -0.3341, -60.4617, -3.75, -3.5767)
+transform = Transform3D(-0.3341, 0, 0.9425, 0, 1, 0, -0.9425, 0, -0.3341, -59.5388, -3.75, -3.5767)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind1End1Stone2" type="MeshInstance3D" parent="Stretches/Blind1End"]
-transform = Transform3D(0.654, 0, 0.7565, 0, 1, 0, -0.7565, 0, 0.654, -60.5117, -3.75, -3.7059)
+transform = Transform3D(0.654, 0, 0.7565, 0, 1, 0, -0.7565, 0, 0.654, -59.6188, -3.75, -3.7059)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -4557,25 +4614,25 @@ surface_material_override/0 = SubResource("courses")
 
 [node name="WallBlind1End2Earth" type="CSGPolygon3D" parent="Stretches/Blind1End"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -58.75, -3.81, -1)
-polygon = PackedVector2Array(-0.75, -1.5, -0.75, 1.5, 0.75, 1.5, 0.75, -1.5)
+polygon = PackedVector2Array(-0.75, -3, -0.75, 3, 0.75, 3, 0.75, -3)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallBlind1End2Stone0" type="MeshInstance3D" parent="Stretches/Blind1End"]
-transform = Transform3D(-0.9503, 0, 0.3115, 0, 1, 0, -0.3115, 0, -0.9503, -59.1666, -3.75, -1.3164)
+transform = Transform3D(-0.9503, 0, 0.3115, 0, 1, 0, -0.3115, 0, -0.9503, -59.1666, -3.75, -1.6328)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind1End2Stone1" type="MeshInstance3D" parent="Stretches/Blind1End"]
-transform = Transform3D(-0.9342, 0, 0.3566, 0, 1, 0, -0.3566, 0, -0.9342, -58.328, -3.75, -1.8724)
+transform = Transform3D(-0.9342, 0, 0.3566, 0, 1, 0, -0.3566, 0, -0.9342, -58.328, -3.75, -2.7447)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind1End2Stone2" type="MeshInstance3D" parent="Stretches/Blind1End"]
-transform = Transform3D(-0.3405, 0, 0.9402, 0, 1, 0, -0.9402, 0, -0.3405, -59.3064, -3.75, -1.4842)
+transform = Transform3D(-0.3405, 0, 0.9402, 0, 1, 0, -0.9402, 0, -0.3405, -59.3064, -3.75, -1.9684)
 mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -4594,26 +4651,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallBlind1End3Earth" type="CSGPolygon3D" parent="Stretches/Blind1End"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -60.75, -3.81, 1.25)
-polygon = PackedVector2Array(1.25, -0.75, -1.25, -0.75, -1.25, 0.75, 1.25, 0.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -60, -3.81, 1.25)
+polygon = PackedVector2Array(2, -0.75, -2, -0.75, -2, 0.75, 2, 0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallBlind1End3Stone0" type="MeshInstance3D" parent="Stretches/Blind1End"]
-transform = Transform3D(0.9917, 0, 0.1283, 0, 1, 0, -0.1283, 0, 0.9917, -60.3211, -3.75, 1.0529)
+transform = Transform3D(0.9917, 0, 0.1283, 0, 1, 0, -0.1283, 0, 0.9917, -59.3137, -3.75, 1.0529)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind1End3Stone1" type="MeshInstance3D" parent="Stretches/Blind1End"]
-transform = Transform3D(-0.7499, 0, 0.6616, 0, 1, 0, -0.6616, 0, -0.7499, -61.8893, -3.75, 1.4314)
+transform = Transform3D(-0.7499, 0, 0.6616, 0, 1, 0, -0.6616, 0, -0.7499, -61.8228, -3.75, 1.4314)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind1End3Stone2" type="MeshInstance3D" parent="Stretches/Blind1End"]
-transform = Transform3D(0.4401, 0, 0.898, 0, 1, 0, -0.898, 0, 0.4401, -61.5795, -3.75, 1.1039)
+transform = Transform3D(0.4401, 0, 0.898, 0, 1, 0, -0.898, 0, 0.4401, -61.3272, -3.75, 1.1039)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -4918,26 +4975,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallBlind3End1Earth" type="CSGPolygon3D" parent="Stretches/Blind3End"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -54.75, -3.81, 2.75)
-polygon = PackedVector2Array(-1.25, 0.75, 1.25, 0.75, 1.25, -0.75, -1.25, -0.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -54, -3.81, 2.75)
+polygon = PackedVector2Array(-2, 0.75, 2, 0.75, 2, -0.75, -2, -0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallBlind3End1Stone0" type="MeshInstance3D" parent="Stretches/Blind3End"]
-transform = Transform3D(-0.8024, 0, 0.5967, 0, 1, 0, -0.5967, 0, -0.8024, -54.9069, -3.75, 3.2312)
+transform = Transform3D(-0.8024, 0, 0.5967, 0, 1, 0, -0.5967, 0, -0.8024, -54.2511, -3.75, 3.2312)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind3End1Stone1" type="MeshInstance3D" parent="Stretches/Blind3End"]
-transform = Transform3D(0.1602, 0, 0.9871, 0, 1, 0, -0.9871, 0, 0.1602, -54.1202, -3.75, 3.0975)
+transform = Transform3D(0.1602, 0, 0.9871, 0, 1, 0, -0.9871, 0, 0.1602, -52.9923, -3.75, 3.0975)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind3End1Stone2" type="MeshInstance3D" parent="Stretches/Blind3End"]
-transform = Transform3D(-0.8576, 0, 0.5143, 0, 1, 0, -0.5143, 0, -0.8576, -53.9349, -3.75, 3.1733)
+transform = Transform3D(-0.8576, 0, 0.5143, 0, 1, 0, -0.5143, 0, -0.8576, -52.6959, -3.75, 3.1733)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -4957,25 +5014,25 @@ surface_material_override/0 = SubResource("courses")
 
 [node name="WallBlind3End2Earth" type="CSGPolygon3D" parent="Stretches/Blind3End"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -52.75, -3.81, 5)
-polygon = PackedVector2Array(-0.75, -1.5, -0.75, 1.5, 0.75, 1.5, 0.75, -1.5)
+polygon = PackedVector2Array(-0.75, -3, -0.75, 3, 0.75, 3, 0.75, -3)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallBlind3End2Stone0" type="MeshInstance3D" parent="Stretches/Blind3End"]
-transform = Transform3D(0.3965, 0, 0.918, 0, 1, 0, -0.918, 0, 0.3965, -52.9504, -3.75, 5.9032)
+transform = Transform3D(0.3965, 0, 0.918, 0, 1, 0, -0.918, 0, 0.3965, -52.9504, -3.75, 6.8063)
 mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind3End2Stone1" type="MeshInstance3D" parent="Stretches/Blind3End"]
-transform = Transform3D(-0.6187, 0, 0.7856, 0, 1, 0, -0.7856, 0, -0.6187, -52.4049, -3.75, 4.9709)
+transform = Transform3D(-0.6187, 0, 0.7856, 0, 1, 0, -0.7856, 0, -0.6187, -52.4049, -3.75, 4.9418)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind3End2Stone2" type="MeshInstance3D" parent="Stretches/Blind3End"]
-transform = Transform3D(-0.289, 0, 0.9573, 0, 1, 0, -0.9573, 0, -0.289, -53.2803, -3.75, 3.8402)
+transform = Transform3D(-0.289, 0, 0.9573, 0, 1, 0, -0.9573, 0, -0.289, -53.2803, -3.75, 2.6803)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -4994,26 +5051,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallBlind3End3Earth" type="CSGPolygon3D" parent="Stretches/Blind3End"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -54.75, -3.81, 7.25)
-polygon = PackedVector2Array(1.25, -0.75, -1.25, -0.75, -1.25, 0.75, 1.25, 0.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -54, -3.81, 7.25)
+polygon = PackedVector2Array(2, -0.75, -2, -0.75, -2, 0.75, 2, 0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallBlind3End3Stone0" type="MeshInstance3D" parent="Stretches/Blind3End"]
-transform = Transform3D(0.0326, 0, 0.9995, 0, 1, 0, -0.9995, 0, 0.0326, -55.03, -3.75, 7.0076)
+transform = Transform3D(0.0326, 0, 0.9995, 0, 1, 0, -0.9995, 0, 0.0326, -54.448, -3.75, 7.0076)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind3End3Stone1" type="MeshInstance3D" parent="Stretches/Blind3End"]
-transform = Transform3D(-0.2731, 0, 0.962, 0, 1, 0, -0.962, 0, -0.2731, -54.3936, -3.75, 6.8429)
+transform = Transform3D(-0.2731, 0, 0.962, 0, 1, 0, -0.962, 0, -0.2731, -53.4297, -3.75, 6.8429)
 mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind3End3Stone2" type="MeshInstance3D" parent="Stretches/Blind3End"]
-transform = Transform3D(-0.8476, 0, 0.5306, 0, 1, 0, -0.5306, 0, -0.8476, -53.747, -3.75, 7.7948)
+transform = Transform3D(-0.8476, 0, 0.5306, 0, 1, 0, -0.5306, 0, -0.8476, -52.3952, -3.75, 7.7948)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -5256,26 +5313,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallBlind4End1Earth" type="CSGPolygon3D" parent="Stretches/Blind4End"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -58.75, -3.81, 17.25)
-polygon = PackedVector2Array(-0.75, -1.25, -0.75, 1.25, 0.75, 1.25, 0.75, -1.25)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -58.75, -3.81, 18)
+polygon = PackedVector2Array(-0.75, -2, -0.75, 2, 0.75, 2, 0.75, -2)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallBlind4End1Stone0" type="MeshInstance3D" parent="Stretches/Blind4End"]
-transform = Transform3D(-0.1599, 0, 0.9871, 0, 1, 0, -0.9871, 0, -0.1599, -59.1855, -3.75, 18.3164)
+transform = Transform3D(-0.1599, 0, 0.9871, 0, 1, 0, -0.9871, 0, -0.1599, -59.1855, -3.75, 19.7062)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind4End1Stone1" type="MeshInstance3D" parent="Stretches/Blind4End"]
-transform = Transform3D(0.6811, 0, 0.7322, 0, 1, 0, -0.7322, 0, 0.6811, -58.5821, -3.75, 18.3186)
+transform = Transform3D(0.6811, 0, 0.7322, 0, 1, 0, -0.7322, 0, 0.6811, -58.5821, -3.75, 19.7098)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind4End1Stone2" type="MeshInstance3D" parent="Stretches/Blind4End"]
-transform = Transform3D(-0.9728, 0, 0.2316, 0, 1, 0, -0.2316, 0, -0.9728, -58.8387, -3.75, 16.9814)
+transform = Transform3D(-0.9728, 0, 0.2316, 0, 1, 0, -0.2316, 0, -0.9728, -58.8387, -3.75, 17.5702)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -5295,25 +5352,25 @@ surface_material_override/0 = SubResource("courses")
 
 [node name="WallBlind4End2Earth" type="CSGPolygon3D" parent="Stretches/Blind4End"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -61, -3.81, 19.25)
-polygon = PackedVector2Array(1.5, -0.75, -1.5, -0.75, -1.5, 0.75, 1.5, 0.75)
+polygon = PackedVector2Array(3, -0.75, -3, -0.75, -3, 0.75, 3, 0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallBlind4End2Stone0" type="MeshInstance3D" parent="Stretches/Blind4End"]
-transform = Transform3D(0.0752, 0, 0.9972, 0, 1, 0, -0.9972, 0, 0.0752, -60.846, -3.75, 19.4968)
+transform = Transform3D(0.0752, 0, 0.9972, 0, 1, 0, -0.9972, 0, 0.0752, -60.692, -3.75, 19.4968)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind4End2Stone1" type="MeshInstance3D" parent="Stretches/Blind4End"]
-transform = Transform3D(-0.9479, 0, 0.3187, 0, 1, 0, -0.3187, 0, -0.9479, -60.3992, -3.75, 19.0258)
+transform = Transform3D(-0.9479, 0, 0.3187, 0, 1, 0, -0.3187, 0, -0.9479, -59.7984, -3.75, 19.0258)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind4End2Stone2" type="MeshInstance3D" parent="Stretches/Blind4End"]
-transform = Transform3D(-0.2619, 0, 0.9651, 0, 1, 0, -0.9651, 0, -0.2619, -61.181, -3.75, 19.0517)
+transform = Transform3D(-0.2619, 0, 0.9651, 0, 1, 0, -0.9651, 0, -0.2619, -61.3621, -3.75, 19.0517)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -5332,26 +5389,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallBlind4End3Earth" type="CSGPolygon3D" parent="Stretches/Blind4End"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -63.25, -3.81, 17.25)
-polygon = PackedVector2Array(0.75, 1.25, 0.75, -1.25, -0.75, -1.25, -0.75, 1.25)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -63.25, -3.81, 18)
+polygon = PackedVector2Array(0.75, 2, 0.75, -2, -0.75, -2, -0.75, 2)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallBlind4End3Stone0" type="MeshInstance3D" parent="Stretches/Blind4End"]
-transform = Transform3D(0.9426, 0, 0.3338, 0, 1, 0, -0.3338, 0, 0.9426, -63.4859, -3.75, 18.0495)
+transform = Transform3D(0.9426, 0, 0.3338, 0, 1, 0, -0.3338, 0, 0.9426, -63.4859, -3.75, 19.2793)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind4End3Stone1" type="MeshInstance3D" parent="Stretches/Blind4End"]
-transform = Transform3D(-0.1463, 0, 0.9892, 0, 1, 0, -0.9892, 0, -0.1463, -63.5615, -3.75, 17.0198)
+transform = Transform3D(-0.1463, 0, 0.9892, 0, 1, 0, -0.9892, 0, -0.1463, -63.5615, -3.75, 17.6317)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind4End3Stone2" type="MeshInstance3D" parent="Stretches/Blind4End"]
-transform = Transform3D(0.4425, 0, 0.8968, 0, 1, 0, -0.8968, 0, 0.4425, -63.3184, -3.75, 18.0707)
+transform = Transform3D(0.4425, 0, 0.8968, 0, 1, 0, -0.8968, 0, 0.4425, -63.3184, -3.75, 19.3131)
 mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -5586,38 +5643,38 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJL1Earth" type="CSGPolygon3D" parent="Stretches/JL"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -70.45, -3.81, 17.25)
-polygon = PackedVector2Array(-0.75, -1.55, -0.75, 1.55, 0.75, 1.55, 0.75, -1.55)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -70.45, -3.81, 18)
+polygon = PackedVector2Array(-0.75, -2.3, -0.75, 2.3, 0.75, 2.3, 0.75, -2.3)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJL1Stone0" type="MeshInstance3D" parent="Stretches/JL"]
-transform = Transform3D(0.0216, 0, 0.9998, 0, 1, 0, -0.9998, 0, 0.0216, -69.9965, -3.75, 16.4757)
+transform = Transform3D(0.0216, 0, 0.9998, 0, 1, 0, -0.9998, 0, 0.0216, -69.9965, -3.75, 16.8511)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJL1Stone1" type="MeshInstance3D" parent="Stretches/JL"]
-transform = Transform3D(-0.1377, 0, 0.9905, 0, 1, 0, -0.9905, 0, -0.1377, -70.2379, -3.75, 18.2787)
+transform = Transform3D(-0.1377, 0, 0.9905, 0, 1, 0, -0.9905, 0, -0.1377, -70.2379, -3.75, 19.5265)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJL1Stone2" type="MeshInstance3D" parent="Stretches/JL"]
-transform = Transform3D(0.1848, 0, 0.9828, 0, 1, 0, -0.9828, 0, 0.1848, -70.8952, -3.75, 15.8536)
+transform = Transform3D(0.1848, 0, 0.9828, 0, 1, 0, -0.9828, 0, 0.1848, -70.8952, -3.75, 15.9279)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJL1Stone3" type="MeshInstance3D" parent="Stretches/JL"]
-transform = Transform3D(0.7817, 0, 0.6237, 0, 1, 0, -0.6237, 0, 0.7817, -70.7504, -3.75, 17.234)
+transform = Transform3D(0.7817, 0, 0.6237, 0, 1, 0, -0.6237, 0, 0.7817, -70.7504, -3.75, 17.9763)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJL1Stone4" type="MeshInstance3D" parent="Stretches/JL"]
-transform = Transform3D(0.6121, 0, 0.7908, 0, 1, 0, -0.7908, 0, 0.6121, -70.7208, -3.75, 16.9175)
+transform = Transform3D(0.6121, 0, 0.7908, 0, 1, 0, -0.7908, 0, 0.6121, -70.7208, -3.75, 17.5066)
 mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -5705,26 +5762,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallBlind5End1Earth" type="CSGPolygon3D" parent="Stretches/Blind5End"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -70.75, -3.81, 22.75)
-polygon = PackedVector2Array(-0.75, -1.25, -0.75, 1.25, 0.75, 1.25, 0.75, -1.25)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -70.75, -3.81, 23.5)
+polygon = PackedVector2Array(-0.75, -2, -0.75, 2, 0.75, 2, 0.75, -2)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallBlind5End1Stone0" type="MeshInstance3D" parent="Stretches/Blind5End"]
-transform = Transform3D(0.2654, 0, 0.9641, 0, 1, 0, -0.9641, 0, 0.2654, -70.4305, -3.75, 22.7059)
+transform = Transform3D(0.2654, 0, 0.9641, 0, 1, 0, -0.9641, 0, 0.2654, -70.4305, -3.75, 23.4294)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind5End1Stone1" type="MeshInstance3D" parent="Stretches/Blind5End"]
-transform = Transform3D(0.2863, 0, 0.9581, 0, 1, 0, -0.9581, 0, 0.2863, -71.1351, -3.75, 22.5506)
+transform = Transform3D(0.2863, 0, 0.9581, 0, 1, 0, -0.9581, 0, 0.2863, -71.1351, -3.75, 23.181)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind5End1Stone2" type="MeshInstance3D" parent="Stretches/Blind5End"]
-transform = Transform3D(-0.9138, 0, 0.4062, 0, 1, 0, -0.4062, 0, -0.9138, -71.3485, -3.75, 23.5743)
+transform = Transform3D(-0.9138, 0, 0.4062, 0, 1, 0, -0.4062, 0, -0.9138, -71.3485, -3.75, 24.8189)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -5744,25 +5801,25 @@ surface_material_override/0 = SubResource("courses")
 
 [node name="WallBlind5End2Earth" type="CSGPolygon3D" parent="Stretches/Blind5End"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73, -3.81, 24.75)
-polygon = PackedVector2Array(1.5, -0.75, -1.5, -0.75, -1.5, 0.75, 1.5, 0.75)
+polygon = PackedVector2Array(3, -0.75, -3, -0.75, -3, 0.75, 3, 0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallBlind5End2Stone0" type="MeshInstance3D" parent="Stretches/Blind5End"]
-transform = Transform3D(0.1466, 0, 0.9892, 0, 1, 0, -0.9892, 0, 0.1466, -73.1677, -3.75, 24.8822)
+transform = Transform3D(0.1466, 0, 0.9892, 0, 1, 0, -0.9892, 0, 0.1466, -73.3355, -3.75, 24.8822)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind5End2Stone1" type="MeshInstance3D" parent="Stretches/Blind5End"]
-transform = Transform3D(0.5203, 0, 0.854, 0, 1, 0, -0.854, 0, 0.5203, -73.6029, -3.75, 24.7414)
+transform = Transform3D(0.5203, 0, 0.854, 0, 1, 0, -0.854, 0, 0.5203, -74.2057, -3.75, 24.7414)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind5End2Stone2" type="MeshInstance3D" parent="Stretches/Blind5End"]
-transform = Transform3D(-0.7245, 0, 0.6892, 0, 1, 0, -0.6892, 0, -0.7245, -73.2416, -3.75, 24.2009)
+transform = Transform3D(-0.7245, 0, 0.6892, 0, 1, 0, -0.6892, 0, -0.7245, -73.4833, -3.75, 24.2009)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -5781,26 +5838,26 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallBlind5End3Earth" type="CSGPolygon3D" parent="Stretches/Blind5End"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -75.25, -3.81, 22.75)
-polygon = PackedVector2Array(0.75, 1.25, 0.75, -1.25, -0.75, -1.25, -0.75, 1.25)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -75.25, -3.81, 23.5)
+polygon = PackedVector2Array(0.75, 2, 0.75, -2, -0.75, -2, -0.75, 2)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallBlind5End3Stone0" type="MeshInstance3D" parent="Stretches/Blind5End"]
-transform = Transform3D(0.3136, 0, 0.9495, 0, 1, 0, -0.9495, 0, 0.3136, -74.8746, -3.75, 23.0025)
+transform = Transform3D(0.3136, 0, 0.9495, 0, 1, 0, -0.9495, 0, 0.3136, -74.8746, -3.75, 23.9041)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind5End3Stone1" type="MeshInstance3D" parent="Stretches/Blind5End"]
-transform = Transform3D(0.9971, 0, 0.0757, 0, 1, 0, -0.0757, 0, 0.9971, -75.4472, -3.75, 22.1365)
+transform = Transform3D(0.9971, 0, 0.0757, 0, 1, 0, -0.0757, 0, 0.9971, -75.4472, -3.75, 22.5183)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallBlind5End3Stone2" type="MeshInstance3D" parent="Stretches/Blind5End"]
-transform = Transform3D(0.8322, 0, 0.5545, 0, 1, 0, -0.5545, 0, 0.8322, -75.1782, -3.75, 23.0756)
+transform = Transform3D(0.8322, 0, 0.5545, 0, 1, 0, -0.5545, 0, 0.8322, -75.1782, -3.75, 24.021)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -5901,38 +5958,20 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallJM2Earth" type="CSGPolygon3D" parent="Stretches/JM"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -79.25, -3.81, 19.55)
-polygon = PackedVector2Array(1.55, -0.75, -1.55, -0.75, -1.55, 0.75, 1.55, 0.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -79.6, -3.81, 19.15)
+polygon = PackedVector2Array(1.9, -0.35, -1.9, -0.35, -1.9, 0.35, 1.9, 0.35)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallJM2Stone0" type="MeshInstance3D" parent="Stretches/JM"]
-transform = Transform3D(0.9861, 0, 0.1661, 0, 1, 0, -0.1661, 0, 0.9861, -79.7749, -3.75, 19.3534)
+transform = Transform3D(0.9861, 0, 0.1661, 0, 1, 0, -0.1661, 0, 0.9861, -80.2435, -3.75, 19.0583)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallJM2Stone1" type="MeshInstance3D" parent="Stretches/JM"]
-transform = Transform3D(-0.1849, 0, 0.9828, 0, 1, 0, -0.9828, 0, -0.1849, -79.0386, -3.75, 19.617)
-mesh = SubResource("box_0p12_0p05_0p1")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallJM2Stone2" type="MeshInstance3D" parent="Stretches/JM"]
-transform = Transform3D(0.9991, 0, 0.0412, 0, 1, 0, -0.0412, 0, 0.9991, -79.9361, -3.75, 19.9678)
-mesh = SubResource("box_0p18_0p05_0p1")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallJM2Stone3" type="MeshInstance3D" parent="Stretches/JM"]
-transform = Transform3D(0.9136, 0, 0.4067, 0, 1, 0, -0.4067, 0, 0.9136, -80.1298, -3.75, 19.3915)
-mesh = SubResource("box_0p26_0p05_0p1")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallJM2Stone4" type="MeshInstance3D" parent="Stretches/JM"]
-transform = Transform3D(0.8598, 0, 0.5106, 0, 1, 0, -0.5106, 0, 0.8598, -80.6529, -3.75, 19.348)
+transform = Transform3D(-0.1849, 0, 0.9828, 0, 1, 0, -0.9828, 0, -0.1849, -79.3408, -3.75, 19.1813)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -5971,20 +6010,20 @@ material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallS131Stone0" type="MeshInstance3D" parent="Stretches/S13"]
-transform = Transform3D(-0.9, 0, 0.4359, 0, 1, 0, -0.4359, 0, -0.9, -81.4082, -3.75, 19.1892)
-mesh = SubResource("box_0p26_0p05_0p16")
+transform = Transform3D(0.9991, 0, 0.0412, 0, 1, 0, -0.0412, 0, 0.9991, -81.3049, -3.75, 19.6678)
+mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallS131Stone1" type="MeshInstance3D" parent="Stretches/S13"]
-transform = Transform3D(0.5971, 0, 0.8022, 0, 1, 0, -0.8022, 0, 0.5971, -81.2992, -3.75, 19.2928)
-mesh = SubResource("box_0p12_0p05_0p1")
+transform = Transform3D(0.9136, 0, 0.4067, 0, 1, 0, -0.4067, 0, 0.9136, -81.3487, -3.75, 19.0915)
+mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallS131Stone2" type="MeshInstance3D" parent="Stretches/S13"]
-transform = Transform3D(-0.8033, 0, 0.5956, 0, 1, 0, -0.5956, 0, -0.8033, -81.2653, -3.75, 19.1624)
-mesh = SubResource("box_0p26_0p05_0p1")
+transform = Transform3D(0.8598, 0, 0.5106, 0, 1, 0, -0.5106, 0, 0.8598, -81.4668, -3.75, 19.048)
+mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
@@ -6002,15 +6041,15 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallDen1Earth" type="CSGPolygon3D" parent="Stretches/Den"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -81.15, -3.81, 19.5)
-polygon = PackedVector2Array(-0.35, -1, -0.35, 1, 0.35, 1, 0.35, -1)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -81.15, -3.81, 19.85)
+polygon = PackedVector2Array(-0.35, -1.35, -0.35, 1.35, 0.35, 1.35, 0.35, -1.35)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallDen1Stone0" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(0.946, 0, 0.3241, 0, 1, 0, -0.3241, 0, 0.946, -81.0878, -3.75, 20.2863)
-mesh = SubResource("box_0p12_0p05_0p16")
+transform = Transform3D(-0.9, 0, 0.4359, 0, 1, 0, -0.4359, 0, -0.9, -81.1784, -3.75, 20.846)
+mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
@@ -6028,75 +6067,57 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallDen2Earth" type="CSGPolygon3D" parent="Stretches/Den"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -85, -3.81, 21.25)
-polygon = PackedVector2Array(3.5, -0.75, -3.5, -0.75, -3.5, 0.75, 3.5, 0.75)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -85, -3.81, 21.05)
+polygon = PackedVector2Array(4.6, -0.55, -4.6, -0.55, -4.6, 0.55, 4.6, 0.55)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallDen2Stone0" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(-0.9811, 0, 0.1933, 0, 1, 0, -0.1933, 0, -0.9811, -86.8293, -3.75, 21.6892)
-mesh = SubResource("box_0p26_0p05_0p16")
+transform = Transform3D(0.5971, 0, 0.8022, 0, 1, 0, -0.8022, 0, 0.5971, -86.9603, -3.75, 21.0814)
+mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDen2Stone1" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(-0.7443, 0, 0.6679, 0, 1, 0, -0.6679, 0, -0.7443, -87.2503, -3.75, 21.2633)
-mesh = SubResource("box_0p18_0p05_0p1")
+transform = Transform3D(-0.8033, 0, 0.5956, 0, 1, 0, -0.5956, 0, -0.8033, -86.5155, -3.75, 20.9857)
+mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDen2Stone2" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(-0.8589, 0, 0.5122, 0, 1, 0, -0.5122, 0, -0.8589, -82.7465, -3.75, 21.2211)
-mesh = SubResource("box_0p18_0p05_0p16")
+transform = Transform3D(0.946, 0, 0.3241, 0, 1, 0, -0.3241, 0, 0.946, -88.6171, -3.75, 21.1478)
+mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDen2Stone3" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(-0.981, 0, 0.1942, 0, 1, 0, -0.1942, 0, -0.981, -86.5627, -3.75, 21.8075)
+transform = Transform3D(-0.9811, 0, 0.1933, 0, 1, 0, -0.1933, 0, -0.9811, -87.4042, -3.75, 21.3721)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDen2Stone4" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(0.355, 0, 0.9349, 0, 1, 0, -0.9349, 0, 0.355, -88.0235, -3.75, 21.1596)
-mesh = SubResource("box_0p12_0p05_0p16")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDen2Stone5" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(0.8101, 0, 0.5863, 0, 1, 0, -0.5863, 0, 0.8101, -85.177, -3.75, 21.0682)
-mesh = SubResource("box_0p12_0p05_0p1")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDen2Stone6" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(0.5299, 0, 0.848, 0, 1, 0, -0.848, 0, 0.5299, -83.841, -3.75, 20.8182)
-mesh = SubResource("box_0p12_0p05_0p16")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDen2Stone7" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(0.8567, 0, 0.5158, 0, 1, 0, -0.5158, 0, 0.8567, -87.2747, -3.75, 21.7479)
+transform = Transform3D(-0.7443, 0, 0.6679, 0, 1, 0, -0.6679, 0, -0.7443, -87.9575, -3.75, 21.0597)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
-[node name="WallDen2Stone8" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(0.5795, 0, 0.8149, 0, 1, 0, -0.8149, 0, 0.5795, -82.8457, -3.75, 21.8326)
-mesh = SubResource("box_0p12_0p05_0p1")
+[node name="WallDen2Stone5" type="MeshInstance3D" parent="Stretches/Den"]
+transform = Transform3D(-0.8589, 0, 0.5122, 0, 1, 0, -0.5122, 0, -0.8589, -82.0383, -3.75, 21.0288)
+mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
-[node name="WallDen2Stone9" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(0.4688, 0, 0.8833, 0, 1, 0, -0.8833, 0, 0.4688, -83.2587, -3.75, 21.2076)
-mesh = SubResource("box_0p12_0p05_0p1")
+[node name="WallDen2Stone6" type="MeshInstance3D" parent="Stretches/Den"]
+transform = Transform3D(-0.981, 0, 0.1942, 0, 1, 0, -0.1942, 0, -0.981, -87.0538, -3.75, 21.4588)
+mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
-[node name="WallDen2Stone10" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(-0.5443, 0, 0.8389, 0, 1, 0, -0.8389, 0, -0.5443, -84.4244, -3.75, 20.9041)
-mesh = SubResource("box_0p12_0p05_0p1")
+[node name="WallDen2Stone7" type="MeshInstance3D" parent="Stretches/Den"]
+transform = Transform3D(0.355, 0, 0.9349, 0, 1, 0, -0.9349, 0, 0.355, -88.9737, -3.75, 20.9837)
+mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
@@ -6114,15 +6135,15 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallDen3Earth" type="CSGPolygon3D" parent="Stretches/Den"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -88.85, -3.81, 19.5)
-polygon = PackedVector2Array(0.35, 1, 0.35, -1, -0.35, -1, -0.35, 1)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -88.85, -3.81, 19.85)
+polygon = PackedVector2Array(0.35, 1.35, 0.35, -1.35, -0.35, -1.35, -0.35, 1.35)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallDen3Stone0" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(-0.9271, 0, 0.3748, 0, 1, 0, -0.3748, 0, -0.9271, -89.0212, -3.75, 19.9992)
-mesh = SubResource("box_0p26_0p05_0p1")
+transform = Transform3D(0.8101, 0, 0.5863, 0, 1, 0, -0.5863, 0, 0.8101, -88.7651, -3.75, 19.7817)
+mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
@@ -6147,20 +6168,20 @@ material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallS141Stone0" type="MeshInstance3D" parent="Stretches/S14"]
-transform = Transform3D(-0.1457, 0, 0.9893, 0, 1, 0, -0.9893, 0, -0.1457, -89.1959, -3.75, 18.7597)
-mesh = SubResource("box_0p26_0p05_0p16")
+transform = Transform3D(0.5299, 0, 0.848, 0, 1, 0, -0.848, 0, 0.5299, -88.8344, -3.75, 18.8182)
+mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallS141Stone1" type="MeshInstance3D" parent="Stretches/S14"]
-transform = Transform3D(-0.9872, 0, 0.1595, 0, 1, 0, -0.1595, 0, -0.9872, -88.8181, -3.75, 19.8344)
-mesh = SubResource("box_0p26_0p05_0p16")
+transform = Transform3D(0.8567, 0, 0.5158, 0, 1, 0, -0.5158, 0, 0.8567, -89.325, -3.75, 19.7479)
+mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallS141Stone2" type="MeshInstance3D" parent="Stretches/S14"]
-transform = Transform3D(-0.0431, 0, 0.9991, 0, 1, 0, -0.9991, 0, -0.0431, -89.2393, -3.75, 18.9413)
-mesh = SubResource("box_0p18_0p05_0p16")
+transform = Transform3D(0.5795, 0, 0.8149, 0, 1, 0, -0.8149, 0, 0.5795, -88.6922, -3.75, 19.8326)
+mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
@@ -6185,7 +6206,7 @@ material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallS152Stone0" type="MeshInstance3D" parent="Stretches/S15"]
-transform = Transform3D(-0.6405, 0, 0.7679, 0, 1, 0, -0.7679, 0, -0.6405, -88.953, -3.75, 19.342)
+transform = Transform3D(0.4688, 0, 0.8833, 0, 1, 0, -0.8833, 0, 0.4688, -89.1698, -3.75, 18.7512)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -6204,38 +6225,38 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallDamHall2Earth" type="CSGPolygon3D" parent="Stretches/DamHall"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -89.15, -3.81, 22.75)
-polygon = PackedVector2Array(-0.35, -3.25, -0.35, 3.25, 0.35, 3.25, 0.35, -3.25)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -89.15, -3.81, 23.1)
+polygon = PackedVector2Array(-0.35, -3.6, -0.35, 3.6, 0.35, 3.6, 0.35, -3.6)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallDamHall2Stone0" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.1334, 0, 0.9911, 0, 1, 0, -0.9911, 0, 0.1334, -89.3436, -3.75, 20.0609)
-mesh = SubResource("box_0p26_0p05_0p1")
+transform = Transform3D(-0.5443, 0, 0.8389, 0, 1, 0, -0.8389, 0, -0.5443, -89.3114, -3.75, 22.508)
+mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall2Stone1" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.9527, 0, 0.3038, 0, 1, 0, -0.3038, 0, 0.9527, -89.1065, -3.75, 22.0677)
-mesh = SubResource("box_0p18_0p05_0p1")
+transform = Transform3D(-0.9271, 0, 0.3748, 0, 1, 0, -0.3748, 0, -0.9271, -88.9788, -3.75, 21.3028)
+mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall2Stone2" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(-0.9644, 0, 0.2646, 0, 1, 0, -0.2646, 0, -0.9644, -89.3111, -3.75, 25.3533)
-mesh = SubResource("box_0p18_0p05_0p16")
+transform = Transform3D(-0.1457, 0, 0.9893, 0, 1, 0, -0.9893, 0, -0.1457, -89.3788, -3.75, 24.5108)
+mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall2Stone3" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.9661, 0, 0.2581, 0, 1, 0, -0.2581, 0, 0.9661, -88.989, -3.75, 23.7844)
-mesh = SubResource("box_0p18_0p05_0p16")
+transform = Transform3D(-0.9872, 0, 0.1595, 0, 1, 0, -0.1595, 0, -0.9872, -88.8773, -3.75, 21.7905)
+mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall2Stone4" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.9955, 0, 0.0946, 0, 1, 0, -0.0946, 0, 0.9955, -89.0268, -3.75, 24.2164)
+transform = Transform3D(-0.0431, 0, 0.9991, 0, 1, 0, -0.9991, 0, -0.0431, -89.2941, -3.75, 24.8227)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -6255,92 +6276,92 @@ surface_material_override/0 = SubResource("courses")
 
 [node name="WallDamHall3Earth" type="CSGPolygon3D" parent="Stretches/DamHall"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -93.75, -3.81, 26.75)
-polygon = PackedVector2Array(4.25, -0.75, -4.25, -0.75, -4.25, 0.75, 4.25, 0.75)
+polygon = PackedVector2Array(5.75, -0.75, -5.75, -0.75, -5.75, 0.75, 5.75, 0.75)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallDamHall3Stone0" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.6383, 0, 0.7698, 0, 1, 0, -0.7698, 0, 0.6383, -94.292, -3.75, 26.2125)
+transform = Transform3D(-0.6405, 0, 0.7679, 0, 1, 0, -0.7679, 0, -0.6405, -97.6832, -3.75, 27.1722)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall3Stone1" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(-0.019, 0, 0.9998, 0, 1, 0, -0.9998, 0, -0.019, -91.8407, -3.75, 26.3859)
+transform = Transform3D(0.1334, 0, 0.9911, 0, 1, 0, -0.9911, 0, 0.1334, -88.9923, -3.75, 26.3352)
 mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall3Stone2" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.6456, 0, 0.7637, 0, 1, 0, -0.7637, 0, 0.6456, -95.2489, -3.75, 26.9073)
+transform = Transform3D(0.9527, 0, 0.3038, 0, 1, 0, -0.3038, 0, 0.9527, -92.5429, -3.75, 26.8432)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall3Stone3" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(-0.7767, 0, 0.6299, 0, 1, 0, -0.6299, 0, -0.7767, -90.9151, -3.75, 26.3221)
-mesh = SubResource("box_0p18_0p05_0p1")
+transform = Transform3D(-0.9644, 0, 0.2646, 0, 1, 0, -0.2646, 0, -0.9644, -98.3558, -3.75, 26.4047)
+mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall3Stone4" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.0245, 0, 0.9997, 0, 1, 0, -0.9997, 0, 0.0245, -92.7463, -3.75, 26.6383)
-mesh = SubResource("box_0p12_0p05_0p16")
+transform = Transform3D(0.9661, 0, 0.2581, 0, 1, 0, -0.2581, 0, 0.9661, -95.5801, -3.75, 27.095)
+mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall3Stone5" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.8792, 0, 0.4764, 0, 1, 0, -0.4764, 0, 0.8792, -93.7131, -3.75, 26.1844)
-mesh = SubResource("box_0p12_0p05_0p16")
+transform = Transform3D(0.9955, 0, 0.0946, 0, 1, 0, -0.0946, 0, 0.9955, -96.3443, -3.75, 27.0139)
+mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall3Stone6" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(-0.8816, 0, 0.472, 0, 1, 0, -0.472, 0, -0.8816, -95.5282, -3.75, 26.2574)
+transform = Transform3D(0.6383, 0, 0.7698, 0, 1, 0, -0.7698, 0, 0.6383, -94.4834, -3.75, 26.2125)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall3Stone7" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(-0.8726, 0, 0.4885, 0, 1, 0, -0.4885, 0, -0.8726, -96.1687, -3.75, 26.8804)
-mesh = SubResource("box_0p12_0p05_0p1")
+transform = Transform3D(-0.019, 0, 0.9998, 0, 1, 0, -0.9998, 0, -0.019, -91.1668, -3.75, 26.3859)
+mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall3Stone8" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(-0.1254, 0, 0.9921, 0, 1, 0, -0.9921, 0, -0.1254, -94.1133, -3.75, 27.0836)
-mesh = SubResource("box_0p12_0p05_0p1")
+transform = Transform3D(0.6456, 0, 0.7637, 0, 1, 0, -0.7637, 0, 0.6456, -95.7779, -3.75, 26.9073)
+mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall3Stone9" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.6204, 0, 0.7843, 0, 1, 0, -0.7843, 0, 0.6204, -92.2171, -3.75, 27.117)
-mesh = SubResource("box_0p18_0p05_0p16")
+transform = Transform3D(-0.7767, 0, 0.6299, 0, 1, 0, -0.6299, 0, -0.7767, -89.9145, -3.75, 26.3221)
+mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall3Stone10" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(-0.2048, 0, 0.9788, 0, 1, 0, -0.9788, 0, -0.2048, -95.206, -3.75, 26.1545)
+transform = Transform3D(0.0245, 0, 0.9997, 0, 1, 0, -0.9997, 0, 0.0245, -92.392, -3.75, 26.6383)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall3Stone11" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.9405, 0, 0.3397, 0, 1, 0, -0.3397, 0, 0.9405, -91.7968, -3.75, 26.3891)
-mesh = SubResource("box_0p18_0p05_0p1")
+transform = Transform3D(0.8792, 0, 0.4764, 0, 1, 0, -0.4764, 0, 0.8792, -93.7, -3.75, 26.1844)
+mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall3Stone12" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(-0.8487, 0, 0.5288, 0, 1, 0, -0.5288, 0, -0.8487, -95.0095, -3.75, 27.0534)
-mesh = SubResource("box_0p26_0p05_0p1")
+transform = Transform3D(-0.8816, 0, 0.472, 0, 1, 0, -0.472, 0, -0.8816, -96.1557, -3.75, 26.2574)
+mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall3Stone13" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(-0.8559, 0, 0.5171, 0, 1, 0, -0.5171, 0, -0.8559, -90.5383, -3.75, 26.332)
-mesh = SubResource("box_0p26_0p05_0p1")
+transform = Transform3D(-0.8726, 0, 0.4885, 0, 1, 0, -0.4885, 0, -0.8726, -97.0224, -3.75, 26.8804)
+mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
@@ -6359,74 +6380,74 @@ surface_material_override/0 = SubResource("courses")
 
 [node name="WallDamHall4Earth" type="CSGPolygon3D" parent="Stretches/DamHall"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -98.75, -3.81, 22.5)
-polygon = PackedVector2Array(0.75, 3.5, 0.75, -3.5, -0.75, -3.5, -0.75, 3.5)
+polygon = PackedVector2Array(0.75, 5, 0.75, -5, -0.75, -5, -0.75, 5)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallDamHall4Stone0" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(-0.0355, 0, 0.9994, 0, 1, 0, -0.9994, 0, -0.0355, -99.2195, -3.75, 23.7961)
-mesh = SubResource("box_0p12_0p05_0p16")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDamHall4Stone1" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(-0.8611, 0, 0.5085, 0, 1, 0, -0.5085, 0, -0.8611, -99.1053, -3.75, 24.5007)
-mesh = SubResource("box_0p26_0p05_0p16")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDamHall4Stone2" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.3025, 0, 0.9532, 0, 1, 0, -0.9532, 0, 0.3025, -98.935, -3.75, 24.8032)
-mesh = SubResource("box_0p18_0p05_0p1")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDamHall4Stone3" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(-0.0993, 0, 0.9951, 0, 1, 0, -0.9951, 0, -0.0993, -99.2139, -3.75, 19.7403)
-mesh = SubResource("box_0p12_0p05_0p16")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDamHall4Stone4" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.0242, 0, 0.9997, 0, 1, 0, -0.9997, 0, 0.0242, -98.842, -3.75, 19.819)
+transform = Transform3D(-0.1254, 0, 0.9921, 0, 1, 0, -0.9921, 0, -0.1254, -99.0836, -3.75, 22.0726)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
-[node name="WallDamHall4Stone5" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.6106, 0, 0.792, 0, 1, 0, -0.792, 0, 0.6106, -99.3442, -3.75, 25.1919)
+[node name="WallDamHall4Stone1" type="MeshInstance3D" parent="Stretches/DamHall"]
+transform = Transform3D(0.6204, 0, 0.7843, 0, 1, 0, -0.7843, 0, 0.6204, -99.117, -3.75, 24.3034)
+mesh = SubResource("box_0p18_0p05_0p16")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallDamHall4Stone2" type="MeshInstance3D" parent="Stretches/DamHall"]
+transform = Transform3D(-0.2048, 0, 0.9788, 0, 1, 0, -0.9788, 0, -0.2048, -98.1545, -3.75, 20.7871)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
-[node name="WallDamHall4Stone6" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(-0.8563, 0, 0.5164, 0, 1, 0, -0.5164, 0, -0.8563, -99.1555, -3.75, 19.9638)
+[node name="WallDamHall4Stone3" type="MeshInstance3D" parent="Stretches/DamHall"]
+transform = Transform3D(0.9405, 0, 0.3397, 0, 1, 0, -0.3397, 0, 0.9405, -98.3891, -3.75, 24.7978)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
+[node name="WallDamHall4Stone4" type="MeshInstance3D" parent="Stretches/DamHall"]
+transform = Transform3D(-0.8487, 0, 0.5288, 0, 1, 0, -0.5288, 0, -0.8487, -99.0534, -3.75, 21.0183)
+mesh = SubResource("box_0p26_0p05_0p1")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallDamHall4Stone5" type="MeshInstance3D" parent="Stretches/DamHall"]
+transform = Transform3D(-0.8559, 0, 0.5171, 0, 1, 0, -0.5171, 0, -0.8559, -98.332, -3.75, 26.2785)
+mesh = SubResource("box_0p26_0p05_0p1")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallDamHall4Stone6" type="MeshInstance3D" parent="Stretches/DamHall"]
+transform = Transform3D(-0.0355, 0, 0.9994, 0, 1, 0, -0.9994, 0, -0.0355, -99.2195, -3.75, 24.3516)
+mesh = SubResource("box_0p12_0p05_0p16")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
 [node name="WallDamHall4Stone7" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.3237, 0, 0.9462, 0, 1, 0, -0.9462, 0, 0.3237, -98.4076, -3.75, 22.9536)
+transform = Transform3D(-0.8611, 0, 0.5085, 0, 1, 0, -0.5085, 0, -0.8611, -99.1053, -3.75, 25.3581)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDamHall4Stone8" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(-0.7742, 0, 0.6329, 0, 1, 0, -0.6329, 0, -0.7742, -98.2859, -3.75, 25.5292)
-mesh = SubResource("box_0p12_0p05_0p1")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDamHall4Stone9" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(-0.9643, 0, 0.265, 0, 1, 0, -0.265, 0, -0.9643, -99.2312, -3.75, 24.4738)
+transform = Transform3D(0.3025, 0, 0.9532, 0, 1, 0, -0.9532, 0, 0.3025, -98.935, -3.75, 25.7902)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
-[node name="WallDamHall4Stone10" type="MeshInstance3D" parent="Stretches/DamHall"]
-transform = Transform3D(0.0824, 0, 0.9966, 0, 1, 0, -0.9966, 0, 0.0824, -98.2871, -3.75, 24.3071)
+[node name="WallDamHall4Stone9" type="MeshInstance3D" parent="Stretches/DamHall"]
+transform = Transform3D(-0.0993, 0, 0.9951, 0, 1, 0, -0.9951, 0, -0.0993, -99.2139, -3.75, 18.5576)
 mesh = SubResource("box_0p12_0p05_0p16")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallDamHall4Stone10" type="MeshInstance3D" parent="Stretches/DamHall"]
+transform = Transform3D(0.0242, 0, 0.9997, 0, 1, 0, -0.9997, 0, 0.0242, -98.842, -3.75, 18.67)
+mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
@@ -6451,37 +6472,37 @@ material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallDry32Stone0" type="MeshInstance3D" parent="Stretches/Dry3"]
-transform = Transform3D(-0.8999, 0, 0.4362, 0, 1, 0, -0.4362, 0, -0.8999, -89.0041, -3.75, 12.3768)
-mesh = SubResource("box_0p18_0p05_0p16")
+transform = Transform3D(0.6106, 0, 0.792, 0, 1, 0, -0.792, 0, 0.6106, -88.9143, -3.75, 12.4925)
+mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDry32Stone1" type="MeshInstance3D" parent="Stretches/Dry3"]
-transform = Transform3D(-0.1605, 0, 0.987, 0, 1, 0, -0.987, 0, -0.1605, -89.6843, -3.75, 14.5522)
-mesh = SubResource("box_0p26_0p05_0p16")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDry32Stone2" type="MeshInstance3D" parent="Stretches/Dry3"]
-transform = Transform3D(0.2003, 0, 0.9797, 0, 1, 0, -0.9797, 0, 0.2003, -89.2404, -3.75, 12.9787)
+transform = Transform3D(-0.8563, 0, 0.5164, 0, 1, 0, -0.5164, 0, -0.8563, -89.0527, -3.75, 15.0319)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
-[node name="WallDry32Stone3" type="MeshInstance3D" parent="Stretches/Dry3"]
-transform = Transform3D(0.9751, 0, 0.2219, 0, 1, 0, -0.2219, 0, 0.9751, -89.7041, -3.75, 12.3847)
+[node name="WallDry32Stone2" type="MeshInstance3D" parent="Stretches/Dry3"]
+transform = Transform3D(0.3237, 0, 0.9462, 0, 1, 0, -0.9462, 0, 0.3237, -89.6011, -3.75, 13.5797)
 mesh = SubResource("box_0p26_0p05_0p16")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallDry32Stone3" type="MeshInstance3D" parent="Stretches/Dry3"]
+transform = Transform3D(-0.7742, 0, 0.6329, 0, 1, 0, -0.6329, 0, -0.7742, -89.6903, -3.75, 12.3287)
+mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDry32Stone4" type="MeshInstance3D" parent="Stretches/Dry3"]
-transform = Transform3D(0.733, 0, 0.6802, 0, 1, 0, -0.6802, 0, 0.733, -89.4195, -3.75, 12.4017)
-mesh = SubResource("box_0p26_0p05_0p16")
+transform = Transform3D(-0.9643, 0, 0.265, 0, 1, 0, -0.265, 0, -0.9643, -88.9971, -3.75, 12.8413)
+mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDry32Stone5" type="MeshInstance3D" parent="Stretches/Dry3"]
-transform = Transform3D(0.988, 0, 0.1543, 0, 1, 0, -0.1543, 0, 0.988, -89.1274, -3.75, 12.9792)
+transform = Transform3D(0.0824, 0, 0.9966, 0, 1, 0, -0.9966, 0, 0.0824, -89.6895, -3.75, 12.9222)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -6526,21 +6547,21 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallDen4Earth" type="CSGPolygon3D" parent="Stretches/Den"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -89.05, -3.81, 14.5)
-polygon = PackedVector2Array(0.55, 1, 0.55, -1, -0.55, -1, -0.55, 1)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -89.05, -3.81, 13.95)
+polygon = PackedVector2Array(0.55, 1.55, 0.55, -1.55, -0.55, -1.55, -0.55, 1.55)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallDen4Stone0" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(-0.5737, 0, 0.8191, 0, 1, 0, -0.8191, 0, -0.5737, -89.4374, -3.75, 15.2389)
-mesh = SubResource("box_0p26_0p05_0p16")
+transform = Transform3D(-0.8999, 0, 0.4362, 0, 1, 0, -0.4362, 0, -0.8999, -89.3959, -3.75, 15.2476)
+mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDen4Stone1" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(0.8839, 0, 0.4676, 0, 1, 0, -0.4676, 0, 0.8839, -88.6849, -3.75, 13.9495)
-mesh = SubResource("box_0p26_0p05_0p1")
+transform = Transform3D(-0.1605, 0, 0.987, 0, 1, 0, -0.987, 0, -0.1605, -88.7157, -3.75, 13.2641)
+mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
@@ -6559,56 +6580,56 @@ surface_material_override/0 = SubResource("courses")
 
 [node name="WallDen5Earth" type="CSGPolygon3D" parent="Stretches/Den"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -85, -3.81, 12.95)
-polygon = PackedVector2Array(-3.5, 0.55, 3.5, 0.55, 3.5, -0.55, -3.5, -0.55)
+polygon = PackedVector2Array(-4.6, 0.55, 4.6, 0.55, 4.6, -0.55, -4.6, -0.55)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallDen5Stone0" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(0.9592, 0, 0.2826, 0, 1, 0, -0.2826, 0, 0.9592, -85.2789, -3.75, 12.7134)
-mesh = SubResource("box_0p12_0p05_0p1")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDen5Stone1" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(-0.8747, 0, 0.4847, 0, 1, 0, -0.4847, 0, -0.8747, -82.6551, -3.75, 12.8715)
-mesh = SubResource("box_0p18_0p05_0p16")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDen5Stone2" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(0.0977, 0, 0.9952, 0, 1, 0, -0.9952, 0, 0.0977, -84.0699, -3.75, 12.9914)
-mesh = SubResource("box_0p26_0p05_0p1")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDen5Stone3" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(-0.8622, 0, 0.5066, 0, 1, 0, -0.5066, 0, -0.8622, -87.5597, -3.75, 13.1891)
-mesh = SubResource("box_0p26_0p05_0p16")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDen5Stone4" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(-0.8325, 0, 0.554, 0, 1, 0, -0.554, 0, -0.8325, -84.1286, -3.75, 12.6376)
-mesh = SubResource("box_0p12_0p05_0p16")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDen5Stone5" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(0.9625, 0, 0.2715, 0, 1, 0, -0.2715, 0, 0.9625, -82.7239, -3.75, 13.1059)
-mesh = SubResource("box_0p26_0p05_0p16")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDen5Stone6" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(0.1395, 0, 0.9902, 0, 1, 0, -0.9902, 0, 0.1395, -83.2265, -3.75, 13.2912)
+transform = Transform3D(0.2003, 0, 0.9797, 0, 1, 0, -0.9797, 0, 0.2003, -87.2224, -3.75, 12.8404)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
-[node name="WallDen5Stone7" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(-0.0236, 0, 0.9997, 0, 1, 0, -0.9997, 0, -0.0236, -86.2801, -3.75, 12.661)
+[node name="WallDen5Stone1" type="MeshInstance3D" parent="Stretches/Den"]
+transform = Transform3D(0.9751, 0, 0.2219, 0, 1, 0, -0.2219, 0, 0.9751, -88.8295, -3.75, 13.3041)
+mesh = SubResource("box_0p26_0p05_0p16")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallDen5Stone2" type="MeshInstance3D" parent="Stretches/Den"]
+transform = Transform3D(0.733, 0, 0.6802, 0, 1, 0, -0.6802, 0, 0.733, -88.7838, -3.75, 13.0195)
+mesh = SubResource("box_0p26_0p05_0p16")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallDen5Stone3" type="MeshInstance3D" parent="Stretches/Den"]
+transform = Transform3D(0.988, 0, 0.1543, 0, 1, 0, -0.1543, 0, 0.988, -87.221, -3.75, 12.7274)
+mesh = SubResource("box_0p12_0p05_0p16")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallDen5Stone4" type="MeshInstance3D" parent="Stretches/Den"]
+transform = Transform3D(-0.5737, 0, 0.8191, 0, 1, 0, -0.8191, 0, -0.5737, -88.3989, -3.75, 12.5626)
+mesh = SubResource("box_0p26_0p05_0p16")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallDen5Stone5" type="MeshInstance3D" parent="Stretches/Den"]
+transform = Transform3D(0.8839, 0, 0.4676, 0, 1, 0, -0.4676, 0, 0.8839, -82.4676, -3.75, 13.3151)
+mesh = SubResource("box_0p26_0p05_0p1")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallDen5Stone6" type="MeshInstance3D" parent="Stretches/Den"]
+transform = Transform3D(0.9592, 0, 0.2826, 0, 1, 0, -0.2826, 0, 0.9592, -85.3665, -3.75, 12.7134)
 mesh = SubResource("box_0p12_0p05_0p1")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallDen5Stone7" type="MeshInstance3D" parent="Stretches/Den"]
+transform = Transform3D(-0.8747, 0, 0.4847, 0, 1, 0, -0.4847, 0, -0.8747, -81.9181, -3.75, 12.8715)
+mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
@@ -6626,15 +6647,15 @@ mesh = SubResource("face_mesh")
 surface_material_override/0 = SubResource("courses")
 
 [node name="WallDen6Earth" type="CSGPolygon3D" parent="Stretches/Den"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -81.15, -3.81, 14.5)
-polygon = PackedVector2Array(-0.35, -1, -0.35, 1, 0.35, 1, 0.35, -1)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -81.15, -3.81, 14.15)
+polygon = PackedVector2Array(-0.35, -1.35, -0.35, 1.35, 0.35, 1.35, 0.35, -1.35)
 depth = 0.05
 material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallDen6Stone0" type="MeshInstance3D" parent="Stretches/Den"]
-transform = Transform3D(-0.8229, 0, 0.5682, 0, 1, 0, -0.5682, 0, -0.8229, -81.0276, -3.75, 14.0909)
-mesh = SubResource("box_0p18_0p05_0p1")
+transform = Transform3D(0.0977, 0, 0.9952, 0, 1, 0, -0.9952, 0, 0.0977, -81.1763, -3.75, 14.5087)
+mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
@@ -6659,19 +6680,19 @@ material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallS132Stone0" type="MeshInstance3D" parent="Stretches/S13"]
-transform = Transform3D(-0.1975, 0, 0.9803, 0, 1, 0, -0.9803, 0, -0.1975, -80.9113, -3.75, 14.191)
+transform = Transform3D(-0.8622, 0, 0.5066, 0, 1, 0, -0.5066, 0, -0.8622, -81.406, -3.75, 15.076)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallS132Stone1" type="MeshInstance3D" parent="Stretches/S13"]
-transform = Transform3D(-0.312, 0, 0.9501, 0, 1, 0, -0.9501, 0, -0.312, -81.3356, -3.75, 14.8128)
-mesh = SubResource("box_0p26_0p05_0p1")
+transform = Transform3D(-0.8325, 0, 0.554, 0, 1, 0, -0.554, 0, -0.8325, -81.0629, -3.75, 14.324)
+mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallS132Stone2" type="MeshInstance3D" parent="Stretches/S13"]
-transform = Transform3D(0.9555, 0, 0.2949, 0, 1, 0, -0.2949, 0, 0.9555, -81.0488, -3.75, 15.2351)
+transform = Transform3D(0.9625, 0, 0.2715, 0, 1, 0, -0.2715, 0, 0.9625, -80.9224, -3.75, 14.9626)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -6723,31 +6744,31 @@ material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallDry12Stone0" type="MeshInstance3D" parent="Stretches/Dry1"]
-transform = Transform3D(-0.8228, 0, 0.5683, 0, 1, 0, -0.5683, 0, -0.8228, -80.5868, -3.75, 13.3399)
-mesh = SubResource("box_0p26_0p05_0p1")
+transform = Transform3D(0.1395, 0, 0.9902, 0, 1, 0, -0.9902, 0, 0.1395, -80.3088, -3.75, 12.8646)
+mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDry12Stone1" type="MeshInstance3D" parent="Stretches/Dry1"]
-transform = Transform3D(0.1174, 0, 0.9931, 0, 1, 0, -0.9931, 0, 0.1174, -80.5821, -3.75, 15.0091)
-mesh = SubResource("box_0p18_0p05_0p16")
+transform = Transform3D(-0.0236, 0, 0.9997, 0, 1, 0, -0.9997, 0, -0.0236, -80.939, -3.75, 14.2169)
+mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDry12Stone2" type="MeshInstance3D" parent="Stretches/Dry1"]
-transform = Transform3D(-0.9765, 0, 0.2155, 0, 1, 0, -0.2155, 0, -0.9765, -80.8579, -3.75, 14.618)
-mesh = SubResource("box_0p26_0p05_0p1")
+transform = Transform3D(-0.8229, 0, 0.5682, 0, 1, 0, -0.5682, 0, -0.8229, -80.8423, -3.75, 14.2841)
+mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDry12Stone3" type="MeshInstance3D" parent="Stretches/Dry1"]
-transform = Transform3D(0.9842, 0, 0.1773, 0, 1, 0, -0.1773, 0, 0.9842, -80.3747, -3.75, 12.9403)
-mesh = SubResource("box_0p26_0p05_0p1")
+transform = Transform3D(-0.1975, 0, 0.9803, 0, 1, 0, -0.9803, 0, -0.1975, -81.0599, -3.75, 12.5928)
+mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallDry12Stone4" type="MeshInstance3D" parent="Stretches/Dry1"]
-transform = Transform3D(0.9721, 0, 0.2345, 0, 1, 0, -0.2345, 0, 0.9721, -80.4253, -3.75, 14.9017)
+transform = Transform3D(-0.312, 0, 0.9501, 0, 1, 0, -0.9501, 0, -0.312, -80.6039, -3.75, 14.4721)
 mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -6773,92 +6794,92 @@ material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallDry22Stone0" type="MeshInstance3D" parent="Stretches/Dry2"]
+transform = Transform3D(0.9555, 0, 0.2949, 0, 1, 0, -0.2949, 0, 0.9555, -86.4161, -3.75, 12.2942)
+mesh = SubResource("box_0p26_0p05_0p16")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallDry22Stone1" type="MeshInstance3D" parent="Stretches/Dry2"]
+transform = Transform3D(-0.8228, 0, 0.5683, 0, 1, 0, -0.5683, 0, -0.8228, -85.9804, -3.75, 12.5868)
+mesh = SubResource("box_0p26_0p05_0p1")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallDry22Stone2" type="MeshInstance3D" parent="Stretches/Dry2"]
+transform = Transform3D(0.1174, 0, 0.9931, 0, 1, 0, -0.9931, 0, 0.1174, -80.7036, -3.75, 12.5821)
+mesh = SubResource("box_0p18_0p05_0p16")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallDry22Stone3" type="MeshInstance3D" parent="Stretches/Dry2"]
+transform = Transform3D(-0.9765, 0, 0.2155, 0, 1, 0, -0.2155, 0, -0.9765, -81.9399, -3.75, 12.8579)
+mesh = SubResource("box_0p26_0p05_0p1")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallDry22Stone4" type="MeshInstance3D" parent="Stretches/Dry2"]
+transform = Transform3D(0.9842, 0, 0.1773, 0, 1, 0, -0.1773, 0, 0.9842, -87.2434, -3.75, 12.3747)
+mesh = SubResource("box_0p26_0p05_0p1")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallDry22Stone5" type="MeshInstance3D" parent="Stretches/Dry2"]
+transform = Transform3D(0.9721, 0, 0.2345, 0, 1, 0, -0.2345, 0, 0.9721, -81.0429, -3.75, 12.4253)
+mesh = SubResource("box_0p26_0p05_0p1")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallDry22Stone6" type="MeshInstance3D" parent="Stretches/Dry2"]
 transform = Transform3D(-0.3725, 0, 0.928, 0, 1, 0, -0.928, 0, -0.3725, -85.0938, -3.75, 12.7687)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
-[node name="WallDry22Stone1" type="MeshInstance3D" parent="Stretches/Dry2"]
+[node name="WallDry22Stone7" type="MeshInstance3D" parent="Stretches/Dry2"]
 transform = Transform3D(0.9721, 0, 0.2346, 0, 1, 0, -0.2346, 0, 0.9721, -81.5847, -3.75, 12.6971)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
-[node name="WallDry22Stone2" type="MeshInstance3D" parent="Stretches/Dry2"]
+[node name="WallDry22Stone8" type="MeshInstance3D" parent="Stretches/Dry2"]
 transform = Transform3D(0.8852, 0, 0.4652, 0, 1, 0, -0.4652, 0, 0.8852, -80.6944, -3.75, 12.3443)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
-[node name="WallDry22Stone3" type="MeshInstance3D" parent="Stretches/Dry2"]
+[node name="WallDry22Stone9" type="MeshInstance3D" parent="Stretches/Dry2"]
 transform = Transform3D(0.9545, 0, 0.2981, 0, 1, 0, -0.2981, 0, 0.9545, -86.6175, -3.75, 12.4989)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
-[node name="WallDry22Stone4" type="MeshInstance3D" parent="Stretches/Dry2"]
+[node name="WallDry22Stone10" type="MeshInstance3D" parent="Stretches/Dry2"]
 transform = Transform3D(0.9405, 0, 0.3398, 0, 1, 0, -0.3398, 0, 0.9405, -81.1169, -3.75, 12.6572)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
-[node name="WallDry22Stone5" type="MeshInstance3D" parent="Stretches/Dry2"]
+[node name="WallDry22Stone11" type="MeshInstance3D" parent="Stretches/Dry2"]
 transform = Transform3D(-0.01, 0, 1, 0, 1, 0, -1, 0, -0.01, -88.3902, -3.75, 12.3736)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
-[node name="WallDry22Stone6" type="MeshInstance3D" parent="Stretches/Dry2"]
+[node name="WallDry22Stone12" type="MeshInstance3D" parent="Stretches/Dry2"]
 transform = Transform3D(-0.415, 0, 0.9098, 0, 1, 0, -0.9098, 0, -0.415, -81.2964, -3.75, 12.6135)
 mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
-[node name="WallDry22Stone7" type="MeshInstance3D" parent="Stretches/Dry2"]
+[node name="WallDry22Stone13" type="MeshInstance3D" parent="Stretches/Dry2"]
 transform = Transform3D(-0.972, 0, 0.2349, 0, 1, 0, -0.2349, 0, -0.972, -86.7123, -3.75, 13.0295)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
-[node name="WallDry22Stone8" type="MeshInstance3D" parent="Stretches/Dry2"]
+[node name="WallDry22Stone14" type="MeshInstance3D" parent="Stretches/Dry2"]
 transform = Transform3D(-0.6909, 0, 0.723, 0, 1, 0, -0.723, 0, -0.6909, -82.0309, -3.75, 12.5083)
 mesh = SubResource("box_0p26_0p05_0p1")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDry22Stone9" type="MeshInstance3D" parent="Stretches/Dry2"]
-transform = Transform3D(-0.2642, 0, 0.9645, 0, 1, 0, -0.9645, 0, -0.2642, -83.2077, -3.75, 12.305)
-mesh = SubResource("box_0p26_0p05_0p1")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDry22Stone10" type="MeshInstance3D" parent="Stretches/Dry2"]
-transform = Transform3D(0.4162, 0, 0.9093, 0, 1, 0, -0.9093, 0, 0.4162, -82.6821, -3.75, 12.787)
-mesh = SubResource("box_0p12_0p05_0p16")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDry22Stone11" type="MeshInstance3D" parent="Stretches/Dry2"]
-transform = Transform3D(0.6653, 0, 0.7466, 0, 1, 0, -0.7466, 0, 0.6653, -83.1361, -3.75, 12.7681)
-mesh = SubResource("box_0p26_0p05_0p16")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDry22Stone12" type="MeshInstance3D" parent="Stretches/Dry2"]
-transform = Transform3D(-0.0412, 0, 0.9992, 0, 1, 0, -0.9992, 0, -0.0412, -88.5118, -3.75, 12.5304)
-mesh = SubResource("box_0p26_0p05_0p16")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDry22Stone13" type="MeshInstance3D" parent="Stretches/Dry2"]
-transform = Transform3D(-0.7782, 0, 0.628, 0, 1, 0, -0.628, 0, -0.7782, -83.597, -3.75, 12.314)
-mesh = SubResource("box_0p12_0p05_0p16")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallDry22Stone14" type="MeshInstance3D" parent="Stretches/Dry2"]
-transform = Transform3D(-0.2069, 0, 0.9784, 0, 1, 0, -0.9784, 0, -0.2069, -81.7624, -3.75, 12.7808)
-mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
@@ -6883,44 +6904,44 @@ material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallLoopW2Stone0" type="MeshInstance3D" parent="Stretches/LoopW"]
-transform = Transform3D(-0.8517, 0, 0.524, 0, 1, 0, -0.524, 0, -0.8517, -70.1791, -3.75, -9.7183)
+transform = Transform3D(-0.2642, 0, 0.9645, 0, 1, 0, -0.9645, 0, -0.2642, -71.2204, -3.75, -10.5487)
 mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallLoopW2Stone1" type="MeshInstance3D" parent="Stretches/LoopW"]
-transform = Transform3D(-0.8859, 0, 0.4639, 0, 1, 0, -0.4639, 0, -0.8859, -70.4785, -3.75, -9.5529)
+transform = Transform3D(0.4162, 0, 0.9093, 0, 1, 0, -0.9093, 0, 0.4162, -70.5632, -3.75, -10.7096)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallLoopW2Stone2" type="MeshInstance3D" parent="Stretches/LoopW"]
-transform = Transform3D(0.6673, 0, 0.7448, 0, 1, 0, -0.7448, 0, 0.6673, -70.5873, -3.75, -9.4181)
+transform = Transform3D(0.6653, 0, 0.7466, 0, 1, 0, -0.7466, 0, 0.6653, -70.589, -3.75, -10.5706)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallLoopW2Stone3" type="MeshInstance3D" parent="Stretches/LoopW"]
-transform = Transform3D(0.6071, 0, 0.7946, 0, 1, 0, -0.7946, 0, 0.6071, -70.7161, -3.75, -9.028)
-mesh = SubResource("box_0p26_0p05_0p1")
+transform = Transform3D(-0.0412, 0, 0.9992, 0, 1, 0, -0.9992, 0, -0.0412, -70.913, -3.75, -8.9249)
+mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallLoopW2Stone4" type="MeshInstance3D" parent="Stretches/LoopW"]
-transform = Transform3D(-0.9834, 0, 0.1816, 0, 1, 0, -0.1816, 0, -0.9834, -70.3401, -3.75, -9.3273)
+transform = Transform3D(-0.7782, 0, 0.628, 0, 1, 0, -0.628, 0, -0.7782, -71.2082, -3.75, -10.4295)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallLoopW2Stone5" type="MeshInstance3D" parent="Stretches/LoopW"]
-transform = Transform3D(-0.9402, 0, 0.3405, 0, 1, 0, -0.3405, 0, -0.9402, -70.4267, -3.75, -9.5577)
-mesh = SubResource("box_0p12_0p05_0p1")
+transform = Transform3D(-0.2069, 0, 0.9784, 0, 1, 0, -0.9784, 0, -0.2069, -70.5717, -3.75, -10.9911)
+mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallLoopW2Stone6" type="MeshInstance3D" parent="Stretches/LoopW"]
-transform = Transform3D(0.0772, 0, 0.997, 0, 1, 0, -0.997, 0, 0.0772, -70.9493, -3.75, -10.9711)
-mesh = SubResource("box_0p12_0p05_0p16")
+transform = Transform3D(-0.8517, 0, 0.524, 0, 1, 0, -0.524, 0, -0.8517, -70.1791, -3.75, -9.7183)
+mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
@@ -6945,43 +6966,43 @@ material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallS042Stone0" type="MeshInstance3D" parent="Stretches/S04"]
-transform = Transform3D(0.8843, 0, 0.4669, 0, 1, 0, -0.4669, 0, 0.8843, -70.5801, -3.75, -9.192)
-mesh = SubResource("box_0p18_0p05_0p16")
+transform = Transform3D(-0.8859, 0, 0.4639, 0, 1, 0, -0.4639, 0, -0.8859, -69.5529, -3.75, -9.5215)
+mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallS042Stone1" type="MeshInstance3D" parent="Stretches/S04"]
-transform = Transform3D(0.3239, 0, 0.9461, 0, 1, 0, -0.9461, 0, 0.3239, -70.0067, -3.75, -9.5398)
-mesh = SubResource("box_0p18_0p05_0p1")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallS042Stone2" type="MeshInstance3D" parent="Stretches/S04"]
-transform = Transform3D(-0.9751, 0, 0.2216, 0, 1, 0, -0.2216, 0, -0.9751, -70.209, -3.75, -9.5538)
-mesh = SubResource("box_0p18_0p05_0p1")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallS042Stone3" type="MeshInstance3D" parent="Stretches/S04"]
-transform = Transform3D(0.9776, 0, 0.2103, 0, 1, 0, -0.2103, 0, 0.9776, -69.6992, -3.75, -9.304)
-mesh = SubResource("box_0p12_0p05_0p1")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallS042Stone4" type="MeshInstance3D" parent="Stretches/S04"]
-transform = Transform3D(-0.1108, 0, 0.9938, 0, 1, 0, -0.9938, 0, -0.1108, -70.0922, -3.75, -9.4589)
-mesh = SubResource("box_0p18_0p05_0p1")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallS042Stone5" type="MeshInstance3D" parent="Stretches/S04"]
-transform = Transform3D(0.9336, 0, 0.3582, 0, 1, 0, -0.3582, 0, 0.9336, -70.6848, -3.75, -8.9223)
+transform = Transform3D(0.6673, 0, 0.7448, 0, 1, 0, -0.7448, 0, 0.6673, -69.4181, -3.75, -9.4127)
 mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
+[node name="WallS042Stone2" type="MeshInstance3D" parent="Stretches/S04"]
+transform = Transform3D(0.6071, 0, 0.7946, 0, 1, 0, -0.7946, 0, 0.6071, -69.028, -3.75, -9.2839)
+mesh = SubResource("box_0p26_0p05_0p1")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallS042Stone3" type="MeshInstance3D" parent="Stretches/S04"]
+transform = Transform3D(-0.9834, 0, 0.1816, 0, 1, 0, -0.1816, 0, -0.9834, -69.3273, -3.75, -9.6599)
+mesh = SubResource("box_0p12_0p05_0p16")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallS042Stone4" type="MeshInstance3D" parent="Stretches/S04"]
+transform = Transform3D(-0.9402, 0, 0.3405, 0, 1, 0, -0.3405, 0, -0.9402, -69.5577, -3.75, -9.5733)
+mesh = SubResource("box_0p12_0p05_0p1")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
+[node name="WallS042Stone5" type="MeshInstance3D" parent="Stretches/S04"]
+transform = Transform3D(0.0772, 0, 0.997, 0, 1, 0, -0.997, 0, 0.0772, -70.9711, -3.75, -9.0507)
+mesh = SubResource("box_0p12_0p05_0p16")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
 [node name="WallS042Stone6" type="MeshInstance3D" parent="Stretches/S04"]
-transform = Transform3D(0.5337, 0, 0.8456, 0, 1, 0, -0.8456, 0, 0.5337, -70.1567, -3.75, -9.8496)
+transform = Transform3D(0.8843, 0, 0.4669, 0, 1, 0, -0.4669, 0, 0.8843, -70.5801, -3.75, -9.192)
 mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
@@ -7007,44 +7028,44 @@ material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallLoopE2Stone0" type="MeshInstance3D" parent="Stretches/LoopE"]
-transform = Transform3D(0.9821, 0, 0.1884, 0, 1, 0, -0.1884, 0, 0.9821, -68.7781, -3.75, -10.476)
-mesh = SubResource("box_0p18_0p05_0p16")
+transform = Transform3D(0.3239, 0, 0.9461, 0, 1, 0, -0.9461, 0, 0.3239, -69.5398, -3.75, -9.9933)
+mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallLoopE2Stone1" type="MeshInstance3D" parent="Stretches/LoopE"]
-transform = Transform3D(0.9946, 0, 0.1034, 0, 1, 0, -0.1034, 0, 0.9946, -69.4785, -3.75, -9.5686)
+transform = Transform3D(-0.9751, 0, 0.2216, 0, 1, 0, -0.2216, 0, -0.9751, -69.5538, -3.75, -9.791)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallLoopE2Stone2" type="MeshInstance3D" parent="Stretches/LoopE"]
-transform = Transform3D(0.5234, 0, 0.8521, 0, 1, 0, -0.8521, 0, 0.5234, -69.3871, -3.75, -11.2132)
-mesh = SubResource("box_0p26_0p05_0p16")
+transform = Transform3D(0.9776, 0, 0.2103, 0, 1, 0, -0.2103, 0, 0.9776, -69.304, -3.75, -10.3008)
+mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallLoopE2Stone3" type="MeshInstance3D" parent="Stretches/LoopE"]
-transform = Transform3D(0.414, 0, 0.9103, 0, 1, 0, -0.9103, 0, 0.414, -69.4429, -3.75, -10.5335)
+transform = Transform3D(-0.1108, 0, 0.9938, 0, 1, 0, -0.9938, 0, -0.1108, -69.4589, -3.75, -9.9078)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallLoopE2Stone4" type="MeshInstance3D" parent="Stretches/LoopE"]
-transform = Transform3D(-0.8234, 0, 0.5675, 0, 1, 0, -0.5675, 0, -0.8234, -69.1592, -3.75, -9.7942)
-mesh = SubResource("box_0p26_0p05_0p1")
+transform = Transform3D(0.9336, 0, 0.3582, 0, 1, 0, -0.3582, 0, 0.9336, -68.9223, -3.75, -9.3152)
+mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallLoopE2Stone5" type="MeshInstance3D" parent="Stretches/LoopE"]
-transform = Transform3D(-0.9894, 0, 0.1452, 0, 1, 0, -0.1452, 0, -0.9894, -69.7787, -3.75, -10.3905)
-mesh = SubResource("box_0p12_0p05_0p16")
+transform = Transform3D(0.5337, 0, 0.8456, 0, 1, 0, -0.8456, 0, 0.5337, -69.8496, -3.75, -9.8433)
+mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallLoopE2Stone6" type="MeshInstance3D" parent="Stretches/LoopE"]
-transform = Transform3D(-0.2713, 0, 0.9625, 0, 1, 0, -0.9625, 0, -0.2713, -69.3472, -3.75, -9.8397)
-mesh = SubResource("box_0p26_0p05_0p16")
+transform = Transform3D(0.9821, 0, 0.1884, 0, 1, 0, -0.1884, 0, 0.9821, -68.7781, -3.75, -10.476)
+mesh = SubResource("box_0p18_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
@@ -7069,44 +7090,44 @@ material = SubResource("soil")
 cast_shadow = 0
 
 [node name="WallLoopN2Stone0" type="MeshInstance3D" parent="Stretches/LoopN"]
-transform = Transform3D(0.8287, 0, 0.5596, 0, 1, 0, -0.5596, 0, 0.8287, -70.8997, -3.75, -10.2845)
-mesh = SubResource("box_0p12_0p05_0p1")
-surface_material_override/0 = SubResource("pebble")
-cast_shadow = 0
-
-[node name="WallLoopN2Stone1" type="MeshInstance3D" parent="Stretches/LoopN"]
-transform = Transform3D(0.9616, 0, 0.2745, 0, 1, 0, -0.2745, 0, 0.9616, -68.9153, -3.75, -10.6761)
+transform = Transform3D(0.9946, 0, 0.1034, 0, 1, 0, -0.1034, 0, 0.9946, -69.5686, -3.75, -10.5215)
 mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
+[node name="WallLoopN2Stone1" type="MeshInstance3D" parent="Stretches/LoopN"]
+transform = Transform3D(0.5234, 0, 0.8521, 0, 1, 0, -0.8521, 0, 0.5234, -71.2132, -3.75, -10.6129)
+mesh = SubResource("box_0p26_0p05_0p16")
+surface_material_override/0 = SubResource("pebble")
+cast_shadow = 0
+
 [node name="WallLoopN2Stone2" type="MeshInstance3D" parent="Stretches/LoopN"]
-transform = Transform3D(0.5344, 0, 0.8452, 0, 1, 0, -0.8452, 0, 0.5344, -68.676, -3.75, -10.7302)
-mesh = SubResource("box_0p18_0p05_0p16")
+transform = Transform3D(0.414, 0, 0.9103, 0, 1, 0, -0.9103, 0, 0.414, -70.5335, -3.75, -10.5571)
+mesh = SubResource("box_0p18_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallLoopN2Stone3" type="MeshInstance3D" parent="Stretches/LoopN"]
-transform = Transform3D(0.0611, 0, 0.9981, 0, 1, 0, -0.9981, 0, 0.0611, -68.8015, -3.75, -10.226)
+transform = Transform3D(-0.8234, 0, 0.5675, 0, 1, 0, -0.5675, 0, -0.8234, -69.7942, -3.75, -10.8408)
 mesh = SubResource("box_0p26_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallLoopN2Stone4" type="MeshInstance3D" parent="Stretches/LoopN"]
-transform = Transform3D(-0.939, 0, 0.344, 0, 1, 0, -0.344, 0, -0.939, -71.3358, -3.75, -11.2843)
+transform = Transform3D(-0.9894, 0, 0.1452, 0, 1, 0, -0.1452, 0, -0.9894, -70.3905, -3.75, -10.2213)
 mesh = SubResource("box_0p12_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallLoopN2Stone5" type="MeshInstance3D" parent="Stretches/LoopN"]
-transform = Transform3D(-0.1336, 0, 0.991, 0, 1, 0, -0.991, 0, -0.1336, -68.7285, -3.75, -11.1195)
-mesh = SubResource("box_0p18_0p05_0p1")
+transform = Transform3D(-0.2713, 0, 0.9625, 0, 1, 0, -0.9625, 0, -0.2713, -69.8397, -3.75, -10.6528)
+mesh = SubResource("box_0p26_0p05_0p16")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
 [node name="WallLoopN2Stone6" type="MeshInstance3D" parent="Stretches/LoopN"]
-transform = Transform3D(0.5058, 0, 0.8627, 0, 1, 0, -0.8627, 0, 0.5058, -68.8045, -3.75, -10.8684)
-mesh = SubResource("box_0p18_0p05_0p1")
+transform = Transform3D(0.8287, 0, 0.5596, 0, 1, 0, -0.5596, 0, 0.8287, -70.8997, -3.75, -10.2845)
+mesh = SubResource("box_0p12_0p05_0p1")
 surface_material_override/0 = SubResource("pebble")
 cast_shadow = 0
 
@@ -7164,37 +7185,37 @@ surface_material_override/0 = SubResource("moon")
 cast_shadow = 0
 
 [node name="DrownedBar0" type="MeshInstance3D" parent="Grates"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.5, -0.75, -10.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.9, -0.75, -10.2)
 mesh = SubResource("box_0p07_0p05_1p6")
 surface_material_override/0 = SubResource("iron")
 cast_shadow = 3
 
 [node name="DrownedBar1" type="MeshInstance3D" parent="Grates"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.25, -0.75, -10.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.65, -0.75, -10.2)
 mesh = SubResource("box_0p07_0p05_1p6")
 surface_material_override/0 = SubResource("iron")
 cast_shadow = 3
 
 [node name="DrownedBar2" type="MeshInstance3D" parent="Grates"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -0.75, -10.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.4, -0.75, -10.2)
 mesh = SubResource("box_0p07_0p05_1p6")
 surface_material_override/0 = SubResource("iron")
 cast_shadow = 3
 
 [node name="DrownedBar3" type="MeshInstance3D" parent="Grates"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.75, -0.75, -10.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.15, -0.75, -10.2)
 mesh = SubResource("box_0p07_0p05_1p6")
 surface_material_override/0 = SubResource("iron")
 cast_shadow = 3
 
 [node name="DrownedBar4" type="MeshInstance3D" parent="Grates"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.5, -0.75, -10.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.9, -0.75, -10.2)
 mesh = SubResource("box_0p07_0p05_1p6")
 surface_material_override/0 = SubResource("iron")
 cast_shadow = 3
 
 [node name="PaneDrowned" type="MeshInstance3D" parent="High"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -1.81, -10.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.4, -1.81, -10.2)
 mesh = SubResource("box_1p1_0p04_1p1")
 surface_material_override/0 = SubResource("moon")
 cast_shadow = 0
@@ -7890,6 +7911,36 @@ depth = 0.9
 material = SubResource("walk")
 cast_shadow = 0
 
+[node name="StepTop" type="MeshInstance3D" parent="Stretches/S03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.65, -3.295, -6.45)
+mesh = SubResource("box_1p18_0p02_0p78")
+surface_material_override/0 = SubResource("wet")
+cast_shadow = 0
+
+[node name="StepRimN" type="MeshInstance3D" parent="Stretches/S03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.65, -3.32, -6.9)
+mesh = SubResource("box_1p36_0p1_0p09")
+surface_material_override/0 = SubResource("rim")
+cast_shadow = 0
+
+[node name="StepRimS" type="MeshInstance3D" parent="Stretches/S03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.65, -3.32, -6.03)
+mesh = SubResource("box_1p36_0p1_0p09")
+surface_material_override/0 = SubResource("rim")
+cast_shadow = 0
+
+[node name="StepRimW" type="MeshInstance3D" parent="Stretches/S03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.3, -3.32, -6.45)
+mesh = SubResource("box_0p09_0p1_0p96")
+surface_material_override/0 = SubResource("rim")
+cast_shadow = 0
+
+[node name="StepRimE" type="MeshInstance3D" parent="Stretches/S03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, -3.32, -6.45)
+mesh = SubResource("box_0p09_0p1_0p96")
+surface_material_override/0 = SubResource("rim")
+cast_shadow = 0
+
 [node name="ThreadPack" type="Node3D" parent="Stretches/LoopN"]
 
 [node name="Linen" type="MeshInstance3D" parent="Stretches/LoopN/ThreadPack"]
@@ -7994,7 +8045,7 @@ cast_shadow = 0
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -61.95, -3.58, -10.2)
 cast_shadow = 0
 mesh = SubResource("torus")
-surface_material_override/0 = SubResource("rust2")
+surface_material_override/0 = SubResource("rust3")
 
 [node name="BlockPackEast" type="MeshInstance3D" parent="Stretches/LoopE"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -66.01, -3.66, -10.2)
@@ -8229,7 +8280,8 @@ mesh = SubResource("rod_0p018_0p46")
 surface_material_override/0 = SubResource("hair")
 
 [node name="Falling" type="Node3D" parent="Stretches/S05"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, -4.6)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -73, -1.9, -4.6)
+visible = false
 
 [node name="Bar0" type="MeshInstance3D" parent="Stretches/S05/Falling"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.84, 1.05, 0)
@@ -8402,73 +8454,73 @@ surface_material_override/0 = SubResource("board")
 cast_shadow = 0
 
 [node name="Sack0" type="MeshInstance3D" parent="Stretches/DamHall/Dam"]
-transform = Transform3D(1, 0, 0.006, 0, 1, 0, -0.006, 0, 1, -97.2, -3.7251, 25.0986)
+transform = Transform3D(0.9998, 0, -0.0206, 0, 1, 0, 0.0206, 0, 0.9998, -97.2, -3.7236, 25.0649)
 mesh = SubResource("box_0p56_0p22_0p34")
 surface_material_override/0 = SubResource("sack")
 cast_shadow = 0
 
 [node name="Sack1" type="MeshInstance3D" parent="Stretches/DamHall/Dam"]
-transform = Transform3D(0.9804, 0, 0.197, 0, 1, 0, -0.197, 0, 0.9804, -96.57, -3.6847, 25.0525)
+transform = Transform3D(1, 0, 0.0066, 0, 1, 0, -0.0066, 0, 1, -96.57, -3.7244, 25.0216)
 mesh = SubResource("box_0p56_0p22_0p34")
 surface_material_override/0 = SubResource("sack")
 cast_shadow = 0
 
 [node name="Sack2" type="MeshInstance3D" parent="Stretches/DamHall/Dam"]
-transform = Transform3D(1, 0, 0.007, 0, 1, 0, -0.007, 0, 1, -95.94, -3.7201, 25.0971)
+transform = Transform3D(0.9991, 0, 0.0434, 0, 1, 0, -0.0434, 0, 0.9991, -95.94, -3.6786, 25.0466)
 mesh = SubResource("box_0p56_0p22_0p34")
 surface_material_override/0 = SubResource("sack")
 cast_shadow = 0
 
 [node name="Sack3" type="MeshInstance3D" parent="Stretches/DamHall/Dam"]
-transform = Transform3D(0.9921, 0, -0.1255, 0, 1, 0, 0.1255, 0, 0.9921, -95.31, -3.6743, 25.0952)
+transform = Transform3D(0.9848, 0, 0.1738, 0, 1, 0, -0.1738, 0, 0.9848, -95.31, -3.7099, 25.0253)
 mesh = SubResource("box_0p56_0p22_0p34")
 surface_material_override/0 = SubResource("sack")
 cast_shadow = 0
 
 [node name="Sack4" type="MeshInstance3D" parent="Stretches/DamHall/Dam"]
-transform = Transform3D(0.9827, 0, 0.1853, 0, 1, 0, -0.1853, 0, 0.9827, -94.68, -3.7217, 25.0837)
+transform = Transform3D(0.9882, 0, 0.1535, 0, 1, 0, -0.1535, 0, 0.9882, -94.68, -3.672, 25.0762)
 mesh = SubResource("box_0p56_0p22_0p34")
 surface_material_override/0 = SubResource("sack")
 cast_shadow = 0
 
 [node name="Sack5" type="MeshInstance3D" parent="Stretches/DamHall/Dam"]
-transform = Transform3D(0.9912, 0, 0.132, 0, 1, 0, -0.132, 0, 0.9912, -94.05, -3.6811, 25.0488)
+transform = Transform3D(0.9842, 0, -0.1771, 0, 1, 0, 0.1771, 0, 0.9842, -94.05, -3.6998, 25.0987)
 mesh = SubResource("box_0p56_0p22_0p34")
 surface_material_override/0 = SubResource("sack")
 cast_shadow = 0
 
 [node name="Sack6" type="MeshInstance3D" parent="Stretches/DamHall/Dam"]
-transform = Transform3D(0.9815, 0, 0.1916, 0, 1, 0, -0.1916, 0, 0.9815, -93.42, -3.6817, 25.0906)
+transform = Transform3D(0.9937, 0, -0.1124, 0, 1, 0, 0.1124, 0, 0.9937, -93.42, -3.7175, 25.0416)
 mesh = SubResource("box_0p56_0p22_0p34")
 surface_material_override/0 = SubResource("sack")
 cast_shadow = 0
 
 [node name="Sack7" type="MeshInstance3D" parent="Stretches/DamHall/Dam"]
-transform = Transform3D(0.9933, 0, 0.1155, 0, 1, 0, -0.1155, 0, 0.9933, -92.79, -3.6952, 25.09)
+transform = Transform3D(0.9849, 0, -0.1732, 0, 1, 0, 0.1732, 0, 0.9849, -92.79, -3.7211, 25.0385)
 mesh = SubResource("box_0p56_0p22_0p34")
 surface_material_override/0 = SubResource("sack")
 cast_shadow = 0
 
 [node name="Sack8" type="MeshInstance3D" parent="Stretches/DamHall/Dam"]
-transform = Transform3D(0.9998, 0, 0.021, 0, 1, 0, -0.021, 0, 0.9998, -92.16, -3.7214, 25.0483)
+transform = Transform3D(0.9955, 0, 0.0949, 0, 1, 0, -0.0949, 0, 0.9955, -92.16, -3.6756, 25.0719)
 mesh = SubResource("box_0p56_0p22_0p34")
 surface_material_override/0 = SubResource("sack")
 cast_shadow = 0
 
 [node name="Sack9" type="MeshInstance3D" parent="Stretches/DamHall/Dam"]
-transform = Transform3D(0.9985, 0, 0.0553, 0, 1, 0, -0.0553, 0, 0.9985, -91.53, -3.7091, 25.063)
+transform = Transform3D(0.9981, 0, -0.0612, 0, 1, 0, 0.0612, 0, 0.9981, -91.53, -3.6761, 25.096)
 mesh = SubResource("box_0p56_0p22_0p34")
 surface_material_override/0 = SubResource("sack")
 cast_shadow = 0
 
 [node name="Sack10" type="MeshInstance3D" parent="Stretches/DamHall/Dam"]
-transform = Transform3D(0.9877, 0, 0.1566, 0, 1, 0, -0.1566, 0, 0.9877, -90.9, -3.7101, 25.0492)
+transform = Transform3D(1, 0, 0.006, 0, 1, 0, -0.006, 0, 1, -90.9, -3.7251, 25.0986)
 mesh = SubResource("box_0p56_0p22_0p34")
 surface_material_override/0 = SubResource("sack")
 cast_shadow = 0
 
 [node name="Sack11" type="MeshInstance3D" parent="Stretches/DamHall/Dam"]
-transform = Transform3D(0.9855, 0, 0.1695, 0, 1, 0, -0.1695, 0, 0.9855, -90.27, -3.6706, 25.0785)
+transform = Transform3D(0.9804, 0, 0.197, 0, 1, 0, -0.197, 0, 0.9804, -90.27, -3.6847, 25.0525)
 mesh = SubResource("box_0p56_0p22_0p34")
 surface_material_override/0 = SubResource("sack")
 cast_shadow = 0
@@ -8552,158 +8604,158 @@ mesh = SubResource("box_0p05_0p04_0p5")
 surface_material_override/0 = SubResource("rust")
 cast_shadow = 0
 
-[node name="Bone0" type="MeshInstance3D" parent="Stretches/S04"]
-transform = Transform3D(0.9617, 0, -0.274, 0, 1, 0, 0.274, 0, 0.9617, -68.9905, -3.955, -6.9168)
+[node name="Bone0" type="MeshInstance3D" parent="Stretches/S06"]
+transform = Transform3D(0.4641, 0, -0.8858, 0, 1, 0, 0.8858, 0, 0.4641, -69.5659, -3.955, -0.7656)
 mesh = SubResource("box_0p42_0p03_0p035")
 surface_material_override/0 = SubResource("bone")
 cast_shadow = 0
 
-[node name="Rag1" type="MeshInstance3D" parent="Stretches/S11"]
+[node name="Rag1" type="MeshInstance3D" parent="Stretches/Blind4"]
+transform = Transform3D(0.6426, 0, 0.7662, 0, 1, 0, -0.7662, 0, 0.6426, -60.4727, -3.955, 12.9937)
+mesh = SubResource("box_0p4_0p02_0p13")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Rag2" type="MeshInstance3D" parent="Stretches/S12"]
+transform = Transform3D(0.9664, 0, -0.2572, 0, 1, 0, 0.2572, 0, 0.9664, -76.3107, -3.955, 17.4231)
+mesh = SubResource("box_0p6_0p02_0p13")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Bone3" type="MeshInstance3D" parent="Stretches/Blind1End"]
+transform = Transform3D(0.8176, 0, -0.5758, 0, 1, 0, 0.5758, 0, 0.8176, -60.6724, -3.955, -0.5792)
+mesh = SubResource("box_0p42_0p03_0p035")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Rag4" type="MeshInstance3D" parent="Stretches/S03"]
+transform = Transform3D(-0.5802, 0, 0.8145, 0, 1, 0, -0.8145, 0, -0.5802, -64.467, -3.955, -6.937)
+mesh = SubResource("box_0p6_0p02_0p13")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Rag5" type="MeshInstance3D" parent="Stretches/Blind2End"]
+transform = Transform3D(-0.869, 0, 0.4948, 0, 1, 0, -0.4948, 0, -0.869, -73.24, -3.955, 5.1251)
+mesh = SubResource("box_0p4_0p02_0p13")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Bone6" type="MeshInstance3D" parent="Stretches/Blind5End"]
+transform = Transform3D(-0.3783, 0, -0.9257, 0, 1, 0, 0.9257, 0, -0.3783, -72.6028, -3.955, 22.5653)
+mesh = SubResource("box_0p42_0p03_0p035")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Rag7" type="MeshInstance3D" parent="Stretches/S11"]
 transform = Transform3D(-0.973, 0, -0.2309, 0, 1, 0, 0.2309, 0, -0.973, -72.956, -3.955, 14.7124)
 mesh = SubResource("box_0p4_0p02_0p13")
 surface_material_override/0 = SubResource("linen")
 cast_shadow = 0
 
-[node name="Rag2" type="MeshInstance3D" parent="Stretches/S08"]
+[node name="Rag8" type="MeshInstance3D" parent="Stretches/S08"]
 transform = Transform3D(0.1053, 0, 0.9944, 0, 1, 0, -0.9944, 0, 0.1053, -64.6085, -3.955, 5.0329)
 mesh = SubResource("box_0p6_0p02_0p13")
 surface_material_override/0 = SubResource("linen")
 cast_shadow = 0
 
-[node name="Bone3" type="MeshInstance3D" parent="Stretches/Blind3End"]
+[node name="Bone9" type="MeshInstance3D" parent="Stretches/Blind3End"]
 transform = Transform3D(1, 0, 0.005, 0, 1, 0, -0.005, 0, 1, -55.4656, -3.955, 5.4455)
 mesh = SubResource("box_0p42_0p03_0p035")
 surface_material_override/0 = SubResource("bone")
 cast_shadow = 0
 
-[node name="Rag4" type="MeshInstance3D" parent="Stretches/S12"]
+[node name="Rag10" type="MeshInstance3D" parent="Stretches/S12"]
 transform = Transform3D(0.967, 0, 0.2547, 0, 1, 0, -0.2547, 0, 0.967, -75.6783, -3.955, 17.4859)
 mesh = SubResource("box_0p4_0p02_0p13")
 surface_material_override/0 = SubResource("linen")
 cast_shadow = 0
 
-[node name="Rag5" type="MeshInstance3D" parent="Stretches/S04"]
+[node name="Rag11" type="MeshInstance3D" parent="Stretches/S04"]
 transform = Transform3D(-0.8149, 0, -0.5796, 0, 1, 0, 0.5796, 0, -0.8149, -71.5393, -3.955, -6.6088)
 mesh = SubResource("box_0p6_0p02_0p13")
 surface_material_override/0 = SubResource("linen")
 cast_shadow = 0
 
-[node name="Bone6" type="MeshInstance3D" parent="Stretches/Blind4End"]
+[node name="Bone12" type="MeshInstance3D" parent="Stretches/Blind4End"]
 transform = Transform3D(-0.8671, 0, 0.4982, 0, 1, 0, -0.4982, 0, -0.8671, -60.7818, -3.955, 16.6233)
 mesh = SubResource("box_0p42_0p03_0p035")
 surface_material_override/0 = SubResource("bone")
 cast_shadow = 0
 
-[node name="Rag7" type="MeshInstance3D" parent="Stretches/S12"]
+[node name="Rag13" type="MeshInstance3D" parent="Stretches/S12"]
 transform = Transform3D(0.3069, 0, -0.9518, 0, 1, 0, 0.9518, 0, 0.3069, -76.0418, -3.955, 16.3205)
 mesh = SubResource("box_0p4_0p02_0p13")
 surface_material_override/0 = SubResource("linen")
 cast_shadow = 0
 
-[node name="Rag8" type="MeshInstance3D" parent="Stretches/Blind5End"]
+[node name="Rag14" type="MeshInstance3D" parent="Stretches/Blind5End"]
 transform = Transform3D(0.6111, 0, 0.7916, 0, 1, 0, -0.7916, 0, 0.6111, -73.2876, -3.955, 22.6028)
 mesh = SubResource("box_0p4_0p02_0p13")
 surface_material_override/0 = SubResource("linen")
 cast_shadow = 0
 
-[node name="Bone9" type="MeshInstance3D" parent="Stretches/S02"]
+[node name="Bone15" type="MeshInstance3D" parent="Stretches/S02"]
 transform = Transform3D(0.3195, 0, 0.9476, 0, 1, 0, -0.9476, 0, 0.3195, -60.7684, -3.955, -9.6349)
 mesh = SubResource("box_0p42_0p03_0p035")
 surface_material_override/0 = SubResource("bone")
 cast_shadow = 0
 
-[node name="Rag10" type="MeshInstance3D" parent="Stretches/S02"]
+[node name="Rag16" type="MeshInstance3D" parent="Stretches/S02"]
 transform = Transform3D(0.4112, 0, -0.9115, 0, 1, 0, 0.9115, 0, 0.4112, -60.4995, -3.955, -10.0448)
 mesh = SubResource("box_0p6_0p02_0p13")
 surface_material_override/0 = SubResource("linen")
 cast_shadow = 0
 
-[node name="Rag11" type="MeshInstance3D" parent="Stretches/S12"]
+[node name="Rag17" type="MeshInstance3D" parent="Stretches/S12"]
 transform = Transform3D(0.0363, 0, 0.9993, 0, 1, 0, -0.9993, 0, 0.0363, -75.4787, -3.955, 17.3248)
 mesh = SubResource("box_0p4_0p02_0p13")
 surface_material_override/0 = SubResource("linen")
 cast_shadow = 0
 
-[node name="Bone12" type="MeshInstance3D" parent="Stretches/S09"]
+[node name="Bone18" type="MeshInstance3D" parent="Stretches/S09"]
 transform = Transform3D(-0.6819, 0, 0.7315, 0, 1, 0, -0.7315, 0, -0.6819, -61.0432, -3.955, 7.9553)
 mesh = SubResource("box_0p42_0p03_0p035")
 surface_material_override/0 = SubResource("bone")
 cast_shadow = 0
 
-[node name="Rag13" type="MeshInstance3D" parent="Stretches/S14"]
+[node name="Rag19" type="MeshInstance3D" parent="Stretches/S14"]
 transform = Transform3D(0.8664, 0, -0.4994, 0, 1, 0, 0.4994, 0, 0.8664, -88.8939, -3.955, 17.324)
 mesh = SubResource("box_0p4_0p02_0p13")
 surface_material_override/0 = SubResource("linen")
 cast_shadow = 0
 
-[node name="Rag14" type="MeshInstance3D" parent="Stretches/S02"]
+[node name="Rag20" type="MeshInstance3D" parent="Stretches/S02"]
 transform = Transform3D(0.5731, 0, 0.8195, 0, 1, 0, -0.8195, 0, 0.5731, -61.3625, -3.955, -8.8235)
 mesh = SubResource("box_0p4_0p02_0p13")
 surface_material_override/0 = SubResource("linen")
 cast_shadow = 0
 
-[node name="Bone15" type="MeshInstance3D" parent="Stretches/S07"]
+[node name="Bone21" type="MeshInstance3D" parent="Stretches/S07"]
 transform = Transform3D(0.4001, 0, -0.9165, 0, 1, 0, 0.9165, 0, 0.4001, -67.5741, -3.955, 1.8955)
 mesh = SubResource("box_0p42_0p03_0p035")
 surface_material_override/0 = SubResource("bone")
 cast_shadow = 0
 
-[node name="Rag16" type="MeshInstance3D" parent="Stretches/LoopN"]
+[node name="Rag22" type="MeshInstance3D" parent="Stretches/LoopN"]
 transform = Transform3D(-0.6084, 0, 0.7936, 0, 1, 0, -0.7936, 0, -0.6084, -69.0241, -3.955, -13.157)
 mesh = SubResource("box_0p4_0p02_0p13")
 surface_material_override/0 = SubResource("linen")
 cast_shadow = 0
 
-[node name="Rag17" type="MeshInstance3D" parent="Stretches/S09"]
+[node name="Rag23" type="MeshInstance3D" parent="Stretches/S09"]
 transform = Transform3D(-0.7427, 0, 0.6696, 0, 1, 0, -0.6696, 0, -0.7427, -61.0993, -3.955, 7.83)
 mesh = SubResource("box_0p6_0p02_0p13")
 surface_material_override/0 = SubResource("linen")
 cast_shadow = 0
 
-[node name="Bone18" type="MeshInstance3D" parent="Stretches/S08"]
+[node name="Bone24" type="MeshInstance3D" parent="Stretches/S08"]
 transform = Transform3D(-0.7414, 0, 0.671, 0, 1, 0, -0.671, 0, -0.7414, -65.5261, -3.955, 4.6785)
 mesh = SubResource("box_0p42_0p03_0p035")
 surface_material_override/0 = SubResource("bone")
 cast_shadow = 0
 
-[node name="Rag19" type="MeshInstance3D" parent="Stretches/S05"]
+[node name="Rag25" type="MeshInstance3D" parent="Stretches/S05"]
 transform = Transform3D(0.6569, 0, 0.7539, 0, 1, 0, -0.7539, 0, 0.6569, -72.9066, -3.955, -3.4106)
 mesh = SubResource("box_0p4_0p02_0p13")
-surface_material_override/0 = SubResource("linen")
-cast_shadow = 0
-
-[node name="Rag20" type="MeshInstance3D" parent="Stretches/Blind5End"]
-transform = Transform3D(0.2163, 0, -0.9763, 0, 1, 0, 0.9763, 0, 0.2163, -73.2703, -3.955, 22.2773)
-mesh = SubResource("box_0p6_0p02_0p13")
-surface_material_override/0 = SubResource("linen")
-cast_shadow = 0
-
-[node name="Bone21" type="MeshInstance3D" parent="Stretches/Blind4End"]
-transform = Transform3D(0.1264, 0, 0.992, 0, 1, 0, -0.992, 0, 0.1264, -60.4963, -3.955, 17.3142)
-mesh = SubResource("box_0p42_0p03_0p035")
-surface_material_override/0 = SubResource("bone")
-cast_shadow = 0
-
-[node name="Rag22" type="MeshInstance3D" parent="Stretches/S05"]
-transform = Transform3D(0.7055, 0, 0.7087, 0, 1, 0, -0.7087, 0, 0.7055, -72.7181, -3.955, -2.7012)
-mesh = SubResource("box_0p4_0p02_0p13")
-surface_material_override/0 = SubResource("linen")
-cast_shadow = 0
-
-[node name="Rag23" type="MeshInstance3D" parent="Stretches/S02"]
-transform = Transform3D(-0.7977, 0, -0.603, 0, 1, 0, 0.603, 0, -0.7977, -60.9647, -3.955, -8.7778)
-mesh = SubResource("box_0p6_0p02_0p13")
-surface_material_override/0 = SubResource("linen")
-cast_shadow = 0
-
-[node name="Bone24" type="MeshInstance3D" parent="Stretches/S12"]
-transform = Transform3D(-0.624, 0, 0.7814, 0, 1, 0, -0.7814, 0, -0.624, -76.6389, -3.955, 17.2148)
-mesh = SubResource("box_0p42_0p03_0p035")
-surface_material_override/0 = SubResource("bone")
-cast_shadow = 0
-
-[node name="Rag25" type="MeshInstance3D" parent="Stretches/S07"]
-transform = Transform3D(-0.9706, 0, -0.2407, 0, 1, 0, 0.2407, 0, -0.9706, -66.4643, -3.955, 2.4514)
-mesh = SubResource("box_0p6_0p02_0p13")
 surface_material_override/0 = SubResource("linen")
 cast_shadow = 0

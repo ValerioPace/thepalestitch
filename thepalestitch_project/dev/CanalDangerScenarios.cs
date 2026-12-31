@@ -13,7 +13,9 @@ namespace ThePaleStitch.Dev;
 
 /// <summary>
 /// Scenarios of the dangers of the abbey channel (M2.16, CR-065, order §3):
-/// threads, flood and rings, the pit, the watch at the gratings.
+/// threads, flood and rings, the watch, the rats, the sounds. Threads, flood, watch
+/// and rats are still those of the old plan and not registered: they are written again
+/// with deliveries 2-4 of revision 4.
 /// </summary>
 public static partial class Scenarios
 {
@@ -296,12 +298,6 @@ public static partial class Scenarios
         float before = men.Coming;
         await WalkInCanal(c, way.At(21.6f, out _), true);
         c.Check("a thread pulled: 20 s nearer", before - men.Coming is > 20f and < 21.5f, FormattableString.Invariant($"{before:0.0} s, then {men.Coming:0.0}"));
-
-        (canal, men) = await Load(CanalLevel.SectionCanal);
-        var grate = canal.GetNode<GratePatrol>("Patrols/GrateNorth");
-        PutInCanal(c, grate.GlobalPosition);
-        for (int i = 0; i < 1000 && !grate.Seen; i++) { before = men.Coming; await c.Frames(1); }
-        c.Check("a shout from a grating: 20 s nearer", before - men.Coming is > 19.9f and < 20.1f && c.Hud.VisibleHintKey == "PROLOGUE_SHOUT_GRATE", FormattableString.Invariant($"{before:0.0} s, then {men.Coming:0.0}"));
 
         foreach (string section in new[] { CanalLevel.SectionBasin, CanalLevel.SectionSluice })
         {
