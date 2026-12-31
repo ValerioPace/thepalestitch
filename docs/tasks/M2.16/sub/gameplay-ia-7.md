@@ -6,7 +6,7 @@
 | Base | `task/m2.16-il-canale` (`ca37519`) + milestone con M2.21 (`cc83612`) |
 | Passo dell'ordine | Revisione 4 (D-66), §3: i ratti; con la grammatica del suono chiesta dal PM |
 | Build e test | 0 avvisi · 984 test verdi |
-| Verifica di `qualita` | @QUICK@ |
+| Verifica di `qualita` | QUICK: GREEN (6 min 27 s), partite di riferimento identiche, con gli scenari `canal`, `save`, `rats`, `staff`, `melee`, `drain`, `riverside` |
 
 ## Che cosa ho fatto
 
