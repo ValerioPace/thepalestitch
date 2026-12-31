@@ -273,6 +273,20 @@ public class ArchitectureTests
     }
 
     /// <summary>
+    /// No placed player anywhere, in the game or in dev/ (M2.25). It changes its volumes at
+    /// every physics step, and when frames are very short the engine frees the old ones while
+    /// the audio thread still reads them: the program dies. The board counts the distance itself.
+    /// </summary>
+    [Fact]
+    public void Nobody_uses_a_placed_audio_player()
+    {
+        var bad = Files("*.cs").Concat(Files("*.tscn")).Concat(Files("*.tres"))
+            .Where(f => File.ReadLines(f).Any(l => !l.TrimStart().StartsWith("///") && Regex.IsMatch(l, @"\bAudioStreamPlayer[23]D\b")))
+            .Select(Rel).ToList();
+        Assert.True(bad.Count == 0, string.Join(", ", bad));
+    }
+
+    /// <summary>
     /// The sound only listens (M2.10, A3): shared/audio/ emits no noise, raises no
     /// event of GameEvents, writes no ambient mask, joins no group and does not
     /// advance in the physics step.

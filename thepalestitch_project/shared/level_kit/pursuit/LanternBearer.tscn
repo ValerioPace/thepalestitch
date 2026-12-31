@@ -17,9 +17,13 @@ editor_description = "A man of the watch who runs along a written path (M2.14, C
 script = ExtResource("1_bearer")
 LanternPath = NodePath("Lantern")
 EyesPath = NodePath("Eyes")
+LookPath = NodePath("Look")
+GlassPath = NodePath("Look/Glass")
 RaiseHeight = 0.7
 
-[node name="Visual" parent="." instance=ExtResource("2_visual")]
+[node name="Look" type="Node3D" parent="."]
+
+[node name="Visual" parent="Look" instance=ExtResource("2_visual")]
 
 [node name="Lantern" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.05, -0.5)
@@ -27,10 +31,11 @@ light_color = Color(1, 0.72, 0.38, 1)
 light_energy = 1.3
 omni_range = 4.5
 
-[node name="Glass" type="MeshInstance3D" parent="Lantern"]
+[node name="Eyes" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+
+[node name="Glass" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.05, -0.5)
 cast_shadow = 0
 mesh = SubResource("lantern_mesh")
 surface_material_override/0 = SubResource("flame")
-
-[node name="Eyes" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)

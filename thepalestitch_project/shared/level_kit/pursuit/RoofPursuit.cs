@@ -95,6 +95,8 @@ public partial class RoofPursuit : Node3D
     public float RouteLength => _route?.Length ?? 0f;
     /// <summary>Whether they are on the roofs.</summary>
     public bool Running { get; private set; }
+    /// <summary>Where the first of them is, or the start of the path before he sets out (the sound).</summary>
+    public Vector3 FirstFeet => _men[0].Visible ? _at[0] : _route.At(Travelled, out _);
     /// <summary>Whether one of them has left the path and goes straight for him.</summary>
     public bool Chasing { get; private set; }
     /// <summary>Whether they see him now, and whether they have lost him.</summary>
@@ -217,6 +219,7 @@ public partial class RoofPursuit : Node3D
             feet.Y = arrived ? Mathf.MoveToward(feet.Y, height, StepSpeed * dt) : height;
             _at[i] = feet;
             man.Searching = Lost;
+            man.LooksAt = sees ? _target.Chest : null;
             man.Stand(feet, heading, arrived ? dt : 1f);
             if (!arrived)
             {

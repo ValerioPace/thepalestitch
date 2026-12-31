@@ -1221,7 +1221,7 @@ Fin qui «suono» voleva dire il **rumore di gioco**: il `NoiseBus` e i suoi rag
 
 **Come si cambia un volume.** Un bus: pannello *Audio* in basso nell'editor, si trascina il cursore del bus e si salva il layout (`default_bus_layout.tres`). Un suono: si apre `shared/audio/sound_bank.tres` nell'Inspector, si espande `Sounds`, si sceglie la voce e si cambia `VolumeDb` (mai sopra 0). Nessun codice da toccare; `SoundSynthTests` controlla che ogni chiave abbia un bus del layout e un volume ≤ 0 dB, e le partite non cambiano.
 
-**Chi suona: `SoundBoard`.** Un nodo `Audio` (`ThePaleStitch.Audio.SoundBoard`) **in fondo** alla scena di gioco del livello (S4), con la banca, il percorso della campana, della serratura e delle porte. Al `_Ready` sintetizza i flussi (`AudioStreamWav` posseduti dal nodo, nessuna cache statica, rilasciati in `_ExitTree`) e crea **una volta** i suoi player: quattro per i passi, usati a turno, e uno per ogni altra chiave; nessun nodo nuovo per suono, nessun pool (Architettura §13.11). Ha solo `_Process` (la campana); nessun `_PhysicsProcess`, corpo, gruppo; non emette rumori né eventi. L'ascoltatore è la camera attiva. I suoni posizionati (`Positional` nella banca: raschio e grido) usano `AudioStreamPlayer3D` portato all'origine del rumore, gli altri `AudioStreamPlayer`.
+**Chi suona: `SoundBoard`.** Un nodo `Audio` (`ThePaleStitch.Audio.SoundBoard`) **in fondo** alla scena di gioco del livello (S4), con la banca, il percorso della campana, della serratura e delle porte. Al `_Ready` sintetizza i flussi (`AudioStreamWav` posseduti dal nodo, nessuna cache statica, rilasciati in `_ExitTree`) e crea **una volta** i suoi player: quattro per i passi, usati a turno, e uno per ogni altra chiave; nessun nodo nuovo per suono, nessun pool (Architettura §13.11). Ha solo `_Process` (la campana); nessun `_PhysicsProcess`, corpo, gruppo; non emette rumori né eventi. L'ascoltatore è la camera attiva. I suoni posizionati (`Positional` nella banca: raschio e grido) prendono il volume dalla distanza fra camera e origine, calcolata alla partenza: mai `AudioStreamPlayer3D` (§26.26).
 
 | Evento (esistente) | Suono |
 |---|---|
@@ -2227,6 +2227,21 @@ Chi aggiunge un muro lo mette in `World` e, nel gruppo del suo tratto, come zocc
 
 **I ratti (passo 5).** Il secondo filo sveglia la vasca (`WakingThreadPath`, `WokenNestPath`). La piena li scaccia: finché corre, il livello sposta fuori portata il punto `Rat.Nest`, e loro mollano la presa e tornano a casa. Così chi si tiene all'anello non viene mangiato lì. Nei tratti che non si vedono, di un ratto si vedono solo gli occhi. Ripartendo da `sluice` il ladro ha già il bastone.
 
+### 26.26 Suoni, pose e sguardi dei tetti (M2.25, CR-069, CR-072)
+
+Tutto qui è **presentazione**: il gioco non legge niente di quello che segue, e le partite restano identiche.
+
+- **I suoni.** `rooftops.tscn` ha un `SoundBoard` (`Audio`) con la banca `rooftops_sounds.tres`, e `RoofSounds`, che ascolta gli eventi che esistono già: `ArcherPost.Drawn`, `ArrowPool.Loosed` ed `Ended`, `BreakablePlank.Stepped` e `Broke`, `RoofPursuit.SetOut` e `AtTheEnd`, `SlideDescent`, `FallZone.Fallen`, `HealthChanged`, l'urto dell'atterraggio. `CueAt(chiave, punto)` suona da dove succede.
+- **Mai `AudioStreamPlayer3D`.** Riscrive i volumi a ogni passo di fisica, e con fotogrammi brevissimi il motore libera i vecchi mentre il thread audio li legge: il programma cade. `Positional` dice al `SoundBoard` di calcolare la distanza alla partenza; il volume si scrive solo a suono fermo. Lo vieta `Nobody_uses_a_placed_audio_player`.
+- **Piombo e tegole.** Per il gioco sono una superficie sola (`Tiles`). `StepsAs("step_lead")` dà il passo del piombo finché la pendenza non lo prende (`PlayerController.Sliding`).
+- **Due generatori nuovi**, `Whoosh` (21) e `Clatter` (22). I numeri sono scritti nelle banche: chi ne aggiunge uno prende il prossimo libero.
+- **Le pose.** `BodyPoses`, in `Player.tscn`, piega le parti del manichino **dentro** `Visual` (`Trunk`, `ArmLeft`, `LegLeft`…): slancio, braccia larghe, atterraggio, scivolata. Non ruotare mai `Visual`: il suo asse mette al loro posto i punti del corpo che le guardie guardano. Braccia e gambe si vedono solo in posa; da fermo e al passo la figura è quella di prima. Attive solo dove si salta (`JumpEnabled`).
+- **Le tegole che rotolano.** `LooseTiles`, nella scena visiva: una appena la pendenza lo prende, poi una ogni `Every` secondi.
+- **Lo sguardo.** `LanternBearer.LooksAt` gira solo `Look` (corpo e lanterna disegnati). La luce che conta e gli occhi restano sul corpo che corre, dov'erano: girarli cambierebbe chi vede chi. La posa di chi cerca (`LooksAround`) si prende solo da fermi.
+- **La sagoma attraverso i muri** ora ignora ciò che è a meno di 0,6 m davanti al corpo (`own_depth`): un braccio davanti al petto non è un muro.
+
+Prove: `roofs_are_heard`, `roofs_danger_is_heard`, `roofs_body_reads`, `roofs_watch_looks_at_him`. Con `--write-movie` Godot scrive accanto ai fotogrammi un `f.wav` con l'audio vero, anche senza scheda audio: si può misurare che non sia muto.
+
 ## 27. Diagnosi dei problemi
 
 ### 27.1 Errori frequenti
@@ -2453,6 +2468,10 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `roofs_flight_reference` | M2.14, D-09, D-54, A2, A5 | La fuga con frecce e inseguitori giocata da una persona (0,25 s di ritardo, 0,3 m di errore sui punti di salto): ripari, fiato, risposta ai segni a terra. 10 semi per mestiere (`--runs`, `--trade=`): almeno 80 %, scarto massimo 10 punti, ogni freccia annunciata, nessuna inevitabile. Ogni riposo aspetta gli stessi **punti** di fiato per tutti (M2.18: le quote di M2.14 calcolate su 95), così chi ha più fiato non sta fermo di più. Da 50 semi controlla anche che il Topo di Tetto non sia sotto gli altri |
 | `roofs_flight_imprecise` | M2.18, D-54, D-59, A3 | La stessa fuga giocata da mani meno precise: 0,5 s di ritardo, 0,5 m di errore, e prima dei due salti lunghi (vicolo, varco di 4 m) va a guardare il vuoto e mira a fermarsi dove cominciano le tegole, quindi a volte ci finisce sopra. Con le lanterne a meno di 6 m corre e non si ferma a guardare. Ritardo ed errore sono fissati una volta sola sulla media dei quattro mestieri: non si ritoccano per favorirne uno. Da 100 semi per mestiere (`--runs=100`, circa 4 minuti) giudica media 60–85 %, Topo di Tetto primo e da 3 a 20 punti sopra gli altri tre; con meno semi, come nel `verify`, annota soltanto. `--from=1000` salta i semi del banco, per provare qualcosa senza guardarli |
 | `roofs_flight_careless` | M2.14, D-09, A3, A8 | Corsa dritta senza ripari (respira allo scoperto), fermo allo scoperto, corsa senza mai riprendere fiato: ognuno al massimo 10 %. `--no-archers` è la prova di controllo, `--stories` racconta le partite |
+| `roofs_are_heard` | M2.25, CR-069 | Piombo, tegole, atterraggio, tegola che si stacca, grondaia, chiusino: ognuno chiede il suo suono |
+| `roofs_danger_is_heard` | M2.25, CR-069 | Corda, freccia che parte, passa e si pianta, ferita, asse che scricchiola e cede, grido di chi cade e degli inseguitori |
+| `roofs_body_reads` | M2.25, A2 | Quattro pose diverse; il nodo che le guardie leggono non si inclina mai |
+| `roofs_watch_looks_at_him` | M2.25 | Finché lo vedono gli occhi sono su di lui; la posa di chi cerca solo da fermi |
 | `roofs_cover` | M2.14, A4 | Per ogni tetto: il riparo protegge almeno 4 m² entro 3 m dal percorso, l'arciere batte almeno il 60 % del percorso, nessun altro lo copre |
 | `roofs_arrows` | M2.14, A5 | Chi sta fermo muore alla seconda freccia (terza a *principiante*), ritmo e prima freccia, corda e segno sempre visti, chi si scosta non è colpito, barcollamento per mestiere, cucitura sull'HUD |
 | `roofs_pursuit` | M2.14 | Partenza, due velocità, lanterne alzate; chi resta dietro un riparo o fermo allo scoperto è preso; percorso fuori dalle tegole |

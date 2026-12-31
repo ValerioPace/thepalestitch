@@ -39,7 +39,7 @@ public partial class SoundDef : Resource
     [Export] public string Bus { get; set; }
     /// <summary>Volume in dB, at most 0 (S2).</summary>
     [Export] public float VolumeDb { get; set; }
-    /// <summary>True: played where the noise was made (AudioStreamPlayer3D).</summary>
+    /// <summary>True: as loud as it is far from the camera to where the noise was made.</summary>
     [Export] public bool Positional { get; set; }
     /// <summary>For a positional sound, the distance in metres of the reference volume.</summary>
     [Export] public float UnitSize { get; set; }
