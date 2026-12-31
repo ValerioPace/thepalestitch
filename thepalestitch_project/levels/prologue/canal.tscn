@@ -387,6 +387,9 @@ points = PackedVector3Array(0.25, 0, 2, 0.25, 0, -2, -0.25, 0, -1.5, -0.25, 0, 1
 [sub_resource type="ConvexPolygonShape3D" id="wallloopn2"]
 points = PackedVector3Array(2, 0, -0.25, -2, 0, -0.25, -1.5, 0, 0.25, 1.5, 0, 0.25, 2, 2.2, -0.25, -2, 2.2, -0.25, -1.5, 2.2, 0.25, 1.5, 2.2, 0.25)
 
+[sub_resource type="ConvexPolygonShape3D" id="step_shape"]
+points = PackedVector3Array(-1.3, 0, -0.9, -1.3, 0.7, -0.9, 0, 0.7, -0.9, 1.1, 0, -0.9, -1.3, 0, 0, -1.3, 0.7, 0, 0, 0.7, 0, 1.1, 0, 0)
+
 [sub_resource type="BoxShape3D" id="dam_shape"]
 size = Vector3(7.5, 2.2, 0.5)
 
@@ -530,9 +533,6 @@ size = Vector3(2, 0.6, 3.2)
 
 [sub_resource type="BoxShape3D" id="thread_shape"]
 size = Vector3(0.2, 0.6, 2)
-
-[sub_resource type="BoxShape3D" id="w_s03_low"]
-size = Vector3(2, 0.6, 2)
 
 [sub_resource type="SphereShape3D" id="ring_shape"]
 radius = 0.3
@@ -1296,6 +1296,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, -4, -11.75)
 [node name="Shape" type="CollisionShape3D" parent="World/WallLoopN2"]
 shape = SubResource("wallloopn2")
 
+[node name="Step" type="StaticBody3D" parent="World"]
+editor_description = "Where he waits for the pack to turn the corner: dry, dark (revision 4)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, -4, -6)
+
+[node name="Shape" type="CollisionShape3D" parent="World/Step"]
+shape = SubResource("step_shape")
+
 [node name="DamBody" type="StaticBody3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -93.75, -4, 24.9)
 
@@ -1525,7 +1532,7 @@ spot_angle = 19.0
 spot_attenuation = 0.6
 
 [node name="GrateCrossing" type="SpotLight3D" parent="Moonlight" groups=["stealth_light"]]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -64.2, 0.4, -7)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -66.9, 0.4, -7)
 light_color = Color(0.62, 0.74, 1, 1)
 light_energy = 4.5
 shadow_enabled = true
@@ -1791,49 +1798,28 @@ script = ExtResource("route")
 Loop = false
 
 [node name="F0" type="Marker3D" parent="Floods/Pack/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, -4, -7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -4, -13)
 
 [node name="F1" type="Marker3D" parent="Floods/Pack/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -4, -7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -4, -13)
 
 [node name="F2" type="Marker3D" parent="Floods/Pack/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -4, -13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -4, -7)
 
 [node name="F3" type="Marker3D" parent="Floods/Pack/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, -13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -4, -7)
 
 [node name="F4" type="Marker3D" parent="Floods/Pack/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, -7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -4, -13)
 
 [node name="F5" type="Marker3D" parent="Floods/Pack/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, -1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, -13)
 
 [node name="F6" type="Marker3D" parent="Floods/Pack/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -4, -1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, -7)
 
 [node name="F7" type="Marker3D" parent="Floods/Pack/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -4, 5)
-
-[node name="F8" type="Marker3D" parent="Floods/Pack/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -4, 5)
-
-[node name="F9" type="Marker3D" parent="Floods/Pack/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -4, 11)
-
-[node name="F10" type="Marker3D" parent="Floods/Pack/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, 11)
-
-[node name="F11" type="Marker3D" parent="Floods/Pack/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, 17)
-
-[node name="F12" type="Marker3D" parent="Floods/Pack/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79, -4, 17)
-
-[node name="F13" type="Marker3D" parent="Floods/Pack/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -91, -4, 17)
-
-[node name="F14" type="Marker3D" parent="Floods/Pack/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -91, -4, 21.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, -2)
 
 [node name="Extent" type="Area3D" parent="Floods/Pack"]
 editor_description = "The boxes where the water runs."
@@ -1841,6 +1827,30 @@ collision_layer = 0
 collision_mask = 0
 monitoring = false
 monitorable = false
+
+[node name="JA" type="CollisionShape3D" parent="Floods/Pack/Extent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -3.7, -13)
+shape = SubResource("w_ja")
+
+[node name="S01" type="CollisionShape3D" parent="Floods/Pack/Extent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, -3.7, -13)
+shape = SubResource("w_s01")
+
+[node name="JB" type="CollisionShape3D" parent="Floods/Pack/Extent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -3.7, -13)
+shape = SubResource("w_jb")
+
+[node name="S02" type="CollisionShape3D" parent="Floods/Pack/Extent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -3.7, -10)
+shape = SubResource("w_s02")
+
+[node name="JC" type="CollisionShape3D" parent="Floods/Pack/Extent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -3.7, -7)
+shape = SubResource("w_jc")
+
+[node name="S03" type="CollisionShape3D" parent="Floods/Pack/Extent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, -3.7, -7)
+shape = SubResource("w_s03")
 
 [node name="JD" type="CollisionShape3D" parent="Floods/Pack/Extent"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -3.7, -7)
@@ -1878,134 +1888,6 @@ shape = SubResource("w_s04")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -3.7, -4)
 shape = SubResource("w_s05")
 
-[node name="JF" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -3.7, -1)
-shape = SubResource("w_jf")
-
-[node name="S06" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, -3.7, -1)
-shape = SubResource("w_s06")
-
-[node name="JG" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -3.7, -1)
-shape = SubResource("w_jg")
-
-[node name="Blind1" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, -3.7, -1)
-shape = SubResource("w_blind1")
-
-[node name="Blind1End" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -3.7, -1)
-shape = SubResource("w_blind1end")
-
-[node name="S07" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -3.7, 2)
-shape = SubResource("w_s07")
-
-[node name="JH" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -3.7, 5)
-shape = SubResource("w_jh")
-
-[node name="Blind2" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, -3.7, 5)
-shape = SubResource("w_blind2")
-
-[node name="Blind2End" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -3.7, 5)
-shape = SubResource("w_blind2end")
-
-[node name="S08" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, -3.7, 5)
-shape = SubResource("w_s08")
-
-[node name="JI" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -3.7, 5)
-shape = SubResource("w_ji")
-
-[node name="Blind3" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, -3.7, 5)
-shape = SubResource("w_blind3")
-
-[node name="Blind3End" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -3.7, 5)
-shape = SubResource("w_blind3end")
-
-[node name="S09" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -3.7, 8)
-shape = SubResource("w_s09")
-
-[node name="JJ" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -3.7, 11)
-shape = SubResource("w_jj")
-
-[node name="Blind4" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -3.7, 14)
-shape = SubResource("w_blind4")
-
-[node name="Blind4End" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, -3.7, 17)
-shape = SubResource("w_blind4end")
-
-[node name="S10" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66.85, -3.7, 11)
-shape = SubResource("w_s10")
-
-[node name="JK" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -3.7, 11)
-shape = SubResource("w_jk")
-
-[node name="S11" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -3.7, 14)
-shape = SubResource("w_s11")
-
-[node name="Blind5" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -3.7, 19.9)
-shape = SubResource("w_blind5")
-
-[node name="Blind5End" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -3.7, 22.5)
-shape = SubResource("w_blind5end")
-
-[node name="JL" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -3.7, 17)
-shape = SubResource("w_jl")
-
-[node name="S12" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, -3.7, 17)
-shape = SubResource("w_s12")
-
-[node name="JM" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79, -3.7, 17)
-shape = SubResource("w_jm")
-
-[node name="S13" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -81.15, -3.7, 17)
-shape = SubResource("w_s13")
-
-[node name="Den" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85, -3.7, 17)
-shape = SubResource("w_den")
-
-[node name="S14" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -89, -3.7, 17)
-shape = SubResource("w_s14")
-
-[node name="JN" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -91, -3.7, 17)
-shape = SubResource("w_jn")
-
-[node name="S15" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -91, -3.7, 18.75)
-shape = SubResource("w_s15")
-
-[node name="DamHall" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -93.75, -3.7, 22.5)
-shape = SubResource("w_damhall")
-
-[node name="S03" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65, -3.7, -7)
-shape = SubResource("w_s03_low")
-
 [node name="Den" type="Node3D" parent="Floods"]
 process_physics_priority = -1
 script = ExtResource("flood")
@@ -2026,7 +1908,7 @@ script = ExtResource("route")
 Loop = false
 
 [node name="F0" type="Marker3D" parent="Floods/Den/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, 12.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, 11)
 
 [node name="F1" type="Marker3D" parent="Floods/Den/Way"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, 17)
@@ -2046,6 +1928,10 @@ collision_layer = 0
 collision_mask = 0
 monitoring = false
 monitorable = false
+
+[node name="JK" type="CollisionShape3D" parent="Floods/Den/Extent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -3.7, 11)
+shape = SubResource("w_jk")
 
 [node name="S11" type="CollisionShape3D" parent="Floods/Den/Extent"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -3.7, 14)

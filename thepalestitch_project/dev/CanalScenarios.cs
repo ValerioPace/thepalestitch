@@ -405,22 +405,25 @@ public static partial class Scenarios
         await Go(new Vector3(-61f, CanalFloor, -8.6f), false);
         Mark("the drowned man");
         await Stay(3);
-        await Go(new Vector3(-62.6f, CanalFloor, -7f), false, low: true);
-        Mark("at the corner of the loop, still");
+        await Go(new Vector3(-61.6f, CanalFloor, -6.42f), false, low: true);
+        await Go(new Vector3(-63.6f, CanalFloor, -6.42f), false, low: true);
+        Mark("on the dry step, still");
         bool passed = false, sniffed = false, heard = false;
-        for (double t = 0; t < 60 && !flood.Running; t += ScenarioContext.Step) { sniffed |= pack.Sniffing; passed |= pack.Walked > 0.5f; await Step(); }
+        for (double t = 0; t < 100 && !flood.Running; t += ScenarioContext.Step) { sniffed |= pack.Sniffing; passed |= pack.Walked > 0.5f; await Step(); }
         heard = thread.Down;
         Mark("the bell of the loop");
         c.Check("the pack walks its round and sniffs at the corners", passed && sniffed, FormattableString.Invariant($"{pack.Walked:0.0} m"));
         c.Check("one of them pulls the thread, and the water comes", heard && flood.Running);
+        c.Check("the step is dry, and in the dark", c.Player.CurrentSurface != SurfaceType.Water && !flood.Runs(c.Player.GlobalPosition) && c.Player.Sensor.Exposure < 0.1f, FormattableString.Invariant($"{c.Player.CurrentSurface}, {c.Player.Sensor.Exposure:0.00}"));
         c.Check("he sees it from there", reveal == null || reveal.ShownOf("LoopN") > 0f || clock < 0.1);
         for (double t = 0; t < 10 && flood.Running; t += ScenarioContext.Step) await Step();
+        c.Check("one rat drowned, he is whole", pack.Left == 2 && c.Player.HealthValue == c.Player.HealthMax, $"{pack.Left}");
         // Now they come down the west side and along the south one, to him: he waits for them to turn up the east side.
         for (double t = 0; t < 60 && !(pack.Walked is > 2.8f and < 12f); t += ScenarioContext.Step) await Step();
         Mark("the pack has turned the corner: he goes");
         await Go(CanalNode("the loop, west"), false, low: true);
         await Go(new Vector3(-73f, CanalFloor, -1.4f), false);
-        c.Check("across the loop unseen", pack.Rats.All(r => r.Now == Rat.Mood.Roaming), string.Join(", ", pack.Rats.Select(r => r.Now)));
+        c.Check("across the loop unseen", pack.Rats.All(r => r.Now == Rat.Mood.Roaming || !r.Standing), string.Join(", ", pack.Rats.Select(r => r.Now)));
         Mark("the last quiet corner");
         await Stay(1.5);
         await Go(new Vector3(-71f, CanalFloor, -1f), true);

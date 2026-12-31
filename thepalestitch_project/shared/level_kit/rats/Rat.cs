@@ -104,6 +104,15 @@ public partial class Rat : MeleeFoe
         return true;
     }
 
+    /// <summary>The water has it.</summary>
+    public void Drown()
+    {
+        if (!Standing) return;
+        Turn(Mood.Out);
+        _way = Vector3.Zero;
+        Ring.Down(this);
+    }
+
     private void Turn(Mood mood, float wait = 0f)
     {
         Now = mood;

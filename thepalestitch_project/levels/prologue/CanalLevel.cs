@@ -72,10 +72,13 @@ public partial class CanalLevel : Node3D
     [Export] public NodePath SoundPath;
     /// <summary>The visual scene.</summary>
     [Export] public NodePath VisualPath;
-    /// <summary>He is near enough to the loop for the lesson of the thread, metres along the right road.</summary>
-    [Export] public float LessonFromMetres = 12.5f;
-    /// <summary>And not past it yet.</summary>
-    [Export] public float LessonToMetres = 28f;
+    /// <summary>In this round of the pack one of them pulls the thread of the loop, if nobody has.</summary>
+    [Export] public int ThreadOnRound = 3;
+    /// <summary>With no pack left to run after him, the watch is on him so many seconds after the grating (revision 4).</summary>
+    [Export] public float WatchInsteadSeconds = 6f;
+    /// <summary>How far the view moves to show him the water in the loop, metres, and until when he is near, metres along the right road.</summary>
+    [Export] public Vector3 LoopAside = new(-3f, 0f, -3f);
+    [Export] public float LessonToMetres = 18f;
     /// <summary>Seconds a shout stays on screen.</summary>
     [Export] public float ShoutSeconds = 3f;
     /// <summary>How high the flood stands over the floor at its fullest, metres (presentation).</summary>
@@ -132,8 +135,9 @@ public partial class CanalLevel : Node3D
     private readonly List<(Rat Rat, Node3D Look)> _ratLooks = new();
     private readonly List<(Node3D Bell, float Left)> _bells = new();
     private Node3D _grating;
-    private bool _sawThemTurn;
+    private int _rounds;
     private bool _byRat;
+    private Rat _puller;
     private bool _loading;
 
     /// <summary>Raised once, in the physics step the dam gives.</summary>
@@ -169,6 +173,7 @@ public partial class CanalLevel : Node3D
         {
             flood.Watch(_player);
             flood.Rumbled += OnWaterHeard;
+            flood.Surged += OnSurge;
             flood.Ebbed += OnWaterGone;
         }
         _rings = GetNode(RingsPath);
@@ -232,6 +237,7 @@ public partial class CanalLevel : Node3D
         foreach (FloodWave flood in _floods)
         {
             flood.Rumbled -= OnWaterHeard;
+            flood.Surged -= OnSurge;
             flood.Ebbed -= OnWaterGone;
         }
         if (_rings != null) ForEach<HoldRing>(_rings, r => { r.Grabbed -= OnRingHeld; r.LetGo -= OnRingLeft; });
@@ -310,16 +316,17 @@ public partial class CanalLevel : Node3D
 
     // ------------------------------------------------ the pack and its thread
 
-    /// <summary>The first corner of the round is on his road: from there they turn away from him, to the thread.</summary>
-    private void OnPackAtCorner(int corner) => _sawThemTurn |= corner == 0 && NearTheLoop;
+    /// <summary>A round begins at the corner on his road.</summary>
+    private void OnPackAtCorner(int corner)
+    {
+        if (corner == 0) _rounds++;
+    }
 
-    private bool NearTheLoop => Along >= LessonFromMetres && Along <= LessonToMetres;
-
-    /// <summary>The lesson: once they have turned the corner before him, the last of them pulls the thread.</summary>
+    /// <summary>In the third round, if nobody has touched it, the last of them pulls the thread.</summary>
     public override void _PhysicsProcess(double delta)
     {
         if (_attempt.Over || _threads.GetNodeOrNull<TripWire>("Pack") is not { Down: false } thread) return;
-        if (_pack.Rats.Length == 0 || _pack.Rats[^1].Now != Rat.Mood.Roaming || !_sawThemTurn || !NearTheLoop) return;
+        if (_pack.Rats.Length == 0 || _pack.Rats[^1].Now != Rat.Mood.Roaming || _rounds < ThreadOnRound - 1) return;
         float behind = thread.GlobalPosition.X - _pack.Rats[^1].GlobalPosition.X;
         bool there = Mathf.Abs(_pack.Rats[^1].GlobalPosition.Z - thread.GlobalPosition.Z) < 0.8f && behind is > 0.3f and < 0.8f;
         if (!there) return;
@@ -344,7 +351,13 @@ public partial class CanalLevel : Node3D
         if (_byRat)
         {
             // From a distance he sees what a thread does; caught in it, he needs a ring like anybody.
-            _stretches?.Glimpse(LoopParts, seconds + flood.EbbSeconds);
+            if (Along <= LessonToMetres)
+            {
+                _stretches?.Glimpse(LoopParts, seconds + flood.EbbSeconds);
+                if (_rig != null) _rig.Aside = LoopAside;
+                After(seconds + flood.EbbSeconds, () => { if (_rig != null) _rig.Aside = Vector3.Zero; });
+            }
+            _puller = _pack.Rats[^1];
             if (flood.Runs(_player.GlobalPosition)) _hud?.Notify(HintRing, seconds);
             return;
         }
@@ -353,6 +366,19 @@ public partial class CanalLevel : Node3D
     }
 
     private void OnWaterHeard() => _sound?.Cue(FloodCue);
+
+    /// <summary>The rats in the water are gone; of a pack that pulled its own thread only the one that did (revision 4). Rough until delivery 3.</summary>
+    private void OnSurge()
+    {
+        foreach (FloodWave flood in _floods)
+            if (flood.Running && flood.Level > 0f)
+                ForEach<RatNest>(_nests, nest =>
+                {
+                    foreach (Rat rat in nest.Rats)
+                        if (rat.Standing && flood.Runs(rat.GlobalPosition) && (_puller == null || rat == _puller || nest != _pack)) rat.Drown();
+                });
+        _puller = null;
+    }
 
     /// <summary>The water has passed: the rings are iron again.</summary>
     private void OnWaterGone()
@@ -383,6 +409,11 @@ public partial class CanalLevel : Node3D
         _sound?.Cue(CrashCue);
         if (_grating != null) CreateTween().TweenProperty(_grating, "rotation:x", -Mathf.Pi / 2f, FallSeconds).SetTrans(Tween.TransitionType.Bounce).SetEase(Tween.EaseType.Out);
         GameState state = GameState.Instance;
+        if (_pack.Left == 0)
+        {
+            _pursuit.BeginBehind(_player, WatchInsteadSeconds);
+            return;
+        }
         _pursuit.Begin(_player, state?.Difficulty?.Resolve(state.Progression).DescentDelayScale ?? 1f);
         SendThePack(_packBehind.GlobalPosition, Vector3.Forward);
     }

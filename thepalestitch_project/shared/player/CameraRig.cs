@@ -33,6 +33,9 @@ public partial class CameraRig : Node3D
     private Camera3D _iso;
     private PlayerController _player;
     private float _targetYaw;
+
+    /// <summary>For now it looks so far aside of him, metres: a level has something to show. Presentation only: his keys do not change.</summary>
+    public Vector3 Aside { get; set; }
     private bool _scripted;
     private float _headYaw;
     private float _headPitch;
@@ -70,7 +73,7 @@ public partial class CameraRig : Node3D
         float dt = (float)delta;
         // Follow what is drawn (the interpolated body), not the last physics step,
         // or the player would stutter against the camera on fast monitors.
-        Vector3 target = _player.GetGlobalTransformInterpolated().Origin;
+        Vector3 target = _player.GetGlobalTransformInterpolated().Origin + Aside;
         GlobalPosition = GlobalPosition.Lerp(target, 1f - Mathf.Exp(-FollowSpeed * dt));
         Rotation = new Vector3(0f, Mathf.LerpAngle(Rotation.Y, _targetYaw, 1f - Mathf.Exp(-TurnSpeed * dt)), 0f);
     }
