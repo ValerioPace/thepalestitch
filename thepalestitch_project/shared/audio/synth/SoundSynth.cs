@@ -21,6 +21,9 @@ public enum SoundGenerator
     Shout,
     /// <summary>The alarm sting: a dark drone of detuned saws.</summary>
     AlarmChord,
+    // Numbers are written in the banks: 8 and 9 belong to M2.16.
+    /// <summary>One breath of someone fast asleep: in through the nose with a rasp, a pause, a heavy sigh out (M2.22).</summary>
+    Breath = 20,
 }
 
 /// <summary>
@@ -85,6 +88,7 @@ public static class SoundSynth
             case SoundGenerator.DoorCreak: DoorCreak(buffer, p, random); break;
             case SoundGenerator.Shout: Shout(buffer, p, random); break;
             case SoundGenerator.AlarmChord: AlarmChord(buffer, p); break;
+            case SoundGenerator.Breath: Breath(buffer, p, random); break;
             default: throw new ArgumentOutOfRangeException(nameof(generator));
         }
         return ToPcm(buffer);
@@ -292,6 +296,27 @@ public static class SoundSynth
             float shape = i < rise ? Smooth((float)i / rise) : 1f;
             if (i > end) shape *= 1f - Smooth((float)(i - end) / (n - end));
             b[i] = env * shape * low.Next(sum);
+        }
+    }
+
+    private static void Breath(float[] b, in SynthParams p, Random random)
+    {
+        int n = b.Length;
+        float pitch = Math.Max(120f, p.Pitch), sigh = p.PitchEnd > 0f ? p.PitchEnd : pitch * 0.6f;
+        var nose = Biquad.BandPass(pitch, 1.6f);
+        var throat = Biquad.BandPass(pitch * 2.3f, 2.5f);
+        var mouth = Biquad.BandPass(sigh, 1.1f);
+        var chest = new OnePole(260f);
+        float rasp = Clamp01(p.Grain), weight = Clamp01(p.Body), air = Clamp01(p.Tone);
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / n;
+            float noise = Noise(random);
+            // In: it grows and catches at the end. Out: it falls at once and dies away. Silence before the next.
+            float into = t < 0.38f ? Smooth(t / 0.3f > 1f ? 1f : t / 0.3f) * (t > 0.33f ? 1f - Smooth((t - 0.33f) / 0.05f) : 1f) : 0f;
+            float outOf = t > 0.46f && t < 0.86f ? Smooth(Math.Min(1f, (t - 0.46f) / 0.05f)) * (1f - Smooth((t - 0.46f) / 0.4f)) : 0f;
+            float flutter = 1f - rasp * 0.5f * (1f + MathF.Sin(TwoPi * (24f + 6f * t) * i / MixRate));
+            b[i] = into * flutter * (nose.Next(noise) + air * throat.Next(noise)) * 0.8f + outOf * (1.3f * mouth.Next(noise) + weight * 3f * chest.Next(noise));
         }
     }
 

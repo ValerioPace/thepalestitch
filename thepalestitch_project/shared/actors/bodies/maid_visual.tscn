@@ -1,106 +1,258 @@
 [gd_scene format=3]
 
 [sub_resource type="StandardMaterial3D" id="linen"]
-albedo_color = Color(0.9, 0.86, 0.76, 1)
+albedo_color = Color(0.93, 0.9, 0.82, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="shift"]
+albedo_color = Color(0.5, 0.46, 0.38, 1)
 roughness = 0.95
 
 [sub_resource type="StandardMaterial3D" id="wool"]
 albedo_color = Color(0.36, 0.27, 0.24, 1)
 roughness = 0.95
 
-[sub_resource type="StandardMaterial3D" id="skin"]
-albedo_color = Color(0.62, 0.47, 0.38, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="blanket_wool"]
-albedo_color = Color(0.86, 0.7, 0.55, 1)
+[sub_resource type="StandardMaterial3D" id="blanket"]
+albedo_color = Color(0.5, 0.2, 0.14, 1)
 roughness = 0.95
 
-[sub_resource type="SphereMesh" id="head"]
-radius = 0.14
-height = 0.28
+[sub_resource type="StandardMaterial3D" id="skin"]
+albedo_color = Color(0.86, 0.62, 0.48, 1)
+roughness = 0.8
 
-[sub_resource type="BoxMesh" id="cap"]
-size = Vector3(0.26, 0.12, 0.26)
+[sub_resource type="StandardMaterial3D" id="hair"]
+albedo_color = Color(0.2, 0.11, 0.06, 1)
+roughness = 0.9
 
-[sub_resource type="BoxMesh" id="blanket"]
-size = Vector3(0.5, 0.26, 1.35)
-
-[sub_resource type="BoxMesh" id="lap"]
-size = Vector3(0.5, 0.2, 1.1)
-
-[sub_resource type="CapsuleMesh" id="torso"]
-radius = 0.18
-height = 0.62
+[sub_resource type="SphereMesh" id="ball"]
+radius = 0.5
+height = 1.0
+radial_segments = 20
+rings = 10
 
 [sub_resource type="CylinderMesh" id="skirt"]
 top_radius = 0.17
 bottom_radius = 0.34
 height = 0.95
 
+[sub_resource type="CylinderMesh" id="limb"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 1
+
 [node name="MaidVisual" type="Node3D"]
-editor_description = "Visual sub-scene of the maid (M2.8, ADR-021), graybox: three figures, one shown at a time by SleeperBody (Lying, Sitting, Standing). Origin on the floor under her head, feet towards -Z. The names of the figures and of Lying/Blanket (it breathes) are a contract; the shapes belong to the render lane."
+editor_description = "Visual sub-scene of the maid (M2.8, M2.22, ADR-021), graybox: three figures, one shown at a time by SleeperBody (Lying, Sitting, Standing). Origin on the floor under her head, feet towards -Z. Asleep she lies on her side, facing +X, an arm over the edge of the pallet. The names of the figures and of Lying/Blanket (it rises and falls with the breath) are a contract; the shapes belong to the render lane. Layers 1 and 2: the glow of the hearth in prologue_visual.tscn falls on layer 2 only."
 
 [node name="Lying" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
 
 [node name="Head" type="MeshInstance3D" parent="Lying"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-mesh = SubResource("head")
+transform = Transform3D(0.3, 0, 0, 0, 0.32, 0, 0, 0, 0.3, 0.04, 0.2, 0.06)
+layers = 3
+mesh = SubResource("ball")
 surface_material_override/0 = SubResource("skin")
 
+[node name="Hair" type="MeshInstance3D" parent="Lying"]
+transform = Transform3D(0.33, 0, 0, 0, 0.36, 0, 0, 0, 0.32, -0.01, 0.22, 0.05)
+layers = 3
+mesh = SubResource("ball")
+surface_material_override/0 = SubResource("hair")
+
 [node name="Cap" type="MeshInstance3D" parent="Lying"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.07)
-mesh = SubResource("cap")
+transform = Transform3D(0.36, 0, 0, 0, 0.38, 0, 0, 0, 0.34, -0.07, 0.25, 0.13)
+layers = 3
+mesh = SubResource("ball")
 surface_material_override/0 = SubResource("linen")
 
-[node name="Blanket" type="MeshInstance3D" parent="Lying"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.86)
-mesh = SubResource("blanket")
-surface_material_override/0 = SubResource("blanket_wool")
+[node name="Nose" type="MeshInstance3D" parent="Lying"]
+transform = Transform3D(0.07, 0, 0, 0, 0.06, 0, 0, 0, 0.07, 0.2, 0.2, 0.03)
+layers = 3
+mesh = SubResource("ball")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Braid" type="MeshInstance3D" parent="Lying"]
+transform = Transform3D(0.1113, -0.17, 0, -0.0139, -0.13, 0.1141, -0.0428, -0.4, -0.0371, -0.185, 0.135, -0.22)
+layers = 3
+mesh = SubResource("limb")
+surface_material_override/0 = SubResource("hair")
+
+[node name="Neck" type="MeshInstance3D" parent="Lying"]
+transform = Transform3D(0.1198, -0.01, 0, 0.0007, 0.02, 0.1193, -0.0066, -0.18, 0.0133, 0.005, 0.19, -0.15)
+layers = 3
+mesh = SubResource("limb")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Lying"]
+transform = Transform3D(0.38, 0, 0, 0, 0.5, 0, 0, 0, 0.38, 0, 0.27, -0.43)
+layers = 3
+mesh = SubResource("ball")
+surface_material_override/0 = SubResource("shift")
+
+[node name="Waist" type="MeshInstance3D" parent="Lying"]
+transform = Transform3D(0.32, 0, 0, 0, 0.28, 0, 0, 0, 0.44, 0, 0.15, -0.66)
+layers = 3
+mesh = SubResource("ball")
+surface_material_override/0 = SubResource("shift")
+
+[node name="UpperArm" type="MeshInstance3D" parent="Lying"]
+transform = Transform3D(0.0129, 0.36, 0.0569, -0.0057, -0.16, 0.1279, 0.1393, -0.04, 0, 0.24, 0.34, -0.44)
+layers = 3
+mesh = SubResource("limb")
+surface_material_override/0 = SubResource("shift")
+
+[node name="Forearm" type="MeshInstance3D" parent="Lying"]
+transform = Transform3D(0.1003, 0.14, 0, 0.0437, -0.3, -0.0283, -0.0117, 0.08, -0.1063, 0.49, 0.11, -0.42)
+layers = 3
+mesh = SubResource("limb")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Hand" type="MeshInstance3D" parent="Lying"]
+transform = Transform3D(0.13, 0, 0, 0, 0.13, 0, 0, 0, 0.15, 0.57, -0.08, -0.36)
+layers = 3
+mesh = SubResource("ball")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Blanket" type="Node3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Hip" type="MeshInstance3D" parent="Lying/Blanket"]
+transform = Transform3D(0.52, 0, 0, 0, 0.62, 0, 0, 0, 0.62, -0.02, 0.2, -0.82)
+layers = 3
+mesh = SubResource("ball")
+surface_material_override/0 = SubResource("blanket")
+
+[node name="Thigh" type="MeshInstance3D" parent="Lying/Blanket"]
+transform = Transform3D(0.2412, 0.27, 0, 0.0265, -0.03, 0.3379, 0.2382, -0.27, -0.0375, 0.135, 0.185, -0.985)
+layers = 3
+mesh = SubResource("limb")
+surface_material_override/0 = SubResource("blanket")
+
+[node name="Knee" type="MeshInstance3D" parent="Lying/Blanket"]
+transform = Transform3D(0.36, 0, 0, 0, 0.34, 0, 0, 0, 0.36, 0.27, 0.17, -1.12)
+layers = 3
+mesh = SubResource("ball")
+surface_material_override/0 = SubResource("blanket")
+
+[node name="Shin" type="MeshInstance3D" parent="Lying/Blanket"]
+transform = Transform3D(0.2032, -0.32, 0, -0.0121, -0.03, 0.2593, -0.1617, -0.4, -0.0194, 0.11, 0.135, -1.32)
+layers = 3
+mesh = SubResource("limb")
+surface_material_override/0 = SubResource("blanket")
+
+[node name="Fold" type="MeshInstance3D" parent="Lying/Blanket"]
+transform = Transform3D(0.62, 0, 0, 0, 0.2, 0, 0, 0, 1.05, -0.12, 0.07, -1.05)
+layers = 3
+mesh = SubResource("ball")
+surface_material_override/0 = SubResource("blanket")
+
+[node name="Foot" type="MeshInstance3D" parent="Lying"]
+transform = Transform3D(0.2, 0, 0, 0, 0.13, 0, 0, 0, 0.14, -0.02, 0.1, -1.63)
+layers = 3
+mesh = SubResource("ball")
+surface_material_override/0 = SubResource("skin")
+
+[node name="FootUnder" type="MeshInstance3D" parent="Lying"]
+transform = Transform3D(0.18, 0, 0, 0, 0.1, 0, 0, 0, 0.12, -0.12, 0.05, -1.66)
+layers = 3
+mesh = SubResource("ball")
+surface_material_override/0 = SubResource("skin")
 
 [node name="Sitting" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 visible = false
 
 [node name="Torso" type="MeshInstance3D" parent="Sitting"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
-mesh = SubResource("torso")
-surface_material_override/0 = SubResource("linen")
+transform = Transform3D(0.44, 0, 0, 0, 0.72, 0, 0, 0, 0.36, 0, 0.48, 0)
+layers = 3
+mesh = SubResource("ball")
+surface_material_override/0 = SubResource("shift")
 
 [node name="Head" type="MeshInstance3D" parent="Sitting"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-mesh = SubResource("head")
+transform = Transform3D(0.27, 0, 0, 0, 0.31, 0, 0, 0, 0.28, 0, 0.96, -0.03)
+layers = 3
+mesh = SubResource("ball")
 surface_material_override/0 = SubResource("skin")
 
 [node name="Cap" type="MeshInstance3D" parent="Sitting"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.02)
-mesh = SubResource("cap")
+transform = Transform3D(0.33, 0, 0, 0, 0.34, 0, 0, 0, 0.32, 0, 1, 0.04)
+layers = 3
+mesh = SubResource("ball")
 surface_material_override/0 = SubResource("linen")
 
+[node name="Braid" type="MeshInstance3D" parent="Sitting"]
+transform = Transform3D(0.0887, 0.07, 0, 0.0154, -0.4, 0.009, 0.0015, -0.04, -0.0896, 0.135, 0.7, 0.04)
+layers = 3
+mesh = SubResource("limb")
+surface_material_override/0 = SubResource("hair")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="Sitting"]
+transform = Transform3D(0.12, -0.01, 0, -0.0023, -0.32, 0.0757, -0.0018, -0.26, -0.0931, -0.195, 0.52, -0.15)
+layers = 3
+mesh = SubResource("limb")
+surface_material_override/0 = SubResource("shift")
+
+[node name="ArmRight" type="MeshInstance3D" parent="Sitting"]
+transform = Transform3D(0.12, 0.01, 0, 0.0023, -0.32, 0.0757, 0.0018, -0.26, -0.0931, 0.195, 0.52, -0.15)
+layers = 3
+mesh = SubResource("limb")
+surface_material_override/0 = SubResource("shift")
+
 [node name="Lap" type="MeshInstance3D" parent="Sitting"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, -0.6)
-mesh = SubResource("lap")
-surface_material_override/0 = SubResource("blanket_wool")
+transform = Transform3D(0.62, 0, 0, 0, 0.34, 0, 0, 0, 0.9, 0, 0.27, -0.42)
+layers = 3
+mesh = SubResource("ball")
+surface_material_override/0 = SubResource("blanket")
+
+[node name="Legs" type="MeshInstance3D" parent="Sitting"]
+transform = Transform3D(0.4, 0, 0, 0, -0.04, 0.3995, 0, -0.8, -0.02, 0, 0.22, -1)
+layers = 3
+mesh = SubResource("limb")
+surface_material_override/0 = SubResource("blanket")
 
 [node name="Standing" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 visible = false
 
 [node name="Skirt" type="MeshInstance3D" parent="Standing"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0)
+layers = 3
 mesh = SubResource("skirt")
 surface_material_override/0 = SubResource("wool")
 
 [node name="Torso" type="MeshInstance3D" parent="Standing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
-mesh = SubResource("torso")
-surface_material_override/0 = SubResource("linen")
+transform = Transform3D(0.4, 0, 0, 0, 0.62, 0, 0, 0, 0.34, 0, 1.12, 0)
+layers = 3
+mesh = SubResource("ball")
+surface_material_override/0 = SubResource("shift")
 
 [node name="Head" type="MeshInstance3D" parent="Standing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.52, 0)
-mesh = SubResource("head")
+transform = Transform3D(0.26, 0, 0, 0, 0.3, 0, 0, 0, 0.27, 0, 1.5, -0.03)
+layers = 3
+mesh = SubResource("ball")
 surface_material_override/0 = SubResource("skin")
 
 [node name="Cap" type="MeshInstance3D" parent="Standing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0.02)
-mesh = SubResource("cap")
+transform = Transform3D(0.32, 0, 0, 0, 0.33, 0, 0, 0, 0.31, 0, 1.55, 0.04)
+layers = 3
+mesh = SubResource("ball")
 surface_material_override/0 = SubResource("linen")
+
+[node name="Braid" type="MeshInstance3D" parent="Standing"]
+transform = Transform3D(0.0791, 0.06, 0, 0.0118, -0.4, -0.004, -0.0006, 0.02, -0.0799, 0.12, 1.25, 0.07)
+layers = 3
+mesh = SubResource("limb")
+surface_material_override/0 = SubResource("hair")
+
+[node name="ArmRight" type="MeshInstance3D" parent="Standing"]
+transform = Transform3D(0.1086, 0.06, 0, 0.0074, -0.16, 0.0995, 0.0157, -0.34, -0.0468, 0.22, 1.2, -0.17)
+layers = 3
+mesh = SubResource("limb")
+surface_material_override/0 = SubResource("shift")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="Standing"]
+transform = Transform3D(0.1094, -0.04, 0, -0.0113, -0.38, 0.0143, -0.0015, -0.05, -0.1091, -0.21, 1.09, -0.025)
+layers = 3
+mesh = SubResource("limb")
+surface_material_override/0 = SubResource("shift")
