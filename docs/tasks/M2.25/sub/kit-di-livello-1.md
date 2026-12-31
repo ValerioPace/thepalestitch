@@ -6,7 +6,7 @@
 | Base | `task/m2.25-tetti-e-mercato` a `19aa63e`, riallineato con la milestone (`166bd07`) |
 | Passo dell'ordine | Parte 1 · Suoni, corpo, sguardi. Nessuna partita cambia |
 | Build e test | 0 avvisi · 961 test verdi |
-| Verifica | @VERIFICA@ |
+| Verifica | Controllo rapido GREEN su copia pulita (`9bed9b7`): 961 test, 344 controlli; un avviso noto di Jolt tollerato. Dopo, solo documenti |
 
 ## Che cosa ho fatto
 
@@ -24,7 +24,7 @@
 | Occhi sul ladro | 243 passi su 243 (scarto sotto 18°) |
 | Posa di chi cerca mentre corrono | 0 passi su 179 |
 | Sintesi della banca | 53 ms, come quella del prologo (54). Il tetto di S2 è 50: superato di poco da entrambe, in questo ambiente |
-| Partite | @PARTITE@ |
+| Partite | Registrate: identiche. Tetti, mercato e Canale, prima (`19aa63e`) e dopo (`9bed9b7`), 10 semi (50 per i negligenti del mercato): 136 righe di esiti su 136 identiche |
 
 ## Il crash trovato durante le misure, e la correzione
 
