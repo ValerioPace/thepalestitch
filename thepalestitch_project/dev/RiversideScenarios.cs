@@ -284,7 +284,7 @@ public static partial class Scenarios
         {
             PutOnBank(c, at);
             CameraRig.Current.GlobalPosition = at;
-            if (lit) { level.WatchAfterSeconds = 0f; await c.Frames(3); }
+            if (lit) { level.WatchAfterSeconds = 0f; await Pass(c, () => level.WatchThere, 5); }
             for (int turn = 0; window && turn < 4; turn++)
             {
                 CameraRig.Current.TurnTo(45f + 90f * turn, atOnce: true);
