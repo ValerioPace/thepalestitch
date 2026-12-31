@@ -14,7 +14,14 @@ public partial class MarkComponent : Label3D, IActorComponent, IActorPresenter
 
     private Actor _actor;
 
-    public void Attach(Actor actor) => _actor = actor;
+    /// <summary>Scene group of the signs: what is drawn of a house decides whether they show (M2.23).</summary>
+    public const string SignGroup = "actor_sign";
+
+    public void Attach(Actor actor)
+    {
+        _actor = actor;
+        AddToGroup(SignGroup);
+    }
 
     public void Present(float dt)
     {

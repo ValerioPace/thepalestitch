@@ -62,6 +62,7 @@ public partial class CameraRig : Node3D
         _targetYaw = Mathf.DegToRad(StartYawDegrees);
         Rotation = new Vector3(0f, _targetYaw, 0f);
         if (_player != null) GlobalPosition = _player.GlobalPosition;
+        Mouse.Hide();
     }
 
     public override void _Process(double delta)
@@ -136,7 +137,7 @@ public partial class CameraRig : Node3D
         ApplyHead();
 
         _player.FirstPersonCamera.MakeCurrent();
-        Mouse.SetMode(Input.MouseModeEnum.Captured);
+        Mouse.Hide();
         EmitSignal(SignalName.ViewChanged, true);
     }
 
@@ -148,7 +149,7 @@ public partial class CameraRig : Node3D
         _player.InputLocked = false;
         _player.Visual.Visible = true;
         _iso.MakeCurrent();
-        Mouse.SetMode(Input.MouseModeEnum.Visible);
+        Mouse.Hide();
         EmitSignal(SignalName.ViewChanged, false);
     }
 

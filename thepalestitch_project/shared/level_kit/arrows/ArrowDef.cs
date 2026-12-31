@@ -28,4 +28,6 @@ public partial class ArrowDef : Resource
     [Export] public float Damage { get; set; }
     /// <summary>Seconds of stagger after a wound.</summary>
     [Export] public float StaggerSeconds { get; set; }
+    /// <summary>Seconds a stuck arrow stays in sight, then it fades away (M2.23).</summary>
+    [Export] public float StuckSeconds { get; set; }
 }
