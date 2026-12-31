@@ -141,7 +141,7 @@ Avanzamento: **6 di 8 task chiusi**, circa 13½ giornate su 18½ stimate (M1.6 p
 | M2.22 | La serva si deve notare (playtest del 31 dic) | **Chiuso** il 31 dic 2026 ([rapporto](tasks/M2.22/RAPPORTO.md)) | ½ g | — | Gameplay (A), in cloud |
 | M2.23 | I difetti visti nel video | **In corso** | 1 g | — | Livelli (C), in cloud |
 | M2.24 | La trappola si chiude davvero | Pronto | 2 g | — | Gameplay (A) |
-| M2.25 | Tetti e mercato: suono, corpo, conseguenze | Approvato, dopo M2.16 | 3 g | — | Livelli (B) |
+| M2.25 | Tetti e mercato: suono, corpo, conseguenze | **In corso**, parte 1 | 3 g | — | Livelli (C) |
 
 Avanzamento: **17 task chiusi su 25** (con M2.19–M2.21 aggiunti il 27 dicembre 2026, D-60). In corso M2.16, M2.19, M2.21 e M2.23; pronti M2.24 e M2.25; M2.2 e M2.3 in attesa.
 

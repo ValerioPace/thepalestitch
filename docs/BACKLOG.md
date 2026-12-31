@@ -47,7 +47,7 @@ Le stime sono riferite al lavoro di sviluppo con il supporto di Claude, escluse 
 | FIX-021 | `section_start_is_deterministic` instabile dopo `playability_reference` nello stesso processo | FIX | P3 | S | Aperta |
 | CR-001 | Edifici che coprono il personaggio | CR | P1 | M | In verifica (graybox: M2.11, M2.13; moduli in M2.3) |
 | CR-002 | Suono che gira gli angoli e passa dalle porte | CR | P2 | L | Aperta |
-| CR-003 | Interno della casa del mercante (prologo D–G) | CR | P1 | L | Aperta |
+| CR-003 | Interno della casa del mercante (prologo D–G) | CR | P1 | L | In verifica (la serva **approvata dal committente** il 31 dic 2026) |
 | CR-004 | Serratura come minigioco in prima persona | CR | P2 | M | Aperta |
 | CR-005 | Uccisione silenziosa e trasporto dei corpi | CR | P2 | L | Aperta |
 | CR-006 | Salvataggio e "Riprendi" | CR | P2 | M | In verifica (M2.6 in memoria, M2.12 su disco, D-41, D-46) |

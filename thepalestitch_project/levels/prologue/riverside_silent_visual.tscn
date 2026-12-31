@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://d7hood3dm4nqx"]
+
+[sub_resource type="StandardMaterial3D" id="black"]
+albedo_color = Color(0.03, 0.03, 0.036, 1)
+roughness = 1
+
+[sub_resource type="StandardMaterial3D" id="thread"]
+albedo_color = Color(0.93, 0.92, 0.86, 1)
+roughness = 0.8
+emission_enabled = true
+emission = Color(0.6, 0.66, 0.75, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="CylinderMesh" id="cloak"]
+top_radius = 0.19
+bottom_radius = 0.42
+height = 1.5
+
+[sub_resource type="CylinderMesh" id="hood"]
+top_radius = 0.03
+bottom_radius = 0.24
+height = 0.52
+
+[sub_resource type="BoxMesh" id="stitch"]
+size = Vector3(0.02, 0.09, 0.015)
+
+[node name="SilentVisual" type="Node3D"]
+editor_description = "A silent man (M2.21): black from hood to feet, and three stitches of pale thread where the mouth is. No badge, no lantern: that is how he is told from the watch."
+
+[node name="Cloak" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+mesh = SubResource("cloak")
+surface_material_override/0 = SubResource("black")
+
+[node name="Hood" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, 0)
+mesh = SubResource("hood")
+surface_material_override/0 = SubResource("black")
+
+[node name="Stitch1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06, 1.56, -0.235)
+mesh = SubResource("stitch")
+surface_material_override/0 = SubResource("thread")
+
+[node name="Stitch2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.56, -0.235)
+mesh = SubResource("stitch")
+surface_material_override/0 = SubResource("thread")
+
+[node name="Stitch3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 1.56, -0.235)
+mesh = SubResource("stitch")
+surface_material_override/0 = SubResource("thread")

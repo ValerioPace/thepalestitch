@@ -1,0 +1,104 @@
+[gd_scene format=3 uid="uid://d2kq7pz5cxe8n"]
+
+[ext_resource type="Script" path="res://levels/prologue/CellLevel.cs" id="level"]
+[ext_resource type="Script" path="res://shared/level_kit/LevelAttempt.cs" id="attempt"]
+[ext_resource type="Script" path="res://shared/level_kit/LevelSection.cs" id="section"]
+[ext_resource type="Script" path="res://shared/player/CameraRig.cs" id="rig"]
+[ext_resource type="PackedScene" path="res://shared/player/Player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://shared/ui/Hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://levels/prologue/cell_visual.tscn" id="visual"]
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(5, 1, 5)
+
+[sub_resource type="BoxShape3D" id="north_shape"]
+size = Vector3(3.22, 2.8, 0.4)
+
+[sub_resource type="BoxShape3D" id="east_shape"]
+size = Vector3(3.02, 2.8, 0.4)
+
+[sub_resource type="BoxShape3D" id="south_shape"]
+size = Vector3(3.22, 2.8, 0.4)
+
+[sub_resource type="BoxShape3D" id="west_shape"]
+size = Vector3(3.02, 2.8, 0.4)
+
+[node name="Cell" type="Node3D"]
+editor_description = "The cell (M2.21, Design n. 9, 8): the thief wakes on the straw, gets up, can take three steps. A high grating lets the moon in. The gaoler speaks from outside, then black and the title of chapter one."
+script = ExtResource("level")
+PlayerPath = NodePath("Player")
+RigPath = NodePath("CameraRig")
+HudPath = NodePath("Hud")
+AttemptPath = NodePath("Attempt")
+DropPath = NodePath("Visual/Drop")
+
+[node name="Attempt" type="Node" parent="."]
+script = ExtResource("attempt")
+NavRegionPath = NodePath("../World")
+SectionsPath = NodePath("../Sections")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="World/Ground"]
+shape = SubResource("ground_shape")
+
+[node name="North" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -1.7)
+
+[node name="Shape" type="CollisionShape3D" parent="World/North"]
+shape = SubResource("north_shape")
+
+[node name="East" type="StaticBody3D" parent="World"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.8, 1.4, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="World/East"]
+shape = SubResource("east_shape")
+
+[node name="South" type="StaticBody3D" parent="World"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.4, 1.7)
+
+[node name="Shape" type="CollisionShape3D" parent="World/South"]
+shape = SubResource("south_shape")
+
+[node name="West" type="StaticBody3D" parent="World"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.8, 1.4, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="World/West"]
+shape = SubResource("west_shape")
+
+[node name="MoonShaft" type="SpotLight3D" parent="."]
+transform = Transform3D(-0.0339, 0.764, -0.6443, 0, 0.6447, 0.7644, 0.9994, 0.0259, -0.0218, -2.6, 3.5, 0)
+light_color = Color(0.56, 0.67, 0.92, 1)
+light_energy = 5.0
+spot_range = 7.0
+spot_angle = 13.0
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0.05, -0.75)
+
+[node name="CameraRig" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0, -0.75)
+script = ExtResource("rig")
+TargetPath = NodePath("../Player")
+OrthoSize = 6.5
+
+[node name="IsoCamera" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, 33)
+projection = 1
+current = true
+size = 6.5
+far = 200.0
+
+[node name="Hud" parent="." instance=ExtResource("hud")]
+
+[node name="Sections" type="Node3D" parent="."]
+
+[node name="Cell" type="Marker3D" parent="Sections"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0, -0.75)
+script = ExtResource("section")
+Id = "cell"
+
+[node name="Visual" parent="." instance=ExtResource("visual")]
