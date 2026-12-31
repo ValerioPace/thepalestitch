@@ -5,7 +5,7 @@
 | Stato | In verifica |
 | Ordine | [ORDINE.md](ORDINE.md) |
 | Base | `task/m2.21-la-riva`; passi 1–3 già nella milestone (`0648c33`) |
-| Esito del verify | @VERIFY@ |
+| Esito del verify | **Non eseguito sul task.** Il verify completo è uno solo, quello della milestone (M2.21, M2.23, M2.25 parte 1), lanciato dal PM: hash ed esito da aggiungere. Sul task: controlli rapidi verdi (970 test; 67, 164 e 95 controlli) |
 
 ## 1. In breve
 
@@ -24,8 +24,8 @@ Il prologo si gioca fino alla cella: diga, riva, resa, «Capitolo primo». Sulla
 
 | # | Criterio | Esito | Prova |
 |---|---|---|---|
-| A1 | `verify` verde, partite identiche | @A1@ | |
-| A2 | Combattere fino in fondo: 0 su 200 | @A2@ | `riverside_no_victory --runs=200` per mestiere. Borsaiolo e strangolatore: 198 morti e 2 ancora vivi al limite dei 60 s; avvelenatore: 200 morti. Al massimo 2 uomini abbattuti su 8 |
+| A1 | `verify` verde, partite identiche | **Partite identiche: verificato. Verify completo: in attesa** | Controlli rapidi sul task; il verify completo è quello della milestone |
+| A2 | Combattere fino in fondo: 0 su 200 | **Verificato** | `riverside_no_victory --runs=200` per mestiere. 0/200 per tutti e quattro. Quasi tutti muoiono (198, 198, 200, 199 su 200); i pochi altri sono ancora vivi al limite dei 60 s, senza aver vinto. Al massimo 2 uomini abbattuti su 8 |
 | A3 | Chi va subito alla pietra riesce ≥ 85 % | **Verificato** | 50/50 per ogni mestiere |
 | A4 | Chi aspetta 8 s ≤ 40 % | **Verificato** | 1/50 per ogni mestiere |
 | A5 | I tre raggiungono chi sta fermo in 5–8 s | **Verificato** | 5,5 s nello scenario; 5,4–6,6 s nel banco |
