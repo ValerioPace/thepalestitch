@@ -10,7 +10,11 @@ public partial class MainMenu : Control
     public override void _Ready()
     {
         var newGame = GetNode<Button>("%NewGame");
-        newGame.Pressed += () => SceneRouter.Instance.GoTo(Routes.CharacterCreation);
+        newGame.Pressed += () =>
+        {
+            HintMemory.Clear();   // somebody else may be playing
+            SceneRouter.Instance.GoTo(Routes.CharacterCreation);
+        };
         GetNode<Button>("%WatchIntro").Pressed += () => SceneRouter.Instance.GoTo(Routes.Intro);
         GetNode<Button>("%Language").Pressed += ToggleLanguage;
         GetNode<Button>("%Quit").Pressed += () => GetTree().Quit();

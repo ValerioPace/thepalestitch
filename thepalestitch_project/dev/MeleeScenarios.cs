@@ -91,7 +91,6 @@ public static partial class Scenarios
     /// </summary>
     private static Task StaffNeedsAStaff(ScenarioContext c) => WithOwnProfile(async () =>
     {
-        Hud.StaffHintGiven = false;
         MeleeYard yard = await LoadMeleeYard(c, "cutpurse");
         PlayerController p = c.Player;
         Vector3 start = p.GlobalPosition;
@@ -106,7 +105,8 @@ public static partial class Scenarios
         string hint = Hud.FillKeys(TranslationServer.Translate("HINT_STAFF"));
         c.Check("the hint names the button and the key", !hint.Contains('{') && !hint.Contains('?') && !hint.Contains("KEY_"), hint);
 
-        yard = await LoadMeleeYard(c, "cutpurse");
+        c.Player.DropStaff();
+        c.Hud.Notify("", 0f);
         c.Player.TakeStaff(yard.Ring);
         await c.Frames(2);
         c.Check("the second time no hint", c.Hud.StaffVisible && c.Hud.VisibleHintKey != "HINT_STAFF", c.Hud.VisibleHintKey);
