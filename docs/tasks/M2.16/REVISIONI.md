@@ -76,12 +76,14 @@ Angoli retti, tratti da 6 m, larghi 2 m (2,6 dove si combatte), pavimento a y �
 
 | | Punti (X; Z) |
 |---|---|
-| **Strada giusta** | (−55; −13) → (−61; −13) → (−61; −7) → (−67; −7) → (−73; −7) → (−73; −1) → (−67; −1) → (−67; 5) → (−61; 5) → (−61; 11) → (−73; 11) → (−73; 17) → (−79; 17) → tana (−85; 17), 6 × 6 m → (−91; 17) → diga (−94; 22), 7 × 6 m |
+| **Strada giusta** | (−55; −13) → (−61; −13) → (−61; −7) → (−67; −7) → (−73; −7) → (−73; −1) → (−67; −1) → (−67; 5) → (−61; 5) → (−61; 11) → (−73; 11) → (−73; 17) → (−79; 17) → tana (−85; 17), 6 × 6 m → (−91; 17) → **dritto a sud** fino a (−91; 19,5) → sala della diga, X −97,5…−90, Z 19,5…25,5 |
 | **Anello del branco** | (−67; −7) → (−67; −13) → (−73; −13) → (−73; −7) |
 | **Cunicolo asciutto** | (−79; 17) → (−79; 11) → (−91; 11) → (−91; 17): aggira la tana, largo 1,2 m |
 | **Rami ciechi** | da (−67; −1) a (−61; −1) · da (−67; 5) a (−71; 5) · da (−61; 5) a (−55; 5) · da (−61; 11) a (−61; 17) · da (−73; 17) a (−73; 22,5) |
 
 **I rami ciechi sembrano strade vere** fino in fondo. C'è un solo indizio, uguale ovunque e mai spiegato: **sulla strada giusta l'acqua scorre, nei ciechi è ferma**. «Segui l'acqua» diventa una regola da osservare. È l'ingegno del labirinto.
+
+**I varchi sono tutti aperti** (la prima versione della pianta li disegnava chiusi per errore): l'anello del branco comunica con la strada in basso a sinistra e a destra; la tana ha un'entrata a est e un'uscita a ovest; il cunicolo asciutto parte prima della tana e rientra dopo.
 
 ### 2. La sequenza
 
