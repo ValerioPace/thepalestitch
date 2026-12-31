@@ -36,6 +36,8 @@ Resta da fare: Backlog con CR-014 e FIX-007 *In corso* (M1.8) e CR-034, CR-035 *
 
 ## Prossima azione
 
+**31 dicembre 2026, 21:55.** Il prologo **si gioca fino alla cella** nella milestone (M2.21, passi 1–3; rapido verde, 223 controlli). In mezzo c'è ancora il Canale vecchio: B sta facendo il labirinto (M2.16 rev. 4, consegna 2). C: chiude M2.23, poi M2.25; un crash del motore nel thread audio (raro, solo negli scenari veloci) si corregge calcolando il volume senza `AudioStreamPlayer3D`; si perde destra/sinistra, **decisione del committente** se rifarlo con i bus. Manca un verify intero sull'insieme.
+
 **31 dicembre 2026, 17:30.** Nella milestone la serva (M2.22, chiusa) e i difetti del video (M2.23, passo 1): 956 test, 364 controlli, verde. Team Leader fermi dalle 17:15 per il limite di utilizzo, ripartiti alle 17:35. C prende M2.25 parte 1; la diga aspetta il labirinto. Lavoro salvo: A `sub/m2.21/gameplay-ia-2` (`b2f3aac`, da pushare), B `sub/m2.16/kit-di-livello-6` (`4f9c2c0`, labirinto grezzo), C pulito. Briefing al committente alle 23:00.
 
 **31 dicembre 2026, 17:00.** Secondo video del committente, il Canale: «non ci ho capito molto». Arrivato alla diga con tre sconfitte. Errore di progetto: tutto insieme nei primi secondi. **Revisione 4 di [M2.16](tasks/M2.16/REVISIONI.md)** a B (D-66): nuova pianta tortuosa, branco da evitare in furtivo, corsa, poi il bastone, tana con tre soluzioni, acqua che annega. M2.25 dopo. M2.22 (serva) e M2.23 (difetti) in coda per il controllo, poi nella milestone. **Lezione:** ogni pericolo si mostra prima di colpire; il banco non misura se si capisce.
