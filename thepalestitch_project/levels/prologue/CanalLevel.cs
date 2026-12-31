@@ -112,7 +112,7 @@ public partial class CanalLevel : Node3D
     /// <summary>The end in the water: seconds, m/s, share of the view, metres up and then down.</summary>
     private const float DrownSeconds = 1.6f, DrownSpeed = 3.2f, DrownClose = 0.55f, DrownFloat = 0.5f, DrownSink = 0.5f;
     /// <summary>What he glimpses of the loop when a rat pulls its thread.</summary>
-    private static readonly string[] LoopParts = { "JD", "LoopE", "JP", "LoopN", "JQ" };
+    private static readonly string[] LoopParts = { "JD", "LoopE0", "LoopE", "JP", "LoopN", "JQ" };
     /// <summary>How the bell of a thread swings, seconds, radians and 1/s, and how the grating of the vault falls, seconds and metres (presentation).</summary>
     private const float BellSeconds = 3f, BellAngle = 0.9f, BellRate = 16f, FallSeconds = 0.5f, GratingHeight = 2.05f;
 
@@ -308,10 +308,11 @@ public partial class CanalLevel : Node3D
     {
         foreach ((FloodWave[] floods, Node3D sheet, Vector3 at) in _sheets)
         {
-            float level = 0f;
-            foreach (FloodWave flood in floods) level = Mathf.Max(level, flood.HeightAt(at));
-            sheet.Visible = level > 0f;
-            sheet.Scale = new Vector3(1f, Mathf.Max(level, 0.01f), 1f);
+            FloodWave high = null;
+            foreach (FloodWave flood in floods)
+                if (flood.Wet && (high == null || flood.HeightAt(at) > high.HeightAt(at))) high = flood;
+            sheet.Visible = high != null;
+            if (high != null) DrawWater(sheet, high, at);
         }
         // A rat where he cannot see is not there for his eyes either (revision 3).
         if (_stretches != null)
@@ -327,6 +328,21 @@ public partial class CanalLevel : Node3D
             bell.Rotation = new Vector3(BellAngle * fade * Mathf.Sin(left * BellRate), 0f, 0f);
             bell.Scale = Vector3.One * (1f + fade * (0.6f + 0.3f * Mathf.Sin(left * BellRate * 1.5f)));
             if (left <= 0f) _bells.RemoveAt(i); else _bells[i] = (bell, left);
+        }
+    }
+
+    /// <summary>Tells the shader of a sheet where the wave is: the front runs over it by itself.</summary>
+    private static void DrawWater(Node3D sheet, FloodWave flood, Vector3 at)
+    {
+        float late = flood.LateAt(at, out Vector3 way);
+        foreach (Node child in sheet.GetChildren())
+        {
+            if (child is not GeometryInstance3D look) continue;
+            look.SetInstanceShaderParameter("clock", flood.Clock);
+            look.SetInstanceShaderParameter("lasts", new Vector3(flood.RumbleSeconds, flood.SurgeSeconds, flood.EbbSeconds));
+            look.SetInstanceShaderParameter("middle", new Vector2(at.X, at.Z));
+            look.SetInstanceShaderParameter("flow", new Vector2(way.X, way.Z));
+            look.SetInstanceShaderParameter("late", late);
         }
     }
 

@@ -316,7 +316,8 @@ public static partial class Scenarios
         {
             ("JG", CanalNode("the first fork"), new[] { "JG", "S06", "S07", "Blind1" }),
             ("S07", new Vector3(-67f, CanalFloor, 2f), new[] { "S07", "JG", "JH" }),
-            ("JD", CanalNode("the loop, east"), new[] { "JD", "S03", "S04", "LoopE" }),
+            ("JD", CanalNode("the loop, east"), new[] { "JD", "S03", "S04", "LoopE", "LoopE0" }),
+            ("S03", new Vector3(-63.6f, CanalFloor, -7f), new[] { "S03", "JC", "JD", "LoopE0" }),
             ("Blind1", new Vector3(-65f, CanalFloor, -1f), new[] { "Blind1", "JG", "Blind1End" }),
             ("Dry2", new Vector3(-85f, CanalFloor, 11f), new[] { "Dry2", "JT1", "JT2" }),
             ("DamHall", CanalNode("the dam"), new[] { "DamHall", "S15" }),

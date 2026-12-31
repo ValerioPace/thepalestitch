@@ -45,6 +45,8 @@ public partial class FloodWave : Node3D
 
     /// <summary>He holds on to something: the level says so.</summary>
     public bool Holding { get; set; }
+    /// <summary>Whether there is water of it anywhere, the last of the ebb too.</summary>
+    public bool Wet => _way != null && _clock > 0f && _clock < RumbleSeconds + Travel + SurgeSeconds + EbbSeconds;
     /// <summary>Whether it is let go and not over.</summary>
     public bool Running { get; private set; }
 
@@ -136,6 +138,16 @@ public partial class FloodWave : Node3D
 
     /// <summary>How high the water stands at a point, 0..1 (presentation).</summary>
     public float HeightAt(Vector3 point) => _way == null ? 0f : CanalRules.Height(ClockAt(point), _clock, RumbleSeconds, SurgeSeconds, EbbSeconds, Brim);
+
+    /// <summary>Seconds since the rumble began (presentation: <c>flood.gdshader</c>).</summary>
+    public float Clock => _clock;
+    /// <summary>How late the front is at a point, seconds, and which way it goes there.</summary>
+    public float LateAt(Vector3 point, out Vector3 way)
+    {
+        float along = _way.Nearest(point, out _);
+        _way.At(along, out way);
+        return along / FrontSpeed;
+    }
 
     /// <summary>The clock of the water at a point: behind the front by the time it takes to come there.</summary>
     private float ClockAt(Vector3 point) => _clock - _way.Nearest(point, out _) / FrontSpeed;
