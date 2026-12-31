@@ -5,7 +5,7 @@
 | Branch | `sub/m2.16/kit-di-livello-6` |
 | Base | `task/m2.16-il-canale` (`17433d3`) + `sub/m2.16/qualita-4` + milestone con la revisione 4 aggiornata |
 | Passo dell'ordine | Revisione 4 (D-66), §7 consegna 1: pianta e sequenza grezza |
-| Build e test | @TEST@ |
+| Build e test | 0 avvisi · 956 test verdi |
 | Verifica di `qualita` | @QUICK@ |
 
 ## Che cosa ho fatto
@@ -44,10 +44,16 @@ Il Canale è un labirinto nuovo: pianta della revisione 4, sette anelli, gradino
 ### Modificato
 - **Il Canale dell'Abbazia** (M2.16, D-66) è un labirinto: svolte vere, cinque rami ciechi, un branco da aspettare al buio, una grata che cade alle spalle, il bastone solo dopo la corsa.
 
+## Immagini
+
+In `docs/tasks/M2.16/immagini/`, fotogrammi interi a 1280 × 720: `r4-03-gradino-e-branco.jpg`, `r4-05-ondata.jpg`, `r4-08-primo-bivio.jpg` (acqua che scorre a sinistra, ferma a destra), `r4-13-tana.jpg` (ratti fermati apposta). Le quattordici della sequenza si rifanno con `canal_moments` e `--write-movie`.
+
 ## Dubbi, scelte lasciate aperte, rischi
 
 - **Diga a z 24,9** e scarichi a z 22,7: con la sala nuova l'anello G a (−96,9; 24,3) finiva dietro la diga. G è a (−97,25; 24,3) ed E a z 18,05, per stare contro il muro. M2.19 deve saperlo.
 - **Il secondo ramo cieco** finisce a (−73; 5) invece di (−71; 5): i ciechi hanno gli ultimi 2 m come angolo a parte, così dal bivio sembrano un tratto qualunque.
 - **Al filo tirato dal branco annega un solo ratto**, come da §2: gli altri due sono nell'acqua e si salvano per regola, non per ciò che si vede. Nella consegna 3 serve una ragione visibile.
+- **La grata che cade si vede poco:** è in alto nel fotogramma e scura; resta in vista 2,5 s. Serve luce o un grumo di polvere.
+- `canal_man_is_seen` non conta più il filo con corda e campanella, né i piedi dietro il gradino: coprono pochi centimetri.
 - L'ondata allaga tutti i riquadri insieme, non corre ancora lungo la strada: consegna 3.
 - Consegna 2, dal PM: zampe e squittii da due tratti di distanza, silenzio di colpo per mezzo secondo, poi lo squittio e arrivano (`SoundBoard.Cue` e `Hush` di M2.22).

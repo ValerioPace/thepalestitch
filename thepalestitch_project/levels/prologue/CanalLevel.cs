@@ -106,6 +106,9 @@ public partial class CanalLevel : Node3D
     private const string BellCue = "thread_bell", FloodCue = "flood", CrashCue = "crash", ShoutCue = SoundBoard.ShoutKey;
     private const string EndTitle = "PROLOGUE_DAM_END_TITLE";
     private const string EndBody = "PROLOGUE_DAM_END_BODY";
+    /// <summary>What he still sees behind him when the grating has fallen, and for how long, seconds.</summary>
+    private static readonly string[] BehindParts = { "S05", "JE" };
+    private const float BehindSeconds = 2.5f;
     /// <summary>What he glimpses of the loop when a rat pulls its thread.</summary>
     private static readonly string[] LoopParts = { "JD", "LoopE", "JP", "LoopN", "JQ" };
     /// <summary>How the bell of a thread swings, seconds, radians and 1/s, and how the grating of the vault falls, seconds and metres (presentation).</summary>
@@ -417,6 +420,7 @@ public partial class CanalLevel : Node3D
         if (_grating != null)
         {
             _grating.Visible = true;
+            _stretches?.Glimpse(BehindParts, BehindSeconds);
             CreateTween().TweenProperty(_grating, "position:y", _grating.Position.Y - GratingHeight, FallSeconds).SetTrans(Tween.TransitionType.Bounce).SetEase(Tween.EaseType.Out);
         }
         GameState state = GameState.Instance;

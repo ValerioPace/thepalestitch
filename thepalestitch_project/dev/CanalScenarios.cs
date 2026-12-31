@@ -302,7 +302,7 @@ public static partial class Scenarios
         if (level == null) { c.Check("the channel is loaded", false); return; }
         DisarmCanal(level);
         var reveal = level.GetNode<StretchReveal>("Visual/Stretches");
-        if (ScenarioContext.Negative) reveal.Joints.Clear();
+        if (ScenarioContext.Negative) reveal.SetProcess(false);
         string[] all = reveal.GetChildren().Select(n => n.Name.ToString()).ToArray();
         int lights = level.GetNode("Moonlight").GetChildren().OfType<Light3D>().Count(l => l.IsVisibleInTree());
         foreach ((string here, Vector3 at, string[] shown) in new[]
@@ -426,6 +426,7 @@ public static partial class Scenarios
         c.Check("the pack walks its round and sniffs at the corners", passed && sniffed, FormattableString.Invariant($"{pack.Walked:0.0} m"));
         c.Check("one of them pulls the thread, and the water comes", heard && flood.Running);
         c.Check("the step is dry, and in the dark", c.Player.CurrentSurface != SurfaceType.Water && !flood.Runs(c.Player.GlobalPosition) && c.Player.Sensor.Exposure < 0.1f, FormattableString.Invariant($"{c.Player.CurrentSurface}, {c.Player.Sensor.Exposure:0.00}"));
+        await Stay(0.6);
         c.Check("he sees it from there", reveal == null || reveal.ShownOf("LoopN") > 0f || clock < 0.1);
         for (double t = 0; t < 10 && flood.Running; t += ScenarioContext.Step) await Step();
         c.Check("one rat drowned, he is whole", pack.Left == 2 && c.Player.HealthValue == c.Player.HealthMax, $"{pack.Left}");
