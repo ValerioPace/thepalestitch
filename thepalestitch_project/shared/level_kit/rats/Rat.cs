@@ -18,7 +18,7 @@ namespace ThePaleStitch.LevelKit;
 [GlobalClass]
 public partial class Rat : MeleeFoe
 {
-    public enum Mood { Asleep, Running, Gathering, Leaping, Pausing, GoingHome, Out, Roaming, Listening, Searching, Flinching }
+    public enum Mood { Asleep, Running, Gathering, Leaping, Pausing, GoingHome, Out, Roaming, Listening, Searching, Flinching, Fleeing }
 
     /// <summary>The numbers: <c>rat.tres</c>; the nest gives them.</summary>
     [Export] public RatDef Def { get; set; }
@@ -51,6 +51,8 @@ public partial class Rat : MeleeFoe
 
     private readonly Vector3[] _back = new Vector3[Places];
     private int _steps;
+    private Vector3[] _flight = System.Array.Empty<Vector3>();
+    private int _leg;
     private Node3D _look, _warning;
     private float _clock, _wait, _lost;
     private Vector3 _way;
@@ -95,7 +97,7 @@ public partial class Rat : MeleeFoe
     /// <summary>Something woke it: a bell, a blow, another rat.</summary>
     public void Wake()
     {
-        if (Now is not (Mood.Asleep or Mood.GoingHome or Mood.Roaming or Mood.Listening or Mood.Searching)) return;
+        if (Now is not (Mood.Asleep or Mood.GoingHome or Mood.Roaming or Mood.Listening or Mood.Searching or Mood.Fleeing)) return;
         bool slept = Now is Mood.Asleep or Mood.Roaming or Mood.Listening;
         Turn(Mood.Running, slept ? Dice.NextSingle() * Def.WakeSpread : 0f);
     }
@@ -149,13 +151,14 @@ public partial class Rat : MeleeFoe
             case Mood.Listening: Halt(dt); break;
             case Mood.Searching: Search(dt); break;
             case Mood.Flinching: DrawBack(dt); break;
+            case Mood.Fleeing: Flee(dt); break;
         }
         Pose(dt);
     }
 
     private void Sleep()
     {
-        if (Hunts) Senses();
+        if (Hunts) Senses(asleep: true);
         else if (Ring.Live && Sees && Far <= Def.WakeMetres) Wake();
     }
 
@@ -170,12 +173,12 @@ public partial class Rat : MeleeFoe
         else Halt(dt);
     }
 
-    /// <summary>Whether it has just noticed him with its eyes or its whiskers: then the whole nest has.</summary>
-    private bool Senses()
+    /// <summary>Whether it has just noticed him with its eyes or its whiskers: then the whole nest has. Asleep it has only whiskers, and its ears.</summary>
+    private bool Senses(bool asleep = false)
     {
         if (!Ring.Live || !Sees || Home == null) return false;
         Vector3 to = Ring.Target.Feet - GlobalPosition, nose = -GlobalBasis.Z;
-        if (!RatRules.Notices(new(nose.X, nose.Z), new(to.X, to.Z), Lit(), Def.TouchMetres, Def.SeeMetres, Def.SeeHalfDegrees)) return false;
+        if (!RatRules.Notices(new(nose.X, nose.Z), new(to.X, to.Z), !asleep && Lit(), Def.TouchMetres, Def.SeeMetres, Def.SeeHalfDegrees)) return false;
         Home.Notice();
         return true;
     }
@@ -199,7 +202,7 @@ public partial class Rat : MeleeFoe
     /// <summary>All of them have gone still: something is there. The nest says when they come.</summary>
     public void Hush()
     {
-        if (Now is Mood.Asleep or Mood.Roaming or Mood.Searching or Mood.GoingHome) Turn(Mood.Listening);
+        if (Now is Mood.Asleep or Mood.Roaming or Mood.Searching or Mood.GoingHome or Mood.Fleeing) Turn(Mood.Listening);
     }
 
     /// <summary>The trail has gone cold: to where he was last known, nosing about, then home.</summary>
@@ -224,6 +227,34 @@ public partial class Rat : MeleeFoe
         _way.Y = 0f;
         _way = _way.LengthSquared() > 1e-4f ? _way.Normalized() : GlobalBasis.Z;
         Turn(Mood.Flinching);
+    }
+
+    /// <summary>It has felt the water: along those points, one after the other, and there it waits.</summary>
+    public void FleeAlong(Vector3[] way)
+    {
+        if (Now != Mood.Roaming) return;
+        _flight = way;
+        _leg = 0;
+        Turn(Mood.Fleeing);
+    }
+
+    /// <summary>The water has passed: back the way it came.</summary>
+    public void ComeBack()
+    {
+        if (Now == Mood.Fleeing) Turn(Mood.GoingHome);
+    }
+
+    private void Flee(float dt)
+    {
+        if (Senses()) return;
+        while (_leg < _flight.Length && ToFlat(_flight[_leg] - GlobalPosition).Length() < AtHome + Number * 0.4f) _leg++;
+        if (_leg >= _flight.Length)
+        {
+            Halt(dt);
+            return;
+        }
+        Remember();
+        Go(_flight[_leg], Def.RunSpeed, dt);
     }
 
     private void DrawBack(float dt)

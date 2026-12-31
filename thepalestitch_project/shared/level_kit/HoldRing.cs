@@ -43,6 +43,15 @@ public partial class HoldRing : Interactable
         SetPhysicsProcess(false);
     }
 
+    /// <summary>The hand opens by itself: out of breath.</summary>
+    public void LetSlip()
+    {
+        if (!Held) return;
+        Held = false;
+        SetPhysicsProcess(false);
+        LetGo?.Invoke();
+    }
+
     public override void _PhysicsProcess(double delta)
     {
         if (Input.IsActionPressed(InputActions.Interact)) return;

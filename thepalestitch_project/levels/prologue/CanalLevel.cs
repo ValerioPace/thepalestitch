@@ -79,6 +79,8 @@ public partial class CanalLevel : Node3D
     /// <summary>How far the view moves to show him the water in the loop, metres, and until when he is near, metres along the right road.</summary>
     [Export] public Vector3 LoopAside = new(-3f, 0f, -3f);
     [Export] public float LessonToMetres = 18f;
+    /// <summary>Breath he spends under water, points per second (revision 4 §4).</summary>
+    [Export] public float BreathPerSecond = 20f;
     /// <summary>Seconds a shout stays on screen.</summary>
     [Export] public float ShoutSeconds = 3f;
     /// <summary>Seconds of each half of the fade to the river bank.</summary>
@@ -107,8 +109,10 @@ public partial class CanalLevel : Node3D
     private const float DustSeconds = 1.1f;
     private static readonly Vector3 BehindAside = new(-1.6f, 0f, -1.6f);
     private const float BehindSeconds = 1.4f;
+    /// <summary>The end in the water: seconds, m/s, share of the view, metres up and then down.</summary>
+    private const float DrownSeconds = 1.6f, DrownSpeed = 3.2f, DrownClose = 0.55f, DrownFloat = 0.5f, DrownSink = 0.5f;
     /// <summary>What he glimpses of the loop when a rat pulls its thread.</summary>
-    private static readonly string[] LoopParts = { "JD", "LoopE", "JP", "LoopN", "JQ" };
+    private static readonly string[] LoopParts = { "JD", "LoopE0", "LoopE", "JP", "LoopN", "JQ" };
     /// <summary>How the bell of a thread swings, seconds, radians and 1/s, and how the grating of the vault falls, seconds and metres (presentation).</summary>
     private const float BellSeconds = 3f, BellAngle = 0.9f, BellRate = 16f, FallSeconds = 0.5f, GratingHeight = 2.05f;
 
@@ -130,18 +134,21 @@ public partial class CanalLevel : Node3D
     private SoundBoard _sound;
     private Node3D _visual;
     private StretchReveal _stretches;
-    private readonly List<(FloodWave[] Floods, Node3D Sheet)> _sheets = new();
+    private readonly List<(FloodWave[] Floods, Node3D Sheet, Vector3 At)> _sheets = new();
     private readonly List<(Rat Rat, Node3D Look)> _ratLooks = new();
     private readonly List<(Node3D Bell, float Left)> _bells = new();
     private Node3D _grating;
     private int _rounds;
     private Node3D _staff;
     private bool _byRat;
-    private Rat _puller;
+    private readonly List<RatNest> _allNests = new();
     private bool _loading;
 
     /// <summary>Raised once, in the physics step the dam gives.</summary>
     public event Action Finished;
+
+    /// <summary>The water has taken him: a moment, then the attempt is lost.</summary>
+    public bool Drowning { get; private set; }
 
     /// <summary>True once <see cref="Finished"/> has been raised.</summary>
     public bool Escaped { get; private set; }
@@ -173,7 +180,7 @@ public partial class CanalLevel : Node3D
         {
             flood.Watch(_player);
             flood.Rumbled += OnWaterHeard;
-            flood.Surged += OnSurge;
+            flood.Took += OnTaken;
             flood.Ebbed += OnWaterGone;
         }
         _rings = GetNode(RingsPath);
@@ -182,10 +189,11 @@ public partial class CanalLevel : Node3D
         _crash.Fell += OnCrash;
         _pursuit = GetNode<RoofPursuit>(PursuitPath);
         _pursuit.SetOut += OnWatchComesDown;
-        _pursuit.Caught += OnTaken;
+        _pursuit.Caught += OnReached;
         _pursuit.AtTheEnd += OnWatchAtTheDam;
         _fight = GetNode<MeleeRing>(FightPath);
         _nests = GetNode(RatsPath);
+        ForEach<RatNest>(_nests, _allNests.Add);
         _pack = GetNode<RatNest>(PackPath);
         _packBehind = GetNode<Node3D>(PackBehindPath);
         _staff = GetNodeOrNull<Node3D>("StickNiche");
@@ -209,7 +217,7 @@ public partial class CanalLevel : Node3D
         foreach (Node part in _stretches.GetChildren())
         {
             if (part.GetNodeOrNull<Node3D>("Flood") is not { } sheet || part.GetNodeOrNull<Node3D>("Floor") is not { } floor) continue;
-            _sheets.Add((_floods.Where(f => f.Runs(floor.GlobalPosition)).ToArray(), sheet));
+            _sheets.Add((_floods.Where(f => f.Runs(floor.GlobalPosition)).ToArray(), sheet, floor.GlobalPosition));
         }
         _grating = _stretches.FindChild("Falling", owned: false) as Node3D;
         ForEach<RatNest>(_nests, nest =>
@@ -238,7 +246,7 @@ public partial class CanalLevel : Node3D
         foreach (FloodWave flood in _floods)
         {
             flood.Rumbled -= OnWaterHeard;
-            flood.Surged -= OnSurge;
+            flood.Took -= OnTaken;
             flood.Ebbed -= OnWaterGone;
         }
         if (_rings != null) ForEach<HoldRing>(_rings, r => { r.Grabbed -= OnRingHeld; r.LetGo -= OnRingLeft; });
@@ -246,7 +254,7 @@ public partial class CanalLevel : Node3D
         if (_pack != null) _pack.AtCorner -= OnPackAtCorner;
         if (_pursuit == null) return;
         _pursuit.SetOut -= OnWatchComesDown;
-        _pursuit.Caught -= OnTaken;
+        _pursuit.Caught -= OnReached;
         _pursuit.AtTheEnd -= OnWatchAtTheDam;
     }
 
@@ -298,12 +306,13 @@ public partial class CanalLevel : Node3D
     /// <summary>The water, the bells, the rats in the dark (presentation only).</summary>
     public override void _Process(double delta)
     {
-        foreach ((FloodWave[] floods, Node3D sheet) in _sheets)
+        foreach ((FloodWave[] floods, Node3D sheet, Vector3 at) in _sheets)
         {
-            float level = 0f;
-            foreach (FloodWave flood in floods) level = Mathf.Max(level, flood.Level);
-            sheet.Visible = level > 0f;
-            sheet.Scale = new Vector3(1f, Mathf.Max(level, 0.01f), 1f);
+            FloodWave high = null;
+            foreach (FloodWave flood in floods)
+                if (flood.Wet && (high == null || flood.HeightAt(at) > high.HeightAt(at))) high = flood;
+            sheet.Visible = high != null;
+            if (high != null) DrawWater(sheet, high, at);
         }
         // A rat where he cannot see is not there for his eyes either (revision 3).
         if (_stretches != null)
@@ -322,6 +331,21 @@ public partial class CanalLevel : Node3D
         }
     }
 
+    /// <summary>Tells the shader of a sheet where the wave is: the front runs over it by itself.</summary>
+    private static void DrawWater(Node3D sheet, FloodWave flood, Vector3 at)
+    {
+        float late = flood.LateAt(at, out Vector3 way);
+        foreach (Node child in sheet.GetChildren())
+        {
+            if (child is not GeometryInstance3D look) continue;
+            look.SetInstanceShaderParameter("clock", flood.Clock);
+            look.SetInstanceShaderParameter("lasts", new Vector3(flood.RumbleSeconds, flood.SurgeSeconds, flood.EbbSeconds));
+            look.SetInstanceShaderParameter("middle", new Vector2(at.X, at.Z));
+            look.SetInstanceShaderParameter("flow", new Vector2(way.X, way.Z));
+            look.SetInstanceShaderParameter("late", late);
+        }
+    }
+
     // ------------------------------------------------ the pack and its thread
 
     /// <summary>A round begins at the corner on his road.</summary>
@@ -333,7 +357,9 @@ public partial class CanalLevel : Node3D
     /// <summary>In the third round, if nobody has touched it, the last of them pulls the thread.</summary>
     public override void _PhysicsProcess(double delta)
     {
-        if (_attempt.Over || _threads.GetNodeOrNull<TripWire>("Pack") is not { Down: false } thread) return;
+        if (_attempt.Over) return;
+        Water();
+        if (_threads.GetNodeOrNull<TripWire>("Pack") is not { Down: false } thread) return;
         if (_pack.Rats.Length == 0 || _pack.Rats[^1].Now != Rat.Mood.Roaming || _rounds < ThreadOnRound - 1) return;
         float behind = thread.GlobalPosition.X - _pack.Rats[^1].GlobalPosition.X;
         bool there = Mathf.Abs(_pack.Rats[^1].GlobalPosition.Z - thread.GlobalPosition.Z) < 0.8f && behind is > 0.3f and < 0.8f;
@@ -354,7 +380,7 @@ public partial class CanalLevel : Node3D
         }
         FloodWave flood = _floods.First(f => f.Name == thread.Name);
         flood.Release();
-        float seconds = flood.SilentSeconds + flood.RumbleSeconds + flood.SurgeSeconds;
+        float seconds = flood.Whole;
         if (thread.Name == "Den") GetNode<RatNest>(DenPath).Notice();
         ForEach<HoldRing>(_rings, r => r.Enabled = true);
         if (_byRat)
@@ -365,7 +391,10 @@ public partial class CanalLevel : Node3D
                 _stretches?.Glimpse(LoopParts, seconds + flood.EbbSeconds);
                 LookAside(LoopAside, seconds + flood.EbbSeconds);
             }
-            _puller = _pack.Rats[^1];
+            // They feel it coming: the others run from it, the one at the thread does not get away.
+            Vector3[] flight = GetNode<PointSetNode>("Flight").Points;
+            for (int i = 0; i < _pack.Rats.Length - 1; i++) _pack.Rats[i].FleeAlong(flight);
+            _pack.Rats[^1].Hush();
             if (flood.Runs(_player.GlobalPosition)) _hud?.Notify(HintRing, seconds);
             return;
         }
@@ -375,22 +404,47 @@ public partial class CanalLevel : Node3D
 
     private void OnWaterHeard() => _sound?.Cue(FloodCue);
 
-    /// <summary>The rats in the water are gone; of a pack that pulled its own thread only the one that did (revision 4). Rough until delivery 3.</summary>
-    private void OnSurge()
+    /// <summary>The front is at somebody: a rat in it is gone; a man at a ring is under it and spends his breath, and with none left his hand opens.</summary>
+    private void Water()
     {
+        bool under = false;
         foreach (FloodWave flood in _floods)
-            if (flood.Running && flood.Level > 0f)
-                ForEach<RatNest>(_nests, nest =>
-                {
-                    foreach (Rat rat in nest.Rats)
-                        if (rat.Standing && flood.Runs(rat.GlobalPosition) && (_puller == null || rat == _puller || nest != _pack)) rat.Drown();
-                });
-        _puller = null;
+        {
+            if (!flood.Running) continue;
+            under |= flood.Holding && flood.Takes(_player.GlobalPosition);
+            foreach (RatNest nest in _allNests)
+                foreach (Rat rat in nest.Rats)
+                    if (rat.Standing && flood.Takes(rat.GlobalPosition)) rat.Drown();
+        }
+        _player.Drain = under ? BreathPerSecond : 0f;
+        if (under && _player.StaminaValue <= 0f) ForEach<HoldRing>(_rings, r => r.LetSlip());
+    }
+
+    /// <summary>It has taken him: he goes with it a few metres, the view closes in, and the attempt is lost (revision 4 §4).</summary>
+    private void OnTaken(Vector3 way)
+    {
+        if (_attempt.Over || Drowning) return;
+        Drowning = true;
+        _dam.Stop();
+        _player.InputLocked = true;
+        _player.SetSlip(way * DrownSpeed);
+        _rig?.CloseIn(DrownClose, DrownSeconds);
+        if (_stretches != null) _stretches.Alone = true;
+        Tween end = CreateTween().SetParallel();
+        end.TweenProperty(_player.Visual, "rotation:x", Mathf.Pi * 0.45f, DrownSeconds * 0.4f);
+        end.TweenProperty(_player.Visual, "position:y", _player.Visual.Position.Y + DrownFloat, DrownSeconds * 0.4f);
+        end.Chain().TweenProperty(_player.Visual, "position:y", _player.Visual.Position.Y - DrownSink, DrownSeconds * 0.6f);
+        After(DrownSeconds, () =>
+        {
+            _player.SetSlip(Vector3.Zero);
+            _attempt.Fail();
+        });
     }
 
     /// <summary>The water has passed: the rings are iron again.</summary>
     private void OnWaterGone()
     {
+        foreach (Rat rat in _pack.Rats) rat.ComeBack();
         if (_floods.Any(f => f.Running)) return;
         ForEach<HoldRing>(_rings, r => r.Enabled = false);
         _hud?.Dismiss(HintRing);
@@ -475,7 +529,7 @@ public partial class CanalLevel : Node3D
     }
 
     /// <summary>They reached him: the attempt is lost.</summary>
-    private void OnTaken() => _attempt.Fail();
+    private void OnReached() => _attempt.Fail();
 
     /// <summary>They stand at the dam and he is still behind them, hidden somewhere: there is no way out any more.</summary>
     private void OnWatchAtTheDam()

@@ -165,7 +165,10 @@ points = PackedVector3Array(-1.125, 0, 0.25, 0.875, 0, 0.25, 1.375, 0, -0.25, -1
 points = PackedVector3Array(-0.25, 0, -0.875, -0.25, 0, 1.125, 0.25, 0, 1.125, 0.25, 0, -1.375, -0.25, 2.2, -0.875, -0.25, 2.2, 1.125, 0.25, 2.2, 1.125, 0.25, 2.2, -1.375)
 
 [sub_resource type="ConvexPolygonShape3D" id="wallloope1"]
-points = PackedVector3Array(-0.25, 0, -1.875, -0.25, 0, 2.125, 0.25, 0, 1.625, 0.25, 0, -1.875, -0.25, 2.2, -1.875, -0.25, 2.2, 2.125, 0.25, 2.2, 1.625, 0.25, 2.2, -1.875)
+points = PackedVector3Array(-0.25, 0, -1, -0.25, 0, 1, 0.25, 0, 1, 0.25, 0, -1, -0.25, 2.2, -1, -0.25, 2.2, 1, 0.25, 2.2, 1, 0.25, 2.2, -1)
+
+[sub_resource type="ConvexPolygonShape3D" id="wallloope01"]
+points = PackedVector3Array(-0.25, 0, -0.875, -0.25, 0, 1.125, 0.25, 0, 0.625, 0.25, 0, -0.875, -0.25, 2.2, -0.875, -0.25, 2.2, 1.125, 0.25, 2.2, 0.625, 0.25, 2.2, -0.875)
 
 [sub_resource type="ConvexPolygonShape3D" id="walls031"]
 points = PackedVector3Array(-2, 0, 0.25, 2, 0, 0.25, 1.5, 0, -0.25, -1.5, 0, -0.25, -2, 2.2, 0.25, 2, 2.2, 0.25, 1.5, 2.2, -0.25, -1.5, 2.2, -0.25)
@@ -413,8 +416,11 @@ points = PackedVector3Array(-0.25, 0, -2, -0.25, 0, 2, 0.25, 0, 1.5, 0.25, 0, -1
 [sub_resource type="ConvexPolygonShape3D" id="walls042"]
 points = PackedVector3Array(-2, 0, 0.25, 2, 0, 0.25, 1.5, 0, -0.25, -1.5, 0, -0.25, -2, 2.2, 0.25, 2, 2.2, 0.25, 1.5, 2.2, -0.25, -1.5, 2.2, -0.25)
 
+[sub_resource type="ConvexPolygonShape3D" id="wallloope02"]
+points = PackedVector3Array(0.25, 0, 1.125, 0.25, 0, -0.875, -0.25, 0, -0.875, -0.25, 0, 0.625, 0.25, 2.2, 1.125, 0.25, 2.2, -0.875, -0.25, 2.2, -0.875, -0.25, 2.2, 0.625)
+
 [sub_resource type="ConvexPolygonShape3D" id="wallloope2"]
-points = PackedVector3Array(0.25, 0, 2, 0.25, 0, -2, -0.25, 0, -1.5, -0.25, 0, 1.5, 0.25, 2.2, 2, 0.25, 2.2, -2, -0.25, 2.2, -1.5, -0.25, 2.2, 1.5)
+points = PackedVector3Array(0.25, 0, 0.875, 0.25, 0, -1.125, -0.25, 0, -0.625, -0.25, 0, 0.875, 0.25, 2.2, 0.875, 0.25, 2.2, -1.125, -0.25, 2.2, -0.625, -0.25, 2.2, 0.875)
 
 [sub_resource type="ConvexPolygonShape3D" id="wallloopn2"]
 points = PackedVector3Array(2, 0, -0.25, -2, 0, -0.25, -1.5, 0, 0.25, 1.5, 0, 0.25, 2, 2.2, -0.25, -2, 2.2, -0.25, -1.5, 2.2, 0.25, 1.5, 2.2, 0.25)
@@ -510,7 +516,10 @@ size = Vector3(2.6, 0.6, 3.4)
 size = Vector3(3.4, 0.6, 2.6)
 
 [sub_resource type="BoxShape3D" id="w_loope"]
-size = Vector3(2, 0.6, 4)
+size = Vector3(2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="w_loope0"]
+size = Vector3(2, 0.6, 2)
 
 [sub_resource type="BoxShape3D" id="w_loopn"]
 size = Vector3(4, 0.6, 2)
@@ -894,10 +903,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.75, -4, -13.125)
 shape = SubResource("walljp2")
 
 [node name="WallLoopE1" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.75, -4, -10.125)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.75, -4, -11)
 
 [node name="Shape" type="CollisionShape3D" parent="World/WallLoopE1"]
 shape = SubResource("wallloope1")
+
+[node name="WallLoopE01" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.75, -4, -9.125)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallLoopE01"]
+shape = SubResource("wallloope01")
 
 [node name="WallS031" type="StaticBody3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, -4, -8.25)
@@ -1391,8 +1406,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, -4, -8.25)
 [node name="Shape" type="CollisionShape3D" parent="World/WallS042"]
 shape = SubResource("walls042")
 
+[node name="WallLoopE02" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.25, -4, -9.125)
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallLoopE02"]
+shape = SubResource("wallloope02")
+
 [node name="WallLoopE2" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.25, -4, -10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.25, -4, -10.875)
 
 [node name="Shape" type="CollisionShape3D" parent="World/WallLoopE2"]
 shape = SubResource("wallloope2")
@@ -1537,8 +1558,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, -3.7, 17)
 shape = SubResource("w_s12")
 
 [node name="LoopE" type="CollisionShape3D" parent="Water"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -3.7, -10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -3.7, -11)
 shape = SubResource("w_loope")
+
+[node name="LoopE0" type="CollisionShape3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -3.7, -9)
+shape = SubResource("w_loope0")
 
 [node name="LoopN" type="CollisionShape3D" parent="Water"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, -3.7, -13)
@@ -1913,6 +1938,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, -13)
 [node name="L3" type="Marker3D" parent="LoopWay"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, -7)
 
+[node name="Flight" type="Node3D" parent="."]
+editor_description = "Where the pack runs from the water when one of them has pulled the thread: out of its reach."
+script = ExtResource("route")
+Loop = false
+
+[node name="E0" type="Marker3D" parent="Flight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, -13)
+
+[node name="E1" type="Marker3D" parent="Flight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, -7)
+
+[node name="E2" type="Marker3D" parent="Flight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -4, -1)
+
+[node name="E3" type="Marker3D" parent="Flight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.8, -4, -1)
+
 [node name="Threads" type="Node3D" parent="."]
 editor_description = "Threads of bleached linen across the way, calf high: crept over, not walked. Each lets go the flood of the same name."
 
@@ -1936,16 +1978,12 @@ shape = SubResource("thread_shape")
 process_physics_priority = -1
 script = ExtResource("flood")
 WayPath = NodePath("Way")
+ExtentPath = NodePath("Extent")
 SilentSeconds = 1.0
 RumbleSeconds = 3.0
+FrontSpeed = 14.0
 SurgeSeconds = 3.0
 EbbSeconds = 1.5
-Speed = 0.0
-Damage = 100.0
-StaggerSeconds = 0.0
-ExtentPath = NodePath("Extent")
-LeastCarry = 0.0
-Carries = false
 
 [node name="Way" type="Node3D" parent="Floods/Pack"]
 script = ExtResource("route")
@@ -2010,8 +2048,12 @@ shape = SubResource("w_s03")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -3.7, -7)
 shape = SubResource("w_jd")
 
+[node name="LoopE0" type="CollisionShape3D" parent="Floods/Pack/Extent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -3.7, -9)
+shape = SubResource("w_loope0")
+
 [node name="LoopE" type="CollisionShape3D" parent="Floods/Pack/Extent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -3.7, -10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -3.7, -11)
 shape = SubResource("w_loope")
 
 [node name="JP" type="CollisionShape3D" parent="Floods/Pack/Extent"]
@@ -2046,16 +2088,12 @@ shape = SubResource("w_s05")
 process_physics_priority = -1
 script = ExtResource("flood")
 WayPath = NodePath("Way")
+ExtentPath = NodePath("Extent")
 SilentSeconds = 1.0
-RumbleSeconds = 3.0
+RumbleSeconds = 2.4
+FrontSpeed = 14.0
 SurgeSeconds = 3.0
 EbbSeconds = 1.5
-Speed = 0.0
-Damage = 100.0
-StaggerSeconds = 0.0
-ExtentPath = NodePath("Extent")
-LeastCarry = 0.0
-Carries = false
 
 [node name="Way" type="Node3D" parent="Floods/Den"]
 script = ExtResource("route")
@@ -2292,19 +2330,19 @@ RingPath = NodePath("../../Fight")
 Def = ExtResource("den_def")
 
 [node name="D1" type="Marker3D" parent="Rats/NestDen"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, -1.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0, 2.1)
 
 [node name="D2" type="Marker3D" parent="Rats/NestDen"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0, 1.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0, 1.8)
 
 [node name="D3" type="Marker3D" parent="Rats/NestDen"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, 1.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0, 2.2)
 
 [node name="D4" type="Marker3D" parent="Rats/NestDen"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, -2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0, 1.8)
 
 [node name="D5" type="Marker3D" parent="Rats/NestDen"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0, 2.1)
 
 [node name="DamLock" type="Area3D" parent="."]
 editor_description = "The dam gives to a plain lock of the kit, 4 s of held work (D-62); M2.19 replaces it with the two spillways and the line."

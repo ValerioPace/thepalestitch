@@ -69,6 +69,9 @@ public partial class StretchReveal : Node3D
     private Part _here;
     private Node3D _player;
 
+    /// <summary>Only the part he is in, nothing of its neighbours: the end of somebody, seen from near.</summary>
+    public bool Alone { get; set; }
+
     /// <summary>How dark it is beyond the mouths now, 0..1, and how far they show from the middle of the joint, metres (scenarios).</summary>
     public float Dark { get; private set; }
     public float MouthReach { get; private set; }
@@ -189,7 +192,7 @@ public partial class StretchReveal : Node3D
         Darken(isometric, step);
         foreach (Part part in _parts)
         {
-            float target = !isometric || part == _here || (_here != null && _here.With.Contains(part)) || (_glimpse > 0f && _glimpsed.Contains(part.Name)) ? 1f : 0f;
+            float target = !isometric || part == _here || (!Alone && _here != null && _here.With.Contains(part)) || (_glimpse > 0f && _glimpsed.Contains(part.Name)) ? 1f : 0f;
             if (part.Shown != target) Show(part, Mathf.MoveToward(part.Shown, target, step));
             if (part.Shown > 0f) Clear(part, at, isometric ? camera : null, (float)delta);
         }

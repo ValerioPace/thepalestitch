@@ -316,7 +316,8 @@ public static partial class Scenarios
         {
             ("JG", CanalNode("the first fork"), new[] { "JG", "S06", "S07", "Blind1" }),
             ("S07", new Vector3(-67f, CanalFloor, 2f), new[] { "S07", "JG", "JH" }),
-            ("JD", CanalNode("the loop, east"), new[] { "JD", "S03", "S04", "LoopE" }),
+            ("JD", CanalNode("the loop, east"), new[] { "JD", "S03", "S04", "LoopE", "LoopE0" }),
+            ("S03", new Vector3(-63.6f, CanalFloor, -7f), new[] { "S03", "JC", "JD", "LoopE0" }),
             ("Blind1", new Vector3(-65f, CanalFloor, -1f), new[] { "Blind1", "JG", "Blind1End" }),
             ("Dry2", new Vector3(-85f, CanalFloor, 11f), new[] { "Dry2", "JT1", "JT2" }),
             ("DamHall", CanalNode("the dam"), new[] { "DamHall", "S15" }),
@@ -448,7 +449,8 @@ public static partial class Scenarios
         for (double t = 0; t < 10 && flood.Running; t += ScenarioContext.Step) await Step();
         c.Check("one rat drowned, he is whole", pack.Left == 2 && c.Player.HealthValue == c.Player.HealthMax, $"{pack.Left}");
         // Now they come down the west side and along the south one, to him: he waits for them to turn up the east side.
-        for (double t = 0; t < 60 && !(pack.Walked is > 2.8f and < 12f); t += ScenarioContext.Step) await Step();
+        bool Round() => pack.Rats.All(r => !r.Standing || (r.Now == Rat.Mood.Roaming && ScenarioContext.Flat(r.GlobalPosition, pack.PlaceInRound(r.Number)) < 1f));
+        for (double t = 0; t < 90 && !(pack.Walked is > 2.8f and < 9f && Round()); t += ScenarioContext.Step) await Step();
         Mark("the pack has turned the corner: he goes");
         await Go(CanalNode("the loop, west"), false, low: true);
         await Go(new Vector3(-73f, CanalFloor, -1.4f), false);
