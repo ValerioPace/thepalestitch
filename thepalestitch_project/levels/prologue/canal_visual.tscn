@@ -1,0 +1,3095 @@
+[gd_scene format=3 uid="uid://d4nv7x1swal2k"]
+
+[ext_resource type="Script" path="res://shared/render/SilhouetteApplier.cs" id="silhouette"]
+[ext_resource type="Script" path="res://shared/render/RoofReveal.cs" id="reveal"]
+[ext_resource type="Script" path="res://shared/render/StretchReveal.cs" id="stretches"]
+[ext_resource type="Shader" path="res://shared/render/stone_courses.gdshader" id="courses"]
+[ext_resource type="Shader" path="res://shared/render/running_water.gdshader" id="running"]
+
+[sub_resource type="Environment" id="night"]
+background_mode = 1
+background_color = Color(0.006, 0.008, 0.011, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.32, 0.42, 0.55, 1)
+ambient_light_energy = 1.15
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.4
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.23, 0.225, 0.21, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="cap"]
+albedo_color = Color(0.32, 0.31, 0.285, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="walk"]
+albedo_color = Color(0.36, 0.35, 0.32, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="bed"]
+albedo_color = Color(0.17, 0.175, 0.165, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="earth"]
+albedo_color = Color(0.27, 0.225, 0.18, 1)
+roughness = 0.95
+
+[sub_resource type="ShaderMaterial" id="water"]
+shader = ExtResource("running")
+
+[sub_resource type="ShaderMaterial" id="courses"]
+shader = ExtResource("courses")
+
+[sub_resource type="StandardMaterial3D" id="flood"]
+transparency = 1
+albedo_color = Color(0.2, 0.33, 0.36, 0.72)
+metallic = 0.2
+roughness = 0.25
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.12, 0.12, 0.13, 1)
+roughness = 0.6
+metallic = 0.6
+
+[sub_resource type="StandardMaterial3D" id="thread"]
+albedo_color = Color(0.93, 0.92, 0.86, 1)
+roughness = 0.8
+emission_enabled = true
+emission = Color(0.6, 0.66, 0.75, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="StandardMaterial3D" id="brass"]
+albedo_color = Color(0.6, 0.47, 0.2, 1)
+roughness = 0.4
+metallic = 0.6
+
+[sub_resource type="StandardMaterial3D" id="rust2"]
+albedo_color = Color(0.95, 0.55, 0.26, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(0.75, 0.38, 0.15, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="StandardMaterial3D" id="rotten"]
+albedo_color = Color(0.5, 0.31, 0.19, 1)
+roughness = 1
+
+[sub_resource type="StandardMaterial3D" id="hole"]
+albedo_color = Color(0.02, 0.018, 0.015, 1)
+roughness = 1
+
+[sub_resource type="StandardMaterial3D" id="board"]
+albedo_color = Color(0.3, 0.225, 0.15, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="sack"]
+albedo_color = Color(0.47, 0.42, 0.32, 1)
+roughness = 1
+
+[sub_resource type="StandardMaterial3D" id="bone"]
+albedo_color = Color(0.78, 0.76, 0.68, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="linen"]
+albedo_color = Color(0.86, 0.84, 0.77, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="rust"]
+albedo_color = Color(0.3, 0.19, 0.13, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="moon"]
+albedo_color = Color(0.5, 0.6, 0.8, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(0.5, 0.62, 0.9, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="QuadMesh" id="face_mesh"]
+size = Vector2(1, 2.2)
+
+[sub_resource type="BoxMesh" id="vault_mesh"]
+size = Vector3(58, 0.4, 54)
+
+[sub_resource type="BoxMesh" id="box_0p07_0p05_1p6"]
+size = Vector3(0.07, 0.05, 1.6)
+
+[sub_resource type="BoxMesh" id="box_1p1_0p04_1p1"]
+size = Vector3(1.1, 0.04, 1.1)
+
+[sub_resource type="BoxMesh" id="box_6_0p15_0p09"]
+size = Vector3(6, 0.15, 0.09)
+
+[sub_resource type="BoxMesh" id="box_6_0p24_0p09"]
+size = Vector3(6, 0.24, 0.09)
+
+[sub_resource type="BoxMesh" id="box_0p13_0p42_0p11"]
+size = Vector3(0.13, 0.42, 0.11)
+
+[sub_resource type="BoxMesh" id="box_0p13_2_0p11"]
+size = Vector3(0.13, 2, 0.11)
+
+[sub_resource type="BoxMesh" id="box_0p56_0p22_0p34"]
+size = Vector3(0.56, 0.22, 0.34)
+
+[sub_resource type="BoxMesh" id="box_1p1_0p3_0p16"]
+size = Vector3(1.1, 0.3, 0.16)
+
+[sub_resource type="BoxMesh" id="box_0p34_0p07_0p34"]
+size = Vector3(0.34, 0.07, 0.34)
+
+[sub_resource type="BoxMesh" id="box_1p1_1p3_0p16"]
+size = Vector3(1.1, 1.3, 0.16)
+
+[sub_resource type="BoxMesh" id="box_0p05_0p04_0p5"]
+size = Vector3(0.05, 0.04, 0.5)
+
+[sub_resource type="BoxMesh" id="box_0p5_0p03_0p035"]
+size = Vector3(0.5, 0.03, 0.035)
+
+[sub_resource type="BoxMesh" id="box_0p03_0p025_0p26"]
+size = Vector3(0.03, 0.025, 0.26)
+
+[sub_resource type="BoxMesh" id="box_0p03_0p025_0p215"]
+size = Vector3(0.03, 0.025, 0.215)
+
+[sub_resource type="BoxMesh" id="box_0p03_0p025_0p17"]
+size = Vector3(0.03, 0.025, 0.17)
+
+[sub_resource type="BoxMesh" id="box_0p03_0p025_0p125"]
+size = Vector3(0.03, 0.025, 0.125)
+
+[sub_resource type="BoxMesh" id="box_0p95_0p02_0p15"]
+size = Vector3(0.95, 0.02, 0.15)
+
+[sub_resource type="BoxMesh" id="box_0p5_0p02_0p15"]
+size = Vector3(0.5, 0.02, 0.15)
+
+[sub_resource type="BoxMesh" id="box_0p06_0p5_0p06"]
+size = Vector3(0.06, 0.5, 0.06)
+
+[sub_resource type="BoxMesh" id="box_2p6_0p022_0p022"]
+size = Vector3(2.6, 0.022, 0.022)
+
+[sub_resource type="BoxMesh" id="box_0p06_0p42_0p06"]
+size = Vector3(0.06, 0.42, 0.06)
+
+[sub_resource type="CylinderMesh" id="cyl_0p07_0p1"]
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.1
+radial_segments = 20
+rings = 1
+
+[sub_resource type="TorusMesh" id="torus"]
+inner_radius = 0.13
+outer_radius = 0.18
+rings = 20
+ring_segments = 8
+
+[sub_resource type="BoxMesh" id="box_0p62_0p1_0p4"]
+size = Vector3(0.62, 0.1, 0.4)
+
+[sub_resource type="BoxMesh" id="box_1p6_0p05_0p27"]
+size = Vector3(1.6, 0.05, 0.27)
+
+[node name="CanalVisual" type="Node3D"]
+editor_description = "What is seen of the canal (M2.16, ADR-021). The walls are cut at 0.3 m as in the house (M2.13); High holds the whole walls and the vault, lifted by Reveal in the view from above and back in first person."
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("night")
+
+[node name="SilhouetteApplier" type="Node" parent="."]
+script = ExtResource("silhouette")
+
+[node name="Stretches" type="Node3D" parent="."]
+editor_description = "Every stretch and joint with its own look; only where he is shows (M2.16, revision 2). A Floor in each says where it is."
+script = ExtResource("stretches")
+Joints = {
+"Main0": PackedStringArray("H0", "H1"),
+"Main1": PackedStringArray("H1", "H2"),
+"Main2": PackedStringArray("H2", "H3"),
+"Main3": PackedStringArray("H3", "H4"),
+"Church": PackedStringArray("H0"),
+"Kitchen": PackedStringArray("H1"),
+"InfirmaryA": PackedStringArray("H2", "InfirmaryBend"),
+"InfirmaryB": PackedStringArray("InfirmaryBend"),
+"PipeA": PackedStringArray("H1", "PipeBend1"),
+"PipeB": PackedStringArray("PipeBend1", "PipeBend2"),
+"PipeC": PackedStringArray("PipeBend2", "H3"),
+"PipeD": PackedStringArray("PipeBend1"),
+"PipeE": PackedStringArray("H2", "PipeBend3"),
+"PipeF": PackedStringArray("PipeBend3"),
+"Niche": PackedStringArray("H2")
+}
+
+[node name="H0" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/H0"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -55, -4.1, -13)
+polygon = PackedVector2Array(1.7, 0.7042, 0.7042, 1.7, -0.7042, 1.7, -1.7, 0.7042, -1.7, -0.7042, -0.7042, -1.7, 0.7042, -1.7, 1.7, -0.7042)
+depth = 0.1
+material = SubResource("bed")
+cast_shadow = 0
+
+[node name="Water" type="CSGPolygon3D" parent="Stretches/H0"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -55, -3.9943, -13)
+polygon = PackedVector2Array(1.7, 0.7042, 0.7042, 1.7, -0.7042, 1.7, -1.7, 0.7042, -1.7, -0.7042, -0.7042, -1.7, 0.7042, -1.7, 1.7, -0.7042)
+depth = 0.01
+material = SubResource("water")
+cast_shadow = 0
+instance_shader_parameters/flow = Vector2(-0.774, 0.6332)
+
+[node name="H1" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/H1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -66, -4.1, -4)
+polygon = PackedVector2Array(1.8, 0.7456, 0.7456, 1.8, -0.7456, 1.8, -1.8, 0.7456, -1.8, -0.7456, -0.7456, -1.8, 0.7456, -1.8, 1.8, -0.7456)
+depth = 0.1
+material = SubResource("bed")
+cast_shadow = 0
+
+[node name="Water" type="CSGPolygon3D" parent="Stretches/H1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -66, -3.9936, -4)
+polygon = PackedVector2Array(1.8, 0.7456, 0.7456, 1.8, -0.7456, 1.8, -1.8, 0.7456, -1.8, -0.7456, -0.7456, -1.8, 0.7456, -1.8, 1.8, -0.7456)
+depth = 0.01
+material = SubResource("water")
+cast_shadow = 0
+instance_shader_parameters/flow = Vector2(-0.5547, 0.8321)
+
+[node name="H2" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/H2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -74, -4.1, 8)
+polygon = PackedVector2Array(1.8, 0.7456, 0.7456, 1.8, -0.7456, 1.8, -1.8, 0.7456, -1.8, -0.7456, -0.7456, -1.8, 0.7456, -1.8, 1.8, -0.7456)
+depth = 0.1
+material = SubResource("bed")
+cast_shadow = 0
+
+[node name="Water" type="CSGPolygon3D" parent="Stretches/H2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -74, -3.9929, 8)
+polygon = PackedVector2Array(1.8, 0.7456, 0.7456, 1.8, -0.7456, 1.8, -1.8, 0.7456, -1.8, -0.7456, -0.7456, -1.8, 0.7456, -1.8, 1.8, -0.7456)
+depth = 0.01
+material = SubResource("water")
+cast_shadow = 0
+instance_shader_parameters/flow = Vector2(-0.8575, 0.5145)
+
+[node name="H3" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/H3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -84, -4.1, 14)
+polygon = PackedVector2Array(-3, -3, 3, -3, 3, 3, -3, 3)
+depth = 0.1
+material = SubResource("bed")
+cast_shadow = 0
+
+[node name="Water" type="CSGPolygon3D" parent="Stretches/H3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -84, -3.9922, 14)
+polygon = PackedVector2Array(-3, -3, 3, -3, 3, 3, -3, 3)
+depth = 0.01
+material = SubResource("water")
+cast_shadow = 0
+instance_shader_parameters/flow = Vector2(-0.7809, 0.6247)
+
+[node name="H4" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/H4"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -94, -4.1, 22)
+polygon = PackedVector2Array(4.6071, 0.1562, -0.859, 4.529, -4.6071, -0.1562, 0.859, -4.529)
+depth = 0.1
+material = SubResource("bed")
+cast_shadow = 0
+
+[node name="Water" type="CSGPolygon3D" parent="Stretches/H4"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -94, -3.9915, 22)
+polygon = PackedVector2Array(4.6071, 0.1562, -0.859, 4.529, -4.6071, -0.1562, 0.859, -4.529)
+depth = 0.01
+material = SubResource("water")
+cast_shadow = 0
+instance_shader_parameters/flow = Vector2(-0.7809, 0.6247)
+
+[node name="Main0" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/Main0"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -60.4613, -4.1, -8.5317)
+polygon = PackedVector2Array(5.0462, -2.449, -3.3998, 4.4613, -5.0462, 2.449, 3.3998, -4.4613)
+depth = 0.1
+material = SubResource("bed")
+cast_shadow = 0
+
+[node name="Water" type="CSGPolygon3D" parent="Stretches/Main0"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -60.7779, -3.9908, -8.9186)
+polygon = PackedVector2Array(4.7063, -2.817, -3.6932, 4.0553, -4.7063, 2.817, 3.6932, -4.0553)
+depth = 0.01
+material = SubResource("water")
+cast_shadow = 0
+instance_shader_parameters/flow = Vector2(-0.774, 0.6332)
+
+[node name="Walkway" type="CSGPolygon3D" parent="Stretches/Main0"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -59.9547, -4.03, -7.9125)
+polygon = PackedVector2Array(4.4235, -2.9732, -3.7903, 3.7472, -4.4235, 2.9732, 3.7903, -3.7472)
+depth = 0.1
+material = SubResource("walk")
+cast_shadow = 0
+
+[node name="Main1" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/Main1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -70, -4.1, 2)
+polygon = PackedVector2Array(4.1387, -3.8644, -1.9753, 5.3066, -4.1387, 3.8644, 1.9753, -5.3066)
+depth = 0.1
+material = SubResource("bed")
+cast_shadow = 0
+
+[node name="Water" type="CSGPolygon3D" parent="Stretches/Main1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -69.584, -3.9901, 2.2774)
+polygon = PackedVector2Array(3.706, -4.1168, -2.3747, 5.0043, -3.706, 4.1168, 2.3747, -5.0043)
+depth = 0.01
+material = SubResource("water")
+cast_shadow = 0
+instance_shader_parameters/flow = Vector2(-0.5547, 0.8321)
+
+[node name="Walkway" type="CSGPolygon3D" parent="Stretches/Main1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -70.6656, -4.03, 1.5562)
+polygon = PackedVector2Array(3.3898, -4.1834, -2.5578, 4.7381, -3.3898, 4.1834, 2.5578, -4.7381)
+depth = 0.1
+material = SubResource("walk")
+cast_shadow = 0
+
+[node name="Main2" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/Main2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -78.4855, -4.1, 10.6913)
+polygon = PackedVector2Array(3.6966, -0.7019, -2.3589, 2.9314, -3.6966, 0.7019, 2.3589, -2.9314)
+depth = 0.1
+material = SubResource("bed")
+cast_shadow = 0
+
+[node name="Water" type="CSGPolygon3D" parent="Stretches/Main2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -78.5498, -3.9894, 10.1468)
+polygon = PackedVector2Array(3.2207, -0.9995, -2.3975, 2.3715, -3.2207, 0.9995, 2.3975, -2.3715)
+depth = 0.01
+material = SubResource("water")
+cast_shadow = 0
+instance_shader_parameters/flow = Vector2(-0.8575, 0.5145)
+
+[node name="Walkway" type="CSGPolygon3D" parent="Stretches/Main2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -77.881, -4.03, 11.2615)
+polygon = PackedVector2Array(2.9635, -1.195, -2.449, 2.0525, -2.9635, 1.195, 2.449, -2.0525)
+depth = 0.1
+material = SubResource("walk")
+cast_shadow = 0
+
+[node name="Main3" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/Main3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -88.8048, -4.1, 17.8438)
+polygon = PackedVector2Array(3.3524, -1.0171, -1.7282, 3.0473, -3.3524, 1.0171, 1.7282, -3.0473)
+depth = 0.1
+material = SubResource("bed")
+cast_shadow = 0
+
+[node name="Water" type="CSGPolygon3D" parent="Stretches/Main3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -88.8204, -3.9887, 18.4966)
+polygon = PackedVector2Array(2.7277, -1.1576, -1.7282, 2.407, -2.7277, 1.1576, 1.7282, -2.407)
+depth = 0.01
+material = SubResource("water")
+cast_shadow = 0
+instance_shader_parameters/flow = Vector2(-0.7809, 0.6247)
+
+[node name="Walkway" type="CSGPolygon3D" parent="Stretches/Main3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -89.6325, -4.03, 17.4815)
+polygon = PackedVector2Array(2.4466, -1.3169, -1.8219, 2.0978, -2.4466, 1.3169, 1.8219, -2.0978)
+depth = 0.1
+material = SubResource("walk")
+cast_shadow = 0
+
+[node name="Church" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/Church"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -49.8344, -4.1, -16.4438)
+polygon = PackedVector2Array(-4.2781, 1.8906, 3.3906, -3.2219, 4.2781, -1.8906, -3.3906, 3.2219)
+depth = 0.1
+material = SubResource("bed")
+cast_shadow = 0
+
+[node name="Water" type="CSGPolygon3D" parent="Stretches/Church"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -49.8344, -3.988, -16.4438)
+polygon = PackedVector2Array(-4.2781, 1.8906, 3.3906, -3.2219, 4.2781, -1.8906, -3.3906, 3.2219)
+depth = 0.01
+material = SubResource("water")
+cast_shadow = 0
+instance_shader_parameters/flow = Vector2(-0.8321, 0.5547)
+
+[node name="Kitchen" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/Kitchen"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -63.7938, -4.1, -12.8246)
+polygon = PackedVector2Array(-2.57, 6.9814, 1.0177, -7.3694, 2.57, -6.9814, -1.0177, 7.3694)
+depth = 0.1
+material = SubResource("bed")
+cast_shadow = 0
+
+[node name="Water" type="CSGPolygon3D" parent="Stretches/Kitchen"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -63.7938, -3.9873, -12.8246)
+polygon = PackedVector2Array(-2.57, 6.9814, 1.0177, -7.3694, 2.57, -6.9814, -1.0177, 7.3694)
+depth = 0.01
+material = SubResource("water")
+cast_shadow = 0
+instance_shader_parameters/flow = Vector2(-0.2425, 0.9701)
+
+[node name="InfirmaryA" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -65.5318, -4.1, 4.8244)
+polygon = PackedVector2Array(-7.1573, 1.8296, 6.5955, -3.3277, 7.1573, -1.8296, -6.5955, 3.3277)
+depth = 0.1
+material = SubResource("bed")
+cast_shadow = 0
+
+[node name="Water" type="CSGPolygon3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -65.5318, -3.9866, 4.8244)
+polygon = PackedVector2Array(-7.1573, 1.8296, 6.5955, -3.3277, 7.1573, -1.8296, -6.5955, 3.3277)
+depth = 0.01
+material = SubResource("water")
+cast_shadow = 0
+instance_shader_parameters/flow = Vector2(-0.9363, 0.3511)
+
+[node name="InfirmaryBend" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/InfirmaryBend"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -58, -4.1, 2)
+polygon = PackedVector2Array(0.85, 0.3521, 0.3521, 0.85, -0.3521, 0.85, -0.85, 0.3521, -0.85, -0.3521, -0.3521, -0.85, 0.3521, -0.85, 0.85, -0.3521)
+depth = 0.1
+material = SubResource("bed")
+cast_shadow = 0
+
+[node name="Water" type="CSGPolygon3D" parent="Stretches/InfirmaryBend"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -58, -3.9859, 2)
+polygon = PackedVector2Array(0.85, 0.3521, 0.3521, 0.85, -0.3521, 0.85, -0.85, 0.3521, -0.85, -0.3521, -0.3521, -0.85, 0.3521, -0.85, 0.85, -0.3521)
+depth = 0.01
+material = SubResource("water")
+cast_shadow = 0
+instance_shader_parameters/flow = Vector2(-0.9806, 0.1961)
+
+[node name="InfirmaryB" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -51.65, -4.1, 2)
+polygon = PackedVector2Array(-5.65, -0.8, 5.65, -0.8, 5.65, 0.8, -5.65, 0.8)
+depth = 0.1
+material = SubResource("bed")
+cast_shadow = 0
+
+[node name="Water" type="CSGPolygon3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -51.65, -3.9852, 2)
+polygon = PackedVector2Array(-5.65, -0.8, 5.65, -0.8, 5.65, 0.8, -5.65, 0.8)
+depth = 0.01
+material = SubResource("water")
+cast_shadow = 0
+instance_shader_parameters/flow = Vector2(-1, 0)
+
+[node name="PipeA" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/PipeA"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73.5692, -4.096, -5.0813)
+polygon = PackedVector2Array(5.8015, 1.4349, -5.9712, -0.2469, -5.8015, -1.4349, 5.9712, 0.2469)
+depth = 0.1
+material = SubResource("earth")
+cast_shadow = 0
+
+[node name="PipeB" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/PipeB"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -83, -4.096, -1)
+polygon = PackedVector2Array(3.2315, -4.2197, -2.2025, 4.8371, -3.2315, 4.2197, 2.2025, -4.8371)
+depth = 0.1
+material = SubResource("earth")
+cast_shadow = 0
+
+[node name="PipeC" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/PipeC"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -85.2304, -4.096, 7.8478)
+polygon = PackedVector2Array(-0.0734, -3.4262, 1.25, 3.1908, 0.0734, 3.4262, -1.25, -3.1908)
+depth = 0.1
+material = SubResource("earth")
+cast_shadow = 0
+
+[node name="PipeD" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/PipeD"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -85.2553, -4.096, -8.1021)
+polygon = PackedVector2Array(4.5218, 2.455, -4.9675, -1.3408, -4.5218, -2.455, 4.9675, 1.3408)
+depth = 0.1
+material = SubResource("earth")
+cast_shadow = 0
+
+[node name="PipeE" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/PipeE"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -67.4545, -4.096, 10.1818)
+polygon = PackedVector2Array(-4.743, -2.2135, 5.1225, 1.075, 4.743, 2.2135, -5.1225, -1.075)
+depth = 0.1
+material = SubResource("earth")
+cast_shadow = 0
+
+[node name="PipeF" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/PipeF"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -60.9461, -4.096, 17.2697)
+polygon = PackedVector2Array(-0.3577, -4.848, 1.5344, 4.6127, 0.3577, 4.848, -1.5344, -4.6127)
+depth = 0.1
+material = SubResource("earth")
+cast_shadow = 0
+
+[node name="PipeBend1" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/PipeBend1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -80, -4.096, -6)
+polygon = PackedVector2Array(0.72, 0.2982, 0.2982, 0.72, -0.2982, 0.72, -0.72, 0.2982, -0.72, -0.2982, -0.2982, -0.72, 0.2982, -0.72, 0.72, -0.2982)
+depth = 0.1
+material = SubResource("earth")
+cast_shadow = 0
+
+[node name="PipeBend2" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/PipeBend2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -86, -4.096, 4)
+polygon = PackedVector2Array(0.72, 0.2982, 0.2982, 0.72, -0.2982, 0.72, -0.72, 0.2982, -0.72, -0.2982, -0.2982, -0.72, 0.2982, -0.72, 0.72, -0.2982)
+depth = 0.1
+material = SubResource("earth")
+cast_shadow = 0
+
+[node name="PipeBend3" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/PipeBend3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -62, -4.096, 12)
+polygon = PackedVector2Array(0.72, 0.2982, 0.2982, 0.72, -0.2982, 0.72, -0.72, 0.2982, -0.72, -0.2982, -0.2982, -0.72, 0.2982, -0.72, 0.72, -0.2982)
+depth = 0.1
+material = SubResource("earth")
+cast_shadow = 0
+
+[node name="Niche" type="Node3D" parent="Stretches"]
+
+[node name="Floor" type="CSGPolygon3D" parent="Stretches/Niche"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73.7654, -4.096, 10.3458)
+polygon = PackedVector2Array(0.6311, -0.7239, 0.7619, 0.5846, -0.6311, 0.7239, -0.7619, -0.5846)
+depth = 0.1
+material = SubResource("earth")
+cast_shadow = 0
+
+[node name="WallH01" type="CSGPolygon3D" parent="Stretches/H0"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -53.6211, -4, -11.6211)
+polygon = PackedVector2Array(0.3211, -0.6747, -0.6747, 0.3211, -0.4676, 0.8211, 0.8211, -0.4676)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH01Face" type="MeshInstance3D" parent="Stretches/H0"]
+transform = Transform3D(-0.9958, 0, -0.7071, 0, 1, 0, 0.9958, 0, -0.7071, -53.805, -2.9, -11.805)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH02" type="CSGPolygon3D" parent="Stretches/H0"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -54.5639, -4, -11.05)
+polygon = PackedVector2Array(0.2681, -0.25, -0.4609, -0.25, -0.2824, 0.25, 0.4752, 0.25)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH02Face" type="MeshInstance3D" parent="Stretches/H0"]
+transform = Transform3D(-0.729, 0, 0, 0, 1, 0, 0, 0, -1, -54.6603, -2.9, -11.31)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallMain01" type="CSGPolygon3D" parent="Stretches/Main0"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -59.4428, -4, -7.3623)
+polygon = PackedVector2Array(4.418, -3.9377, -4.7572, 3.5692, -4.2572, 3.8062, 4.5964, -3.4377)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallMain01Face" type="MeshInstance3D" parent="Stretches/Main0"]
+transform = Transform3D(-9.1752, 0, -0.6332, 0, 1, 0, 7.507, 0, -0.774, -59.6188, -2.9, -7.5543)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH11" type="CSGPolygon3D" parent="Stretches/H1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -63.95, -4, -3.4127)
+polygon = PackedVector2Array(-0.25, -0.3803, -0.25, 0.1583, 0.25, 0.3654, 0.25, -0.1434)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH11Face" type="MeshInstance3D" parent="Stretches/H1"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 0.5386, 0, 0, -64.21, -2.9, -3.5237)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH12" type="CSGPolygon3D" parent="Stretches/H1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -64.5504, -4, -2.5504)
+polygon = PackedVector2Array(0.3504, -0.704, -0.704, 0.3504, -0.4969, 0.8504, 0.8504, -0.4969)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH12Face" type="MeshInstance3D" parent="Stretches/H1"]
+transform = Transform3D(-1.0544, 0, -0.7071, 0, 1, 0, 1.0544, 0, -0.7071, -64.7343, -2.9, -2.7343)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH13" type="CSGPolygon3D" parent="Stretches/H1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -65.3273, -4, -1.95)
+polygon = PackedVector2Array(0.0729, -0.25, -0.3103, -0.25, -0.0427, 0.25, 0.28, 0.25)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH13Face" type="MeshInstance3D" parent="Stretches/H1"]
+transform = Transform3D(-0.3832, 0, 0, 0, 1, 0, 0, 0, -1, -65.446, -2.9, -2.21)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallMain11" type="CSGPolygon3D" parent="Stretches/Main1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -68.0116, -4, 1.8117)
+polygon = PackedVector2Array(2.374, -4.0117, -3.1457, 4.2679, -1.8698, 3.2555, 2.6416, -3.5117)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallMain11Face" type="MeshInstance3D" parent="Stretches/Main1"]
+transform = Transform3D(-5.5197, 0, -0.8321, 0, 1, 0, 8.2796, 0, -0.5547, -68.4058, -2.9, 1.9343)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallInfirmaryA1" type="CSGPolygon3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -64.6071, -4, 3.3563)
+polygon = PackedVector2Array(-6.5503, 2.7233, 6.0508, -2.002, 5.7738, -2.4322, -5.2743, 1.7109)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallInfirmaryA1Face" type="MeshInstance3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(12.601, 0, 0.3511, 0, 1, 0, -4.7254, 0, 0.9363, -64.8533, -2.9, 3.7263)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallInfirmaryBend1" type="CSGPolygon3D" parent="Stretches/InfirmaryBend"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -58.5752, -4, 1.0196)
+polygon = PackedVector2Array(0.0189, 0.3346, 0.2231, 0.1304, 0.016, -0.3696, -0.2581, -0.0955)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallInfirmaryBend1Face" type="MeshInstance3D" parent="Stretches/InfirmaryBend"]
+transform = Transform3D(0.2042, 0, 0.7071, 0, 1, 0, -0.2042, 0, 0.7071, -58.4471, -2.9, 1.2592)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallInfirmaryBend2" type="CSGPolygon3D" parent="Stretches/InfirmaryBend"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -58, -4, 0.9)
+polygon = PackedVector2Array(-0.3521, 0.25, 0.3521, 0.25, 0.5592, -0.25, -0.5592, -0.25)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallInfirmaryBend2Face" type="MeshInstance3D" parent="Stretches/InfirmaryBend"]
+transform = Transform3D(0.7042, 0, 0, 0, 1, 0, 0, 0, 1, -58, -2.9, 1.16)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallInfirmaryBend3" type="CSGPolygon3D" parent="Stretches/InfirmaryBend"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -57.5194, -4, 0.925)
+polygon = PackedVector2Array(-0.1286, 0.225, -0.0786, 0.275, 0.1286, -0.225, 0.0786, -0.275)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallInfirmaryBend3Face" type="MeshInstance3D" parent="Stretches/InfirmaryBend"]
+transform = Transform3D(0.05, 0, -0.7071, 0, 1, 0, 0.05, 0, 0.7071, -57.63, -2.9, 1.1821)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallInfirmaryB1" type="CSGPolygon3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -51.6222, -4, 0.95)
+polygon = PackedVector2Array(-5.9757, 0.25, 5.6222, 0.25, 6.1222, -0.25, -5.7686, -0.25)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallInfirmaryB1Face" type="MeshInstance3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(11.5979, 0, 0, 0, 1, 0, 0, 0, 1, -51.799, -2.9, 1.21)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallInfirmaryB2" type="CSGPolygon3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -45.75, -4, 2)
+polygon = PackedVector2Array(-0.25, -0.8, -0.25, 0.8, 0.25, 1.3, 0.25, -1.3)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallInfirmaryB2Face" type="MeshInstance3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1.6, 0, 0, -46.01, -2.9, 2)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallInfirmaryB3" type="CSGPolygon3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -51.6222, -4, 3.05)
+polygon = PackedVector2Array(5.6222, -0.25, -5.9757, -0.25, -5.7686, 0.25, 6.1222, 0.25)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallInfirmaryB3Face" type="MeshInstance3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(-11.5979, 0, 0, 0, 1, 0, 0, 0, -1, -51.799, -2.9, 2.79)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallInfirmaryBend4" type="CSGPolygon3D" parent="Stretches/InfirmaryBend"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -57.5194, -4, 3.075)
+polygon = PackedVector2Array(-0.0786, -0.275, -0.1286, -0.225, 0.0786, 0.275, 0.1286, 0.225)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallInfirmaryBend4Face" type="MeshInstance3D" parent="Stretches/InfirmaryBend"]
+transform = Transform3D(-0.05, 0, -0.7071, 0, 1, 0, 0.05, 0, -0.7071, -57.63, -2.9, 2.8179)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallInfirmaryBend5" type="CSGPolygon3D" parent="Stretches/InfirmaryBend"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -57.7436, -4, 3.1)
+polygon = PackedVector2Array(0.0957, -0.25, -0.2446, -0.25, -0.1539, 0.25, 0.3028, 0.25)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallInfirmaryBend5Face" type="MeshInstance3D" parent="Stretches/InfirmaryBend"]
+transform = Transform3D(-0.3403, 0, 0, 0, 1, 0, 0, 0, -1, -57.8181, -2.9, 2.84)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallInfirmaryA2" type="CSGPolygon3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -64.5474, -4, 5.5767)
+polygon = PackedVector2Array(6.5592, -2.7267, -7.3535, 2.4906, -5.8555, 2.4628, 6.6498, -2.2267)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallInfirmaryA2Face" type="MeshInstance3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(-13.9126, 0, -0.3511, 0, 1, 0, 5.2172, 0, -0.9363, -64.9481, -2.9, 5.4493)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeE1" type="CSGPolygon3D" parent="Stretches/PipeE"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -66.687, -4, 9.5417)
+polygon = PackedVector2Array(-5.2139, -1.4744, 4.4244, 1.7383, 4.5055, 1.2383, -3.716, -1.5022)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeE1Face" type="MeshInstance3D" parent="Stretches/PipeE"]
+transform = Transform3D(9.6383, 0, -0.3162, 0, 1, 0, 3.2128, 0, 0.9487, -67.0849, -2.9, 9.6831)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeBend31" type="CSGPolygon3D" parent="Stretches/PipeBend3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -61.9101, -4, 11.03)
+polygon = PackedVector2Array(-0.3525, 0.25, 0.2084, 0.25, 0.4155, -0.25, -0.2714, -0.25)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeBend31Face" type="MeshInstance3D" parent="Stretches/PipeBend3"]
+transform = Transform3D(0.5609, 0, 0, 0, 1, 0, 0, 0, 1, -61.9822, -2.9, 11.29)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeBend32" type="CSGPolygon3D" parent="Stretches/PipeBend3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -61.3141, -4, 11.3141)
+polygon = PackedVector2Array(-0.3877, -0.0341, 0.0341, 0.3877, 0.5341, 0.1806, -0.1806, -0.5341)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeBend32Face" type="MeshInstance3D" parent="Stretches/PipeBend3"]
+transform = Transform3D(0.4218, 0, -0.7071, 0, 1, 0, 0.4218, 0, 0.7071, -61.498, -2.9, 11.498)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeBend33" type="CSGPolygon3D" parent="Stretches/PipeBend3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -61.03, -4, 12)
+polygon = PackedVector2Array(-0.25, -0.2982, -0.25, 0.2982, 0.25, 0.5053, 0.25, -0.5053)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeBend33Face" type="MeshInstance3D" parent="Stretches/PipeBend3"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 0.5965, 0, 0, -61.29, -2.9, 12)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeBend34" type="CSGPolygon3D" parent="Stretches/PipeBend3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -61.1361, -4, 12.3769)
+polygon = PackedVector2Array(-0.1439, -0.0787, -0.1843, -0.0383, 0.3283, 0.1169)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeBend34Face" type="MeshInstance3D" parent="Stretches/PipeBend3"]
+transform = Transform3D(-0.0404, 0, -0.7071, 0, 1, 0, 0.0404, 0, -0.7071, -61.3073, -2.9, 12.3114)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeF1" type="CSGPolygon3D" parent="Stretches/PipeF"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -60.0832, -4, 17.2496)
+polygon = PackedVector2Array(-1.2371, -4.911, 0.6716, 4.6327, 1.2599, 5.0249, -0.6944, -4.7467)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeF1Face" type="MeshInstance3D" parent="Stretches/PipeF"]
+transform = Transform3D(1.9087, 0, -0.9806, 0, 1, 0, 9.5437, 0, 0.1961, -60.3758, -2.9, 17.1124)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeF2" type="CSGPolygon3D" parent="Stretches/PipeF"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -59.951, -4, 22.2451)
+polygon = PackedVector2Array(0.5393, -0.3628, -0.6374, -0.1275, -1.0296, 0.4609, 1.1277, 0.0294)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeF2Face" type="MeshInstance3D" parent="Stretches/PipeF"]
+transform = Transform3D(-1.1767, 0, -0.1961, 0, 1, 0, 0.2353, 0, -0.9806, -60.002, -2.9, 21.9902)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeF3" type="CSGPolygon3D" parent="Stretches/PipeF"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -61.7625, -4, 17.5215)
+polygon = PackedVector2Array(1.1742, 4.5962, -0.7478, -5.0136, -1.2084, -4.7671, 0.7819, 5.1845)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeF3Face" type="MeshInstance3D" parent="Stretches/PipeF"]
+transform = Transform3D(-1.9219, 0, 0.9806, 0, 1, 0, -9.6097, 0, -0.1961, -61.5395, -2.9, 17.3108)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeBend35" type="CSGPolygon3D" parent="Stretches/PipeBend3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -62.5882, -4, 12.5146)
+polygon = PackedVector2Array(0.0779, -0.0067, 0.0095, -0.0751, -0.0874, 0.0818)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeBend35Face" type="MeshInstance3D" parent="Stretches/PipeBend3"]
+transform = Transform3D(-0.0684, 0, 0.7071, 0, 1, 0, -0.0684, 0, -0.7071, -62.5374, -2.9, 12.4667)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeE2" type="CSGPolygon3D" parent="Stretches/PipeE"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -67.6057, -4, 11.0274)
+polygon = PackedVector2Array(5.027, 1.4121, -4.9595, -1.9167, -4.8244, -1.3446, 4.7569, 1.8492)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeE2Face" type="MeshInstance3D" parent="Stretches/PipeE"]
+transform = Transform3D(-9.9865, 0, 0.3162, 0, 1, 0, -3.3288, 0, -0.9487, -67.5687, -2.9, 10.7657)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH21" type="CSGPolygon3D" parent="Stretches/H2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -72.6831, -4, 9.5822)
+polygon = PackedVector2Array(0.1179, -0.4715, -0.446, 0.0924, 0.0751, 0.2784, 0.253, 0.1006)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH21Face" type="MeshInstance3D" parent="Stretches/H2"]
+transform = Transform3D(-0.5639, 0, -0.7071, 0, 1, 0, 0.5639, 0, -0.7071, -72.8542, -2.9, 9.3856)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallNiche1" type="CSGPolygon3D" parent="Stretches/Niche"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -72.7992, -4, 10.4609)
+polygon = PackedVector2Array(-0.3299, -0.7863, -0.2043, 0.4694, 0.343, 0.9172, 0.1912, -0.6003)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallNiche1Face" type="MeshInstance3D" parent="Stretches/Niche"]
+transform = Transform3D(0.1256, 0, -0.995, 0, 1, 0, 1.2557, 0, 0.0995, -73.0762, -2.9, 10.3035)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallNiche2" type="CSGPolygon3D" parent="Stretches/Niche"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73.6751, -4, 11.2488)
+polygon = PackedVector2Array(0.6717, -0.3184, -0.7214, -0.1791, -1.1692, 0.3682, 1.2189, 0.1294)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallNiche2Face" type="MeshInstance3D" parent="Stretches/Niche"]
+transform = Transform3D(-1.3931, 0, -0.0995, 0, 1, 0, 0.1393, 0, -0.995, -73.701, -2.9, 10.99)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallNiche3" type="CSGPolygon3D" parent="Stretches/Niche"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -74.6753, -4, 10.7945)
+polygon = PackedVector2Array(0.2788, 0.2752, 0.1546, -0.9661, -0.2644, -0.1315, -0.169, 0.8224)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallNiche3Face" type="MeshInstance3D" parent="Stretches/Niche"]
+transform = Transform3D(-0.1241, 0, 0.995, 0, 1, 0, -1.2412, 0, -0.0995, -74.4486, -2.9, 10.448)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallMain21" type="CSGPolygon3D" parent="Stretches/Main2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -77.7401, -4, 12.0516)
+polygon = PackedVector2Array(3.2194, -2.2232, -3.2599, 1.6644, -2.7599, 1.9475, 2.8004, -1.3887)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallMain21Face" type="MeshInstance3D" parent="Stretches/Main2"]
+transform = Transform3D(-6.4794, 0, -0.5145, 0, 1, 0, 3.8876, 0, -0.8575, -77.7655, -2.9, 11.7637)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH31" type="CSGPolygon3D" parent="Stretches/H3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -80.75, -4, 15.5538)
+polygon = PackedVector2Array(-0.25, -1.8378, -0.25, 1.4462, 0.25, 1.9462, 0.25, -1.5547)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH31Face" type="MeshInstance3D" parent="Stretches/H3"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 3.284, 0, 0, -81.01, -2.9, 15.358)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH32" type="CSGPolygon3D" parent="Stretches/H3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -83.1656, -4, 17.25)
+polygon = PackedVector2Array(2.1656, -0.25, -2.5033, -0.25, -2.3279, 0.25, 2.6656, 0.25)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH32Face" type="MeshInstance3D" parent="Stretches/H3"]
+transform = Transform3D(-4.669, 0, 0, 0, 1, 0, 0, 0, -1, -83.3345, -2.9, 16.99)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallMain31" type="CSGPolygon3D" parent="Stretches/Main3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -87.8424, -4, 19.0589)
+polygon = PackedVector2Array(2.1734, -2.0589, -2.6125, 1.7698, -1.9097, 1.8479, 2.3488, -1.5589)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallMain31Face" type="MeshInstance3D" parent="Stretches/Main3"]
+transform = Transform3D(-4.7859, 0, -0.6247, 0, 1, 0, 3.8287, 0, -0.7809, -88.0682, -2.9, 18.9065)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH41" type="CSGPolygon3D" parent="Stretches/H4"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -89.5725, -4, 21.5315)
+polygon = PackedVector2Array(-0.8824, -0.7028, 0.1796, 0.6247, 0.8824, 0.7028, -0.1796, -0.6247)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH41Face" type="MeshInstance3D" parent="Stretches/H4"]
+transform = Transform3D(1.062, 0, -0.7809, 0, 1, 0, 1.3275, 0, 0.6247, -89.9317, -2.9, 21.4987)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH42" type="CSGPolygon3D" parent="Stretches/H4"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -91.9697, -4, 24.5378)
+polygon = PackedVector2Array(2.5769, -2.3816, -2.8892, 1.9912, -2.9673, 2.694, 3.2796, -2.3036)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH42Face" type="MeshInstance3D" parent="Stretches/H4"]
+transform = Transform3D(-5.4661, 0, -0.6247, 0, 1, 0, 4.3729, 0, -0.7809, -92.1322, -2.9, 24.3348)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH43" type="CSGPolygon3D" parent="Stretches/H4"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -96.9283, -4, 24.3426)
+polygon = PackedVector2Array(2.0693, 2.1864, -1.6789, -2.4988, -2.3816, -2.5769, 1.9912, 2.8892)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH43Face" type="MeshInstance3D" parent="Stretches/H4"]
+transform = Transform3D(-3.7482, 0, 0.7809, 0, 1, 0, -4.6852, 0, -0.6247, -96.7252, -2.9, 24.1802)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH44" type="CSGPolygon3D" parent="Stretches/H4"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -96.0303, -4, 19.4622)
+polygon = PackedVector2Array(-2.5769, 2.3816, 2.8892, -1.9912, 2.9673, -2.694, -3.2796, 2.3036)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH44Face" type="MeshInstance3D" parent="Stretches/H4"]
+transform = Transform3D(5.4661, 0, 0.6247, 0, 1, 0, -4.3729, 0, 0.7809, -95.8678, -2.9, 19.6652)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH45" type="CSGPolygon3D" parent="Stretches/H4"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -92.571, -4, 17.7833)
+polygon = PackedVector2Array(-0.57, -0.3123, 0.4919, 1.0151, 0.57, 0.3123, -0.4919, -1.0151)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH45Face" type="MeshInstance3D" parent="Stretches/H4"]
+transform = Transform3D(1.062, 0, -0.7809, 0, 1, 0, 1.3275, 0, 0.6247, -92.6179, -2.9, 18.1409)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallMain32" type="CSGPolygon3D" parent="Stretches/Main3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -89.645, -4, 16.531)
+polygon = PackedVector2Array(-2.4341, 2.2674, 2.645, -1.7959, 2.145, -2.0362, -2.356, 1.5646)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallMain32Face" type="MeshInstance3D" parent="Stretches/Main3"]
+transform = Transform3D(5.0791, 0, 0.6247, 0, 1, 0, -4.0633, 0, 0.7809, -89.5333, -2.9, 16.7746)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH33" type="CSGPolygon3D" parent="Stretches/H3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -87.25, -4, 12.6825)
+polygon = PackedVector2Array(0.25, 2.0527, 0.25, -1.6825, -0.25, -2.1825, -0.25, 1.8124)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH33Face" type="MeshInstance3D" parent="Stretches/H3"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -3.7352, 0, 0, -86.99, -2.9, 12.8676)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH34" type="CSGPolygon3D" parent="Stretches/H3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -86.3834, -4, 10.75)
+polygon = PackedVector2Array(-0.6166, 0.25, 1.1715, 0.25, 0.5616, -0.25, -1.1166, -0.25)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH34Face" type="MeshInstance3D" parent="Stretches/H3"]
+transform = Transform3D(1.7881, 0, 0, 0, 1, 0, 0, 0, 1, -86.1059, -2.9, 11.01)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeC1" type="CSGPolygon3D" parent="Stretches/PipeC"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -86.1287, -4, 7.6906)
+polygon = PackedVector2Array(0.9168, 3.3094, -0.3816, -3.1827, -0.8422, -2.9362, 0.3069, 2.8094)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeC1Face" type="MeshInstance3D" parent="Stretches/PipeC"]
+transform = Transform3D(-1.2984, 0, 0.9806, 0, 1, 0, -6.4921, 0, -0.1961, -85.8513, -2.9, 7.752)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeBend21" type="CSGPolygon3D" parent="Stretches/PipeBend2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -86.8553, -4, 4.5165)
+polygon = PackedVector2Array(0.345, -0.0086, 0.1353, -0.2183, -0.3647, -0.0111, -0.1156, 0.238)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeBend21Face" type="MeshInstance3D" parent="Stretches/PipeBend2"]
+transform = Transform3D(-0.2097, 0, 0.7071, 0, 1, 0, -0.2097, 0, -0.7071, -86.6081, -2.9, 4.396)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeBend22" type="CSGPolygon3D" parent="Stretches/PipeBend2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -86.97, -4, 4)
+polygon = PackedVector2Array(0.25, 0.2982, 0.25, -0.2982, -0.25, -0.5053, -0.25, 0.5053)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeBend22Face" type="MeshInstance3D" parent="Stretches/PipeBend2"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -0.5965, 0, 0, -86.71, -2.9, 4)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeBend23" type="CSGPolygon3D" parent="Stretches/PipeBend2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -86.6859, -4, 3.3141)
+polygon = PackedVector2Array(-0.0341, 0.3877, 0.3877, -0.0341, 0.1806, -0.5341, -0.5341, 0.1806)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeBend23Face" type="MeshInstance3D" parent="Stretches/PipeBend2"]
+transform = Transform3D(0.4218, 0, 0.7071, 0, 1, 0, -0.4218, 0, 0.7071, -86.502, -2.9, 3.498)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeBend24" type="CSGPolygon3D" parent="Stretches/PipeBend2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -86.3158, -4, 3.2131)
+polygon = PackedVector2Array(0.0176, 0.0669, 0.0481, 0.0669, -0.0656, -0.1339)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeBend24Face" type="MeshInstance3D" parent="Stretches/PipeBend2"]
+transform = Transform3D(0.0305, 0, 0, 0, 1, 0, 0, 0, 1, -86.283, -2.9, 3.29)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeB1" type="CSGPolygon3D" parent="Stretches/PipeB"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -83.8258, -4, -1.2757)
+polygon = PackedVector2Array(-2.4419, 4.5557, 2.9488, -4.4288, 2.218, -4.1826, -2.725, 4.0557)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeB1Face" type="MeshInstance3D" parent="Stretches/PipeB"]
+transform = Transform3D(5.3907, 0, 0.8575, 0, 1, 0, -8.9846, 0, 0.5145, -83.5638, -2.9, -1.2071)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeD1" type="CSGPolygon3D" parent="Stretches/PipeD"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -85.8951, -4, -7.4426)
+polygon = PackedVector2Array(5.0181, 1.738, -4.3277, -2.0004, -4.9777, -1.7218, 4.2873, 1.9842)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeD1Face" type="MeshInstance3D" parent="Stretches/PipeD"]
+transform = Transform3D(-9.3459, 0, 0.3714, 0, 1, 0, -3.7383, 0, -0.9285, -85.5462, -2.9, -7.583)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeD2" type="CSGPolygon3D" parent="Stretches/PipeD"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -90.2321, -4, -10.0928)
+polygon = PackedVector2Array(0.0093, 0.6499, 0.455, -0.4642, 0.1764, -1.1142, -0.6406, 0.9285)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeD2Face" type="MeshInstance3D" parent="Stretches/PipeD"]
+transform = Transform3D(0.4457, 0, 0.9285, 0, 1, 0, -1.1142, 0, 0.3714, -89.9907, -2.9, -9.9963)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeD3" type="CSGPolygon3D" parent="Stretches/PipeD"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -85.0264, -4, -8.926)
+polygon = PackedVector2Array(-4.7508, -1.6311, 4.8419, 2.206, 4.9382, 1.706, -5.0293, -2.281)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeD3Face" type="MeshInstance3D" parent="Stretches/PipeD"]
+transform = Transform3D(9.5927, 0, -0.3714, 0, 1, 0, 3.8371, 0, 0.9285, -84.9845, -2.9, -8.6293)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeBend11" type="CSGPolygon3D" parent="Stretches/PipeBend1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -79.8673, -4, -6.97)
+polygon = PackedVector2Array(-0.3172, 0.25, 0.1655, 0.25, 0.3726, -0.25, -0.2209, -0.25)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeBend11Face" type="MeshInstance3D" parent="Stretches/PipeBend1"]
+transform = Transform3D(0.4827, 0, 0, 0, 1, 0, 0, 0, 1, -79.9431, -2.9, -6.71)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeBend12" type="CSGPolygon3D" parent="Stretches/PipeBend1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -79.4998, -4, -6.8716)
+polygon = PackedVector2Array(-0.202, 0.1516, -0.0194, 0.3342, 0.2163, -0.1373, 0.0051, -0.3484)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeBend12Face" type="MeshInstance3D" parent="Stretches/PipeBend1"]
+transform = Transform3D(0.1826, 0, -0.7071, 0, 1, 0, 0.1826, 0, 0.7071, -79.6175, -2.9, -6.6216)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeA1" type="CSGPolygon3D" parent="Stretches/PipeA"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73.5934, -4, -5.9434)
+polygon = PackedVector2Array(-5.9258, -0.594, 5.8963, 1.0949, 5.7195, 0.5645, -5.6901, -1.0654)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeA1Face" type="MeshInstance3D" parent="Stretches/PipeA"]
+transform = Transform3D(11.8221, 0, -0.1414, 0, 1, 0, 1.6889, 0, 0.9899, -73.6095, -2.9, -5.6831)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH14" type="CSGPolygon3D" parent="Stretches/H1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -67.3173, -4, -5.5818)
+polygon = PackedVector2Array(-0.3798, 0.7333, 0.5717, -0.2182, 0.3646, -0.7182, -0.5565, 0.203)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH14Face" type="MeshInstance3D" parent="Stretches/H1"]
+transform = Transform3D(0.9515, 0, 0.7071, 0, 1, 0, -0.9515, 0, 0.7071, -67.2142, -2.9, -5.3172)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH15" type="CSGPolygon3D" parent="Stretches/H1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -66.7095, -4, -6.05)
+polygon = PackedVector2Array(-0.0361, 0.25, 0.3349, 0.25, -0.0555, -0.25, -0.2432, -0.25)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH15Face" type="MeshInstance3D" parent="Stretches/H1"]
+transform = Transform3D(0.371, 0, 0, 0, 1, 0, 0, 0, 1, -66.5601, -2.9, -5.79)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallKitchen1" type="CSGPolygon3D" parent="Stretches/Kitchen"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -64.7639, -4, -13.2736)
+polygon = PackedVector2Array(-1.6107, 7.4736, 1.9878, -6.9204, 1.624, -7.5268, -2.0011, 6.9736)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallKitchen1Face" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(3.5985, 0, 0.9701, 0, 1, 0, -14.394, 0, 0.2425, -64.5657, -2.9, -12.9946)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallKitchen2" type="CSGPolygon3D" parent="Stretches/Kitchen"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -61.9394, -4, -20.2425)
+polygon = PackedVector2Array(-0.8367, 0.0485, 0.7155, 0.4366, 1.3218, 0.0728, -1.2006, -0.5578)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallKitchen2Face" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(1.5522, 0, -0.2425, 0, 1, 0, 0.3881, 0, 0.9701, -62.0024, -2.9, -19.9903)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallKitchen3" type="CSGPolygon3D" parent="Stretches/Kitchen"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -62.4653, -4, -13.8094)
+polygon = PackedVector2Array(1.2415, -5.9966, -1.9701, 6.8496, -1.1191, 5.5073, 1.8478, -6.3604)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallKitchen3Face" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-3.2115, 0, -0.9701, 0, 1, 0, 12.8462, 0, -0.2425, -62.8394, -2.9, -13.3853)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallMain02" type="CSGPolygon3D" parent="Stretches/Main0"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -60.48, -4, -10.5191)
+polygon = PackedVector2Array(-3.9555, 3.5593, 3.78, -2.7697, 3.28, -3.0066, -3.1045, 2.217)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallMain02Face" type="MeshInstance3D" parent="Stretches/Main0"]
+transform = Transform3D(7.7354, 0, 0.6332, 0, 1, 0, -6.329, 0, 0.774, -60.5614, -2.9, -10.1165)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH03" type="CSGPolygon3D" parent="Stretches/H0"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -56.95, -4, -13.6075)
+polygon = PackedVector2Array(0.25, 0.3187, 0.25, -0.0967, -0.25, -0.3038, -0.25, 0.0818)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH03Face" type="MeshInstance3D" parent="Stretches/H0"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -0.4154, 0, 0, -56.69, -2.9, -13.4965)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH04" type="CSGPolygon3D" parent="Stretches/H0"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -56.3789, -4, -14.3789)
+polygon = PackedVector2Array(-0.3211, 0.6747, 0.6747, -0.3211, 0.4676, -0.8211, -0.8211, 0.4676)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH04Face" type="MeshInstance3D" parent="Stretches/H0"]
+transform = Transform3D(0.9958, 0, 0.7071, 0, 1, 0, -0.9958, 0, 0.7071, -56.195, -2.9, -14.195)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH05" type="CSGPolygon3D" parent="Stretches/H0"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -55, -4, -14.95)
+polygon = PackedVector2Array(-0.7042, 0.25, 0.7042, 0.25, 0.9113, -0.25, -0.9113, -0.25)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH05Face" type="MeshInstance3D" parent="Stretches/H0"]
+transform = Transform3D(1.4083, 0, 0, 0, 1, 0, 0, 0, 1, -55, -2.9, -14.69)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH06" type="CSGPolygon3D" parent="Stretches/H0"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -54.1474, -4, -14.9051)
+polygon = PackedVector2Array(-0.1484, 0.2051, 0.013, 0.3666, 0.0767, -0.2768, 0.0587, -0.2949)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH06Face" type="MeshInstance3D" parent="Stretches/H0"]
+transform = Transform3D(0.1614, 0, -0.7071, 0, 1, 0, 0.1614, 0, 0.7071, -54.2222, -2.9, -14.6122)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallChurch1" type="CSGPolygon3D" parent="Stretches/Church"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -50.2385, -4, -17.4363)
+polygon = PackedVector2Array(-3.8959, 2.8977, 3.7947, -2.2294, 3.9334, -2.9227, -3.8322, 2.2543)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallChurch1Face" type="MeshInstance3D" parent="Stretches/Church"]
+transform = Transform3D(7.6906, 0, 0.5547, 0, 1, 0, -5.1271, 0, 0.8321, -50.2835, -2.9, -17.0938)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallChurch2" type="CSGPolygon3D" parent="Stretches/Church"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -45.792, -4, -19.1387)
+polygon = PackedVector2Array(-0.6518, -0.527, 0.2357, 0.8043, 0.9291, 0.943, -0.5131, -1.2203)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallChurch2Face" type="MeshInstance3D" parent="Stretches/Church"]
+transform = Transform3D(0.8875, 0, -0.8321, 0, 1, 0, 1.3313, 0, 0.5547, -46.0083, -2.9, -18.9945)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallChurch3" type="CSGPolygon3D" parent="Stretches/Church"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -49.1298, -4, -15.6515)
+polygon = PackedVector2Array(3.5735, -2.6828, -4.1702, 2.4797, -3.6702, 2.7473, 4.2669, -2.5441)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallChurch3Face" type="MeshInstance3D" parent="Stretches/Church"]
+transform = Transform3D(-7.7438, 0, -0.5547, 0, 1, 0, 5.1625, 0, -0.8321, -49.4337, -2.9, -15.7614)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH07" type="CSGPolygon3D" parent="Stretches/H0"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -53.05, -4, -12.6152)
+polygon = PackedVector2Array(-0.25, -0.5567, -0.25, 0.3193, 0.25, 0.5264, 0.25, -0.2891)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH07Face" type="MeshInstance3D" parent="Stretches/H0"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 0.876, 0, 0, -53.31, -2.9, -12.7338)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH16" type="CSGPolygon3D" parent="Stretches/H1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -67.8021, -4, -3.6467)
+polygon = PackedVector2Array(0.0021, 0.0031, 0.0021, -0.0043, -0.0042, 0.0012)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH16Face" type="MeshInstance3D" parent="Stretches/H1"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -0.0074, 0, 0, -67.79, -2.9, -3.6473)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeA2" type="CSGPolygon3D" parent="Stretches/PipeA"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -73.8005, -4, -4.2557)
+polygon = PackedVector2Array(6.0005, 0.6047, -5.8389, -1.0867, -5.6621, -0.5563, 5.5005, 1.0383)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeA2Face" type="MeshInstance3D" parent="Stretches/PipeA"]
+transform = Transform3D(-11.8394, 0, 0.1414, 0, 1, 0, -1.6913, 0, -0.9899, -73.7183, -2.9, -4.5066)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeBend13" type="CSGPolygon3D" parent="Stretches/PipeBend1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -79.5746, -4, -5.0536)
+polygon = PackedVector2Array(-0.0648, -0.2888, -0.1272, -0.2264, 0.0799, 0.2736, 0.112, 0.2416)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeBend13Face" type="MeshInstance3D" parent="Stretches/PipeBend1"]
+transform = Transform3D(-0.0624, 0, -0.7071, 0, 1, 0, 0.0624, 0, -0.7071, -79.6776, -2.9, -5.3183)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeBend14" type="CSGPolygon3D" parent="Stretches/PipeBend1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -79.6842, -4, -5.2131)
+polygon = PackedVector2Array(-0.0176, -0.0669, -0.0481, -0.0669, 0.0656, 0.1339)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeBend14Face" type="MeshInstance3D" parent="Stretches/PipeBend1"]
+transform = Transform3D(-0.0305, 0, 0, 0, 1, 0, 0, 0, -1, -79.717, -2.9, -5.29)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeB2" type="CSGPolygon3D" parent="Stretches/PipeB"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -82.3104, -4, -0.4973)
+polygon = PackedVector2Array(2.5781, -4.7827, -2.9696, 4.4635, -2.4696, 4.602, 2.8612, -4.2827)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeB2Face" type="MeshInstance3D" parent="Stretches/PipeB"]
+transform = Transform3D(-5.5477, 0, -0.8575, 0, 1, 0, 9.2462, 0, -0.5145, -82.5147, -2.9, -0.662)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeBend25" type="CSGPolygon3D" parent="Stretches/PipeBend2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -85.03, -4, 4.2186)
+polygon = PackedVector2Array(-0.25, -0.2524, -0.25, 0.0796, 0.25, 0.2867, 0.25, -0.1139)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeBend25Face" type="MeshInstance3D" parent="Stretches/PipeBend2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 0.332, 0, 0, -85.29, -2.9, 4.1322)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeBend26" type="CSGPolygon3D" parent="Stretches/PipeBend2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -85.1361, -4, 4.3769)
+polygon = PackedVector2Array(-0.1439, -0.0787, -0.1843, -0.0383, 0.3283, 0.1169)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeBend26Face" type="MeshInstance3D" parent="Stretches/PipeBend2"]
+transform = Transform3D(-0.0404, 0, -0.7071, 0, 1, 0, 0.0404, 0, -0.7071, -85.3073, -2.9, 4.3114)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallPipeC2" type="CSGPolygon3D" parent="Stretches/PipeC"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -84.4161, -4, 7.5854)
+polygon = PackedVector2Array(-0.9043, -3.2468, 0.428, 3.4146, 0.8379, 2.9146, -0.3615, -3.0824)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallPipeC2Face" type="MeshInstance3D" parent="Stretches/PipeC"]
+transform = Transform3D(1.3323, 0, -0.9806, 0, 1, 0, 6.6614, 0, 0.1961, -84.6641, -2.9, 7.6713)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH35" type="CSGPolygon3D" parent="Stretches/H3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -82.6896, -4, 10.75)
+polygon = PackedVector2Array(-1.2985, 0.25, 1.1628, 0.25, 1.0243, -0.25, -0.8886, -0.25)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH35Face" type="MeshInstance3D" parent="Stretches/H3"]
+transform = Transform3D(2.4614, 0, 0, 0, 1, 0, 0, 0, 1, -82.7574, -2.9, 11.01)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallMain22" type="CSGPolygon3D" parent="Stretches/Main2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -78.823, -4, 9.0862)
+polygon = PackedVector2Array(-2.7037, 1.9138, 3.023, -1.5222, 2.523, -1.8053, -2.8422, 1.4138)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallMain22Face" type="MeshInstance3D" parent="Stretches/Main2"]
+transform = Transform3D(5.7267, 0, 0.5145, 0, 1, 0, -3.436, 0, 0.8575, -78.6582, -2.9, 9.2906)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH22" type="CSGPolygon3D" parent="Stretches/H2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -76.05, -4, 7.2866)
+polygon = PackedVector2Array(0.25, 0.2773, 0.25, -0.0322, -0.25, -0.2393, -0.25, -0.0058)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH22Face" type="MeshInstance3D" parent="Stretches/H2"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -0.3095, 0, 0, -75.79, -2.9, 7.4092)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH23" type="CSGPolygon3D" parent="Stretches/H2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -75.4496, -4, 6.5504)
+polygon = PackedVector2Array(-0.3504, 0.704, 0.704, -0.3504, 0.4969, -0.8504, -0.8504, 0.4969)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH23Face" type="MeshInstance3D" parent="Stretches/H2"]
+transform = Transform3D(1.0544, 0, 0.7071, 0, 1, 0, -1.0544, 0, 0.7071, -75.2657, -2.9, 6.7343)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallH24" type="CSGPolygon3D" parent="Stretches/H2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -74.6727, -4, 5.95)
+polygon = PackedVector2Array(-0.0729, 0.25, 0.3103, 0.25, 0.0427, -0.25, -0.28, -0.25)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallH24Face" type="MeshInstance3D" parent="Stretches/H2"]
+transform = Transform3D(0.3832, 0, 0, 0, 1, 0, 0, 0, 1, -74.554, -2.9, 6.21)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="WallMain12" type="CSGPolygon3D" parent="Stretches/Main1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -71.2731, -4, 1.1153)
+polygon = PackedVector2Array(-3.0893, 5.0847, 3.4731, -4.759, 2.9731, -4.9103, -3.3569, 4.5847)
+depth = 0.3
+material = SubResource("cap")
+cast_shadow = 0
+
+[node name="WallMain12Face" type="MeshInstance3D" parent="Stretches/Main1"]
+transform = Transform3D(6.5624, 0, 0.8321, 0, 1, 0, -9.8436, 0, 0.5547, -71.0729, -2.9, 1.2837)
+cast_shadow = 0
+mesh = SubResource("face_mesh")
+surface_material_override/0 = SubResource("courses")
+
+[node name="High" type="Node3D" parent="."]
+
+[node name="Vault" type="MeshInstance3D" parent="High"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, -1.6, 1.5)
+cast_shadow = 0
+mesh = SubResource("vault_mesh")
+surface_material_override/0 = SubResource("stone")
+
+[node name="Reveal" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, -3, 1.5)
+script = ExtResource("reveal")
+Size = Vector3(60, 6, 56)
+Lifted = [NodePath("../High")]
+
+[node name="Grates" type="Node3D" parent="."]
+editor_description = "Bars whose shadow falls on the water; the pale panes under the vault are for the first person."
+
+[node name="H0Bar0" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.5, -0.75, -13)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H0Bar1" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.25, -0.75, -13)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H0Bar2" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -0.75, -13)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H0Bar3" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.75, -0.75, -13)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H0Bar4" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.5, -0.75, -13)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="NorthBar0" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.9951, -0.75, -8.504)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="NorthBar1" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.7451, -0.75, -8.504)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="NorthBar2" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.4951, -0.75, -8.504)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="NorthBar3" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.2451, -0.75, -8.504)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="NorthBar4" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59.9951, -0.75, -8.504)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H1Bar0" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66.5, -0.75, -4)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H1Bar1" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66.25, -0.75, -4)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H1Bar2" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, -0.75, -4)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H1Bar3" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.75, -0.75, -4)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H1Bar4" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.5, -0.75, -4)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="Thread1Bar0" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.0431, -0.75, 1.3146)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="Thread1Bar1" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.7931, -0.75, 1.3146)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="Thread1Bar2" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.5431, -0.75, 1.3146)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="Thread1Bar3" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.2931, -0.75, 1.3146)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="Thread1Bar4" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.0431, -0.75, 1.3146)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H2Bar0" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.5, -0.75, 8)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H2Bar1" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.25, -0.75, 8)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H2Bar2" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74, -0.75, 8)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H2Bar3" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73.75, -0.75, 8)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H2Bar4" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73.5, -0.75, 8)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="BoardsBar0" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80.1295, -0.75, 11.3777)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="BoardsBar1" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.8795, -0.75, 11.3777)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="BoardsBar2" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.6295, -0.75, 11.3777)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="BoardsBar3" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.3795, -0.75, 11.3777)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="BoardsBar4" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.1295, -0.75, 11.3777)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H3Bar0" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84.5, -0.75, 14)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H3Bar1" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84.25, -0.75, 14)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H3Bar2" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84, -0.75, 14)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H3Bar3" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -83.75, -0.75, 14)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H3Bar4" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -83.5, -0.75, 14)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="Thread2Bar0" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -89.2658, -0.75, 17.8127)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="Thread2Bar1" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -89.0158, -0.75, 17.8127)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="Thread2Bar2" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -88.7658, -0.75, 17.8127)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="Thread2Bar3" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -88.5158, -0.75, 17.8127)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="Thread2Bar4" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -88.2658, -0.75, 17.8127)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H4Bar0" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -94.5, -0.75, 22)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H4Bar1" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -94.25, -0.75, 22)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H4Bar2" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -94, -0.75, 22)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H4Bar3" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -93.75, -0.75, 22)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="H4Bar4" type="MeshInstance3D" parent="Grates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -93.5, -0.75, 22)
+mesh = SubResource("box_0p07_0p05_1p6")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 3
+
+[node name="PaneH0" type="MeshInstance3D" parent="High"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -1.81, -13)
+mesh = SubResource("box_1p1_0p04_1p1")
+surface_material_override/0 = SubResource("moon")
+cast_shadow = 0
+
+[node name="PaneNorth" type="MeshInstance3D" parent="High"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.4951, -1.81, -8.504)
+mesh = SubResource("box_1p1_0p04_1p1")
+surface_material_override/0 = SubResource("moon")
+cast_shadow = 0
+
+[node name="PaneH1" type="MeshInstance3D" parent="High"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, -1.81, -4)
+mesh = SubResource("box_1p1_0p04_1p1")
+surface_material_override/0 = SubResource("moon")
+cast_shadow = 0
+
+[node name="PaneThread1" type="MeshInstance3D" parent="High"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.5431, -1.81, 1.3146)
+mesh = SubResource("box_1p1_0p04_1p1")
+surface_material_override/0 = SubResource("moon")
+cast_shadow = 0
+
+[node name="PaneH2" type="MeshInstance3D" parent="High"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74, -1.81, 8)
+mesh = SubResource("box_1p1_0p04_1p1")
+surface_material_override/0 = SubResource("moon")
+cast_shadow = 0
+
+[node name="PaneBoards" type="MeshInstance3D" parent="High"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.6295, -1.81, 11.3777)
+mesh = SubResource("box_1p1_0p04_1p1")
+surface_material_override/0 = SubResource("moon")
+cast_shadow = 0
+
+[node name="PaneH3" type="MeshInstance3D" parent="High"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84, -1.81, 14)
+mesh = SubResource("box_1p1_0p04_1p1")
+surface_material_override/0 = SubResource("moon")
+cast_shadow = 0
+
+[node name="PaneThread2" type="MeshInstance3D" parent="High"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -88.7658, -1.81, 17.8127)
+mesh = SubResource("box_1p1_0p04_1p1")
+surface_material_override/0 = SubResource("moon")
+cast_shadow = 0
+
+[node name="PaneH4" type="MeshInstance3D" parent="High"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -94, -1.81, 22)
+mesh = SubResource("box_1p1_0p04_1p1")
+surface_material_override/0 = SubResource("moon")
+cast_shadow = 0
+
+[node name="PaneChurch" type="MeshInstance3D" parent="High"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.5, -1.81, -17.3)
+mesh = SubResource("box_1p1_0p04_1p1")
+surface_material_override/0 = SubResource("moon")
+cast_shadow = 0
+
+[node name="PaneKitchen" type="MeshInstance3D" parent="High"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.3, -1.81, -14.7)
+mesh = SubResource("box_1p1_0p04_1p1")
+surface_material_override/0 = SubResource("moon")
+cast_shadow = 0
+
+[node name="PaneInfirmary" type="MeshInstance3D" parent="High"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, -1.81, 2)
+mesh = SubResource("box_1p1_0p04_1p1")
+surface_material_override/0 = SubResource("moon")
+cast_shadow = 0
+
+[node name="PaneInfirmaryEnd" type="MeshInstance3D" parent="High"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, -1.81, 2)
+mesh = SubResource("box_1p1_0p04_1p1")
+surface_material_override/0 = SubResource("moon")
+cast_shadow = 0
+
+[node name="PanePipeWest" type="MeshInstance3D" parent="High"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, -1.81, -6)
+mesh = SubResource("box_1p1_0p04_1p1")
+surface_material_override/0 = SubResource("moon")
+cast_shadow = 0
+
+[node name="PanePipeSouth" type="MeshInstance3D" parent="High"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -86, -1.81, 4)
+mesh = SubResource("box_1p1_0p04_1p1")
+surface_material_override/0 = SubResource("moon")
+cast_shadow = 0
+
+[node name="PanePipeBlind" type="MeshInstance3D" parent="High"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, -1.81, 12)
+mesh = SubResource("box_1p1_0p04_1p1")
+surface_material_override/0 = SubResource("moon")
+cast_shadow = 0
+
+[node name="PanePipeEnd" type="MeshInstance3D" parent="High"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.4, -1.81, 20)
+mesh = SubResource("box_1p1_0p04_1p1")
+surface_material_override/0 = SubResource("moon")
+cast_shadow = 0
+
+[node name="Dam" type="Node3D" parent="Stretches/H4"]
+editor_description = "Boards and sacks across the hall, cut low like the walls; the water behind stands higher."
+
+[node name="Board0" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.6247, 0, 0.7809, 0, 1, 0, -0.7809, 0, -0.6247, -95.0932, -3.9, 22.8746)
+mesh = SubResource("box_6_0p15_0p09")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="Board1" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.6247, 0, 0.7809, 0, 1, 0, -0.7809, 0, -0.6247, -95.1557, -3.73, 22.9245)
+mesh = SubResource("box_6_0p15_0p09")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="BoardHigh0" type="MeshInstance3D" parent="High"]
+transform = Transform3D(-0.634, 0, 0.7733, 0, 1, 0, -0.7733, 0, -0.634, -95.1245, -3.4, 22.8996)
+mesh = SubResource("box_6_0p24_0p09")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="BoardHigh1" type="MeshInstance3D" parent="High"]
+transform = Transform3D(-0.6153, 0, 0.7883, 0, 1, 0, -0.7883, 0, -0.6153, -95.1245, -3.04, 22.8996)
+mesh = SubResource("box_6_0p24_0p09")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="BoardHigh2" type="MeshInstance3D" parent="High"]
+transform = Transform3D(-0.634, 0, 0.7733, 0, 1, 0, -0.7733, 0, -0.634, -95.1245, -2.68, 22.8996)
+mesh = SubResource("box_6_0p24_0p09")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="BoardHigh3" type="MeshInstance3D" parent="High"]
+transform = Transform3D(-0.6153, 0, 0.7883, 0, 1, 0, -0.7883, 0, -0.6153, -95.1245, -2.32, 22.8996)
+mesh = SubResource("box_6_0p24_0p09")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="Post0" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.6247, 0, 0.7809, 0, 1, 0, -0.7809, 0, -0.6247, -93.4768, -3.79, 24.783)
+mesh = SubResource("box_0p13_0p42_0p11")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="PostHigh0" type="MeshInstance3D" parent="High"]
+transform = Transform3D(-0.6247, 0, 0.7809, 0, 1, 0, -0.7809, 0, -0.6247, -93.4768, -3, 24.783)
+mesh = SubResource("box_0p13_2_0p11")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="Post1" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.6247, 0, 0.7809, 0, 1, 0, -0.7809, 0, -0.6247, -94.2577, -3.79, 23.8069)
+mesh = SubResource("box_0p13_0p42_0p11")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="PostHigh1" type="MeshInstance3D" parent="High"]
+transform = Transform3D(-0.6247, 0, 0.7809, 0, 1, 0, -0.7809, 0, -0.6247, -94.2577, -3, 23.8069)
+mesh = SubResource("box_0p13_2_0p11")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="Post2" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.6247, 0, 0.7809, 0, 1, 0, -0.7809, 0, -0.6247, -95.0386, -3.79, 22.8308)
+mesh = SubResource("box_0p13_0p42_0p11")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="PostHigh2" type="MeshInstance3D" parent="High"]
+transform = Transform3D(-0.6247, 0, 0.7809, 0, 1, 0, -0.7809, 0, -0.6247, -95.0386, -3, 22.8308)
+mesh = SubResource("box_0p13_2_0p11")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="Post3" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.6247, 0, 0.7809, 0, 1, 0, -0.7809, 0, -0.6247, -95.8194, -3.79, 21.8548)
+mesh = SubResource("box_0p13_0p42_0p11")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="PostHigh3" type="MeshInstance3D" parent="High"]
+transform = Transform3D(-0.6247, 0, 0.7809, 0, 1, 0, -0.7809, 0, -0.6247, -95.8194, -3, 21.8548)
+mesh = SubResource("box_0p13_2_0p11")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="Post4" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.6247, 0, 0.7809, 0, 1, 0, -0.7809, 0, -0.6247, -96.6003, -3.79, 20.8787)
+mesh = SubResource("box_0p13_0p42_0p11")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="PostHigh4" type="MeshInstance3D" parent="High"]
+transform = Transform3D(-0.6247, 0, 0.7809, 0, 1, 0, -0.7809, 0, -0.6247, -96.6003, -3, 20.8787)
+mesh = SubResource("box_0p13_2_0p11")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="Sack0" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.5984, 0, 0.8012, 0, 1, 0, -0.8012, 0, -0.5984, -93.679, -3.7012, 25.2009)
+mesh = SubResource("box_0p56_0p22_0p34")
+surface_material_override/0 = SubResource("sack")
+cast_shadow = 0
+
+[node name="Sack1" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.6727, 0, 0.7399, 0, 1, 0, -0.7399, 0, -0.6727, -94.0591, -3.7054, 24.7366)
+mesh = SubResource("box_0p56_0p22_0p34")
+surface_material_override/0 = SubResource("sack")
+cast_shadow = 0
+
+[node name="Sack2" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.4607, 0, 0.8876, 0, 1, 0, -0.8876, 0, -0.4607, -94.4222, -3.6919, 24.2587)
+mesh = SubResource("box_0p56_0p22_0p34")
+surface_material_override/0 = SubResource("sack")
+cast_shadow = 0
+
+[node name="Sack3" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.5068, 0, 0.862, 0, 1, 0, -0.862, 0, -0.5068, -94.7997, -3.7099, 23.7924)
+mesh = SubResource("box_0p56_0p22_0p34")
+surface_material_override/0 = SubResource("sack")
+cast_shadow = 0
+
+[node name="Sack4" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.7107, 0, 0.7035, 0, 1, 0, -0.7035, 0, -0.7107, -95.2021, -3.7114, 23.3459)
+mesh = SubResource("box_0p56_0p22_0p34")
+surface_material_override/0 = SubResource("sack")
+cast_shadow = 0
+
+[node name="Sack5" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.7394, 0, 0.6733, 0, 1, 0, -0.6733, 0, -0.7394, -95.5902, -3.7148, 22.888)
+mesh = SubResource("box_0p56_0p22_0p34")
+surface_material_override/0 = SubResource("sack")
+cast_shadow = 0
+
+[node name="Sack6" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.4668, 0, 0.8844, 0, 1, 0, -0.8844, 0, -0.4668, -95.9558, -3.69, 22.4121)
+mesh = SubResource("box_0p56_0p22_0p34")
+surface_material_override/0 = SubResource("sack")
+cast_shadow = 0
+
+[node name="Sack7" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.559, 0, 0.8291, 0, 1, 0, -0.8291, 0, -0.559, -96.3087, -3.6924, 21.926)
+mesh = SubResource("box_0p56_0p22_0p34")
+surface_material_override/0 = SubResource("sack")
+cast_shadow = 0
+
+[node name="Sack8" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.5464, 0, 0.8375, 0, 1, 0, -0.8375, 0, -0.5464, -96.669, -3.7114, 21.4459)
+mesh = SubResource("box_0p56_0p22_0p34")
+surface_material_override/0 = SubResource("sack")
+cast_shadow = 0
+
+[node name="Sack9" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.6004, 0, 0.7997, 0, 1, 0, -0.7997, 0, -0.6004, -97.079, -3.7091, 21.0055)
+mesh = SubResource("box_0p56_0p22_0p34")
+surface_material_override/0 = SubResource("sack")
+cast_shadow = 0
+
+[node name="Pool" type="CSGPolygon3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -96.0693, -3.77, 23.6554)
+polygon = PackedVector2Array(2.5378, 1.8116, 1.2103, 2.8736, -2.5378, -1.8116, -1.2103, -2.8736)
+depth = 0.05
+material = SubResource("water")
+cast_shadow = 0
+
+[node name="Spill1" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.7809, 0, -0.6247, 0, 1, 0, 0.6247, 0, -0.7809, -92.5788, -3.85, 24.5769)
+mesh = SubResource("box_1p1_0p3_0p16")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="Spill1Wheel" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.7809, 0, -0.6247, 0, 1, 0, 0.6247, 0, -0.7809, -92.5788, -3.64, 24.5769)
+mesh = SubResource("box_0p34_0p07_0p34")
+surface_material_override/0 = SubResource("rust")
+cast_shadow = 0
+
+[node name="Spill1High" type="MeshInstance3D" parent="High"]
+transform = Transform3D(-0.7809, 0, -0.6247, 0, 1, 0, 0.6247, 0, -0.7809, -92.5788, -3.35, 24.5769)
+mesh = SubResource("box_1p1_1p3_0p16")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="Spill1Bar0" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.7809, 0, -0.6247, 0, 1, 0, 0.6247, 0, -0.7809, -92.4102, -3.94, 24.2114)
+mesh = SubResource("box_0p05_0p04_0p5")
+surface_material_override/0 = SubResource("rust")
+cast_shadow = 0
+
+[node name="Spill1Bar1" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.7809, 0, -0.6247, 0, 1, 0, 0.6247, 0, -0.7809, -92.5976, -3.94, 24.3613)
+mesh = SubResource("box_0p05_0p04_0p5")
+surface_material_override/0 = SubResource("rust")
+cast_shadow = 0
+
+[node name="Spill1Bar2" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.7809, 0, -0.6247, 0, 1, 0, 0.6247, 0, -0.7809, -92.785, -3.94, 24.5113)
+mesh = SubResource("box_0p05_0p04_0p5")
+surface_material_override/0 = SubResource("rust")
+cast_shadow = 0
+
+[node name="Spill1Bar3" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.7809, 0, -0.6247, 0, 1, 0, 0.6247, 0, -0.7809, -92.9724, -3.94, 24.6612)
+mesh = SubResource("box_0p05_0p04_0p5")
+surface_material_override/0 = SubResource("rust")
+cast_shadow = 0
+
+[node name="Spill2" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.7809, 0, -0.6247, 0, 1, 0, 0.6247, 0, -0.7809, -96.2021, -3.85, 20.0478)
+mesh = SubResource("box_1p1_0p3_0p16")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="Spill2Wheel" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.7809, 0, -0.6247, 0, 1, 0, 0.6247, 0, -0.7809, -96.2021, -3.64, 20.0478)
+mesh = SubResource("box_0p34_0p07_0p34")
+surface_material_override/0 = SubResource("rust")
+cast_shadow = 0
+
+[node name="Spill2High" type="MeshInstance3D" parent="High"]
+transform = Transform3D(-0.7809, 0, -0.6247, 0, 1, 0, 0.6247, 0, -0.7809, -96.2021, -3.35, 20.0478)
+mesh = SubResource("box_1p1_1p3_0p16")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="Spill2Bar0" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.7809, 0, -0.6247, 0, 1, 0, 0.6247, 0, -0.7809, -95.8085, -3.94, 19.9635)
+mesh = SubResource("box_0p05_0p04_0p5")
+surface_material_override/0 = SubResource("rust")
+cast_shadow = 0
+
+[node name="Spill2Bar1" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.7809, 0, -0.6247, 0, 1, 0, 0.6247, 0, -0.7809, -95.9959, -3.94, 20.1134)
+mesh = SubResource("box_0p05_0p04_0p5")
+surface_material_override/0 = SubResource("rust")
+cast_shadow = 0
+
+[node name="Spill2Bar2" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.7809, 0, -0.6247, 0, 1, 0, 0.6247, 0, -0.7809, -96.1833, -3.94, 20.2633)
+mesh = SubResource("box_0p05_0p04_0p5")
+surface_material_override/0 = SubResource("rust")
+cast_shadow = 0
+
+[node name="Spill2Bar3" type="MeshInstance3D" parent="Stretches/H4/Dam"]
+transform = Transform3D(-0.7809, 0, -0.6247, 0, 1, 0, 0.6247, 0, -0.7809, -96.3707, -3.94, 20.4133)
+mesh = SubResource("box_0p05_0p04_0p5")
+surface_material_override/0 = SubResource("rust")
+cast_shadow = 0
+
+[node name="Bone0" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.9923, 0, 0.1239, 0, 1, 0, -0.1239, 0, -0.9923, -65.6543, -3.95, -5.9536)
+mesh = SubResource("box_0p5_0p03_0p035")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone0Rib0" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.9923, 0, 0.1239, 0, 1, 0, -0.1239, 0, -0.9923, -65.4857, -3.95, -5.9325)
+mesh = SubResource("box_0p03_0p025_0p26")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone0Rib1" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.9923, 0, 0.1239, 0, 1, 0, -0.1239, 0, -0.9923, -65.5849, -3.95, -5.9449)
+mesh = SubResource("box_0p03_0p025_0p215")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone0Rib2" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.9923, 0, 0.1239, 0, 1, 0, -0.1239, 0, -0.9923, -65.6841, -3.95, -5.9573)
+mesh = SubResource("box_0p03_0p025_0p17")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone0Rib3" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.9923, 0, 0.1239, 0, 1, 0, -0.1239, 0, -0.9923, -65.7833, -3.95, -5.9697)
+mesh = SubResource("box_0p03_0p025_0p125")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone1" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.9441, 0, 0.3297, 0, 1, 0, -0.3297, 0, -0.9441, -65.132, -3.95, -7.8144)
+mesh = SubResource("box_0p5_0p03_0p035")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone1Rib0" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.9441, 0, 0.3297, 0, 1, 0, -0.3297, 0, -0.9441, -64.9715, -3.95, -7.7584)
+mesh = SubResource("box_0p03_0p025_0p26")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone1Rib1" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.9441, 0, 0.3297, 0, 1, 0, -0.3297, 0, -0.9441, -65.0659, -3.95, -7.7914)
+mesh = SubResource("box_0p03_0p025_0p215")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone1Rib2" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.9441, 0, 0.3297, 0, 1, 0, -0.3297, 0, -0.9441, -65.1603, -3.95, -7.8243)
+mesh = SubResource("box_0p03_0p025_0p17")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone1Rib3" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.9441, 0, 0.3297, 0, 1, 0, -0.3297, 0, -0.9441, -65.2547, -3.95, -7.8573)
+mesh = SubResource("box_0p03_0p025_0p125")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone2" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.5497, 0, -0.8354, 0, 1, 0, 0.8354, 0, -0.5497, -64.6706, -3.95, -9.6905)
+mesh = SubResource("box_0p5_0p03_0p035")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone2Rib0" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.5497, 0, -0.8354, 0, 1, 0, 0.8354, 0, -0.5497, -64.5772, -3.95, -9.8325)
+mesh = SubResource("box_0p03_0p025_0p26")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone2Rib1" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.5497, 0, -0.8354, 0, 1, 0, 0.8354, 0, -0.5497, -64.6322, -3.95, -9.749)
+mesh = SubResource("box_0p03_0p025_0p215")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone2Rib2" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.5497, 0, -0.8354, 0, 1, 0, 0.8354, 0, -0.5497, -64.6871, -3.95, -9.6655)
+mesh = SubResource("box_0p03_0p025_0p17")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone2Rib3" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.5497, 0, -0.8354, 0, 1, 0, 0.8354, 0, -0.5497, -64.7421, -3.95, -9.5819)
+mesh = SubResource("box_0p03_0p025_0p125")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone3" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.6628, 0, -0.7488, 0, 1, 0, 0.7488, 0, -0.6628, -64.3482, -3.95, -11.6013)
+mesh = SubResource("box_0p5_0p03_0p035")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone3Rib0" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.6628, 0, -0.7488, 0, 1, 0, 0.7488, 0, -0.6628, -64.2355, -3.95, -11.7286)
+mesh = SubResource("box_0p03_0p025_0p26")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone3Rib1" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.6628, 0, -0.7488, 0, 1, 0, 0.7488, 0, -0.6628, -64.3018, -3.95, -11.6538)
+mesh = SubResource("box_0p03_0p025_0p215")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone3Rib2" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.6628, 0, -0.7488, 0, 1, 0, 0.7488, 0, -0.6628, -64.3681, -3.95, -11.5789)
+mesh = SubResource("box_0p03_0p025_0p17")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone3Rib3" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.6628, 0, -0.7488, 0, 1, 0, 0.7488, 0, -0.6628, -64.4344, -3.95, -11.504)
+mesh = SubResource("box_0p03_0p025_0p125")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone4" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.3203, 0, 0.9473, 0, 1, 0, -0.9473, 0, -0.3203, -64.121, -3.95, -13.536)
+mesh = SubResource("box_0p5_0p03_0p035")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone4Rib0" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.3203, 0, 0.9473, 0, 1, 0, -0.9473, 0, -0.3203, -64.0665, -3.95, -13.3749)
+mesh = SubResource("box_0p03_0p025_0p26")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone4Rib1" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.3203, 0, 0.9473, 0, 1, 0, -0.9473, 0, -0.3203, -64.0985, -3.95, -13.4696)
+mesh = SubResource("box_0p03_0p025_0p215")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone4Rib2" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.3203, 0, 0.9473, 0, 1, 0, -0.9473, 0, -0.3203, -64.1306, -3.95, -13.5644)
+mesh = SubResource("box_0p03_0p025_0p17")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone4Rib3" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.3203, 0, 0.9473, 0, 1, 0, -0.9473, 0, -0.3203, -64.1626, -3.95, -13.6591)
+mesh = SubResource("box_0p03_0p025_0p125")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone5" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(0.6283, 0, 0.778, 0, 1, 0, -0.778, 0, 0.6283, -63.3372, -3.95, -15.3314)
+mesh = SubResource("box_0p5_0p03_0p035")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone5Rib0" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(0.6283, 0, 0.778, 0, 1, 0, -0.778, 0, 0.6283, -63.444, -3.95, -15.1992)
+mesh = SubResource("box_0p03_0p025_0p26")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone5Rib1" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(0.6283, 0, 0.778, 0, 1, 0, -0.778, 0, 0.6283, -63.3811, -3.95, -15.277)
+mesh = SubResource("box_0p03_0p025_0p215")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone5Rib2" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(0.6283, 0, 0.778, 0, 1, 0, -0.778, 0, 0.6283, -63.3183, -3.95, -15.3548)
+mesh = SubResource("box_0p03_0p025_0p17")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone5Rib3" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(0.6283, 0, 0.778, 0, 1, 0, -0.778, 0, 0.6283, -63.2555, -3.95, -15.4326)
+mesh = SubResource("box_0p03_0p025_0p125")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone6" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.3678, 0, 0.9299, 0, 1, 0, -0.9299, 0, -0.3678, -62.4724, -3.95, -17.1067)
+mesh = SubResource("box_0p5_0p03_0p035")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone6Rib0" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.3678, 0, 0.9299, 0, 1, 0, -0.9299, 0, -0.3678, -62.4099, -3.95, -16.9486)
+mesh = SubResource("box_0p03_0p025_0p26")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone6Rib1" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.3678, 0, 0.9299, 0, 1, 0, -0.9299, 0, -0.3678, -62.4467, -3.95, -17.0416)
+mesh = SubResource("box_0p03_0p025_0p215")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone6Rib2" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.3678, 0, 0.9299, 0, 1, 0, -0.9299, 0, -0.3678, -62.4835, -3.95, -17.1346)
+mesh = SubResource("box_0p03_0p025_0p17")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone6Rib3" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(-0.3678, 0, 0.9299, 0, 1, 0, -0.9299, 0, -0.3678, -62.5202, -3.95, -17.2276)
+mesh = SubResource("box_0p03_0p025_0p125")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone7" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(0.9615, 0, -0.2746, 0, 1, 0, 0.2746, 0, 0.9615, -61.9594, -3.95, -18.9698)
+mesh = SubResource("box_0p5_0p03_0p035")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone7Rib0" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(0.9615, 0, -0.2746, 0, 1, 0, 0.2746, 0, 0.9615, -62.1229, -3.95, -19.0165)
+mesh = SubResource("box_0p03_0p025_0p26")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone7Rib1" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(0.9615, 0, -0.2746, 0, 1, 0, 0.2746, 0, 0.9615, -62.0267, -3.95, -18.9891)
+mesh = SubResource("box_0p03_0p025_0p215")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone7Rib2" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(0.9615, 0, -0.2746, 0, 1, 0, 0.2746, 0, 0.9615, -61.9305, -3.95, -18.9616)
+mesh = SubResource("box_0p03_0p025_0p17")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Bone7Rib3" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(0.9615, 0, -0.2746, 0, 1, 0, 0.2746, 0, 0.9615, -61.8344, -3.95, -18.9341)
+mesh = SubResource("box_0p03_0p025_0p125")
+surface_material_override/0 = SubResource("bone")
+cast_shadow = 0
+
+[node name="Band0" type="MeshInstance3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(0.7827, 0, -0.6224, 0, 1, 0, 0.6224, 0, 0.7827, -72.1579, -3.95, 7.0723)
+mesh = SubResource("box_0p95_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band0B" type="MeshInstance3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(0.9741, 0, 0.2263, 0, 1, 0, -0.2263, 0, 0.9741, -71.616, -3.948, 7.1663)
+mesh = SubResource("box_0p5_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band1" type="MeshInstance3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(-0.4977, 0, -0.8673, 0, 1, 0, 0.8673, 0, -0.4977, -70.1085, -3.95, 6.8364)
+mesh = SubResource("box_0p95_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band1B" type="MeshInstance3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(0.37, 0, -0.929, 0, 1, 0, 0.929, 0, 0.37, -70.12, -3.948, 7.3863)
+mesh = SubResource("box_0p5_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band2" type="MeshInstance3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(-0.963, 0, 0.2696, 0, 1, 0, -0.2696, 0, -0.963, -68.4808, -3.95, 5.476)
+mesh = SubResource("box_0p95_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band2B" type="MeshInstance3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(-0.8098, 0, -0.5867, 0, 1, 0, 0.5867, 0, -0.8098, -69.0167, -3.948, 5.5998)
+mesh = SubResource("box_0p5_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band3" type="MeshInstance3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(-0.2855, 0, 0.9584, 0, 1, 0, -0.9584, 0, -0.2855, -66.4171, -3.95, 5.2782)
+mesh = SubResource("box_0p95_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band3B" type="MeshInstance3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(-0.9282, 0, 0.3721, 0, 1, 0, -0.3721, 0, -0.9282, -66.8076, -3.948, 4.8909)
+mesh = SubResource("box_0p5_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band4" type="MeshInstance3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(-0.366, 0, 0.9306, 0, 1, 0, -0.9306, 0, -0.366, -64.67, -3.95, 4.2363)
+mesh = SubResource("box_0p95_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band4B" type="MeshInstance3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(-0.9565, 0, 0.2918, 0, 1, 0, -0.2918, 0, -0.9565, -65.092, -3.948, 3.8836)
+mesh = SubResource("box_0p5_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band5" type="MeshInstance3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(0.233, 0, -0.9725, 0, 1, 0, 0.9725, 0, 0.233, -62.785, -3.95, 3.562)
+mesh = SubResource("box_0p95_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band5B" type="MeshInstance3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(0.9066, 0, -0.422, 0, 1, 0, 0.422, 0, 0.9066, -62.4161, -3.948, 3.9699)
+mesh = SubResource("box_0p5_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band6" type="MeshInstance3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(-0.885, 0, 0.4657, 0, 1, 0, -0.4657, 0, -0.885, -60.8824, -3.95, 2.9346)
+mesh = SubResource("box_0p95_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band6B" type="MeshInstance3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(-0.9149, 0, -0.4038, 0, 1, 0, 0.4038, 0, -0.9149, -61.4323, -3.948, 2.9432)
+mesh = SubResource("box_0p5_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band7" type="MeshInstance3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(0.9469, 0, -0.3215, 0, 1, 0, 0.3215, 0, 0.9469, -58.9148, -3.95, 2.4805)
+mesh = SubResource("box_0p95_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band7B" type="MeshInstance3D" parent="Stretches/InfirmaryA"]
+transform = Transform3D(0.8405, 0, 0.5419, 0, 1, 0, -0.5419, 0, 0.8405, -58.373, -3.948, 2.386)
+mesh = SubResource("box_0p5_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band8" type="MeshInstance3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(0.9621, 0, 0.2729, 0, 1, 0, -0.2729, 0, 0.9621, -57.4, -3.95, 1.8137)
+mesh = SubResource("box_0p95_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band8B" type="MeshInstance3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(0.3843, 0, 0.9232, 0, 1, 0, -0.9232, 0, 0.3843, -57.0076, -3.948, 1.4283)
+mesh = SubResource("box_0p5_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band9" type="MeshInstance3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(0.4935, 0, -0.8697, 0, 1, 0, 0.8697, 0, 0.4935, -54.73, -3.95, 2.4265)
+mesh = SubResource("box_0p95_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band9B" type="MeshInstance3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(0.9881, 0, -0.154, 0, 1, 0, 0.154, 0, 0.9881, -54.2625, -3.948, 2.7161)
+mesh = SubResource("box_0p5_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band10" type="MeshInstance3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(-0.9895, 0, -0.1447, 0, 1, 0, 0.1447, 0, -0.9895, -52.06, -3.95, 2.2613)
+mesh = SubResource("box_0p95_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band10B" type="MeshInstance3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(-0.5017, 0, -0.865, 0, 1, 0, 0.865, 0, -0.5017, -52.4994, -3.948, 2.592)
+mesh = SubResource("box_0p5_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band11" type="MeshInstance3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(0.565, 0, 0.8251, 0, 1, 0, -0.8251, 0, 0.565, -49.39, -3.95, 1.7613)
+mesh = SubResource("box_0p95_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band11B" type="MeshInstance3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(-0.2951, 0, 0.9555, 0, 1, 0, -0.9555, 0, -0.2951, -49.3348, -3.948, 1.2141)
+mesh = SubResource("box_0p5_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band12" type="MeshInstance3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(-0.9696, 0, 0.2447, 0, 1, 0, -0.2447, 0, -0.9696, -46.72, -3.95, 1.8238)
+mesh = SubResource("box_0p95_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="Band12B" type="MeshInstance3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(-0.7944, 0, -0.6074, 0, 1, 0, 0.6074, 0, -0.7944, -47.2525, -3.948, 1.9614)
+mesh = SubResource("box_0p5_0p02_0p15")
+surface_material_override/0 = SubResource("linen")
+cast_shadow = 0
+
+[node name="ChurchEnd0" type="MeshInstance3D" parent="Stretches/Church"]
+transform = Transform3D(0.5547, 0, -0.8321, 0, 1, 0, 0.8321, 0, 0.5547, -46.4604, -3.75, -19.4743)
+mesh = SubResource("box_0p06_0p5_0p06")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="ChurchEnd1" type="MeshInstance3D" parent="Stretches/Church"]
+transform = Transform3D(0.5547, 0, -0.8321, 0, 1, 0, 0.8321, 0, 0.5547, -46.2801, -3.75, -19.2039)
+mesh = SubResource("box_0p06_0p5_0p06")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="ChurchEnd2" type="MeshInstance3D" parent="Stretches/Church"]
+transform = Transform3D(0.5547, 0, -0.8321, 0, 1, 0, 0.8321, 0, 0.5547, -46.0998, -3.75, -18.9334)
+mesh = SubResource("box_0p06_0p5_0p06")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="ChurchEnd3" type="MeshInstance3D" parent="Stretches/Church"]
+transform = Transform3D(0.5547, 0, -0.8321, 0, 1, 0, 0.8321, 0, 0.5547, -45.9196, -3.75, -18.663)
+mesh = SubResource("box_0p06_0p5_0p06")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="ChurchEnd4" type="MeshInstance3D" parent="Stretches/Church"]
+transform = Transform3D(0.5547, 0, -0.8321, 0, 1, 0, 0.8321, 0, 0.5547, -45.7393, -3.75, -18.3926)
+mesh = SubResource("box_0p06_0p5_0p06")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="KitchenEnd0" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(0.9701, 0, -0.2425, 0, 1, 0, 0.2425, 0, 0.9701, -62.6597, -3.75, -20.0412)
+mesh = SubResource("box_0p06_0p5_0p06")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="KitchenEnd1" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(0.9701, 0, -0.2425, 0, 1, 0, 0.2425, 0, 0.9701, -62.3444, -3.75, -19.9624)
+mesh = SubResource("box_0p06_0p5_0p06")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="KitchenEnd2" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(0.9701, 0, -0.2425, 0, 1, 0, 0.2425, 0, 0.9701, -62.0291, -3.75, -19.8836)
+mesh = SubResource("box_0p06_0p5_0p06")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="KitchenEnd3" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(0.9701, 0, -0.2425, 0, 1, 0, 0.2425, 0, 0.9701, -61.7138, -3.75, -19.8048)
+mesh = SubResource("box_0p06_0p5_0p06")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="KitchenEnd4" type="MeshInstance3D" parent="Stretches/Kitchen"]
+transform = Transform3D(0.9701, 0, -0.2425, 0, 1, 0, 0.2425, 0, 0.9701, -61.3985, -3.75, -19.7259)
+mesh = SubResource("box_0p06_0p5_0p06")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="InfirmaryBEnd0" type="MeshInstance3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46.12, -3.75, 1.35)
+mesh = SubResource("box_0p06_0p5_0p06")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="InfirmaryBEnd1" type="MeshInstance3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46.12, -3.75, 1.675)
+mesh = SubResource("box_0p06_0p5_0p06")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="InfirmaryBEnd2" type="MeshInstance3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46.12, -3.75, 2)
+mesh = SubResource("box_0p06_0p5_0p06")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="InfirmaryBEnd3" type="MeshInstance3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46.12, -3.75, 2.325)
+mesh = SubResource("box_0p06_0p5_0p06")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="InfirmaryBEnd4" type="MeshInstance3D" parent="Stretches/InfirmaryB"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46.12, -3.75, 2.65)
+mesh = SubResource("box_0p06_0p5_0p06")
+surface_material_override/0 = SubResource("iron")
+cast_shadow = 0
+
+[node name="Thread1" type="Node3D" parent="Stretches/Main1"]
+
+[node name="Linen" type="MeshInstance3D" parent="Stretches/Main1/Thread1"]
+transform = Transform3D(-0.8321, 0, 0.5547, 0, 1, 0, -0.5547, 0, -0.8321, -69.5431, -3.7, 1.3146)
+mesh = SubResource("box_2p6_0p022_0p022")
+surface_material_override/0 = SubResource("thread")
+cast_shadow = 0
+
+[node name="PegL" type="MeshInstance3D" parent="Stretches/Main1/Thread1"]
+transform = Transform3D(-0.8321, 0, 0.5547, 0, 1, 0, -0.5547, 0, -0.8321, -68.5113, -3.79, 2.0024)
+mesh = SubResource("box_0p06_0p42_0p06")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="PegR" type="MeshInstance3D" parent="Stretches/Main1/Thread1"]
+transform = Transform3D(-0.8321, 0, 0.5547, 0, 1, 0, -0.5547, 0, -0.8321, -70.5748, -3.79, 0.6268)
+mesh = SubResource("box_0p06_0p42_0p06")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="Bell" type="MeshInstance3D" parent="Stretches/Main1/Thread1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.4749, -3.6, 0.6933)
+cast_shadow = 0
+mesh = SubResource("cyl_0p07_0p1")
+surface_material_override/0 = SubResource("brass")
+
+[node name="Thread2" type="Node3D" parent="Stretches/Main3"]
+
+[node name="Linen" type="MeshInstance3D" parent="Stretches/Main3/Thread2"]
+transform = Transform3D(-0.6247, 0, 0.7809, 0, 1, 0, -0.7809, 0, -0.6247, -88.4535, -3.7, 17.5628)
+mesh = SubResource("box_2p6_0p022_0p022")
+surface_material_override/0 = SubResource("thread")
+cast_shadow = 0
+
+[node name="PegL" type="MeshInstance3D" parent="Stretches/Main3/Thread2"]
+transform = Transform3D(-0.6247, 0, 0.7809, 0, 1, 0, -0.7809, 0, -0.6247, -87.6788, -3.79, 18.5311)
+mesh = SubResource("box_0p06_0p42_0p06")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="PegR" type="MeshInstance3D" parent="Stretches/Main3/Thread2"]
+transform = Transform3D(-0.6247, 0, 0.7809, 0, 1, 0, -0.7809, 0, -0.6247, -89.2281, -3.79, 16.5945)
+mesh = SubResource("box_0p06_0p42_0p06")
+surface_material_override/0 = SubResource("board")
+cast_shadow = 0
+
+[node name="Bell" type="MeshInstance3D" parent="Stretches/Main3/Thread2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -89.1531, -3.6, 16.6882)
+cast_shadow = 0
+mesh = SubResource("cyl_0p07_0p1")
+surface_material_override/0 = SubResource("brass")
+
+[node name="Block1" type="MeshInstance3D" parent="Stretches/Main0"]
+transform = Transform3D(-0.774, 0, -0.6332, 0, 1, 0, 0.6332, 0, -0.774, -56.8301, -3.66, -9.5517)
+mesh = SubResource("box_0p62_0p1_0p4")
+surface_material_override/0 = SubResource("walk")
+cast_shadow = 0
+
+[node name="Ring1" type="MeshInstance3D" parent="Stretches/Main0"]
+transform = Transform3D(-0.774, 0, -0.6332, 0, 1, 0, 0.6332, 0, -0.774, -56.8554, -3.58, -9.5826)
+cast_shadow = 0
+mesh = SubResource("torus")
+surface_material_override/0 = SubResource("rust2")
+
+[node name="Block2" type="MeshInstance3D" parent="Stretches/Main0"]
+transform = Transform3D(-0.774, 0, -0.6332, 0, 1, 0, 0.6332, 0, -0.774, -62.2478, -3.66, -5.119)
+mesh = SubResource("box_0p62_0p1_0p4")
+surface_material_override/0 = SubResource("walk")
+cast_shadow = 0
+
+[node name="Ring2" type="MeshInstance3D" parent="Stretches/Main0"]
+transform = Transform3D(-0.774, 0, -0.6332, 0, 1, 0, 0.6332, 0, -0.774, -62.2731, -3.58, -5.15)
+cast_shadow = 0
+mesh = SubResource("torus")
+surface_material_override/0 = SubResource("rust2")
+
+[node name="Block3" type="MeshInstance3D" parent="Stretches/Main1"]
+transform = Transform3D(0.5547, 0, 0.8321, 0, 1, 0, -0.8321, 0, 0.5547, -69.0244, -3.66, -2.1856)
+mesh = SubResource("box_0p62_0p1_0p4")
+surface_material_override/0 = SubResource("walk")
+cast_shadow = 0
+
+[node name="Ring3" type="MeshInstance3D" parent="Stretches/Main1"]
+transform = Transform3D(0.5547, 0, 0.8321, 0, 1, 0, -0.8321, 0, 0.5547, -68.9911, -3.58, -2.1634)
+cast_shadow = 0
+mesh = SubResource("torus")
+surface_material_override/0 = SubResource("rust2")
+
+[node name="Block4" type="MeshInstance3D" parent="Stretches/Main1"]
+transform = Transform3D(0.5547, 0, 0.8321, 0, 1, 0, -0.8321, 0, 0.5547, -72.6854, -3.66, 3.306)
+mesh = SubResource("box_0p62_0p1_0p4")
+surface_material_override/0 = SubResource("walk")
+cast_shadow = 0
+
+[node name="Ring4" type="MeshInstance3D" parent="Stretches/Main1"]
+transform = Transform3D(0.5547, 0, 0.8321, 0, 1, 0, -0.8321, 0, 0.5547, -72.6521, -3.58, 3.3281)
+cast_shadow = 0
+mesh = SubResource("torus")
+surface_material_override/0 = SubResource("rust2")
+
+[node name="Block5" type="MeshInstance3D" parent="Stretches/Main2"]
+transform = Transform3D(-0.8575, 0, -0.5145, 0, 1, 0, 0.5145, 0, -0.8575, -75.0797, -3.66, 10.4088)
+mesh = SubResource("box_0p62_0p1_0p4")
+surface_material_override/0 = SubResource("walk")
+cast_shadow = 0
+
+[node name="Ring5" type="MeshInstance3D" parent="Stretches/Main2"]
+transform = Transform3D(-0.8575, 0, -0.5145, 0, 1, 0, 0.5145, 0, -0.8575, -75.1003, -3.58, 10.3745)
+cast_shadow = 0
+mesh = SubResource("torus")
+surface_material_override/0 = SubResource("rust2")
+
+[node name="Block6" type="MeshInstance3D" parent="Stretches/Main2"]
+transform = Transform3D(-0.8575, 0, -0.5145, 0, 1, 0, 0.5145, 0, -0.8575, -79.8817, -3.66, 13.2899)
+mesh = SubResource("box_0p62_0p1_0p4")
+surface_material_override/0 = SubResource("walk")
+cast_shadow = 0
+
+[node name="Ring6" type="MeshInstance3D" parent="Stretches/Main2"]
+transform = Transform3D(-0.8575, 0, -0.5145, 0, 1, 0, 0.5145, 0, -0.8575, -79.9022, -3.58, 13.2556)
+cast_shadow = 0
+mesh = SubResource("torus")
+surface_material_override/0 = SubResource("rust2")
+
+[node name="Block7" type="MeshInstance3D" parent="Stretches/Main3"]
+transform = Transform3D(0.7809, 0, 0.6247, 0, 1, 0, -0.6247, 0, 0.7809, -88.4597, -3.66, 15.634)
+mesh = SubResource("box_0p62_0p1_0p4")
+surface_material_override/0 = SubResource("walk")
+cast_shadow = 0
+
+[node name="Ring7" type="MeshInstance3D" parent="Stretches/Main3"]
+transform = Transform3D(0.7809, 0, 0.6247, 0, 1, 0, -0.6247, 0, 0.7809, -88.4347, -3.58, 15.6653)
+cast_shadow = 0
+mesh = SubResource("torus")
+surface_material_override/0 = SubResource("rust2")
+
+[node name="Block8" type="MeshInstance3D" parent="Stretches/Main3"]
+transform = Transform3D(0.7809, 0, 0.6247, 0, 1, 0, -0.6247, 0, 0.7809, -91.5832, -3.66, 18.1328)
+mesh = SubResource("box_0p62_0p1_0p4")
+surface_material_override/0 = SubResource("walk")
+cast_shadow = 0
+
+[node name="Ring8" type="MeshInstance3D" parent="Stretches/Main3"]
+transform = Transform3D(0.7809, 0, 0.6247, 0, 1, 0, -0.6247, 0, 0.7809, -91.5582, -3.58, 18.164)
+cast_shadow = 0
+mesh = SubResource("torus")
+surface_material_override/0 = SubResource("rust2")
+
+[node name="Block9" type="MeshInstance3D" parent="Stretches/H4"]
+transform = Transform3D(-0.7809, 0, -0.6247, 0, 1, 0, 0.6247, 0, -0.7809, -90.5212, -3.66, 23.3022)
+mesh = SubResource("box_0p62_0p1_0p4")
+surface_material_override/0 = SubResource("walk")
+cast_shadow = 0
+
+[node name="Ring9" type="MeshInstance3D" parent="Stretches/H4"]
+transform = Transform3D(-0.7809, 0, -0.6247, 0, 1, 0, 0.6247, 0, -0.7809, -90.5462, -3.58, 23.2709)
+cast_shadow = 0
+mesh = SubResource("torus")
+surface_material_override/0 = SubResource("rust2")
+
+[node name="Block10" type="MeshInstance3D" parent="Stretches/H4"]
+transform = Transform3D(0.7809, 0, 0.6247, 0, 1, 0, -0.6247, 0, 0.7809, -94.5068, -3.66, 18.3202)
+mesh = SubResource("box_0p62_0p1_0p4")
+surface_material_override/0 = SubResource("walk")
+cast_shadow = 0
+
+[node name="Ring10" type="MeshInstance3D" parent="Stretches/H4"]
+transform = Transform3D(0.7809, 0, 0.6247, 0, 1, 0, -0.6247, 0, 0.7809, -94.4818, -3.58, 18.3515)
+cast_shadow = 0
+mesh = SubResource("torus")
+surface_material_override/0 = SubResource("rust2")
+
+[node name="Pit" type="Node3D" parent="Stretches/Main2"]
+
+[node name="Hole" type="CSGPolygon3D" parent="Stretches/Main2/Pit"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -78.5148, -3.99, 10.1258)
+polygon = PackedVector2Array(1.2691, 0.1715, -0.4459, 1.2005, -1.2691, -0.1715, 0.4459, -1.2005)
+depth = 0.02
+material = SubResource("hole")
+cast_shadow = 0
+
+[node name="Boards" type="Node3D" parent="Stretches/Main2/Pit"]
+
+[node name="Board0" type="MeshInstance3D" parent="Stretches/Main2/Pit/Boards"]
+transform = Transform3D(-0.4768, 0, 0.879, 0, 1, 0, -0.879, 0, -0.4768, -77.7945, -3.93, 9.6936)
+mesh = SubResource("box_1p6_0p05_0p27")
+surface_material_override/0 = SubResource("rotten")
+cast_shadow = 0
+
+[node name="Board1" type="MeshInstance3D" parent="Stretches/Main2/Pit/Boards"]
+transform = Transform3D(-0.5315, 0, 0.8471, 0, 1, 0, -0.8471, 0, -0.5315, -78.0826, -3.93, 9.8665)
+mesh = SubResource("box_1p6_0p05_0p27")
+surface_material_override/0 = SubResource("rotten")
+cast_shadow = 0
+
+[node name="Board2" type="MeshInstance3D" parent="Stretches/Main2/Pit/Boards"]
+transform = Transform3D(-0.5339, 0, 0.8455, 0, 1, 0, -0.8455, 0, -0.5339, -78.3707, -3.93, 10.0394)
+mesh = SubResource("box_1p6_0p05_0p27")
+surface_material_override/0 = SubResource("rotten")
+cast_shadow = 0
+
+[node name="Board3" type="MeshInstance3D" parent="Stretches/Main2/Pit/Boards"]
+transform = Transform3D(-0.4721, 0, 0.8815, 0, 1, 0, -0.8815, 0, -0.4721, -78.6589, -3.93, 10.2122)
+mesh = SubResource("box_1p6_0p05_0p27")
+surface_material_override/0 = SubResource("rotten")
+cast_shadow = 0
+
+[node name="Board4" type="MeshInstance3D" parent="Stretches/Main2/Pit/Boards"]
+transform = Transform3D(-0.5436, 0, 0.8394, 0, 1, 0, -0.8394, 0, -0.5436, -78.947, -3.93, 10.3851)
+mesh = SubResource("box_1p6_0p05_0p27")
+surface_material_override/0 = SubResource("rotten")
+cast_shadow = 0
+
+[node name="Board5" type="MeshInstance3D" parent="Stretches/Main2/Pit/Boards"]
+transform = Transform3D(-0.5138, 0, 0.8579, 0, 1, 0, -0.8579, 0, -0.5138, -79.2351, -3.93, 10.558)
+mesh = SubResource("box_1p6_0p05_0p27")
+surface_material_override/0 = SubResource("rotten")
+cast_shadow = 0
+
+[node name="Flood" type="Node3D" parent="Stretches/H0"]
+visible = false
+
+[node name="Sheet" type="CSGPolygon3D" parent="Stretches/H0/Flood"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -55, -4.02, -13)
+polygon = PackedVector2Array(1.7, 0.7042, 0.7042, 1.7, -0.7042, 1.7, -1.7, 0.7042, -1.7, -0.7042, -0.7042, -1.7, 0.7042, -1.7, 1.7, -0.7042)
+depth = 0.02
+material = SubResource("flood")
+cast_shadow = 0
+
+[node name="Flood" type="Node3D" parent="Stretches/H1"]
+visible = false
+
+[node name="Sheet" type="CSGPolygon3D" parent="Stretches/H1/Flood"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -66, -4.02, -4)
+polygon = PackedVector2Array(1.8, 0.7456, 0.7456, 1.8, -0.7456, 1.8, -1.8, 0.7456, -1.8, -0.7456, -0.7456, -1.8, 0.7456, -1.8, 1.8, -0.7456)
+depth = 0.02
+material = SubResource("flood")
+cast_shadow = 0
+
+[node name="Flood" type="Node3D" parent="Stretches/H2"]
+visible = false
+
+[node name="Sheet" type="CSGPolygon3D" parent="Stretches/H2/Flood"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -74, -4.02, 8)
+polygon = PackedVector2Array(1.8, 0.7456, 0.7456, 1.8, -0.7456, 1.8, -1.8, 0.7456, -1.8, -0.7456, -0.7456, -1.8, 0.7456, -1.8, 1.8, -0.7456)
+depth = 0.02
+material = SubResource("flood")
+cast_shadow = 0
+
+[node name="Flood" type="Node3D" parent="Stretches/H3"]
+visible = false
+
+[node name="Sheet" type="CSGPolygon3D" parent="Stretches/H3/Flood"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -84, -4.02, 14)
+polygon = PackedVector2Array(-3, -3, 3, -3, 3, 3, -3, 3)
+depth = 0.02
+material = SubResource("flood")
+cast_shadow = 0
+
+[node name="Flood" type="Node3D" parent="Stretches/H4"]
+visible = false
+
+[node name="Sheet" type="CSGPolygon3D" parent="Stretches/H4/Flood"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -94, -4.02, 22)
+polygon = PackedVector2Array(4.6071, 0.1562, -0.859, 4.529, -4.6071, -0.1562, 0.859, -4.529)
+depth = 0.02
+material = SubResource("flood")
+cast_shadow = 0
+
+[node name="Flood" type="Node3D" parent="Stretches/Main0"]
+visible = false
+
+[node name="Sheet" type="CSGPolygon3D" parent="Stretches/Main0/Flood"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -60.4613, -4.02, -8.5317)
+polygon = PackedVector2Array(5.0462, -2.449, -3.3998, 4.4613, -5.0462, 2.449, 3.3998, -4.4613)
+depth = 0.02
+material = SubResource("flood")
+cast_shadow = 0
+
+[node name="Flood" type="Node3D" parent="Stretches/Main1"]
+visible = false
+
+[node name="Sheet" type="CSGPolygon3D" parent="Stretches/Main1/Flood"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -70, -4.02, 2)
+polygon = PackedVector2Array(4.1387, -3.8644, -1.9753, 5.3066, -4.1387, 3.8644, 1.9753, -5.3066)
+depth = 0.02
+material = SubResource("flood")
+cast_shadow = 0
+
+[node name="Flood" type="Node3D" parent="Stretches/Main2"]
+visible = false
+
+[node name="Sheet" type="CSGPolygon3D" parent="Stretches/Main2/Flood"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -78.4855, -4.02, 10.6913)
+polygon = PackedVector2Array(3.6966, -0.7019, -2.3589, 2.9314, -3.6966, 0.7019, 2.3589, -2.9314)
+depth = 0.02
+material = SubResource("flood")
+cast_shadow = 0
+
+[node name="Flood" type="Node3D" parent="Stretches/Main3"]
+visible = false
+
+[node name="Sheet" type="CSGPolygon3D" parent="Stretches/Main3/Flood"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -88.8048, -4.02, 17.8438)
+polygon = PackedVector2Array(3.3524, -1.0171, -1.7282, 3.0473, -3.3524, 1.0171, 1.7282, -3.0473)
+depth = 0.02
+material = SubResource("flood")
+cast_shadow = 0

@@ -22,6 +22,8 @@ public enum SurfaceType
     WallWood,
     /// <summary>Roof tiles (M2.14): as loud as cobbles, only the name differs.</summary>
     Tiles,
+    /// <summary>Running water, ankle deep (M2.16, the abbey channel).</summary>
+    Water,
 }
 
 /// <summary>
@@ -45,6 +47,7 @@ public partial class SurfaceZone : Area3D
         SurfaceType.CreakingWood => 1.60f,
         SurfaceType.WallWood => 0.70f,
         SurfaceType.Tiles => 1.00f,
+        SurfaceType.Water => 1.50f,
         _ => 1.00f,
     };
 
