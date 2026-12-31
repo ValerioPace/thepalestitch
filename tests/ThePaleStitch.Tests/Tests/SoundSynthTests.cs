@@ -26,9 +26,10 @@ public class SoundSynthTests
         values.TryGetValue(key, out string v) ? double.Parse(v, CultureInfo.InvariantCulture) : 0.0;
 
     /// <summary>The sounds of the bank, in the order of its Sounds array.</summary>
-    private static List<Entry> Bank()
+    private static List<Entry> Bank() => Read(BankText);
+
+    private static List<Entry> Read(string text)
     {
-        string text = BankText;
         var entries = new Dictionary<string, Entry>();
         foreach (string block in Regex.Split(text, @"\n(?=\[)"))
         {
@@ -134,6 +135,31 @@ public class SoundSynthTests
         {
             int expected = (int)Math.Round(e.Params.Seconds * SoundSynth.MixRate);
             Assert.Equal(expected, SoundSynth.Generate(e.Generator, e.Params).Length);
+        }
+    }
+
+    /// <summary>The sounds of the roofs and of the market (M2.25, CR-069), by the rules of the other bank.</summary>
+    [Fact]
+    public void The_bank_of_the_roofs_is_whole()
+    {
+        var bank = Read(File.ReadAllText(Path.Combine(Repo.Project, "levels", "prologue", "rooftops_sounds.tres")));
+        string[] keys =
+        {
+            "step_cobble", "step_lead", "step_tiles", "step_wood", "step_creakingwood", "landing", "tile_loose", "plank_creak", "plank_break",
+            "bow_draw", "arrow_loose", "arrow_pass", "arrow_stick", "wound", "fall_cry", "guard_shout", "gutter", "lock_scrape", "lock_open",
+        };
+        Assert.True(new HashSet<string>(keys).SetEquals(bank.Select(e => e.Key)) && bank.Count == keys.Length, string.Join(", ", bank.Select(e => e.Key)));
+        HashSet<string> buses = Buses();
+        foreach (Entry e in bank)
+        {
+            Assert.True(buses.Contains(e.Bus) && e.VolumeDb <= 0.0, $"{e.Key}: bus '{e.Bus}', {e.VolumeDb} dB");
+            for (int v = 0; v < e.Variants; v++)
+            {
+                short[] pcm = SoundSynth.Generate(e.Generator, e.Params, v);
+                double peak = SoundSynth.PeakDbfs(pcm);
+                Assert.True(peak <= -1.0 && peak > -6.0, $"{e.Key} variant {v}: peak {peak:0.00} dBFS");
+                Assert.True(pcm.AsSpan().SequenceEqual(SoundSynth.Generate(e.Generator, e.Params, v)), $"{e.Key} variant {v} differs between two calls");
+            }
         }
     }
 

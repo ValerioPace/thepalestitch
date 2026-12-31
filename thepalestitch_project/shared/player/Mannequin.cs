@@ -13,6 +13,11 @@ public partial class Mannequin : Node3D
     /// <summary>Degrees per second. Used by the creation screen to show the figure all round.</summary>
     [Export] public float TurnSpeed;
 
+    private static readonly string[] Limbs =
+    {
+        "Trunk/ArmLeft/Sleeve", "Trunk/ArmRight/Sleeve", "LegLeft/Thigh", "LegRight/Thigh", "LegLeft/Knee/Shin", "LegRight/Knee/Shin",
+    };
+
     public override void _Ready()
     {
         // Turned every rendered frame on the creation screen: no physics interpolation.
@@ -27,10 +32,11 @@ public partial class Mannequin : Node3D
 
     public void Apply(DyeDef dye)
     {
-        Paint("Body", dye.Cloth);
-        Paint("Hood", dye.Cloth.Darkened(0.15f));
-        Paint("Belt", dye.Trim);
-        Paint("Cowl", dye.Trim.Darkened(0.2f));
+        Paint("Trunk/Body", dye.Cloth);
+        Paint("Trunk/Hood", dye.Cloth.Darkened(0.15f));
+        Paint("Trunk/Belt", dye.Trim);
+        Paint("Trunk/Cowl", dye.Trim.Darkened(0.2f));
+        foreach (string limb in Limbs) Paint(limb, dye.Cloth.Lightened(0.18f));
     }
 
     private void Paint(string nodeName, Color color)

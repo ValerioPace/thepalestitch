@@ -28,6 +28,10 @@ public enum SoundGenerator
     // Numbers are written in the banks: 8 and 9 belong to M2.16.
     /// <summary>One breath of someone fast asleep: in through the nose with a rasp, a pause, a heavy sigh out (M2.22).</summary>
     Breath = 20,
+    /// <summary>Something that cuts the air: a band of noise that swells, slides and is gone (M2.25).</summary>
+    Whoosh = 21,
+    /// <summary>Hard pieces that knock against each other and roll away: a tile that comes loose, a board that snaps (M2.25).</summary>
+    Clatter = 22,
 }
 
 /// <summary>
@@ -95,6 +99,8 @@ public static class SoundSynth
             case SoundGenerator.Torrent: Torrent(buffer, p, random); break;
             case SoundGenerator.Chime: Chime(buffer, p); break;
             case SoundGenerator.Breath: Breath(buffer, p, random); break;
+            case SoundGenerator.Whoosh: Whoosh(buffer, p, random); break;
+            case SoundGenerator.Clatter: Clatter(buffer, p, random); break;
             default: throw new ArgumentOutOfRangeException(nameof(generator));
         }
         return ToPcm(buffer);
@@ -362,6 +368,50 @@ public static class SoundSynth
         }
     }
 
+    private static void Whoosh(float[] b, in SynthParams p, Random random)
+    {
+        int n = b.Length;
+        float from = Math.Max(100f, p.Pitch), to = p.PitchEnd > 0f ? p.PitchEnd : from;
+        float q = 1f + 5f * Clamp01(p.Tone);
+        var band = Biquad.BandPass(from, q);
+        var low = new OnePole(180f);
+        const int Slice = 64;
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / n;
+            // The pitch slides in small slices, keeping the memory of the filter.
+            if (i % Slice == 0) band.Retune(from + (to - from) * Smooth(t), q);
+            float noise = Noise(random);
+            float flutter = 1f - 0.5f * Clamp01(p.Grain) * (1f + MathF.Sin(TwoPi * 38f * i / MixRate));
+            float env = Bump(t, 0.42f, 0.2f) * Attack(i, 0.004f) * Attack(n - 1 - i, 0.01f);
+            b[i] = env * (flutter * band.Next(noise) + Clamp01(p.Body) * 2f * low.Next(noise));
+        }
+    }
+
+    private static void Clatter(float[] b, in SynthParams p, Random random)
+    {
+        int n = b.Length;
+        float pitch = Math.Max(60f, p.Pitch), end = p.PitchEnd > 0f ? p.PitchEnd : pitch;
+        float at = 0f, gap = 0.16f - 0.1f * Clamp01(p.Grain);
+        // The first knock is the loudest; the others come closer and die away.
+        for (float loud = 1f; at < 0.85f && loud > 0.05f; loud *= 0.8f)
+        {
+            int start = (int)(at * n);
+            float f = (pitch + (end - pitch) * at) * (0.85f + 0.3f * (float)random.NextDouble());
+            var ring = Biquad.BandPass(f * 2.7f, 6f);
+            for (int i = start; i < n; i++)
+            {
+                float s = (float)(i - start) / MixRate;
+                if (s > 0.12f) break;
+                float knock = MathF.Sin(TwoPi * f * s) * MathF.Exp(-s * 55f) * Clamp01(p.Body);
+                b[i] += loud * Attack(i - start, 0.001f) * (knock + Clamp01(p.Tone) * 2f * ring.Next(Noise(random)) * MathF.Exp(-s * 70f));
+            }
+            at += gap * (0.6f + 0.8f * (float)random.NextDouble());
+            gap *= 0.93f;
+        }
+        for (int i = 0; i < n; i++) b[i] *= Attack(n - 1 - i, 0.01f);
+    }
+
     // ---- Shared pieces -------------------------------------------------------
 
     /// <summary>A stick-slip creak: a train of pulses whose rate slides, through a wooden band.</summary>
@@ -440,6 +490,16 @@ public static class SoundSynth
             float alpha = MathF.Sin(w) / (2f * Math.Max(0.1f, q));
             float a0 = 1f + alpha;
             return new Biquad { _b0 = alpha / a0, _b2 = -alpha / a0, _a1 = -2f * MathF.Cos(w) / a0, _a2 = (1f - alpha) / a0 };
+        }
+
+        /// <summary>Moves the band and keeps the memory: a filter that slides.</summary>
+        public void Retune(float hz, float q)
+        {
+            Biquad to = BandPass(hz, q);
+            _b0 = to._b0;
+            _b2 = to._b2;
+            _a1 = to._a1;
+            _a2 = to._a2;
         }
 
         public float Next(float x)

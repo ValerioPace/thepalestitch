@@ -76,6 +76,7 @@ public partial class SoundBoard : Node
     private LockInteraction _lock;
     private string _surfaceKey;
     private string _stepKey;
+    private string _stepsAs;
     private int _nextStep;
     private int _stepCount;
     private bool _bellRinging;
@@ -227,6 +228,19 @@ public partial class SoundBoard : Node
         _lastVolumeDb[key] = db;
     }
 
+    /// <summary>The same, heard from where it happens (M2.25): an arrow, a shout.</summary>
+    public void CueAt(string key, Vector3 origin, float gainDb = 0f)
+    {
+        if (_live && _players.TryGetValue(key, out Node node) && node is AudioStreamPlayer3D placed) placed.GlobalPosition = origin;
+        Cue(key, gainDb);
+    }
+
+    /// <summary>
+    /// The steps sound as <paramref name="key"/> whatever the surface is called, until null
+    /// (M2.25): on the roofs the lead of the top and the tiles of the edge are one surface for the game.
+    /// </summary>
+    public void StepsAs(string key) => _stepsAs = key;
+
     /// <summary>Cuts a sound short: the breath that stops (M2.22).</summary>
     public void Hush(string key)
     {
@@ -239,16 +253,17 @@ public partial class SoundBoard : Node
 
     private void Step(float radius)
     {
-        if (!_streams.TryGetValue(_stepKey, out AudioStreamWav[] variants)) return;
+        string key = _stepsAs ?? _stepKey;
+        if (!_streams.TryGetValue(key, out AudioStreamWav[] variants)) return;
         // The radius is already masked by the bell: a louder step sounds louder (CR-007).
-        float db = _defs[_stepKey].VolumeDb + 20f * MathF.Log10(Math.Max(radius, 1e-3f) / Bank.ReferenceRadius);
+        float db = _defs[key].VolumeDb + 20f * MathF.Log10(Math.Max(radius, 1e-3f) / Bank.ReferenceRadius);
         AudioStreamPlayer player = _steps[_nextStep];
         _nextStep = (_nextStep + 1) % StepPlayers;
         player.Stream = variants[_stepCount % variants.Length];
         _stepCount++;
         player.VolumeDb = db;
         player.Play();
-        Count(_stepKey, db);
+        Count(key, db);
     }
 
     private void Play(string key)
