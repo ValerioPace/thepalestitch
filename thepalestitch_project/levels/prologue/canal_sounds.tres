@@ -135,9 +135,9 @@ Body = 0.1
 Variants = 1
 Bus = "Effects"
 VolumeDb = -6.0
-Positional = true
-UnitSize = 40.0
-MaxDistance = 400.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
 
 [sub_resource type="Resource" id="rat_squeak"]
 script = ExtResource("2_sound")
@@ -152,9 +152,9 @@ Body = 0.2
 Variants = 1
 Bus = "Effects"
 VolumeDb = -14.0
-Positional = true
-UnitSize = 40.0
-MaxDistance = 400.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
 
 [sub_resource type="Resource" id="rat_shriek"]
 script = ExtResource("2_sound")
@@ -169,9 +169,9 @@ Body = 0.2
 Variants = 1
 Bus = "Effects"
 VolumeDb = -4.0
-Positional = true
-UnitSize = 40.0
-MaxDistance = 400.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
 
 [resource]
 script = ExtResource("1_bank")

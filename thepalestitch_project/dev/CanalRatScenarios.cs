@@ -119,6 +119,21 @@ public static partial class Scenarios
             c.Check($"{name}: {(seen ? "they see him" : "they pass by")}", noticed == seen);
         }
 
+        // Holding on to a ring stops the water, not them.
+        (canal, pack) = await Load();
+        var ring = canal.GetNode<HoldRing>("Rings/PackWest");
+        ring.Enabled = true;
+        PutInCanal(c, new Vector3(-73.3f, CanalFloor, -10.2f));
+        pack.Gather(new Vector3(-73f, CanalFloor, -7f), Vector3.Back * 0.8f);
+        await c.Frames(4);
+        RoofBot.Interact(true);
+        await c.Frames(4);
+        bool held = ring.Held;
+        pack.Wake();
+        for (double t = 0; t < 6 && c.Player.WoundCount == 0; t += ScenarioContext.Step) { await c.Frames(1); held &= ring.Held; }
+        RoofBot.Interact(false);
+        c.Check("holding on to a ring he is bitten all the same", held && c.Player.WoundCount > 0, $"held {held}, {c.Player.WoundCount} bites");
+
         // One blow, one rat. At the staff, two of them in front of him.
         (canal, pack) = await Load();
         c.Player.TakeStaff(canal.GetNode<MeleeRing>("Fight"));

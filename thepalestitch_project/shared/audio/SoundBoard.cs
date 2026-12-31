@@ -227,17 +227,6 @@ public partial class SoundBoard : Node
         _lastVolumeDb[key] = db;
     }
 
-    /// <summary>
-    /// The same, heard from one side: <paramref name="side"/> −1 is the left of the view, 1 its right. The camera is far
-    /// off, so a sound put in its place would come from the middle: it is put beside the ear instead. Only for a positional sound.
-    /// </summary>
-    public void CueFrom(string key, float gainDb, float side)
-    {
-        if (_live && _players.TryGetValue(key, out Node node) && node is AudioStreamPlayer3D placed && GetViewport().GetCamera3D() is { } ear)
-            placed.GlobalPosition = ear.GlobalPosition + ear.GlobalBasis.X * (Mathf.Clamp(side, -1f, 1f) * 6f) - ear.GlobalBasis.Z * 3f;
-        Cue(key, gainDb);
-    }
-
     /// <summary>Cuts a sound short: the breath that stops (M2.22).</summary>
     public void Hush(string key)
     {

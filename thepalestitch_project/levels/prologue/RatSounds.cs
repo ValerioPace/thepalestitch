@@ -8,10 +8,10 @@ namespace ThePaleStitch.Levels.Prologue;
 
 /// <summary>
 /// What the player hears of the rats (M2.16, revision 4), with the grammar of the maid (M2.22): paws and a
-/// low squeak go round, two stretches away already, and say on which side; when something troubles them
+/// low squeak go round, two stretches away already, louder as they come; when something troubles them
 /// <b>all of it stops at once</b>, half a second of nothing; then the shriek, and they come.
 ///
-/// Only for the ear of the player: nothing here is a noise of the game.
+/// How far they are is worked out when each sound starts. Only for the ear of the player: nothing here is a noise of the game.
 /// </summary>
 public partial class RatSounds : Node
 {
@@ -22,8 +22,6 @@ public partial class RatSounds : Node
     /// <summary>Within this distance they are at their own volume, metres; beyond, softer by <see cref="FallDb"/> each time it doubles.</summary>
     [Export] public float NearMetres;
     [Export] public float FallDb;
-    /// <summary>So many metres to one side of the view and they come from that side only.</summary>
-    [Export] public float SideMetres;
     /// <summary>Seconds between two pattering steps: on their round, running, rummaging where they sleep.</summary>
     [Export] public float RoundStep;
     [Export] public float RunStep;
@@ -96,9 +94,7 @@ public partial class RatSounds : Node
 
     private void Say(string key, RatNest nest, float gainDb)
     {
-        Vector3 right = GetViewport().GetCamera3D()?.GlobalBasis.X ?? Vector3.Right;
-        float side = (First(nest).GlobalPosition - _player.GlobalPosition).Dot(right) / SideMetres;
-        _board.CueFrom(key, GainDb(nest) + gainDb, side);
+        _board.Cue(key, GainDb(nest) + gainDb);
     }
 
     /// <summary>The one of a nest that is nearest the player and stands.</summary>

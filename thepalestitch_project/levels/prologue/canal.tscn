@@ -2348,7 +2348,6 @@ BoardPath = NodePath("../Audio")
 PlayerPath = NodePath("../Player")
 NearMetres = 4.0
 FallDb = 5.0
-SideMetres = 7.0
 RoundStep = 0.3
 RunStep = 0.13
 RestStep = 1.7
