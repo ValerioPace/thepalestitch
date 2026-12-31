@@ -85,6 +85,19 @@ Angoli retti, tratti da 6 m, larghi 2 m (2,6 dove si combatte), pavimento a y �
 
 **I varchi sono tutti aperti** (la prima versione della pianta li disegnava chiusi per errore): l'anello del branco comunica con la strada in basso a sinistra e a destra; la tana ha un'entrata a est e un'uscita a ovest; il cunicolo asciutto parte prima della tana e rientra dopo.
 
+**Gli anelli**, sette, uno raggiungibile in 3 s camminando da ogni filo, da entrambi i lati:
+
+| | X · Z | Perché lì |
+|---|---|---|
+| A | −61,75 · −10,2 | Quello dell'annegato: insegna a che cosa serve |
+| B, C | −66,25 · −10,2 e −73,75 · −10,2 | I due lati dell'anello del branco, per chi ci entra e suona il filo |
+| D | −73,75 · −4 | Per chi è già passato quando un ratto fa scattare il filo |
+| E | −79,6 · 17,75 | **La trappola per i ratti**: 2 m prima del filo della tana |
+| F | −89,6 · 16,25 | Per chi ha suonato il filo ed è scappato in avanti |
+| G | −96,9 · 24,3 | Nella sala della diga, per M2.19 |
+
+Nella corsa (tra 3 e 4) **non ci sono fili né anelli**: lì salva solo la strada giusta. L'ondata parte 12 m a monte del filo e corre a valle fino alla diga; i rami ciechi si riempiono, il cunicolo asciutto no.
+
 ### 2. La sequenza
 
 | # | Che cosa succede | Ritmo |
