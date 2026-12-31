@@ -137,8 +137,9 @@ Avanzamento: **6 di 8 task chiusi**, circa 13½ giornate su 18½ stimate (M1.6 p
 | M2.16 | Il Canale: pianta, acqua, trappole (H) | **In esecuzione**, avviato il 27 dicembre 2026. [Design n. 9](design/09-fogne-e-fiume.md); con M2.19 (diga), M2.20 (bastone e ratti), M2.21 (riva, resa, cella): 12½ g in tutto | 3 g | — | Livelli (B) |
 | M2.17 | Tetti che si leggono (D-57, D-58) | **Unito** il 26 dic 2026 (`3c859f8`); A6 sul PC | 1½ g | 26 dic 2026 | Resa (C), in cloud |
 | M2.18 | Il Topo di Tetto è di casa sui tetti (D-59) | **Unito** il 27 dic 2026 (`151245a`) | ½ g | 27 dic 2026 | Gameplay (A), in cloud |
+| M2.22 | La serva si deve notare (playtest del 31 dic) | **In corso** | ½ g | — | Gameplay (A), in cloud |
 
-Avanzamento: **15 task chiusi su 21** (con M2.19–M2.21 aggiunti il 27 dicembre 2026, D-60). In corso M2.16 e M2.20 (nella milestone i passi 1–2) e il passo 1 di M2.21; pronto M2.19; M2.2 e M2.3 in attesa.
+Avanzamento: **15 task chiusi su 22** (con M2.19–M2.21 aggiunti il 27 dicembre 2026, D-60). In corso M2.16 e M2.20 (nella milestone i passi 1–2) e il passo 1 di M2.21; pronto M2.19; M2.2 e M2.3 in attesa.
 
 ---
 
