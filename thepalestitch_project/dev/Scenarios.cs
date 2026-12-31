@@ -232,6 +232,7 @@ public static partial class Scenarios
         new("maid_is_seen", "CR-003, A2, A3", MaidIsSeen),
         // end M2.22
         // M2.23
+        new("maid_sign_goes_out", "M2.23, FIX-022", MaidSignGoesOut),
         new("signs_stay_on_their_storey", "M2.23, FIX-022, A3", SignsStayOnTheirStorey),
         new("first_floor_is_boards", "M2.23, FIX-022, A2", FirstFloorIsBoards),
         new("stuck_arrows_fade", "M2.23, FIX-022", StuckArrowsFade),

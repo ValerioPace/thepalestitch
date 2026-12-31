@@ -51,6 +51,21 @@ public static partial class Scenarios
         }
     }
 
+    /// <summary>Defect 1, the other half: the <c>!</c> of the maid in the trap goes out after 3 s, and does not come back.</summary>
+    private static async Task MaidSignGoesOut(ScenarioContext c)
+    {
+        await c.LoadAtSection(Routes.Prologue, "trap", 1);
+        await c.Frames(6);
+        Sleeper maid = MaidOf(c);
+        c.Check("the bell wakes her: the sign shows", SignOf(maid) == "!", SignOf(maid));
+        await c.Wait(2.7);
+        c.Check("just before 3 s it is there", SignOf(maid) == "!", SignOf(maid));
+        await c.Wait(0.5);
+        c.Check("after 3 s it is out", SignOf(maid) == "", SignOf(maid));
+        await c.Wait(5.0);
+        c.Check("and stays out after the line of the scream", SignOf(maid) == "", SignOf(maid));
+    }
+
     /// <summary>Defect 2: boards underfoot on the whole first floor, for the HUD and for the noise; the stairs keep their own.</summary>
     private static async Task FirstFloorIsBoards(ScenarioContext c)
     {
