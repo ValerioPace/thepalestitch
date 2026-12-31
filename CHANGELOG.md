@@ -12,6 +12,8 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 
 ### Aggiunto
 
+- **La serva si nota** (M2.22, CR-003): figura di donna su un fianco, respiro che si sente e che si ferma se la si disturba, luce del focolare, una scritta sola.
+
 - La serva che dorme in cucina: i gradini che scricchiolano la svegliano, viene a vedere con la candela e grida solo se vede il busto in luce. In più il suo giaciglio, l'archetipo `sleeper.tres`, le regole del sonno e il banco per ogni mestiere e veste (M2.8, CR-003, CR-036).
 - **Il Canale dell'Abbazia** (M2.16, CR-065): dal chiusino alla diga, con fili tesi, ondate e anelli, assi marce, ronda alle grate, due inseguitori, otto ratti e il bastone.
 - **Corpo a corpo** nel cortile di prova (M2.20, CR-070): bastone, scansata, ratti che anticipano la corsa, uomo con la spada con fendente rapido e caricato. Tre bastonate abbattono una guardia, due ben assestate con lo Strangolatore (D-63).
@@ -48,6 +50,8 @@ Categorie: **Aggiunto** per nuove funzioni, **Modificato** per cambiamenti a fun
 - Controllo rapido del Team Leader con un solo comando (`verify.ps1 -Quick`, `verify.sh --quick`, D-37).
 
 ### Corretto
+
+- **I difetti del video del 31 dicembre 2026** (M2.23, FIX-022): segni visibili tra un piano e l'altro, assi al primo piano della casa, frecce conficcate, scritte sovrapposte ai fili, studio buio, suggerimenti ripetuti, puntatore durante il gioco.
 - Il segno a terra di una freccia non finisce più sotto il suolo quando il tiro mira a terra (M2.15).
 - Una richiesta di sezione rimasta appesa non fa più partire il livello successivo da una sezione che non ha (M2.7).
 - I banchi della trappola non cadono più dopo un'uscita dall'abbaino (M2.7).

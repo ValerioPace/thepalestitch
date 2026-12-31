@@ -138,12 +138,12 @@ Avanzamento: **6 di 8 task chiusi**, circa 13½ giornate su 18½ stimate (M1.6 p
 | M2.17 | Tetti che si leggono (D-57, D-58) | **Unito** il 26 dic 2026 (`3c859f8`); A6 sul PC | 1½ g | 26 dic 2026 | Resa (C), in cloud |
 | M2.18 | Il Topo di Tetto è di casa sui tetti (D-59) | **Unito** il 27 dic 2026 (`151245a`) | ½ g | 27 dic 2026 | Gameplay (A), in cloud |
 | M2.20 | Bastone, ratti, spada | **Chiuso** il 31 dic 2026 ([rapporto](tasks/M2.20/RAPPORTO.md)) | 3 g | — | Gameplay (C), in cloud |
-| M2.22 | La serva si deve notare (playtest del 31 dic) | **In corso** | ½ g | — | Gameplay (A), in cloud |
+| M2.22 | La serva si deve notare (playtest del 31 dic) | **Chiuso** il 31 dic 2026 ([rapporto](tasks/M2.22/RAPPORTO.md)) | ½ g | — | Gameplay (A), in cloud |
 | M2.23 | I difetti visti nel video | **In corso** | 1 g | — | Livelli (C), in cloud |
 | M2.24 | La trappola si chiude davvero | Pronto | 2 g | — | Gameplay (A) |
 | M2.25 | Tetti e mercato: suono, corpo, conseguenze | Approvato, dopo M2.16 | 3 g | — | Livelli (B) |
 
-Avanzamento: **16 task chiusi su 25** (con M2.19–M2.21 aggiunti il 27 dicembre 2026, D-60). In corso M2.16, M2.19, M2.21, M2.22 e M2.23; pronti M2.24 e M2.25; M2.2 e M2.3 in attesa.
+Avanzamento: **17 task chiusi su 25** (con M2.19–M2.21 aggiunti il 27 dicembre 2026, D-60). In corso M2.16, M2.19, M2.21 e M2.23; pronti M2.24 e M2.25; M2.2 e M2.3 in attesa.
 
 ---
 

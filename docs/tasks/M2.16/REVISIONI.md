@@ -76,19 +76,40 @@ Angoli retti, tratti da 6 m, larghi 2 m (2,6 dove si combatte), pavimento a y �
 
 | | Punti (X; Z) |
 |---|---|
-| **Strada giusta** | (−55; −13) → (−61; −13) → (−61; −7) → (−67; −7) → (−73; −7) → (−73; −1) → (−67; −1) → (−67; 5) → (−61; 5) → (−61; 11) → (−73; 11) → (−73; 17) → (−79; 17) → tana (−85; 17), 6 × 6 m → (−91; 17) → diga (−94; 22), 7 × 6 m |
+| **Strada giusta** | (−55; −13) → (−61; −13) → (−61; −7) → (−67; −7) → (−73; −7) → (−73; −1) → (−67; −1) → (−67; 5) → (−61; 5) → (−61; 11) → (−73; 11) → (−73; 17) → (−79; 17) → tana (−85; 17), 6 × 6 m → (−91; 17) → **dritto a sud** fino a (−91; 19,5) → sala della diga, X −97,5…−90, Z 19,5…25,5 |
 | **Anello del branco** | (−67; −7) → (−67; −13) → (−73; −13) → (−73; −7) |
 | **Cunicolo asciutto** | (−79; 17) → (−79; 11) → (−91; 11) → (−91; 17): aggira la tana, largo 1,2 m |
 | **Rami ciechi** | da (−67; −1) a (−61; −1) · da (−67; 5) a (−71; 5) · da (−61; 5) a (−55; 5) · da (−61; 11) a (−61; 17) · da (−73; 17) a (−73; 22,5) |
 
 **I rami ciechi sembrano strade vere** fino in fondo. C'è un solo indizio, uguale ovunque e mai spiegato: **sulla strada giusta l'acqua scorre, nei ciechi è ferma**. «Segui l'acqua» diventa una regola da osservare. È l'ingegno del labirinto.
 
+**I varchi sono tutti aperti** (la prima versione della pianta li disegnava chiusi per errore): l'anello del branco comunica con la strada in basso a sinistra e a destra; la tana ha un'entrata a est e un'uscita a ovest; il cunicolo asciutto parte prima della tana e rientra dopo.
+
+**Gli anelli**, sette, uno raggiungibile in 3 s camminando da ogni filo, da entrambi i lati:
+
+| | X · Z | Perché lì |
+|---|---|---|
+| A | −61,75 · −10,2 | Quello dell'annegato: insegna a che cosa serve |
+| B, C | −66,25 · −10,2 e −73,75 · −10,2 | I due lati dell'anello del branco, per chi ci entra e suona il filo |
+| D | −73,75 · −4 | Per chi è già passato quando un ratto fa scattare il filo |
+| E | −79,6 · 17,75 | **La trappola per i ratti**: 2 m prima del filo della tana |
+| F | −89,6 · 16,25 | Per chi ha suonato il filo ed è scappato in avanti |
+| G | −96,9 · 24,3 | Nella sala della diga, per M2.19 |
+
+Nella corsa (tra 3 e 4) **non ci sono fili né anelli**: lì salva solo la strada giusta. I rami ciechi si riempiono, il cunicolo asciutto no.
+
+**Da dove viene l'acqua.** Il filo del branco la fa scendere **dal pozzo**: si allagano il tratto di A, l'anello dei ratti e la strada fino a D. Il filo della tana la fa partire da (−73; 11): si allagano il tratto di E, la tana e la strada fino alla diga.
+
+**Il posto d'osservazione.** A (−63,5; −6,2) un gradino di pietra rialzato, buio e **asciutto**: da lì si aspetta che il branco svolti, e da lì si guarda la prima ondata senza rischiare.
+
+**Affogare il branco si può** (domanda del committente): entrare nell'anello, far scattare il filo, reggersi a B o a C. È la mossa più audace, ed è premiata: tre ratti in meno per sempre. **Ma la corsa resta:** la campana e il crollo della grata chiamano le guardie, che senza ratti da temere arrivano **subito**, 6 s dopo lo schianto, con le lanterne. Chi ha lasciato vivo il branco è inseguito dai ratti, e le guardie arrivano dopo 75 s. Una caccia c'è sempre; cambia chi la fa. Il filo scatta una volta sola: se l'ha già fatto un ratto, questa strada non c'è più.
+
 ### 2. La sequenza
 
 | # | Che cosa succede | Ritmo |
 |---|---|---|
 | **1 · Il pozzo** | Buio e silenzio. A (−61; −10) un cavafango annegato, la mano ancora chiusa su un anello, i capelli mossi dall'acqua | Quiete |
-| **2 · Il branco** | Si sentono le zampe prima di vederli. **Tre ratti girano nell'anello**, si fermano ad annusare agli angoli. Si aspetta nel buio che svoltino, e si passa in furtivo alle loro spalle. La prima volta che passano sul lato nord uno fa scattare il filo: campanella, silenzio, acqua. Si vede da lontano che cosa fa | **Furtività** |
+| **2 · Il branco** | Si sentono le zampe prima di vederli. **Tre ratti girano nell'anello**, si fermano ad annusare agli angoli. Si aspetta nel buio che svoltino, e si passa in furtivo alle loro spalle. Al **terzo giro**, se nessuno l'ha toccato, uno di loro fa scattare il filo: campanella, silenzio, acqua. Chi aspetta sul gradino vede che cosa fa; e un ratto annega (ne restano due) | **Furtività** |
 | **3 · La corsa** | A (−73; −1) la grata alle spalle cede con uno schianto. I ratti arrivano da dietro, tutti. Sei svolte, quattro bivi, e ogni ramo cieco costa caro. Niente fili qui | **Corsa** |
 | **4 · Il bastone** | A (−73; 11), in una nicchia, accanto a chi lo portava. Ora ci si gira | Rivalsa |
 | **5 · La tana** | Cinque ratti che dormono o frugano. **Tre soluzioni**: passare in furtivo lungo il muro; il cunicolo asciutto, stretto, trovato da chi guarda; oppure **svegliarli, farsi inseguire fino al filo e aggrapparsi: l'acqua li porta via**. Combatterli tutti insieme è la scelta peggiore | **Ingegno** |
@@ -129,6 +150,7 @@ Totale **otto** come sempre. Correndo dritto si seminano ancora: 5,6 contro 3,8 
 | R4 | La tana: furtivo ≥ 75 %; acqua ≥ 65 %; cinque ratti in campo aperto ≤ 40 % |
 | R5 | Canale intero, attento ≥ 80 % per mestiere, ripartendo dalle sezioni; chi corre sempre ≤ 10 %; chi sceglie i bivi a caso ≤ 25 % |
 | R6 | In fotogrammi interi: l'acqua che scorre e quella ferma si distinguono a 1280 × 720 |
+| R8 | Affogare il branco a B o a C: riesce 45–70 % a chi ci prova; poi la corsa con le guardie alle spalle riesce ≥ 75 % con la strada giusta |
 | R7 | Mai due cose nuove nello stesso tratto |
 
 Delega ±30 % sui numeri miei, non su: otto ratti, un colpo un ratto, bastone dopo la corsa. Stima: **4 giornate**.

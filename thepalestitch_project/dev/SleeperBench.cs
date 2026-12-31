@@ -40,6 +40,7 @@ public static partial class Scenarios
     /// </summary>
     private static async Task<(Bot Bot, Random Hand)> WalkUpTheMiddle(ScenarioContext c, int seed, bool bell)
     {
+        await c.SettleRouter();
         LevelAttempt.RequestedSection = "house";
         Bot b = await Begin(c, seed);
         if (!bell) SilenceTheBell(c);
@@ -120,6 +121,7 @@ public static partial class Scenarios
     /// <summary>The reference of the house: creeping by the wall, she must never even stir (A2).</summary>
     private static async Task<MaidGame> MaidReferenceGame(ScenarioContext c, int seed)
     {
+        await c.SettleRouter();
         LevelAttempt.RequestedSection = "house";
         Bot b = await Begin(c, seed);
         Attempt a = await UpToTheTrap(c, b, seed, 120);

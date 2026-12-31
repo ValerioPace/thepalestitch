@@ -75,7 +75,7 @@ public class SoundSynthTests
     {
         var keys = Bank().Select(e => e.Key).ToList();
         string[] surfaces = { "cobble", "straw", "gravel", "wood", "mud", "creakingwood", "wallwood", "tiles" };
-        string[] others = { "bell_toll", "lock_scrape", "lock_open", "door_open", "guard_shout", "alarm_sting" };
+        string[] others = { "bell_toll", "lock_scrape", "lock_open", "door_open", "guard_shout", "alarm_sting", "maid_breath", "maid_turns", "maid_candle", "maid_scream" };
         var expected = surfaces.Select(s => "step_" + s).Concat(others).ToList();
         Assert.True(keys.Count == keys.Distinct().Count(), "a key twice: " + string.Join(", ", keys));
         Assert.True(new HashSet<string>(keys).SetEquals(expected), string.Join(", ", keys));
