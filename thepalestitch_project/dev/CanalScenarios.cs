@@ -39,13 +39,18 @@ public static partial class Scenarios
 
     private static readonly Rect2 CanalBounds = new(-98f, -24f, 56f, 51f);
 
-    /// <summary>Loads the channel at one of its sections.</summary>
-    private static async Task<CanalLevel> LoadCanal(ScenarioContext c, string section, int seed = ScenarioContext.DefaultSeed)
+    /// <summary>Loads the channel at one of its sections; quiet, nobody comes down the shaft and no rat wakes: one danger at a time.</summary>
+    private static async Task<CanalLevel> LoadCanal(ScenarioContext c, string section, int seed = ScenarioContext.DefaultSeed, bool quiet = true)
     {
         await SettleRouter(c);
         int order = section == CanalLevel.SectionCanal ? 0 : section == CanalLevel.SectionBasin ? 1 : 2;
         await c.LoadAtSection(CanalLevel.ScenePath, section, order, seed);
         await c.Frames(6);
+        if (quiet && c.Scene is CanalLevel level)
+        {
+            level.GetNode<RoofPursuit>("Pursuit").Halt();
+            level.GetNode<MeleeRing>("Fight").Halt();
+        }
         return c.Scene as CanalLevel;
     }
 

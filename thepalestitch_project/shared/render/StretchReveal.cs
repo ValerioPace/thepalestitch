@@ -70,6 +70,15 @@ public partial class StretchReveal : Node3D
         return 0f;
     }
 
+    /// <summary>Whether a place is in what shows now: whoever is elsewhere is in the dark.</summary>
+    public bool Shows(Vector3 point)
+    {
+        var at = new Vector2(point.X, point.Z);
+        foreach (Part part in _parts)
+            if (part.Shown > 0f && Geometry2D.IsPointInPolygon(at, part.Plan)) return true;
+        return false;
+    }
+
     public override void _Ready()
     {
         var byName = new Dictionary<string, Part>();

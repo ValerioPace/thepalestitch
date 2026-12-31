@@ -59,6 +59,33 @@ public class MeleeRulesTests
         Assert.Equal(expected, blows);
     }
 
+    [Theory]   // D-63: he looks north, open beyond 100 degrees
+    [InlineData(true, 0f, -1f, true)]     // in his face, but he has just missed
+    [InlineData(false, 0f, -1f, false)]
+    [InlineData(false, 1f, 0f, false)]    // 90 degrees: at his side
+    [InlineData(false, 1f, 0.3f, true)]   // 107 degrees
+    [InlineData(false, 0f, 1f, true)]     // behind
+    public void A_man_is_open_after_a_miss_or_from_behind(bool missed, float x, float z, bool expected) =>
+        Assert.Equal(expected, MeleeRules.Open(missed, North, new Vector2(x, z), 100f));
+
+    [Theory]   // the garrotter: 1 and 1.5 over 3
+    [InlineData(true, true, false, 2)]
+    [InlineData(false, false, false, 3)]
+    [InlineData(true, false, false, 3)]
+    [InlineData(false, true, true, 3)]
+    public void Two_well_placed_blows_are_enough_for_the_garrotter(bool first, bool second, bool third, int expected)
+    {
+        float taken = 0f;
+        int blows = 0;
+        foreach (bool open in new[] { first, second, third })
+        {
+            taken += MeleeRules.Weight(open, 1f, 1.5f);
+            blows++;
+            if (MeleeRules.Felled(taken, 3f)) break;
+        }
+        Assert.Equal(expected, blows);
+    }
+
     [Theory]
     [InlineData(2f, 3.9f, 2f)]
     [InlineData(2f, 4f, 1f)]

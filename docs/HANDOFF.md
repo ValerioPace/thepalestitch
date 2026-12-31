@@ -36,6 +36,8 @@ Resta da fare: Backlog con CR-014 e FIX-007 *In corso* (M1.8) e CR-034, CR-035 *
 
 ## Prossima azione
 
+**31 dicembre 2026, 15:50.** Playtest del committente: arrivato fino al chiusino, **non ha visto la serva**. Il PM ha filmato la salita: c'è e funziona, ma non si legge come una persona. Ordine [M2.22](tasks/M2.22/ORDINE.md) a A, prima di M2.21. I Team Leader erano fermi dal 28 dicembre (limite di utilizzo). M2.20 fino al passo 4 nella milestone (**S-17**), rapporto da finire; M2.16 al passo 3 con ratti già cablati, da consegnare; M2.21 passo 1 fatto, passo 2 da tarare. Il committente può mandare un video del gioco. **Lezione:** la leggibilità si giudica su fotogrammi interi, mai ritagliati.
+
 **28 dicembre 2026, 14:30.** M2.8 **chiuso** e nella milestone (verify verde a blocchi sul task, 1.312 controlli; controllo rapido verde sull'insieme, 899 test, 170 controlli; un verify intero sull'insieme va ancora fatto). M2.21 avviato con A, passo 1. **D-63**: Strangolatore, due colpi ben assestati. **PM:** quando C consegna M2.20, unirlo ed emettere S-15 per A.
 
 **28 dicembre 2026, 14:15.** La sessione cloud si è interrotta verso le 00:30; ripresa alle 14:05 senza perdite. M2.8: passi 1–4 fatti, mancano verify e rapporto. M2.16: passi 1–2 e revisione 2 nel task, passo 3 in corso, poi S-14 e passo 5. M2.20: passi 1–3 nel task (1–2 già nella milestone), passo 2b e banco in corso.

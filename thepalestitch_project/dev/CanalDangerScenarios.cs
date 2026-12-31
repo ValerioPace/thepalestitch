@@ -356,4 +356,156 @@ public static partial class Scenarios
         }
         c.Check("the two rounds do not start together", starts.Count == 2 && Mathf.Abs(starts.First() - starts.Last()) > 0.5f, string.Join(", ", starts));
     }
+
+    // ------------------------------------------------ canal_watch
+
+    /// <summary>
+    /// Order §3. Two men come down the shaft after 60 s, 90 at novice, 45 at hard;
+    /// a thread pulled and a shout from a grating bring them 20 s nearer each;
+    /// starting again from <c>basin</c> and <c>sluice</c> they are on him in 25 s; they go round the
+    /// pit; he who hides in a tunnel out of their sight loses when they hold the dam: no attempt stays open for ever. With
+    /// <c>--negative</c> they never set out: the checks must fail.
+    /// </summary>
+    private static async Task CanalWatch(ScenarioContext c)
+    {
+        async Task<(CanalLevel Level, RoofPursuit Watch)> Load(string section)
+        {
+            CanalLevel level = await LoadCanal(c, section, quiet: false);
+            level.GetNode<MeleeRing>("Fight").Halt();
+            var watch = level.GetNode<RoofPursuit>("Pursuit");
+            if (ScenarioContext.Negative) watch.Hasten(-1000f);
+            return (level, watch);
+        }
+        try
+        {
+            foreach ((string name, float expected) in new[] { ("novice", 90f), ("normal", 60f), ("hard", 45f) })
+            {
+                DevDifficulty.Set(name, 0f);
+                (CanalLevel _, RoofPursuit pursuit) = await Load(CanalLevel.SectionCanal);
+                c.Check($"{name}: they come down after {expected:0} s", Mathf.Abs(pursuit.Coming - expected) < 0.4f, FormattableString.Invariant($"{pursuit.Coming:0.0} s left"));
+            }
+        }
+        finally
+        {
+            DevDifficulty.Reset();
+        }
+
+        (CanalLevel canal, RoofPursuit men) = await Load(CanalLevel.SectionCanal);
+        WrittenRoute way = CanalWay(canal);
+        PutInCanal(c, way.At(19.2f, out _));
+        await c.Frames(4);
+        float before = men.Coming;
+        await WalkInCanal(c, way.At(21.6f, out _), true);
+        c.Check("a thread pulled: 20 s nearer", before - men.Coming is > 20f and < 21.5f, FormattableString.Invariant($"{before:0.0} s, then {men.Coming:0.0}"));
+
+        (canal, men) = await Load(CanalLevel.SectionCanal);
+        var grate = canal.GetNode<GratePatrol>("Patrols/GrateNorth");
+        PutInCanal(c, grate.GlobalPosition);
+        for (int i = 0; i < 1000 && !grate.Seen; i++) { before = men.Coming; await c.Frames(1); }
+        c.Check("a shout from a grating: 20 s nearer", before - men.Coming is > 19.9f and < 20.1f && c.Hud.VisibleHintKey == "PROLOGUE_SHOUT_GRATE", FormattableString.Invariant($"{before:0.0} s, then {men.Coming:0.0}"));
+
+        foreach (string section in new[] { CanalLevel.SectionBasin, CanalLevel.SectionSluice })
+        {
+            (canal, men) = await Load(section);
+            var attempt = canal.GetNode<LevelAttempt>("Attempt");
+            bool lost = false;
+            string said = "";
+            men.SetOut += () => said = "out";
+            attempt.Caught += _ => lost = true;
+            float pit = float.PositiveInfinity;
+            double t = 0;
+            while (t < 40 && !lost)
+            {
+                await c.Frames(1);
+                t += ScenarioContext.Step;
+                if (said == "out") said = c.Hud.VisibleHintKey;
+                foreach (Node child in men.GetChildren())
+                    if (child is LanternBearer { Visible: true } man) pit = Mathf.Min(pit, ScenarioContext.Flat(man.GlobalPosition, CanalWay(canal).Beside(33.6f, 0.6f)));
+            }
+            c.Check($"from {section}: on him in 25 s, announced", lost && Math.Abs(t - 25.0) < 1.0 && said == "PROLOGUE_CANAL_WATCH", FormattableString.Invariant($"{t:0.0} s, {said}"));
+            if (section == CanalLevel.SectionSluice) c.Check("they go round the pit, on the walkway", pit is > 0.9f and < 3f, FormattableString.Invariant($"{pit:0.00} m from the middle of the boards"));
+        }
+
+        (canal, men) = await Load(CanalLevel.SectionBasin);
+        PutInCanal(c, new Vector3(-60.3f, CanalFloor, 20.5f));
+        bool over = false, shut = false;
+        canal.GetNode<LevelAttempt>("Attempt").Caught += _ => over = true;
+        for (double t = 0; t < 60 && !over; t += ScenarioContext.Step) { await c.Frames(1); shut |= c.Hud.VisibleHintKey == "PROLOGUE_SHOUT_DAM"; }
+        c.Check("hidden in a tunnel: they hold the dam, he has lost, and it is said before", over && shut);
+        await SettleRouter(c);
+    }
+
+    // ------------------------------------------------ canal_rats
+
+    /// <summary>
+    /// Step 5. Three rats at H1 on both sides of the way, 2.6 m apart at least, five in the basin, eight in all; whoever runs
+    /// between the first is chased; the staff is taken in the niche without stopping, and he has it starting again from
+    /// <c>sluice</c>, not before; the thread before the dam wakes the basin; the surge drives them off whoever
+    /// holds a ring; bitten to death, the attempt is lost. With <c>--negative</c> the fight is halted: the checks must fail.
+    /// </summary>
+    private static async Task CanalRats(ScenarioContext c)
+    {
+        async Task<CanalLevel> Load(string section)
+        {
+            CanalLevel level = await LoadCanal(c, section, quiet: false);
+            level.GetNode<RoofPursuit>("Pursuit").Halt();
+            if (ScenarioContext.Negative) level.GetNode<MeleeRing>("Fight").Halt();
+            return level;
+        }
+        CanalLevel canal = await Load(CanalLevel.SectionCanal);
+        WrittenRoute way = CanalWay(canal);
+        Rat[] first = canal.GetNode<RatNest>("Rats/NestH1").Rats, second = canal.GetNode<RatNest>("Rats/NestH3").Rats;
+        var sides = first.Select(r => { way.Nearest(r.GlobalPosition, out float side); return side; }).ToArray();
+        c.Check("three at the kitchen's fork on both sides, five in the basin", first.Length == 3 && second.Length == 5 && sides.Min() < -0.9f && sides.Max() > 0.9f && sides.Max() - sides.Min() >= 2.4f,
+            string.Join(", ", sides.Select(s => s.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))));
+        c.Check("nobody has the staff at the start", !c.Player.HasStaff);
+        PutInCanal(c, way.At(7f, out _));
+        await c.Frames(4);
+        c.Check("asleep while he is far", first.All(r => r.Now == Rat.Mood.Asleep));
+        await c.Wait(0.5);
+        static bool Drawn(Rat rat, string part) => rat.GetNode<Node3D>(rat.LookPath).GetNode<Node3D>(part).IsVisibleInTree();
+        c.Check("in the dark of the basin only their eyes show", first.Count(r => Drawn(r, "Body")) >= 2 && first.All(r => Drawn(r, "EyeLeft")) && second.All(r => !Drawn(r, "Body") && Drawn(r, "EyeLeft")));
+        await WalkInCanal(c, way.At(18.5f, out _), true, 4.0);
+        c.Check("they wake as he comes, and chase him", first.Count(r => r.Now is not Rat.Mood.Asleep) == 3, string.Join(", ", first.Select(r => r.Now)));
+
+        canal = await Load(CanalLevel.SectionBasin);
+        PutInCanal(c, new Vector3(-73.8f, CanalFloor, 9.3f));
+        await c.Frames(6);
+        bool offered = c.Player.Focus is StaffPickup;
+        await c.Tap(InputActions.Interact);
+        c.Check("the staff is taken in the niche", offered && c.Player.HasStaff && !c.Player.InputLocked);
+
+        canal = await Load(CanalLevel.SectionSluice);
+        way = CanalWay(canal);
+        c.Check("from the dam he has it already", c.Player.HasStaff);
+        second = canal.GetNode<RatNest>("Rats/NestH3").Rats;
+        PutInCanal(c, way.At(47.6f, out _));
+        await c.Frames(4);
+        await WalkInCanal(c, way.At(45.2f, out _), false, 1.2);
+        await c.Wait(0.6);
+        c.Check("the thread before the dam wakes the basin", !ScenarioContext.Negative && second.All(r => r.Now is not Rat.Mood.Asleep), string.Join(", ", second.Select(r => r.Now)));
+        var flood = canal.GetNode<FloodWave>("Flood");
+        HoldRing ring = canal.GetNode("Rings").GetChildren().OfType<HoldRing>().MinBy(r => ScenarioContext.Flat(r.GlobalPosition, c.Player.GlobalPosition));
+        PutInCanal(c, ring.GlobalPosition.Lerp(way.At(way.Nearest(ring.GlobalPosition, out _), out _), 0.5f));
+        await c.Frames(3);
+        RoofBot.Interact(true);
+        bool surged = false;
+        int bites = 0;
+        flood.Surged += () => surged = true;
+        foreach (Rat rat in second) rat.Bit += _ => bites++;
+        for (double t = 0; t < 8 && !surged && c.Player.Alive; t += ScenarioContext.Step) await c.Frames(1);
+        int soFar = bites;
+        await c.Wait(1.5);
+        c.Check("the surge drives them off the man at the ring", surged && second.All(r => r.Now is Rat.Mood.GoingHome or Rat.Mood.Asleep) && bites - soFar <= 1,
+            $"{soFar} bites before, {bites - soFar} in it, {string.Join(", ", second.Select(r => r.Now))}");
+        RoofBot.Interact(false);
+
+        canal = await Load(CanalLevel.SectionCanal);
+        bool lost = false;
+        canal.GetNode<LevelAttempt>("Attempt").Caught += _ => lost = true;
+        PutInCanal(c, CanalNodes[1].At);
+        for (double t = 0; t < 40 && !lost; t += ScenarioContext.Step) await c.Frames(1);
+        c.Check("standing among them he dies, and starts again", lost && !c.Player.Alive);
+        await SettleRouter(c);
+    }
 }

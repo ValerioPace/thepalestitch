@@ -26,6 +26,8 @@ public partial class SwordsmanDef : Resource
     /// <summary>Blows that put him down, and the seconds without one after which he gets over the last.</summary>
     [Export] public float Blows { get; set; }
     [Export] public float ShakeSeconds { get; set; }
+    /// <summary>A blow from farther than this from where he looks finds him open, degrees; so does any blow after he has missed, until he raises the sword again.</summary>
+    [Export] public float OpenBeyondDegrees { get; set; }
     /// <summary>Seconds a blow stops him, unless a charged one of his is already on its way.</summary>
     [Export] public float FlinchSeconds { get; set; }
 
