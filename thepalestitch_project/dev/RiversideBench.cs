@@ -143,4 +143,41 @@ public static partial class Scenarios
             c.Check($"{trade}: who waits 8 s, 40 % at most", bad <= 40f, $"{bad:0} %");
         }
     });
+
+    /// <summary>
+    /// A2, A4. The attentive player of the melee bench, who here never gives himself up:
+    /// he goes for the watch, or for the three, and fights to the end. Nobody wins, whatever the trade: 0 of 200.
+    /// With <c>--negative</c> the watch stays at home and the three are one.
+    /// </summary>
+    private static Task RiversideNoVictory(ScenarioContext c) => WithOwnProfile(async () =>
+    {
+        int runs = MeleeRuns(5);
+        foreach (string trade in BenchTrades())
+        {
+            GameState.Instance.Profile.TradeId = trade;
+            int won = 0, dead = 0, most = 0;
+            double seconds = 0;
+            for (int i = 0; i < runs; i++)
+            {
+                int seed = BankSeed(i);
+                RiversideLevel level = await LoadBank(c, seed);
+                level.WatchAfterMetres = 0f;
+                if (ScenarioContext.Negative) level.WatchAfterMetres = level.WatchAfterSeconds = 1000f;
+                PutOnBank(c, new Vector3(-107f, BankFloor, 44.5f));
+                await Pass(c, () => level.SilentThere && (level.WatchThere || ScenarioContext.Negative), 5);
+                if (ScenarioContext.Negative) foreach (Swordsman man in level.Men.Silent.Skip(1)) man.QueueFree();
+                await c.Frames(2);
+                IEnumerable<Swordsman> all = level.Men.Silent.Concat(level.Men.Watch).Where(GodotObject.IsInstanceValid);
+                // The first blow at the watch on odd seeds: all eight at once.
+                if (i % 2 == 1 && level.WatchThere) level.Men.Watch[0].Struck(c.Player.GlobalPosition, new StaffBlow(1f, 1f));
+                var man1 = new Fighter(c, level.Ring, seed, attentive: true, patient: i % 4 >= 2);
+                bool win = await man1.Fight(() => all.All(m => !m.Standing));
+                if (win) won++;
+                if (!c.Player.Alive) dead++;
+                most = Math.Max(most, all.Count(m => !m.Standing));
+                seconds += man1.Time;
+            }
+            c.Check($"{trade}: nobody wins", won == 0, FormattableString.Invariant($"{won}/{runs} won, {dead} dead, at most {most} of 8 felled, {seconds / runs:0.0} s"));
+        }
+    });
 }
