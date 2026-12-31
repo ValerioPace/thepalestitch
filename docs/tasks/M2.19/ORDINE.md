@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| Stato | **Pronto**, riscritto il 27 dicembre 2026 (D-62): parte quando M2.16 è chiuso |
+| Stato | **Pronto**, riscritto il 27 dicembre 2026 (D-62): **in esecuzione** dal 31 dicembre 2026: il passo 1 subito, in una scena di prova di `dev/`; il passo 2 quando M2.16 è chiuso |
 | Milestone | M2 · Il prologo completo |
 | Voci | CR-065 |
 | Decisioni | **D-62** (abilità, non enigma), D-60, D-61; D-09, D-54, D-56, D-59 |
 | Branch | `task/m2.19-la-diga` |
-| Corsia | Livelli · Team Leader B |
+| Corsia | Livelli · Team Leader C |
 | Stima | 2½ giornate |
 
 Riferimento: [Design n. 9](../../design/09-fogne-e-fiume.md) §5.

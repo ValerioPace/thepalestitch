@@ -34,8 +34,8 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.15 | Grasso, grondaia, Banchi delle Erbe, chiusino | Livelli | B | 2 | **Approvato** il 27 dicembre 2026, `task/m2.15-grondaia-e-chiusino` | **Chiuso** il 27 dicembre 2026 (`d9ad525`); playtest e `verify.ps1` sul PC da fare |
 | M2.18 | Il Topo di Tetto è di casa sui tetti | Gameplay | A | 2 | **Approvato** il 27 dicembre 2026 (D-59), `task/m2.18-topo-di-tetto` | **Chiuso** il 27 dicembre 2026 (`151245a`); playtest da fare |
 | M2.16 | Il Canale: pianta, acqua, trappole (H) | Livelli | B | 3 | **Approvato** il 27 dicembre 2026, `task/m2.16-il-canale` | **In esecuzione** nel cloud, avviato dal PM: non lanciarlo anche sul PC |
-| M2.20 | Bastone, ratti, spada | Gameplay | C | 3 | **Approvato** il 27 dicembre 2026, `task/m2.20-bastone-ratti-spada` | **In esecuzione** nel cloud, avviato dal PM: non lanciarlo anche sul PC |
-| M2.19 | La diga: scasso degli scarichi e disinnesco (D-62) | Livelli | B | 3 | Pronto, 27 dicembre 2026 | Dopo M2.16 |
+| M2.20 | Bastone, ratti, spada | Gameplay | C | 3 | **Approvato** il 27 dicembre 2026, `task/m2.20-bastone-ratti-spada` | **Chiuso** il 31 dicembre 2026; si gioca davvero quando arriva il Canale |
+| M2.19 | La diga: scasso degli scarichi e disinnesco (D-62) | Livelli | C | 3 | **Approvato**, `task/m2.19-la-diga` | **In esecuzione** nel cloud dal 31 dicembre 2026: passo 1 subito, in una scena di prova; il passo 2 quando M2.16 è chiuso |
 | M2.21 | La riva, la resa, la cella | Gameplay | A o C | 3 | **Approvato**, `task/m2.21-la-riva` | **In esecuzione** nel cloud dal 28 dicembre 2026 (A): passo 1 subito, i passi 2–4 dopo **S-15** (M2.20 nella milestone) |
 | M2.22 | La serva si deve notare (dal playtest) | Gameplay | A | 3 | **Approvato** il 31 dicembre 2026, `task/m2.22-la-serva-si-nota` | **In esecuzione** nel cloud; M2.21 riprende subito dopo |
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.9-sensi-su-piu-piani` | **Chiuso** il 13 dicembre 2026 (`0f239fc`); playtest da fare |
