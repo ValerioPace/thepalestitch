@@ -55,6 +55,8 @@ public partial class RatNest : Node3D
     public bool Hushed => _hush > 0f;
     /// <summary>The newest crumb of the trail when one of them last saw or heard him.</summary>
     public int LastCrumb { get; private set; } = -1;
+    /// <summary>The same, when one of them last saw him: his corners are counted from there.</summary>
+    private int _seenAt = -1;
     /// <summary>They go still; then, with a shriek, they come (sounds, scenarios).</summary>
     public event Action WentStill;
     public event Action Shrieked;
@@ -160,14 +162,18 @@ public partial class RatNest : Node3D
     }
 
     /// <summary>He was seen or heard just now.</summary>
-    public void Sensed()
+    public void Sensed(bool seen = false)
     {
+        if (seen || _seenAt < 0) _seenAt = _ring.Newest;
         _since = 0f;
         LastCrumb = _ring.Newest;
     }
 
-    /// <summary>Whether that rat has lost him.</summary>
-    public bool HasLost(Rat rat) => _since >= Def.LostSeconds && RatRules.Lost(rat.CornersToHim, _since, Def.LostCorners, Def.LostSeconds);
+    /// <summary>Corners he has turned since one of them last saw him.</summary>
+    public int Corners => _ring.CornersFrom(_seenAt);
+
+    /// <summary>Whether they have lost him.</summary>
+    public bool HasLost => _since >= Def.LostSeconds && RatRules.Lost(Corners, _since, Def.LostCorners, Def.LostSeconds);
 
     /// <summary>A point of the round a little ahead of a place on it.</summary>
     public Vector3 AheadOnRound(Vector3 place)
@@ -228,7 +234,7 @@ public partial class RatNest : Node3D
     public void Wake()
     {
         _hush = 0f;
-        Sensed();
+        Sensed(seen: true);
         foreach (Rat rat in Rats) rat.Wake();
         Shrieked?.Invoke();
     }

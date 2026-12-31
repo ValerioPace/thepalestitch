@@ -80,8 +80,8 @@ public static partial class Scenarios
 
         // Lost: two corners and two seconds of silence.
         (canal, pack) = await Load();
-        PutInCanal(c, new Vector3(-67f, CanalFloor, 0.4f));
-        pack.Gather(new Vector3(-73f, CanalFloor, -4f), Vector3.Forward);
+        PutInCanal(c, new Vector3(-73f, CanalFloor, -1.4f));
+        pack.Gather(new Vector3(-73f, CanalFloor, -11.5f), Vector3.Forward * 0.8f);
         await c.Frames(3);
         pack.Notice();
         await c.Wait(0.6);
@@ -96,12 +96,14 @@ public static partial class Scenarios
                 if (rat.Now == Rat.Mood.Searching) gaveUp.TryAdd(rat, (clock, canal.GetNode<MeleeRing>("Fight").Newest));
             return false;
         }
-        foreach (Vector3 to in new[] { new Vector3(-67f, CanalFloor, 5f), new Vector3(-61f, CanalFloor, 5f), new Vector3(-61f, CanalFloor, 11f), new Vector3(-66f, CanalFloor, 11f) })
+        foreach (Vector3 to in new[] { new Vector3(-73f, CanalFloor, -1f), new Vector3(-67f, CanalFloor, -1f), new Vector3(-67f, CanalFloor, 5f), new Vector3(-61f, CanalFloor, 5f), new Vector3(-61f, CanalFloor, 11f) })
             await GoInCanal(c, to, run: true, until: Watch);
+        // Then low, into the blind branch and round its corner.
+        foreach (Vector3 to in new[] { new Vector3(-61f, CanalFloor, 17f), new Vector3(-63.4f, CanalFloor, 17f) }) await GoInCanal(c, to, low: true, until: Watch);
         double stopped = clock;
         for (double t = 0; t < 12 && gaveUp.Count < 3; t += ScenarioContext.Step) { await c.Frames(1); Watch(); }
         c.Check("corners away and silent for two seconds: they lose him", gaveUp.Count == 3 && gaveUp.Values.All(g => g.At >= 2.0),
-            FormattableString.Invariant($"he stopped at {stopped:0.0} s, they gave up at {string.Join(", ", gaveUp.Values.Select(g => g.At.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)))} s"));
+            FormattableString.Invariant($"he was round the corner at {stopped:0.0} s, they gave up at {string.Join(", ", gaveUp.Values.Select(g => g.At.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)))} s"));
         for (double t = 0; t < 40 && !pack.Rats.All(r => r.Now == Rat.Mood.Roaming); t += ScenarioContext.Step) await c.Frames(1);
         c.Check("they nose about and go back to their round, he is whole", pack.Rats.All(r => r.Now == Rat.Mood.Roaming) && c.Player.WoundCount == 0, string.Join(", ", pack.Rats.Select(r => r.Now)));
 
@@ -138,6 +140,13 @@ public static partial class Scenarios
         }
         c.Check("one blow, one rat; the one beside it draws back", pack.Left == 2 && drew, $"{pack.Left} left, drew back {drew}");
         c.Check("three upon him: a quarter of his pace is gone", Mathf.IsEqualApprox(share, 0.75f), FormattableString.Invariant($"{share:0.00}"));
+    }
+
+    /// <summary>Into a blind branch, round its corner to the bottom, and back to the fork.</summary>
+    private static Vector3[] BlindAndBack(string fork, string end)
+    {
+        Vector3 from = CanalNode(fork), to = CanalEnds.First(n => n.Name == end).At, corner = new(to.X, CanalFloor, from.Z);
+        return new[] { corner, to, corner, from };
     }
 
     /// <summary>
@@ -180,5 +189,29 @@ public static partial class Scenarios
         c.Check("R1: who waits and creeps behind them is not noticed", unseen >= 0.85 * runs, $"{unseen} of {runs}");
         c.Check("R2: who walks across is found out", found >= 0.8 * runs, $"{found} of {runs}");
         if (how.Count > 0) c.Note(string.Join("; ", how.Take(10)));
+
+        // R3, only written down: the run from the grating to the niche, on the right road, with one blind branch to its bottom and back, with two.
+        foreach (int blind in new[] { 0, 1, 2 })
+        {
+            int hurt = 0, dead = 0, bites = 0;
+            for (int run = 0; run < runs; run++)
+            {
+                CanalLevel level = await LoadCanal(c, CanalLevel.SectionChase, 5200 + run, quiet: false);
+                await c.Wait(0.3);
+                var road = new List<Vector3> { CanalNode("the old grating"), CanalNode("the first fork") };
+                if (blind > 0) road.AddRange(BlindAndBack("the first fork", "the first blind end"));
+                road.AddRange(new[] { CanalNode("the second fork"), CanalNode("the third fork") });
+                if (blind > 1) road.AddRange(BlindAndBack("the third fork", "the third blind end"));
+                road.AddRange(new[] { CanalNode("the fourth fork"), CanalNode("the niche's corner") });
+                bool over = false;
+                level.GetNode<LevelAttempt>("Attempt").Caught += _ => over = true;
+                foreach (Vector3 to in road) await GoInCanal(c, to, run: true, until: () => over);
+                int wounds = c.Player.WoundCount;
+                bites += wounds;
+                if (wounds > 0) hurt++;
+                if (over || c.Player.HealthValue <= 0f) dead++;
+            }
+            c.Note(FormattableString.Invariant($"R3, {blind} blind branches: hurt {hurt} of {runs}, dead {dead}, {(float)bites / runs:0.0} bites each"));
+        }
     }
 }

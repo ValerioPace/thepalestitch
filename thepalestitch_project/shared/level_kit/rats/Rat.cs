@@ -61,7 +61,7 @@ public partial class Rat : MeleeFoe
     public Mood Now { get; private set; } = Mood.Asleep;
     public override bool Standing => Now != Mood.Out;
     public override bool IsMan => false;
-    public bool Roused => Now is Mood.Running or Mood.Gathering or Mood.Leaping or Mood.Pausing;
+    public override bool Roused => Now is Mood.Running or Mood.Gathering or Mood.Leaping or Mood.Pausing;
     /// <summary>Whether it walks a round instead of sleeping.</summary>
     private bool Roams => Home is { HasRound: true };
     private bool Hunts => Home != null && Def.LostCorners > 0;
@@ -129,9 +129,6 @@ public partial class Rat : MeleeFoe
         if (_warning != null) _warning.Visible = mood == Mood.Gathering;
     }
 
-    /// <summary>Corners between it and him along the trail.</summary>
-    public int CornersToHim => Sees || OnCrumb < 0 ? 0 : Ring.CornersFrom(OnCrumb);
-
     private float FromNest(Vector3 point) => ToFlat(point - Nest).Length();
 
     public override void _PhysicsProcess(double delta)
@@ -183,6 +180,13 @@ public partial class Rat : MeleeFoe
         return true;
     }
 
+    /// <summary>Whether it still has him with eyes or whiskers while it chases him: any way round, but no farther than on its round, and in the dark only close.</summary>
+    private bool Tracks()
+    {
+        const float close = 2f;   // × the touch
+        return Sees && RatRules.Notices(System.Numerics.Vector2.UnitY, ToFlat(Ring.Target.Feet - GlobalPosition), Lit(), Def.TouchMetres * close, Def.SeeMetres, 180f);
+    }
+
     /// <summary>Whether the man stands in the light (revision 4: in the dark it needs to touch him).</summary>
     private bool Lit()
     {
@@ -212,7 +216,7 @@ public partial class Rat : MeleeFoe
         if (_clock >= _wait) GiveUp();
     }
 
-    public void Flinch(Vector3 from)
+    public override void Flinch(Vector3 from)
     {
         if (!Standing || Now is Mood.Asleep || Def.FlinchSeconds <= 0f) return;
         Ring.Release(this);
@@ -247,8 +251,8 @@ public partial class Rat : MeleeFoe
         if (_clock < _wait) return;
         if (Hunts)
         {
-            if (Sees) Home.Sensed();
-            if (Home.HasLost(this))
+            if (Tracks()) Home.Sensed(seen: true);
+            if (Home.HasLost)
             {
                 Ring.Release(this);
                 Turn(Mood.Searching);

@@ -2190,7 +2190,7 @@ La serva (`House/Maid`, `shared/actors/Maid.tscn`) è un `Actor` con un `Sleeper
 
 La scena è `levels/prologue/canal.tscn` (gioco) con `canal_visual.tscn` (resa, nodo `Visual`) e lo script `CanalLevel.cs`. È un labirinto ad angoli retti, tratti di 6 m larghi 2; coordinate di Harrowmere, pavimento a quota −4. Pianta e ragioni: `docs/tasks/M2.16/REVISIONI.md`, revisione 4.
 
-> **Stato: consegna 1 (pianta e sequenza grezza).** Ratti (udito, ricerca, morso), acqua che annega con il fiato e tana arrivano con le consegne 2 e 3; il banco con la 4.
+> **Stato: consegna 2 (pianta, sequenza, ratti).** L'acqua che annega con il fiato e la tana arrivano con la consegna 3; il banco con la 4.
 
 | Nodo | Che cos'è |
 |---|---|
@@ -2218,7 +2218,13 @@ Chi aggiunge un muro lo mette in `World` e, nel gruppo del suo tratto, come zocc
 
 **I componenti.**
 
-1. **Il giro (`RatNest.RoundPath`).** I ratti camminano in fila a `RoundSpeed`, distanti `Spacing`, e a ogni angolo si fermano ad annusare per `SniffSeconds`; `AtCorner` dice quale. Vedono a 4 m davanti a sé solo chi è in luce, oppure chi hanno a contatto. Quando uno lo scopre partono tutti.
+1. **I ratti (`rat_pack.tres`, `rat_den.tres`, regole pure in `RatRules`).** Il branco cammina in fila sul giro (`RoundPath`, `RoundSpeed`, `Spacing`) e annusa a ogni angolo (`SniffSeconds`).
+   - *Che cosa notano.* Un rumore che li raggiunge, smorzato dai muri (`HearScale`); chi è in luce entro 4 m davanti a loro; chi hanno a contatto. Se ne accorge uno, se ne accorge la tana: `RatNest.Notice()`.
+   - *Come arrivano.* Fermi e zitti tutti insieme per `HushSeconds` (0,5 s, evento `WentStill`), poi lo squittio (`Shrieked`) e la corsa.
+   - *Come si perdono.* Due angoli da quando l'hanno visto l'ultima volta (`LostCorners`) e 2 s senza vederlo né sentirlo (`LostSeconds`). Vanno all'ultimo punto noto, frugano per `SearchSeconds`, poi tornano al giro o a dormire.
+   - *Quanto pesano.* Un morso 20. In tre entro `SwarmMetres` gli tolgono un quarto del passo (`ring.tres`, `IMeleeTarget.Hamper`). Una bastonata prende solo il più vicino; gli altri nell'arco arretrano (`IMeleeFoe.Flinch`).
+   - *Che cosa si sente (`RatSounds`).* Zampe e squittii bassi da due tratti di distanza e dal lato giusto (`SoundBoard.CueFrom`); quando si accorgono di qualcosa il suono si ferma di colpo (`Hush`). È solo per l'orecchio di chi gioca.
+   - `rat.tres`, del cortile di prova, ha `HearScale` e `LostCorners` a 0: quei ratti dormono finché non ci si avvicina, come in M2.20.
 2. **Filo teso (`TripWire`).** `Rang` una volta sola, per chi lo passa e non è in furtivo; `Pull()` lo fa scattare per mano d'altri. Al giro `ThreadOnRound` (3) del branco, se nessuno l'ha toccato, l'ultimo ratto fa scattare quello dell'anello, e annega: `StretchReveal.Glimpse` mostra da lontano quei tratti e `CameraRig.Aside` sposta un poco lo sguardo.
 3. **Ondata (`FloodWave`).** `SilentSeconds` di silenzio, `RumbleSeconds` di rombo, `SurgeSeconds` di piena. Corre nei riquadri sotto `ExtentPath`: chi è più in alto di loro (il gradino) è all'asciutto. Con `Carries` falso non trascina: chi non si tiene muore.
 4. **Anello (`HoldRing`).** Risponde solo da una campanella a quando l'acqua è passata (revisione 3).
@@ -2484,6 +2490,8 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `canal_man_is_seen` | M2.16, A2 | Ogni nodo, ogni capo e ogni metro e mezzo dei tratti, anche contro i muri, in quattro rotazioni e a tre altezze: niente di disegnato tra lui e la camera |
 | `canal_shows_only_here` | M2.16, revisione 2 | Da cinque luoghi si vedono solo i tratti giusti, con la sfumatura; tutto in prima persona; nessuna luce di gioco spenta |
 | `canal_water` | M2.16, revisione 4 | Acqua che scorre nel verso della strada giusta, ferma nei cinque ciechi; ×1,5 sotto i piedi, salvo nel cunicolo asciutto |
+| `canal_rats` | M2.16, revisione 4 §3 | Zampe prima di vederli; mezzo secondo di silenzio, poi lo squittio; morso 20; traccia persa e ritorno al giro; buio e luce; una bastonata, un ratto; tre addosso, passo a 0,75 |
+| `canal_pack` | M2.16, R1 e R2 | Prima misura (`--runs=30`): chi aspetta e chi attraversa camminando. R3 solo annotata |
 | `canal_moments` | M2.16, revisione 4 | La sequenza una volta, grezza: gradino, giro, filo tirato da un ratto, corsa, bastone, cunicolo, diga. Con `--write-movie` mostra ogni momento |
 | `canal_dam` | M2.16 | Dal chiusino al Canale con il salvataggio; la diga in 4 s anche in due volte; fine, slot cancellato, menu |
 | `canal_resume` | M2.16, A7 | «Riprendi» da ogni sezione, ripartenza sotto 2 s |

@@ -23,9 +23,9 @@ public interface IMeleeFoe
     /// </summary>
     bool Struck(Vector3 from, StaffBlow blow);
     /// <summary>The blow took the one beside him: an animal draws back (M2.16, revision 4).</summary>
-    void Flinch(Vector3 from) { }
+    void Flinch(Vector3 from);
     /// <summary>Whether he is after the target now.</summary>
-    bool Roused => true;
+    bool Roused { get; }
 }
 
 /// <summary>What a blow of the staff counts for on a man, from the trade (D-63): any blow, and one on a man who is open.
