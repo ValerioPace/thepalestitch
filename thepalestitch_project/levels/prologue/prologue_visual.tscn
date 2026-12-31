@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dsybnpawmjhr6" path="res://shared/render/RoofReveal.cs" id="reveal"]
 [ext_resource type="Script" uid="uid://cvegwf1ifcr2s" path="res://shared/render/SilhouetteApplier.cs" id="silhouette"]
+[ext_resource type="Script" path="res://shared/render/SignVeil.cs" id="veil"]
 
 [sub_resource type="Environment" id="night"]
 background_mode = 1
@@ -1573,3 +1574,39 @@ material = SubResource("flame")
 [node name="SilhouetteApplier" type="Node" parent="."]
 script = ExtResource("silhouette")
 editor_description = "M2.11, D-01: the player's silhouette through walls (silhouette.tres as material overlay on his meshes)."
+
+[node name="SignVeil" type="Node" parent="."]
+script = ExtResource("veil")
+editor_description = "M2.23: the signs over the heads show only on the storey where the player is."
+
+[node name="MoonBlades" type="Node3D" parent="."]
+editor_description = "M2.23: what the moon lets see of the first floor once the candle is out. Looks only: not in the stealth_light group, the player's sensor does not know them."
+
+[node name="Study" type="SpotLight3D" parent="MoonBlades"]
+transform = Transform3D(0.9769, -0.1228, 0.17489, 0, 0.81841, 0.57464, -0.2137, -0.56137, 0.7995, 24.6, 7.6, -4.6)
+light_color = Color(0.56, 0.67, 0.92, 1)
+light_energy = 5.0
+shadow_enabled = true
+spot_range = 13.0
+spot_attenuation = 0.4
+spot_angle = 22.0
+
+[node name="StudyFill" type="OmniLight3D" parent="MoonBlades"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 4.6, -10.8)
+light_color = Color(0.5, 0.62, 0.92, 1)
+light_energy = 0.35
+omni_range = 4.0
+
+[node name="Chamber" type="SpotLight3D" parent="MoonBlades"]
+transform = Transform3D(-0.96828, 0.14988, -0.19994, 0, 0.80014, 0.59981, 0.24988, 0.58078, -0.77476, 18.2, 5.4, -15.7)
+light_color = Color(0.56, 0.67, 0.92, 1)
+light_energy = 3.0
+spot_range = 7.0
+spot_attenuation = 0.5
+spot_angle = 14.0
+
+[node name="ChamberFill" type="OmniLight3D" parent="MoonBlades"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.6, 4.4, -14.6)
+light_color = Color(0.5, 0.62, 0.92, 1)
+light_energy = 0.3
+omni_range = 3.2
