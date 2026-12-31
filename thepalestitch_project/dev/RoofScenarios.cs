@@ -464,7 +464,7 @@ public static partial class Scenarios
     /// Revision 2 (D-54). The trade is felt on the roofs, with the same input
     /// for all: standing on the tiles of G1's south edge, the centre
     /// <see cref="RoofTileStand"/> from it, the player reacts after
-    /// <see cref="RoofTileDelay"/> and walks back: the Roof-rat (slip × 0.75)
+    /// <see cref="RoofTileDelay"/> and walks back: the Roof-rat (slip × 0.62)
     /// keeps his feet, the Garrotter falls, and nearer the edge he falls too (favoured, not safe); the giving plank gives at a walk for
     /// every trade (the Cutpurse's longer hold included); at the first time the
     /// breath runs out the Poisoner keeps running (second wind 40), the others

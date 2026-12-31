@@ -729,7 +729,7 @@ script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G0North"]
 shape = SubResource("g0north_band")
@@ -741,7 +741,7 @@ script = ExtResource("slip")
 Outward = Vector3(0, 0, 1)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G0South"]
 shape = SubResource("g0south_band")
@@ -753,7 +753,7 @@ script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G0West"]
 shape = SubResource("g0west_band")
@@ -765,7 +765,7 @@ script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1NorthWest"]
 shape = SubResource("g1northwest_band")
@@ -777,7 +777,7 @@ script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1NorthEast"]
 shape = SubResource("g1northeast_band")
@@ -789,7 +789,7 @@ script = ExtResource("slip")
 Outward = Vector3(0, 0, 1)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1South"]
 shape = SubResource("g1south_band")
@@ -801,7 +801,7 @@ script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1West"]
 shape = SubResource("g1west_band")
@@ -813,7 +813,7 @@ script = ExtResource("slip")
 Outward = Vector3(1, 0, 0)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G1East"]
 shape = SubResource("g1east_band")
@@ -825,7 +825,7 @@ script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G2North"]
 shape = SubResource("g2north_band")
@@ -837,7 +837,7 @@ script = ExtResource("slip")
 Outward = Vector3(0, 0, 1)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G2South"]
 shape = SubResource("g2south_band")
@@ -849,7 +849,7 @@ script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G2West"]
 shape = SubResource("g2west_band")
@@ -861,7 +861,7 @@ script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G3North"]
 shape = SubResource("g3north_band")
@@ -873,7 +873,7 @@ script = ExtResource("slip")
 Outward = Vector3(0, 0, 1)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G3South"]
 shape = SubResource("g3south_band")
@@ -885,7 +885,7 @@ script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G3West"]
 shape = SubResource("g3west_band")
@@ -897,7 +897,7 @@ script = ExtResource("slip")
 Outward = Vector3(1, 0, 0)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G3East"]
 shape = SubResource("g3east_band")
@@ -909,7 +909,7 @@ script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4North"]
 shape = SubResource("g4north_band")
@@ -921,7 +921,7 @@ script = ExtResource("slip")
 Outward = Vector3(0, 0, 1)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4South"]
 shape = SubResource("g4south_band")
@@ -933,7 +933,7 @@ script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4WestNorth"]
 shape = SubResource("g4westnorth_band")
@@ -945,7 +945,7 @@ script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4WestSouth"]
 shape = SubResource("g4westsouth_band")
@@ -957,7 +957,7 @@ script = ExtResource("slip")
 Outward = Vector3(1, 0, 0)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G4East"]
 shape = SubResource("g4east_band")
@@ -969,7 +969,7 @@ script = ExtResource("slip")
 Outward = Vector3(0, 0, -1)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5North"]
 shape = SubResource("g5north_band")
@@ -981,7 +981,7 @@ script = ExtResource("slip")
 Outward = Vector3(0, 0, 1)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5South"]
 shape = SubResource("g5south_band")
@@ -993,7 +993,7 @@ script = ExtResource("slip")
 Outward = Vector3(-1, 0, 0)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5West"]
 shape = SubResource("g5west_band")
@@ -1005,7 +1005,7 @@ script = ExtResource("slip")
 Outward = Vector3(1, 0, 0)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5EastNorth"]
 shape = SubResource("g5eastnorth_band")
@@ -1017,7 +1017,7 @@ script = ExtResource("slip")
 Outward = Vector3(1, 0, 0)
 MaxSpeed = 4.2
 InnerAcceleration = 1.5
-OuterAcceleration = 6.2
+OuterAcceleration = 5.8
 
 [node name="Shape" type="CollisionShape3D" parent="Roofs/Edges/G5EastSouth"]
 shape = SubResource("g5eastsouth_band")
