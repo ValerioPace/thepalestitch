@@ -198,6 +198,14 @@ public static partial class Scenarios
         new("eight_swords", "M2.20, CR-070, A8", EightSwords),
         new("melee_men", "M2.20, CR-070, D-59, A4, A5, A7", MeleeMenBench),
         // end M2.20
+        // M2.19
+        new("sluice_is_picked_by_hand", "M2.19, CR-065, D-62, D-54", SluiceIsPickedByHand),
+        new("sluice_places_from_the_seed", "M2.19, G8", SluicePlacesFromTheSeed),
+        new("sluice_reads", "M2.19, A6", SluiceReads),
+        new("dam_gives", "M2.19, CR-065", DamGives),
+        new("dam_risk", "M2.19, A5", DamRisk),
+        new("dam_bench", "M2.19, D-62, D-54, A2, A3, A4", DamBench),
+        // end M2.19
         // M2.8
         new("sleeper_bed_hears", "CR-003, CR-036, A3", SleeperBedHears),
         new("sleeper_starts_with_the_house", "CR-003, D-21", SleeperStartsWithTheHouse),

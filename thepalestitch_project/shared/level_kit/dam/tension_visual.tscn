@@ -1,0 +1,308 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shared/level_kit/dam/TensionLook.cs" id="look"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.3, 0.22, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.05, 0.04, 0.035, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="rope"]
+albedo_color = Color(0.6, 0.5, 0.33, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="knot"]
+shading_mode = 0
+albedo_color = Color(0.93, 0.88, 0.74, 1)
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.33, 0.3, 0.29, 1)
+metallic = 0.3
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="lit"]
+shading_mode = 0
+albedo_color = Color(1, 0.86, 0.5, 1)
+
+[sub_resource type="StandardMaterial3D" id="skin"]
+albedo_color = Color(0.62, 0.5, 0.42, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="sleeve"]
+albedo_color = Color(0.12, 0.12, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="spray"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.86, 0.93, 0.97, 0.75)
+
+[sub_resource type="BoxMesh" id="m0"]
+size = Vector3(1.3, 0.2, 0.05)
+
+[sub_resource type="BoxMesh" id="m1"]
+size = Vector3(1.3, 1.2, 0.02)
+
+[sub_resource type="TorusMesh" id="m2"]
+inner_radius = 0.045
+outer_radius = 0.07
+
+[sub_resource type="BoxMesh" id="m3"]
+size = Vector3(0.05, 0.05, 0.1)
+
+[sub_resource type="TorusMesh" id="m4"]
+inner_radius = 0.062
+outer_radius = 0.092
+
+[sub_resource type="CylinderMesh" id="m5"]
+top_radius = 0.016
+bottom_radius = 0.016
+height = 1.5
+
+[sub_resource type="SphereMesh" id="m6"]
+radius = 0.036
+height = 0.07
+
+[sub_resource type="CapsuleMesh" id="m7"]
+radius = 0.036
+height = 0.105
+
+[sub_resource type="CapsuleMesh" id="m8"]
+radius = 0.0135
+height = 0.075
+
+[sub_resource type="CapsuleMesh" id="m9"]
+radius = 0.015
+height = 0.07
+
+[sub_resource type="CylinderMesh" id="m10"]
+top_radius = 0.027
+bottom_radius = 0.034
+height = 0.14
+
+[sub_resource type="CylinderMesh" id="m11"]
+top_radius = 0.045
+bottom_radius = 0.07
+height = 0.34
+
+[sub_resource type="BoxMesh" id="m12"]
+size = Vector3(0.22, 0.016, 0.016)
+
+[node name="TensionVisual" type="Node3D"]
+editor_description = "The rope of a dam in the hands (M2.19, CR-065): it faces +Z, towards who works it. TensionLook moves it. Looks only."
+script = ExtResource("look")
+LinePath = NodePath("..")
+KnotsPath = NodePath("Rope/Knots")
+KnotEvery = 0.34
+RingPath = NodePath("RingLit")
+SprayPath = NodePath("Spray")
+BoardsPath = NodePath("Boards")
+RopePath = NodePath("Rope")
+AtWorkPath = NodePath("AtWork")
+
+[node name="Boards" type="Node3D" parent="."]
+
+[node name="Board0" type="MeshInstance3D" parent="Boards"]
+transform = Transform3D(0.999781, -0.020942, 0, 0.020942, 0.999781, 0, 0, 0, 1, 0, -0.46, -0.05)
+mesh = SubResource("m0")
+surface_material_override/0 = SubResource("wood")
+
+[node name="Board1" type="MeshInstance3D" parent="Boards"]
+transform = Transform3D(0.99961, 0.027922, 0, -0.027922, 0.99961, 0, 0, 0, 1, 0, -0.235, -0.05)
+mesh = SubResource("m0")
+surface_material_override/0 = SubResource("wood")
+
+[node name="Board2" type="MeshInstance3D" parent="Boards"]
+transform = Transform3D(0.999903, -0.013962, 0, 0.013962, 0.999903, 0, 0, 0, 1, 0, -0.01, -0.05)
+mesh = SubResource("m0")
+surface_material_override/0 = SubResource("wood")
+
+[node name="Board3" type="MeshInstance3D" parent="Boards"]
+transform = Transform3D(0.999925, 0.012217, 0, -0.012217, 0.999925, 0, 0, 0, 1, 0, 0.215, -0.05)
+mesh = SubResource("m0")
+surface_material_override/0 = SubResource("wood")
+
+[node name="Board4" type="MeshInstance3D" parent="Boards"]
+transform = Transform3D(0.999657, -0.026177, 0, 0.026177, 0.999657, 0, 0, 0, 1, 0, 0.44, -0.05)
+mesh = SubResource("m0")
+surface_material_override/0 = SubResource("wood")
+
+[node name="Behind" type="MeshInstance3D" parent="Boards"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.09)
+mesh = SubResource("m1")
+surface_material_override/0 = SubResource("dark")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.978148, -0.207912, 0, 0.207912, 0.978148, 0, 0.06, 0.07)
+mesh = SubResource("m2")
+surface_material_override/0 = SubResource("iron")
+
+[node name="Staple" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.02)
+mesh = SubResource("m3")
+surface_material_override/0 = SubResource("iron")
+
+[node name="RingLit" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.978148, -0.207912, 0, 0.207912, 0.978148, 0, 0.06, 0.075)
+cast_shadow = 0
+mesh = SubResource("m4")
+surface_material_override/0 = SubResource("lit")
+
+[node name="Rope" type="Node3D" parent="."]
+
+[node name="Line" type="MeshInstance3D" parent="Rope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0.075)
+mesh = SubResource("m5")
+surface_material_override/0 = SubResource("rope")
+
+[node name="Knots" type="Node3D" parent="Rope"]
+
+[node name="Knot0" type="MeshInstance3D" parent="Rope/Knots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0.075)
+mesh = SubResource("m6")
+surface_material_override/0 = SubResource("knot")
+
+[node name="Knot1" type="MeshInstance3D" parent="Rope/Knots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0.075)
+mesh = SubResource("m6")
+surface_material_override/0 = SubResource("knot")
+
+[node name="Knot2" type="MeshInstance3D" parent="Rope/Knots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0.075)
+mesh = SubResource("m6")
+surface_material_override/0 = SubResource("knot")
+
+[node name="AtWork" type="Node3D" parent="."]
+
+[node name="Upper" type="Node3D" parent="AtWork"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0.075)
+
+[node name="Palm" type="MeshInstance3D" parent="AtWork/Upper"]
+transform = Transform3D(0.990268, -0.139173, 0, 0.139173, 0.990268, 0, 0, 0, 1, 0.012, 0, 0.03)
+mesh = SubResource("m7")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Finger0" type="MeshInstance3D" parent="AtWork/Upper"]
+transform = Transform3D(0.104528, -0.994522, 0, 0.994522, 0.104528, 0, 0, 0, 1, -0.006, 0.036, -0.002)
+mesh = SubResource("m8")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Finger1" type="MeshInstance3D" parent="AtWork/Upper"]
+transform = Transform3D(0.034899, -0.999391, 0, 0.999391, 0.034899, 0, 0, 0, 1, -0.006, 0.011, -0.002)
+mesh = SubResource("m8")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Finger2" type="MeshInstance3D" parent="AtWork/Upper"]
+transform = Transform3D(-0.034899, -0.999391, 0, 0.999391, -0.034899, 0, 0, 0, 1, -0.006, -0.014, -0.002)
+mesh = SubResource("m8")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Finger3" type="MeshInstance3D" parent="AtWork/Upper"]
+transform = Transform3D(-0.104528, -0.994522, 0, 0.994522, -0.104528, 0, 0, 0, 1, -0.006, -0.039, -0.002)
+mesh = SubResource("m8")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Thumb" type="MeshInstance3D" parent="AtWork/Upper"]
+transform = Transform3D(0.906308, 0.422618, 0, -0.422618, 0.906308, 0, 0, 0, 1, -0.026, 0.03, 0.03)
+mesh = SubResource("m9")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Wrist" type="MeshInstance3D" parent="AtWork/Upper"]
+transform = Transform3D(0.927184, -0.374607, 0, 0.295194, 0.730631, 0.615661, -0.230631, -0.570831, 0.788011, 0.0381, -0.0548, 0.0728)
+mesh = SubResource("m10")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Sleeve" type="MeshInstance3D" parent="AtWork/Upper"]
+transform = Transform3D(0.927184, -0.374607, 0, 0.295194, 0.730631, 0.615661, -0.230631, -0.570831, 0.788011, 0.1113, -0.1971, 0.1842)
+mesh = SubResource("m11")
+surface_material_override/0 = SubResource("sleeve")
+
+[node name="Lower" type="Node3D" parent="AtWork"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.29, 0.075)
+
+[node name="Palm" type="MeshInstance3D" parent="AtWork/Lower"]
+transform = Transform3D(0.990268, 0.139173, 0, -0.139173, 0.990268, 0, 0, 0, 1, -0.012, 0, 0.03)
+mesh = SubResource("m7")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Finger0" type="MeshInstance3D" parent="AtWork/Lower"]
+transform = Transform3D(0.104528, -0.994522, 0, 0.994522, 0.104528, 0, 0, 0, 1, 0.006, 0.036, -0.002)
+mesh = SubResource("m8")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Finger1" type="MeshInstance3D" parent="AtWork/Lower"]
+transform = Transform3D(0.034899, -0.999391, 0, 0.999391, 0.034899, 0, 0, 0, 1, 0.006, 0.011, -0.002)
+mesh = SubResource("m8")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Finger2" type="MeshInstance3D" parent="AtWork/Lower"]
+transform = Transform3D(-0.034899, -0.999391, 0, 0.999391, -0.034899, 0, 0, 0, 1, 0.006, -0.014, -0.002)
+mesh = SubResource("m8")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Finger3" type="MeshInstance3D" parent="AtWork/Lower"]
+transform = Transform3D(-0.104528, -0.994522, 0, 0.994522, -0.104528, 0, 0, 0, 1, 0.006, -0.039, -0.002)
+mesh = SubResource("m8")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Thumb" type="MeshInstance3D" parent="AtWork/Lower"]
+transform = Transform3D(0.906308, -0.422618, 0, 0.422618, 0.906308, 0, 0, 0, 1, 0.026, 0.03, 0.03)
+mesh = SubResource("m9")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Wrist" type="MeshInstance3D" parent="AtWork/Lower"]
+transform = Transform3D(0.927184, 0.374607, 0, -0.295194, 0.730631, 0.615661, 0.230631, -0.570831, 0.788011, -0.0381, -0.0548, 0.0728)
+mesh = SubResource("m10")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Sleeve" type="MeshInstance3D" parent="AtWork/Lower"]
+transform = Transform3D(0.927184, 0.374607, 0, -0.295194, 0.730631, 0.615661, 0.230631, -0.570831, 0.788011, -0.1113, -0.1971, 0.1842)
+mesh = SubResource("m11")
+surface_material_override/0 = SubResource("sleeve")
+
+[node name="Glim" type="OmniLight3D" parent="AtWork"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.6)
+light_color = Color(0.75, 0.84, 1, 1)
+light_energy = 0.55
+omni_range = 1.7
+
+[node name="Spray" type="Node3D" parent="."]
+
+[node name="Jet0" type="MeshInstance3D" parent="Spray"]
+transform = Transform3D(0.801252, -0.170311, -0.573576, 0.207912, 0.978148, 0, 0.561042, -0.119253, 0.819152, -0.42, 0.33, 0.09)
+cast_shadow = 0
+mesh = SubResource("m12")
+surface_material_override/0 = SubResource("spray")
+
+[node name="Jet1" type="MeshInstance3D" parent="Spray"]
+transform = Transform3D(0.79482, 0.198171, -0.573576, -0.241922, 0.970296, 0, 0.556539, 0.138761, 0.819152, -0.3, 0.1, 0.09)
+cast_shadow = 0
+mesh = SubResource("m12")
+surface_material_override/0 = SubResource("spray")
+
+[node name="Jet2" type="MeshInstance3D" parent="Spray"]
+transform = Transform3D(-0.801252, -0.170311, 0.573576, 0.207912, -0.978148, 0, 0.561042, 0.119253, 0.819152, 0.35, 0.32, 0.09)
+cast_shadow = 0
+mesh = SubResource("m12")
+surface_material_override/0 = SubResource("spray")
+
+[node name="Jet3" type="MeshInstance3D" parent="Spray"]
+transform = Transform3D(-0.806707, 0.142244, 0.573576, -0.173648, -0.984808, 0, 0.564863, -0.099601, 0.819152, 0.3, -0.13, 0.09)
+cast_shadow = 0
+mesh = SubResource("m12")
+surface_material_override/0 = SubResource("spray")
+
+[node name="Jet4" type="MeshInstance3D" parent="Spray"]
+transform = Transform3D(0.81118, -0.114004, -0.573576, 0.139173, 0.990268, 0, 0.567994, -0.079826, 0.819152, -0.4, -0.34, 0.09)
+cast_shadow = 0
+mesh = SubResource("m12")
+surface_material_override/0 = SubResource("spray")
+
+[node name="Jet5" type="MeshInstance3D" parent="Spray"]
+transform = Transform3D(-0.817157, -0.057141, 0.573576, 0.069756, -0.997564, 0, 0.572179, 0.040011, 0.819152, 0.42, 0.1, 0.09)
+cast_shadow = 0
+mesh = SubResource("m12")
+surface_material_override/0 = SubResource("spray")

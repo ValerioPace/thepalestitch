@@ -60,6 +60,18 @@ public partial class TradeTraitsDef : Resource
     /// <summary>× what a rat's bite takes (M2.20: the rats fear the poisoner).</summary>
     [Export] public Godot.Collections.Dictionary BiteScale { get; set; }
 
+    /// <summary>× the width of a groove of a sluice (M2.19: 24 degrees instead of 18 for the cutpurse).</summary>
+    [Export] public Godot.Collections.Dictionary GrooveWidthScale { get; set; }
+
+    /// <summary>× the seconds of the push that sets it (M2.19: the poisoner is patient and exact).</summary>
+    [Export] public Godot.Collections.Dictionary GroovePushScale { get; set; }
+
+    /// <summary>× the warning before the water strikes (M2.19: 0.8 s instead of 0.6 for the roof rat).</summary>
+    [Export] public Godot.Collections.Dictionary WaterWarnScale { get; set; }
+
+    /// <summary>× the seconds lost when the iron slips (M2.19: half for the garrotter).</summary>
+    [Export] public Godot.Collections.Dictionary SlipLossScale { get; set; }
+
     /// <summary>The value of <paramref name="tradeId"/> in <paramref name="table"/>; a missing one is an error and gives <paramref name="neutral"/>.</summary>
     public float Of(Godot.Collections.Dictionary table, string tradeId, float neutral)
     {

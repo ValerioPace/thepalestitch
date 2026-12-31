@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="GrooveDef" format=3]
+
+[ext_resource type="Script" path="res://shared/level_kit/dam/GrooveDef.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+Grooves = 3
+ExactDegrees = 18.0
+WarningDegrees = 50.0
+MarginDegrees = 12.0
+ApartDegrees = 40.0
+TurnSlow = 28.0
+TurnFast = 95.0
+TurnRamp = 0.6
+Drag = 0.45
+PushSeconds = 1.2
+SpringBack = 1.0
+SlipAfter = 0.4
+SlipSeconds = 0.6
+SlipNoise = 4.0
+PressureLeast = 4.0
+PressureMost = 6.0
+PressureWarning = 0.6
+KickDegrees = 24.0
+KickNoise = 6.0

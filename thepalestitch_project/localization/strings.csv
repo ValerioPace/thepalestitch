@@ -166,3 +166,7 @@ HINT_STAFF,"{attack} to strike. {jump} to step back, or the way you are moving. 
 KEY_MOUSE_LEFT,"Left click","Clic sinistro"
 CAUGHT_MAID_BODY,"The maid saw you by candlelight, and she screamed. The house begins again.","La serva ti ha visto al lume di candela, e ha gridato. Si ricomincia dalla casa."
 TRAP_SCREAM_MAID,"From the kitchen, a woman screams: «Murder! Murder in the house!»","Dalla cucina, un grido di donna: «Assassino! C'è un assassino in casa!»"
+PROMPT_SLUICE,"Work the sluice","Forza la saracinesca"
+PROMPT_ROPE,"Ease the rope","Allenta la corda"
+HINT_SLUICE,"{move_left} and {move_right} turn the iron. Where it bites, hold {interact}. {move_back} to leave: what is done stays done.","{move_left} e {move_right} girano il ferro. Dove morde, tieni {interact}. {move_back} per lasciare: il lavoro fatto resta."
+HINT_ROPE,"Hold {interact} to let the rope run, a little at a time. {move_back} to leave.","Tieni {interact} per far scorrere la corda, un poco alla volta. {move_back} per lasciare."

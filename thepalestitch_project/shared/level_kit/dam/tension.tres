@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TensionDef" format=3]
+
+[ext_resource type="Script" path="res://shared/level_kit/dam/TensionDef.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+Pulls = 3
+PullSeconds = 1.0
+LostAt = 1.4
+EaseRate = 0.9
+LostNoise = 9.0

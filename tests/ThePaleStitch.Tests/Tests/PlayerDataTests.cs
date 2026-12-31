@@ -71,7 +71,7 @@ public class PlayerDataTests
         var trades = Regex.Matches(catalog, @"new\(""(\w+)"",\s+new\[\]").Select(m => m.Groups[1].Value).ToList();
         Assert.Equal(4, trades.Count);
         string text = File.ReadAllText(Path.Combine(Folder, "trade_traits.tres"));
-        foreach (string table in new[] { "SlipScale", "PlankHoldScale", "LandingNoiseScale", "SecondWind", "StaggerScale", "JumpCostScale", "RoofRestScale", "GreaseHoldScale", "DescentTimeScale", "DrainWorkScale", "StaffRecoverScale", "StepCostScale", "ManBlowWeight", "OpenBlowWeight", "BiteScale" })
+        foreach (string table in new[] { "SlipScale", "PlankHoldScale", "LandingNoiseScale", "SecondWind", "StaggerScale", "JumpCostScale", "RoofRestScale", "GreaseHoldScale", "DescentTimeScale", "DrainWorkScale", "StaffRecoverScale", "StepCostScale", "ManBlowWeight", "OpenBlowWeight", "BiteScale", "GrooveWidthScale", "GroovePushScale", "WaterWarnScale", "SlipLossScale" })
             foreach (string trade in trades)
                 TableValue(text, table, trade);
     }

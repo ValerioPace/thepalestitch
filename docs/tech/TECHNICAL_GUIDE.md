@@ -2179,6 +2179,19 @@ La serva (`House/Maid`, `shared/actors/Maid.tscn`) è un `Actor` con un `Sleeper
 6. **Un altro dormiente.** Una copia di `sleeper.tres` con i suoi profili. I numeri del sonno sono in `SleepProfile`, le formule in `SleepRules`. `HearingScale` in `SenseProfile` moltiplica il raggio del rumore solo per quelle orecchie.
 7. **L'aspetto.** `maid_visual.tscn` ha tre figure, `Lying`, `Sitting`, `Standing`: `SleeperBody` ne mostra una e sposta occhi, orecchie e segno.
 
+### 26.24 Una diga, i suoi scarichi e la corda (M2.19, CR-065, D-62)
+
+Tutto in `shared/level_kit/dam/`; la prova è `dev/scenes/DamYard.tscn`, il cui script `DamYard.cs` è il modello di ciò che fa il livello.
+
+1. **La diga (`Dam`).** Un `Node3D` con `Def` = `dam.tres`, `DrainPaths` (le saracinesche, quante si vuole) e `LinePath` (la corda). Conta gli scarichi aperti; quando la corda non tiene più solleva `Giving` e, dopo `GiveSeconds` (1,2 s, il tempo di aggrapparsi), `Gave(danno, persa)`. Il livello ferisce, libera il passaggio e dice con `HoldsOn` se il giocatore è aggrappato. `Level` è l'acqua dietro le tavole, da 1 in giù: la scena visiva la segue, ed è l'unica spiegazione.
+2. **Una saracinesca (`GrooveLock.tscn`).** Si istanzia sulla parete, a 1,3 m da terra, con +Z verso chi lavora. `Stand` è dove stanno i piedi: il livello ci mette il giocatore a `Started`, così l'inquadratura è sempre la stessa, poi prima persona verso il nodo; a `Left` torna indietro. Muri bassi nella scena visiva non contano: la pietra dietro la piastra compare solo lavorando.
+3. **La corda (`TensionLine.tscn`).** Come la saracinesca, sulle tavole.
+4. **I mestieri** li passa il livello: `WidthScale`, `PushScale`, `WarningScale`, `SlipScale` di ogni saracinesca da `trade_traits` (`GrooveWidthScale`, `GroovePushScale`, `WaterWarnScale`, `SlipLossScale`).
+5. **I suoni (`DamSounds`, `shared/audio/`).** Un nodo in fondo alla scena con `dam_bank.tres` e `DamPath`, accanto al `SoundBoard`. Il raschio ha due voci, ruvida e piena, che si scambiano secondo `Grip`.
+6. **Occhio e orecchio dicono la stessa cosa.** `GrooveLook` e `TensionLook` leggono e non decidono: un segnale nuovo va in tutti e due i posti. Si giudica su fotogrammi interi (`sluice_reads` con `--write-movie`).
+
+Regole pure in `GrooveRules`, `TensionRules`, `DamRules`. Banco: `dam_bench --runs=50`.
+
 ## 27. Diagnosi dei problemi
 
 ### 27.1 Errori frequenti
@@ -2418,6 +2431,8 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `market_trades` | M2.15, D-54 | Grasso, grondaia e chiusino misurati con ogni mestiere |
 | `market_whole_flight` | M2.15, D-09 | Dall'abbaino ai piedi della grondaia, con arcieri e inseguitori alle spalle |
 | `market_resume` | M2.15, A6, A7 | «Riprendi» da `gutter` e `drain`, ripartenza sotto 2 s |
+| `sluice_is_picked_by_hand` · `sluice_places_from_the_seed` · `sluice_reads` | M2.19, D-62, A6 | Scasso a mano: scivolata, spinta, colpo di pressione, mestieri; posizioni dal seme; che cosa si vede in ogni stato |
+| `dam_gives` · `dam_risk` · `dam_bench` | M2.19, A2–A5 | Corda, acqua che scende, danni; attento, impreciso, chi tiene premuto e basta, per mestiere (`--runs`, `--trade=`, `--stories`; si giudica da 50 semi) |
 | `staff_needs_a_staff` · `staff_strikes` · `staff_steps` · `staff_breaks_and_trades` | M2.20, CR-070 | Il bastone nel cortile `MeleeYard`: senza non si fa nulla, tempi, portata, arco, aiuto della mira, muro, fiato, rumore, scansata, rottura, mestieri |
 | `rats_behave` · `rats_without_staff` | M2.20, A2 | Preavviso prima di ogni morso, due alla volta, due angoli fuori vista, guinzaglio e ritorno, gradino, 0 byte per passo; chi corre si salva, chi sta fermo muore |
 | `swords_behave` · `swords_can_be_dodged` · `eight_swords` | M2.20, A6, A8 | Uno su tre caricato, preavvisi interi, che cosa interrompe un colpo, tre colpi, attesa e richiamo; scansarsi 0,3 s dopo il preavviso; otto uomini, due alla volta, tempi e 0 byte |

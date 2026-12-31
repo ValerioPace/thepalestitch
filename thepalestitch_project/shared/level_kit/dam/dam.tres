@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DamDef" format=3]
+
+[ext_resource type="Script" path="res://shared/level_kit/dam/DamDef.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+GiveSeconds = 1.2
+Lethal = 1000.0
+PartEased = 50.0
+PartEasedHeld = 25.0
+PartCut = 80.0
+AllCut = 25.0
+StaggerSeconds = 0.5
+DryLevel = 0.12
+DrainSeconds = 7.0
