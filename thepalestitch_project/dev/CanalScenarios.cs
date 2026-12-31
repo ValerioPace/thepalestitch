@@ -14,36 +14,43 @@ using ThePaleStitch.Render;
 namespace ThePaleStitch.Dev;
 
 /// <summary>
-/// Scenarios of the abbey channel (M2.16, CR-065, Design n. 9 §3 and §4).
+/// Scenarios of the abbey channel (M2.16, CR-065, Design n. 9; the plan of revision 4).
 /// Coordinates are those of <c>levels/prologue/canal.tscn</c>.
 /// </summary>
 public static partial class Scenarios
 {
     private const float CanalFloor = -4f;
 
-    /// <summary>The nodes of the channel, from the shaft to the dam (order M2.16 §2).</summary>
+    /// <summary>The corners of the right road, from the shaft to the dam (revision 4).</summary>
     private static readonly (string Name, Vector3 At)[] CanalNodes =
     {
-        ("H0", new(-55f, CanalFloor, -13f)), ("H1", new(-66f, CanalFloor, -4f)), ("H2", new(-74f, CanalFloor, 8f)),
-        ("H3", new(-84f, CanalFloor, 14f)), ("H4", new(-94f, CanalFloor, 22f)),
+        ("the shaft", new(-55f, CanalFloor, -13f)), ("the first corner", new(-61f, CanalFloor, -13f)), ("the drowned man's corner", new(-61f, CanalFloor, -7f)),
+        ("the loop, east", new(-67f, CanalFloor, -7f)), ("the loop, west", new(-73f, CanalFloor, -7f)), ("the old grating", new(-73f, CanalFloor, -1f)),
+        ("the first fork", new(-67f, CanalFloor, -1f)), ("the second fork", new(-67f, CanalFloor, 5f)), ("the third fork", new(-61f, CanalFloor, 5f)),
+        ("the fourth fork", new(-61f, CanalFloor, 11f)), ("the niche's corner", new(-73f, CanalFloor, 11f)), ("the fifth fork", new(-73f, CanalFloor, 17f)),
+        ("the mouth of the den", new(-79f, CanalFloor, 17f)), ("the den", new(-85f, CanalFloor, 18f)), ("beyond the den", new(-91f, CanalFloor, 17f)), ("the dam", new(-93.75f, CanalFloor, 23.6f)),
     };
 
-    /// <summary>The far ends of the branches and of the pipe tunnels.</summary>
+    /// <summary>The far ends of the branches, the loop, the dry tunnel, the niche.</summary>
     private static readonly (string Name, Vector3 At)[] CanalEnds =
     {
-        ("the church's end", new(-46.8f, CanalFloor, -18.5f)), ("the kitchen's end", new(-62.3f, CanalFloor, -19f)),
-        ("the infirmary's end", new(-47f, CanalFloor, 2f)), ("the west pipes", new(-80f, CanalFloor, -6f)), ("the south pipes", new(-86f, CanalFloor, 4f)),
-        ("the blind west end", new(-89f, CanalFloor, -9.6f)), ("the bend of the blind pipes", new(-62f, CanalFloor, 12f)),
-        ("the blind south end", new(-60.2f, CanalFloor, 21f)), ("the niche", new(-73.75f, CanalFloor, 10.5f)),
+        ("the loop, north-east", new(-67f, CanalFloor, -13f)), ("the loop, north-west", new(-73f, CanalFloor, -13f)),
+        ("the first blind end", new(-61.4f, CanalFloor, -1f)), ("the second blind end", new(-72.4f, CanalFloor, 5f)), ("the third blind end", new(-55.4f, CanalFloor, 5f)),
+        ("the fourth blind end", new(-61f, CanalFloor, 16.6f)), ("the fifth blind end", new(-73f, CanalFloor, 22f)),
+        ("the dry tunnel, east", new(-79f, CanalFloor, 11f)), ("the dry tunnel, west", new(-91f, CanalFloor, 11f)), ("the niche", new(-73f, CanalFloor, 9.9f)),
     };
 
-    private static readonly Rect2 CanalBounds = new(-98f, -24f, 56f, 51f);
+    private static Vector3 CanalNode(string name) => CanalNodes.First(n => n.Name == name).At;
+
+    private static readonly Rect2 CanalBounds = new(-100f, -18f, 50f, 46f);
+
+    private static readonly string[] CanalSections = { CanalLevel.SectionCanal, CanalLevel.SectionChase, CanalLevel.SectionBasin, CanalLevel.SectionSluice };
 
     /// <summary>Loads the channel at one of its sections; quiet, nobody comes down the shaft and no rat wakes: one danger at a time.</summary>
     private static async Task<CanalLevel> LoadCanal(ScenarioContext c, string section, int seed = ScenarioContext.DefaultSeed, bool quiet = true)
     {
         await SettleRouter(c);
-        int order = section == CanalLevel.SectionCanal ? 0 : section == CanalLevel.SectionBasin ? 1 : 2;
+        int order = Array.IndexOf(CanalSections, section);
         await c.LoadAtSection(CanalLevel.ScenePath, section, order, seed);
         await c.Frames(6);
         if (quiet && c.Scene is CanalLevel level)
@@ -64,7 +71,7 @@ public static partial class Scenarios
     /// <summary>Opens the dam by hand, from wherever he is (the scenarios of the save).</summary>
     private static async Task OpenDam(ScenarioContext c)
     {
-        PutInCanal(c, CanalNodes[4].At);
+        PutInCanal(c, CanalNode("the dam"));
         await c.Frames(4);
         RoofBot.Interact(true);
         for (int i = 0; i < 300 && c.Scene is CanalLevel { Escaped: false }; i++) await c.Frames(1);
@@ -87,23 +94,23 @@ public static partial class Scenarios
         if (level == null) return;
         var world = level.GetNode<Node3D>("World");
         if (ScenarioContext.Negative)
-            foreach (string name in new[] { "WallH31", "WallChurch1" }) world.GetNode(name).Free();
+            foreach (string name in new[] { "WallS031", "WallDen1" }) world.GetNode(name).Free();
         Vector3 start = CanalNodes[0].At;
         var map = new ReachabilityMap();
         await map.Build(level, world, start, CanalBounds, CanalFloor);
         foreach ((string name, Vector3 at) in CanalNodes.Concat(CanalEnds))
             c.Check($"{name}: there and back", map.CanReach(start, at) && map.CanReach(at, start));
-        const float area = 350f;
+        const float area = 400f;
         c.Check("walkable ground as designed", Mathf.Abs(map.AreaSquareMetres - area) <= 8f, FormattableString.Invariant($"{map.AreaSquareMetres:0.#} m² (expected {area} ± 8)"));
         foreach (string png in map.SavePictures(c.ReportDir, "canal_reachability")) c.Note($"Map: {png}");
 
-        // The basin filled in: the dam must be cut off.
-        var plug = new StaticBody3D { CollisionLayer = PhysicsLayers.World, Position = new Vector3(-84f, CanalFloor + 1f, 14f) };
-        plug.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(6f, 2f, 6f) } });
+        // The corner of the fifth fork filled in: the dam must be cut off.
+        var plug = new StaticBody3D { CollisionLayer = PhysicsLayers.World, Position = CanalNode("the fifth fork") + Vector3.Up };
+        plug.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(3f, 2f, 3f) } });
         world.AddChild(plug);
         var shut = new ReachabilityMap();
         await shut.Build(level, world, start, CanalBounds, CanalFloor);
-        c.Check("no way to the dam but through the basin", shut.CanReach(start, CanalNodes[2].At) && !shut.CanReach(start, CanalNodes[4].At));
+        c.Check("one road only to the dam", shut.CanReach(start, CanalNode("the niche's corner")) && !shut.CanReach(start, CanalNode("the dam")));
         shut.Free();
         plug.Free();
 
@@ -164,7 +171,6 @@ public static partial class Scenarios
         bool quick = !OS.GetCmdlineUserArgs().Contains("--slow");
         c.Player.InputLocked = true;
         await c.Wait(0.5);
-        level.GetNode<MudPit>("Pit").Drowned = true;
         foreach (Node thread in level.GetNode("Threads").GetChildren()) ((TripWire)thread).Slack = true;
         int looks = 0;
         var covered = new List<string>();
@@ -196,16 +202,25 @@ public static partial class Scenarios
     }
 
     /// <summary>Every stretch, from joint to joint.</summary>
-    private static readonly (string Name, Vector3 A, Vector3 B)[] CanalStretches =
+    private static readonly (string Name, Vector3 A, Vector3 B)[] CanalStretches = StretchesOfCanal();
+
+    private static (string, Vector3, Vector3)[] StretchesOfCanal()
     {
-        ("H0-H1", new(-55f, CanalFloor, -13f), new(-66f, CanalFloor, -4f)), ("H1-H2", new(-66f, CanalFloor, -4f), new(-74f, CanalFloor, 8f)),
-        ("H2-H3", new(-74f, CanalFloor, 8f), new(-84f, CanalFloor, 14f)), ("H3-H4", new(-84f, CanalFloor, 14f), new(-94f, CanalFloor, 22f)),
-        ("church", new(-55f, CanalFloor, -13f), new(-46f, CanalFloor, -19f)), ("kitchen", new(-66f, CanalFloor, -4f), new(-62f, CanalFloor, -20f)),
-        ("infirmary", new(-74f, CanalFloor, 8f), new(-58f, CanalFloor, 2f)), ("infirmary, far", new(-58f, CanalFloor, 2f), new(-46f, CanalFloor, 2f)),
-        ("pipes 1", new(-66f, CanalFloor, -4f), new(-80f, CanalFloor, -6f)), ("pipes 2", new(-80f, CanalFloor, -6f), new(-86f, CanalFloor, 4f)),
-        ("pipes 3", new(-86f, CanalFloor, 4f), new(-84f, CanalFloor, 14f)), ("pipes 4", new(-80f, CanalFloor, -6f), new(-90f, CanalFloor, -10f)),
-        ("pipes 5", new(-74f, CanalFloor, 8f), new(-62f, CanalFloor, 12f)), ("pipes 6", new(-62f, CanalFloor, 12f), new(-60f, CanalFloor, 22f)),
-    };
+        Vector3 End(string name) => CanalEnds.First(n => n.Name == name).At;
+        var all = new List<(string, Vector3, Vector3)>();
+        for (int i = 1; i < CanalNodes.Length; i++)
+            if (CanalNodes[i].Name != "the dam") all.Add(($"to {CanalNodes[i].Name}", CanalNodes[i - 1].At, CanalNodes[i].At));
+        all.Add(("the way out", CanalNode("beyond the den"), new(-91f, CanalFloor, 21f)));
+        all.Add(("the loop, east side", CanalNode("the loop, east"), End("the loop, north-east")));
+        all.Add(("the loop, north side", End("the loop, north-east"), End("the loop, north-west")));
+        all.Add(("the loop, west side", End("the loop, north-west"), CanalNode("the loop, west")));
+        foreach ((string fork, string end) in new[] { ("the first fork", "the first blind end"), ("the second fork", "the second blind end"), ("the third fork", "the third blind end"), ("the fourth fork", "the fourth blind end"), ("the fifth fork", "the fifth blind end") })
+            all.Add((end, CanalNode(fork), End(end)));
+        all.Add(("the dry tunnel 1", CanalNode("the mouth of the den"), End("the dry tunnel, east")));
+        all.Add(("the dry tunnel 2", End("the dry tunnel, east"), End("the dry tunnel, west")));
+        all.Add(("the dry tunnel 3", End("the dry tunnel, west"), CanalNode("beyond the den")));
+        return all.ToArray();
+    }
 
     /// <summary>Whether a man can stand there: no wall within his girth.</summary>
     private static bool StandsFree(ScenarioContext c, Vector3 feet)
@@ -279,14 +294,14 @@ public static partial class Scenarios
         if (ScenarioContext.Negative) reveal.Joints.Clear();
         string[] all = reveal.GetChildren().Select(n => n.Name.ToString()).ToArray();
         int lights = level.GetNode("Moonlight").GetChildren().OfType<Light3D>().Count(l => l.IsVisibleInTree());
-        foreach (Node grate in level.GetNode("Patrols").GetChildren()) ((GratePatrol)grate).Watch(null);
         foreach ((string here, Vector3 at, string[] shown) in new[]
         {
-            ("H2", CanalNodes[2].At, new[] { "H2", "Main1", "Main2", "InfirmaryA", "PipeE", "Niche" }),
-            ("Main1", CanalNodes[1].At.Lerp(CanalNodes[2].At, 0.5f), new[] { "Main1", "H1", "H2" }),
-            ("H1", CanalNodes[1].At, new[] { "H1", "Main0", "Main1", "Kitchen", "PipeA" }),
-            ("PipeE", CanalNodes[2].At.Lerp(new Vector3(-62f, CanalFloor, 12f), 0.5f), new[] { "PipeE", "H2", "PipeBend3" }),
-            ("H4", CanalNodes[4].At, new[] { "H4", "Main3" }),
+            ("JG", CanalNode("the first fork"), new[] { "JG", "S06", "S07", "Blind1" }),
+            ("S07", new Vector3(-67f, CanalFloor, 2f), new[] { "S07", "JG", "JH" }),
+            ("JD", CanalNode("the loop, east"), new[] { "JD", "S03", "S04", "LoopE" }),
+            ("Blind1", new Vector3(-65f, CanalFloor, -1f), new[] { "Blind1", "JG", "Blind1End" }),
+            ("Dry2", new Vector3(-85f, CanalFloor, 11f), new[] { "Dry2", "JT1", "JT2" }),
+            ("DamHall", CanalNode("the dam"), new[] { "DamHall", "S15" }),
         })
         {
             PutInCanal(c, at);
@@ -302,44 +317,140 @@ public static partial class Scenarios
         c.Check("in first person everything is there", all.All(n => reveal.ShownOf(n) == 1f) && level.GetNode<GeometryInstance3D>("Visual/High/Vault").Transparency == 0f);
         CameraRig.Current.ExitFirstPerson();
         await c.Wait(0.6);
-        c.Check("no light of the game has gone out", level.GetNode("Moonlight").GetChildren().OfType<Light3D>().Count(l => l.IsVisibleInTree()) == lights && lights == 17, $"{lights}");
+        c.Check("no light of the game has gone out", level.GetNode("Moonlight").GetChildren().OfType<Light3D>().Count(l => l.IsVisibleInTree()) == lights && lights == 21, $"{lights}");
     }
 
     // ------------------------------------------------ canal_water
 
     /// <summary>
-    /// Order §2. Water underfoot is ×1.5 and the HUD names it; the walkway is
-    /// stone, on the right side of every stretch; the light sensor sees the moon under a grating and the dark
-    /// between two. With <c>--negative</c> the water is taken away: the checks must fail.
+    /// Revision 4, R6: on the right road the water runs and the way it runs is that of the road; in
+    /// every blind branch, corner included, it stands still, and nothing else tells them apart; underfoot
+    /// it is ×1.5 everywhere but in the dry tunnel. With <c>--negative</c> the water of a branch runs: the checks must fail.
     /// </summary>
     private static async Task CanalWater(ScenarioContext c)
     {
         CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal);
         if (level == null) { c.Check("the channel is loaded", false); return; }
-        if (ScenarioContext.Negative) level.GetNode<Area3D>("Water").Monitoring = false;
-        var way = new WrittenRoute(level.GetNode<PatrolRoute>("Way").Points);
-        float walked = 0f;
-        for (int i = 1; i < CanalNodes.Length; i++)
+        Node parts = level.GetNode("Visual/Stretches");
+        if (ScenarioContext.Negative) parts.GetNode<GeometryInstance3D>("Blind1/Water").SetInstanceShaderParameter("flow", new Vector2(1f, 0f));
+        static Vector2? Flow(Node part) => part.GetNodeOrNull<GeometryInstance3D>("Water") is { } water ? (Vector2)water.GetInstanceShaderParameter("flow") : null;
+        string[] still = parts.GetChildren().Select(p => p.Name.ToString()).Where(n => n.StartsWith("Blind")).ToArray();
+        c.Check("still water in the five blind branches", still.Length == 10 && still.All(n => Flow(parts.GetNode(n)) == Vector2.Zero), string.Join(", ", still.Where(n => Flow(parts.GetNode(n)) != Vector2.Zero)));
+        var against = new List<string>();
+        var way = CanalWay(level);
+        foreach (Node part in parts.GetChildren())
         {
-            float leg = ScenarioContext.Flat(CanalNodes[i - 1].At, CanalNodes[i].At);
-            float side = i % 2 == 1 ? -1f : 1f, middle = walked + leg * (i >= 3 ? 0.62f : 0.5f);
-            walked += leg;
-            PutInCanal(c, way.Beside(middle, 0.8f * side));
-            await c.Frames(6);
-            SurfaceType stone = c.Player.CurrentSurface;
-            float quiet = c.Player.FootstepRadius();
-            PutInCanal(c, way.Beside(middle, -0.7f * side));
-            await c.Frames(6);
-            c.Check($"{CanalNodes[i - 1].Name}-{CanalNodes[i].Name}: stone on one side, water ×1.5 on the other",
-                stone == SurfaceType.Cobble && c.Player.CurrentSurface == SurfaceType.Water && Mathf.IsEqualApprox(c.Player.FootstepRadius() / quiet, 1.5f),
-                FormattableString.Invariant($"{stone}, {c.Player.CurrentSurface}, ×{c.Player.FootstepRadius() / quiet:0.00}"));
+            if (!part.Name.ToString().StartsWith('S') || part.GetNodeOrNull<Node3D>("Floor") is not { } floor) continue;
+            way.At(way.Nearest(floor.GlobalPosition, out _), out Vector3 along);
+            if (Flow(part) is not { } flow || flow.Normalized().Dot(new Vector2(along.X, along.Z)) < 0.9f) against.Add($"{part.Name} {Flow(part)}");
         }
-        PutInCanal(c, CanalNodes[1].At);
-        await c.Wait(1.0);
-        float lit = c.Player.Sensor.Exposure;
-        PutInCanal(c, way.Beside(10.7f, 0f));
-        await c.Wait(1.0);
-        c.Check("lit under a grating, dark between two", lit > 0.35f && c.Player.Sensor.Exposure < 0.1f, FormattableString.Invariant($"{lit:0.00}, {c.Player.Sensor.Exposure:0.00}"));
+        c.Check("on the right road it runs the way of the road", against.Count == 0, string.Join(", ", against));
+
+        PutInCanal(c, new Vector3(-79f, CanalFloor, 13f));
+        await c.Frames(6);
+        SurfaceType dry = c.Player.CurrentSurface;
+        float quiet = c.Player.FootstepRadius();
+        foreach ((string name, Vector3 at) in new[] { ("the right road", new Vector3(-67f, CanalFloor, 2f)), ("a blind branch", new Vector3(-64f, CanalFloor, -1f)), ("the loop", new Vector3(-70f, CanalFloor, -12.5f)) })
+        {
+            PutInCanal(c, at);
+            await c.Frames(6);
+            c.Check($"{name}: water ×1.5", dry == SurfaceType.Cobble && c.Player.CurrentSurface == SurfaceType.Water && Mathf.IsEqualApprox(c.Player.FootstepRadius() / quiet, 1.5f),
+                FormattableString.Invariant($"{dry}, {c.Player.CurrentSurface}, ×{c.Player.FootstepRadius() / quiet:0.00}"));
+        }
+    }
+
+    // ------------------------------------------------ canal_moments
+
+    /// <summary>
+    /// Revision 4, delivery 1: the sequence, once through, by a man who knows the road: he waits at the
+    /// corner until the pack has turned, sees what the thread does, goes across, runs from the
+    /// grating, takes the staff, goes round the den by the dry tunnel. Rough: the numbers are of the next
+    /// deliveries. Run it with a window and <c>--write-movie</c> to look at every moment. With <c>--negative</c> the pack does not walk: the checks must fail.
+    /// </summary>
+    private static async Task CanalMoments(ScenarioContext c)
+    {
+        CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal, quiet: false);
+        c.Check("the channel is loaded", level != null);
+        if (level == null) return;
+        var pack = level.GetNode<RatNest>("Rats/NestPack");
+        var den = level.GetNode<RatNest>("Rats/NestDen");
+        var thread = level.GetNode<TripWire>("Threads/Pack");
+        var flood = level.GetNode<FloodWave>("Floods/Pack");
+        var crash = level.GetNode<CrashTrigger>("Crash");
+        var reveal = level.GetNodeOrNull<StretchReveal>("Visual/Stretches");
+        if (ScenarioContext.Negative) pack.SetPhysicsProcess(false);
+        int bites = 0;
+        foreach (Rat rat in pack.Rats.Concat(den.Rats)) rat.Bit += _ => bites++;
+        double clock = 0;
+        void Mark(string what) => c.Note(FormattableString.Invariant($"t {clock:0.0} s: {what}"));
+        async Task Step(int frames = 1) { await c.Frames(frames); clock += frames * ScenarioContext.Step; }
+        async Task<bool> Go(Vector3 to, bool run, bool low = false, double limit = 14.0)
+        {
+            if (c.Player.SneakToggled != low) { await c.Tap(InputActions.Sneak); clock += ScenarioContext.Step; }
+            for (double t = 0; t < limit && c.Player.HealthValue > 0f; t += ScenarioContext.Step)
+            {
+                if (ScenarioContext.Flat(c.Player.GlobalPosition, to) < 0.3f) { StopInCanal(); return true; }
+                if (run) Input.ActionPress(InputActions.Run); else Input.ActionRelease(InputActions.Run);
+                SteerInCanal(to - c.Player.GlobalPosition);
+                await Step();
+            }
+            StopInCanal();
+            return false;
+        }
+        async Task Stay(double seconds) { StopInCanal(); for (double t = 0; t < seconds; t += ScenarioContext.Step) await Step(); }
+
+        Mark("the shaft");
+        await Stay(2.5);
+        await Go(CanalNode("the first corner"), false);
+        await Go(new Vector3(-61f, CanalFloor, -8.6f), false);
+        Mark("the drowned man");
+        await Stay(3);
+        await Go(new Vector3(-62.6f, CanalFloor, -7f), false, low: true);
+        Mark("at the corner of the loop, still");
+        bool passed = false, sniffed = false, heard = false;
+        for (double t = 0; t < 60 && !flood.Running; t += ScenarioContext.Step) { sniffed |= pack.Sniffing; passed |= pack.Walked > 0.5f; await Step(); }
+        heard = thread.Down;
+        Mark("the bell of the loop");
+        c.Check("the pack walks its round and sniffs at the corners", passed && sniffed, FormattableString.Invariant($"{pack.Walked:0.0} m"));
+        c.Check("one of them pulls the thread, and the water comes", heard && flood.Running);
+        c.Check("he sees it from there", reveal == null || reveal.ShownOf("LoopN") > 0f || clock < 0.1);
+        for (double t = 0; t < 10 && flood.Running; t += ScenarioContext.Step) await Step();
+        // Now they come down the west side and along the south one, to him: he waits for them to turn up the east side.
+        for (double t = 0; t < 60 && !(pack.Walked is > 2.8f and < 12f); t += ScenarioContext.Step) await Step();
+        Mark("the pack has turned the corner: he goes");
+        await Go(CanalNode("the loop, west"), false, low: true);
+        await Go(new Vector3(-73f, CanalFloor, -1.4f), false);
+        c.Check("across the loop unseen", pack.Rats.All(r => r.Now == Rat.Mood.Roaming), string.Join(", ", pack.Rats.Select(r => r.Now)));
+        Mark("the last quiet corner");
+        await Stay(1.5);
+        await Go(new Vector3(-71f, CanalFloor, -1f), true);
+        Mark("the grating");
+        c.Check("the grating falls, the pack comes from behind", crash.Down && pack.Rats.All(r => r.Now != Rat.Mood.Roaming));
+        foreach (string corner in new[] { "the first fork", "the second fork", "the third fork", "the fourth fork" }) { await Go(CanalNode(corner), true); Mark(corner); }
+        await Go(CanalNode("the niche's corner"), true);
+        c.Check("alive at the niche", c.Player.HealthValue > 0f, FormattableString.Invariant($"{bites} bites, {c.Player.HealthValue:0} health"));
+        await Go(CanalEnds.First(n => n.Name == "the niche").At, false, limit: 3);
+        RoofBot.Interact(true); await Step(20); RoofBot.Interact(false); await Step(20);
+        Mark("the staff");
+        c.Check("the staff is his", c.Player.HasStaff);
+        c.Note(FormattableString.Invariant($"Bites in the run: {bites}. Rough: the rats are of the next delivery."));
+        if (c.Player.HealthValue <= 0f) return;
+
+        // The second half from its own section: the den asleep, by the dry tunnel; no rat of the pack here.
+        level = await LoadCanal(c, CanalLevel.SectionBasin);
+        level.GetNode("Rats/NestPack").ProcessMode = Node.ProcessModeEnum.Disabled;
+        await Go(CanalNode("the fifth fork"), false);
+        Mark("the fifth fork");
+        await Go(CanalNode("the mouth of the den"), false, low: true);
+        Mark("the mouth of the den");
+        await Stay(3);
+        foreach (Vector3 at in new[] { CanalEnds.First(n => n.Name == "the dry tunnel, east").At, CanalEnds.First(n => n.Name == "the dry tunnel, west").At, CanalNode("beyond the den") }) await Go(at, false, low: true);
+        c.Check("round the den by the dry tunnel: nobody wakes", level.GetNode<RatNest>("Rats/NestDen").Rats.All(r => r.Now == Rat.Mood.Asleep));
+        await Go(new Vector3(-91f, CanalFloor, 21f), false);
+        bool there = await Go(new Vector3(-93.6f, CanalFloor, 23.4f), false);
+        Mark("the dam");
+        await Stay(2);
+        c.Check("at the dam", there && level.GetNode<LevelAttempt>("Attempt").Section == CanalLevel.SectionSluice);
     }
 
     // ------------------------------------------------ canal_dam
@@ -371,7 +482,7 @@ public static partial class Scenarios
             c.Check("the save names the channel", SaveStore.TryLoad(out SaveGame save) && save.ScenePath == CanalLevel.ScenePath && save.SectionId == CanalLevel.SectionCanal);
 
             var dam = level.GetNode<LockInteraction>("DamLock");
-            PutInCanal(c, CanalNodes[4].At);
+            PutInCanal(c, CanalNode("the dam"));
             await c.Frames(4);
             c.Check("the section of the dam starts there", attempt.Section == CanalLevel.SectionSluice && c.Hud.GetNode<Label>("%Objective").Text == "PROLOGUE_OBJ_DAM", attempt.Section);
             int finished = 0;
@@ -419,8 +530,9 @@ public static partial class Scenarios
             foreach ((string section, string marker, Vector3 at, string en, string it) in new[]
             {
                 (CanalLevel.SectionCanal, "Canal", CanalNodes[0].At, "The abbey channel", "Il Canale dell'Abbazia"),
-                (CanalLevel.SectionBasin, "Basin", CanalNodes[2].At, "The channel · under the infirmary", "Il Canale · sotto l'infermeria"),
-                (CanalLevel.SectionSluice, "Sluice", CanalNodes[4].At, "The channel · the dam", "Il Canale · la diga"),
+                (CanalLevel.SectionChase, "Chase", CanalNode("the old grating"), "The channel · the old grating", "Il Canale · la vecchia grata"),
+                (CanalLevel.SectionBasin, "Basin", CanalNode("the niche's corner"), "The channel · the mudlark's niche", "Il Canale · la nicchia del cavafango"),
+                (CanalLevel.SectionSluice, "Sluice", CanalNode("the dam"), "The channel · the dam", "Il Canale · la diga"),
             })
             {
                 SaveStore.WritingEnabled = !ScenarioContext.Negative;

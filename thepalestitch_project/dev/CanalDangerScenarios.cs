@@ -256,108 +256,6 @@ public static partial class Scenarios
         return from.IsEqualApprox(to) || c.Player.GetWorld3D().DirectSpaceState.IntersectRay(query).Count == 0;
     }
 
-    // ------------------------------------------------ canal_pit
-
-    /// <summary>
-    /// Order §3. On the walkway nobody falls, at any pace; on the boards he goes
-    /// through, is wounded by 30, is out on the walkway in 3 s, and the open pit
-    /// is closed to the feet. No danger alone kills a whole man: both floods or the pit leave him alive. With
-    /// <c>--negative</c> the walkway is walked on the wrong side: the checks must fail.
-    /// </summary>
-    private static async Task CanalPit(ScenarioContext c)
-    {
-        float walkway = ScenarioContext.Negative ? 1f : -1f;   // on the left of the water here
-        foreach (bool run in new[] { false, true })
-            foreach (float side in new[] { 0.62f, 0.8f, 0.94f })
-            {
-                CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal);
-                WrittenRoute way = CanalWay(level);
-                var pit = level.GetNode<MudPit>("Pit");
-                PutInCanal(c, way.Beside(31.2f, side * walkway));
-                await c.Frames(4);
-                bool across = await WalkInCanal(c, way.Beside(36f, side * walkway), run);
-                c.Check(FormattableString.Invariant($"on the walkway, {side:0.00} m aside, {(run ? "running" : "walking")}: nothing"), across && !pit.Open && c.Player.WoundCount == 0);
-            }
-        CanalLevel deep = await LoadCanal(c, CanalLevel.SectionCanal);
-        WrittenRoute channel = CanalWay(deep);
-        var hole = deep.GetNode<MudPit>("Pit");
-        double t = 0, fell = -1, up = -1;
-        hole.Fell += () => fell = t;
-        hole.Out += () => up = t;
-        PutInCanal(c, channel.Beside(31.2f, 0.6f));
-        await c.Frames(4);
-        while (t < 9 && up < 0)
-        {
-            SteerInCanal(channel.Beside(36f, 0.6f) - c.Player.GlobalPosition);
-            await c.Frames(1);
-            t += ScenarioContext.Step;
-        }
-        StopInCanal();
-        c.Check("on the boards: through, 30 of health, out in 3 s on the walkway", fell >= 0 && Math.Abs(up - fell - 3.0) < 0.06 && c.Player.HealthMax - c.Player.HealthValue == hole.Damage
-            && ScenarioContext.Flat(c.Player.GlobalPosition, channel.Beside(33.6f, -0.8f)) < 0.3f && !c.Player.InputLocked && !((Node3D)deep.GetNode("Visual").FindChild("Boards", owned: false)).Visible,
-            FormattableString.Invariant($"{up - fell:0.00} s, {c.Player.HealthMax - c.Player.HealthValue} points"));
-        PutInCanal(c, channel.Beside(31.2f, 0.6f));
-        await c.Frames(4);
-        bool through = await WalkInCanal(c, channel.Beside(36f, 0.6f), true, 2.0);
-        c.Check("the open pit is walked round, not into", !through && c.Player.WoundCount == 1);
-        var flood = deep.GetNode<FloodWave>("Flood");
-        c.Check("no danger alone kills a whole man", hole.Damage < c.Player.HealthMax && 2f * flood.Damage < c.Player.HealthMax, $"{hole.Damage}, {flood.Damage} twice");
-    }
-
-    // ------------------------------------------------ canal_patrols
-
-    /// <summary>
-    /// Order §3. Over the two gratings of the watch the lantern comes every 14 s
-    /// for 3 s, its glow a second before; under it he is seen, once for each grating; in the glow that
-    /// comes, beside the light, or when it is gone he is not. The rounds start where the seed says.
-    /// With <c>--negative</c> he always stands beside the light: the checks must fail.
-    /// </summary>
-    private static async Task CanalPatrols(ScenarioContext c)
-    {
-        var starts = new HashSet<float>();
-        foreach (string name in new[] { "GrateNorth", "GrateThread" })
-        {
-            CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal);
-            var patrol = level.GetNode<GratePatrol>($"Patrols/{name}");
-            var light = patrol.GetNode<Light3D>("Lantern");
-            starts.Add(patrol.Until);
-            int seen = 0;
-            patrol.Spotted += _ => seen++;
-            var on = new List<double>();
-            var off = new List<double>();
-            bool shone = CanalRules.Shines(patrol.Glow), early = false, warned = true;
-            double t = 0, glowFrom = -1;
-            PutInCanal(c, patrol.GlobalPosition + (ScenarioContext.Negative ? new Vector3(0f, 0f, 9f) : Vector3.Zero));
-            foreach (Node thread in level.GetNode("Threads").GetChildren()) ((TripWire)thread).Slack = true;
-            while (t < 33)
-            {
-                await c.Frames(1);
-                t += ScenarioContext.Step;
-                bool shines = CanalRules.Shines(patrol.Glow);
-                if (patrol.Glow > 0f && !shines && glowFrom < 0) glowFrom = t;
-                if (shines && !shone) { on.Add(t); if (glowFrom < 0 || t - glowFrom < 0.9) warned = on.Count == 1 && t < 1.0; glowFrom = -1; }
-                if (!shines && shone) off.Add(t);
-                if (light.Visible != patrol.Glow > 0f) early = true;
-                shone = shines;
-                if (seen > 0 && on.Count == 0) early = true;
-            }
-            c.Check($"{name}: every 14 s, for 3 s, a glow before", on.Count >= 2 && Math.Abs(on[1] - on[0] - 14.0) < 0.05 && off.Any(o => Math.Abs(o - on[0] - 3.0) < 0.05) && warned,
-                FormattableString.Invariant($"on at {string.Join(", ", on.Select(o => o.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)))}, off at {string.Join(", ", off.Select(o => o.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)))}"));
-            c.Check($"{name}: seen in the light, once", seen == 1 && !early, $"{seen}");
-
-            level = await LoadCanal(c, CanalLevel.SectionCanal);
-            patrol = level.GetNode<GratePatrol>($"Patrols/{name}");
-            seen = 0;
-            patrol.Spotted += _ => seen++;
-            foreach (Node thread in level.GetNode("Threads").GetChildren()) ((TripWire)thread).Slack = true;
-            WrittenRoute way = CanalWay(level);
-            PutInCanal(c, way.At(way.Nearest(patrol.GlobalPosition, out _) - 1.8f, out _));
-            await c.Wait(15.0);
-            c.Check($"{name}: beside the light nobody sees him", seen == 0, $"{seen}");
-        }
-        c.Check("the two rounds do not start together", starts.Count == 2 && Mathf.Abs(starts.First() - starts.Last()) > 0.5f, string.Join(", ", starts));
-    }
-
     // ------------------------------------------------ canal_watch
 
     /// <summary>
@@ -542,24 +440,26 @@ public static partial class Scenarios
             int Heard(string key) => board != null && board.Played.TryGetValue(key, out int n) && board.LastVolumeDb[key] > -40f ? n : 0;
 
             await c.Wait(0.5);
-            PutInCanal(c, way.Beside(3.5f, -0.8f));
+            PutInCanal(c, new Vector3(-80.5f, CanalFloor, 11f));
             await c.Frames(4);
-            await WalkInCanal(c, way.Beside(9f, -0.8f), false);
+            await WalkInCanal(c, new Vector3(-86f, CanalFloor, 11f), false);
             int stone = Heard("step_cobble");
-            PutInCanal(c, way.Beside(3.5f, 0.6f));
+            PutInCanal(c, new Vector3(-67f, CanalFloor, -1f));
             await c.Frames(4);
-            await WalkInCanal(c, way.Beside(9f, 0.6f), false);
+            await WalkInCanal(c, new Vector3(-67f, CanalFloor, 4.5f), false);
             int water = Heard("step_water");
             c.Check($"{how}: steps on stone and in water", stone >= 3 && water >= 3, $"{stone}, {water}");
-            PutInCanal(c, way.At(19.4f, out _));
+            PutInCanal(c, new Vector3(-79.9f, CanalFloor, 17f));
             await c.Frames(4);
-            await WalkInCanal(c, way.At(21.8f, out _), false);
-            c.Check($"{how}: the bell of the thread, and the flood at once", Heard("thread_bell") == 1 && Heard("flood") == 1, $"{Heard("thread_bell")}, {Heard("flood")}");
-            for (double t = 0; t < 8 && level.GetNode<FloodWave>("Flood").Running; t += ScenarioContext.Step) await c.Frames(1);
-            var grate = level.GetNode<GratePatrol>("Patrols/GrateNorth");
-            PutInCanal(c, grate.GlobalPosition);
-            for (double t = 0; t < 16 && !grate.Seen; t += ScenarioContext.Step) await c.Frames(1);
-            c.Check($"{how}: the shout from the grating", Heard("guard_shout") >= 1, $"{Heard("guard_shout")}");
+            await WalkInCanal(c, new Vector3(-82f, CanalFloor, 17f), false);
+            c.Check($"{how}: the bell of the thread, and silence", Heard("thread_bell") == 1 && Heard("flood") == 0, $"{Heard("thread_bell")}, {Heard("flood")}");
+            await c.Wait(1.3);
+            c.Check($"{how}: then the water", Heard("flood") == 1, $"{Heard("flood")}");
+            level.GetNode<FloodWave>("Floods/Den").Stop();
+            PutInCanal(c, new Vector3(-73f, CanalFloor, -1f));
+            await c.Frames(4);
+            await WalkInCanal(c, new Vector3(-70.5f, CanalFloor, -1f), true);
+            c.Check($"{how}: the grating comes down", Heard("crash") == 1, $"{Heard("crash")}");
             bool muted = false;
             for (int i = 0; i < AudioServer.BusCount; i++) muted |= AudioServer.IsBusMute(i) || AudioServer.GetBusVolumeDb(i) < -40f;
             c.Check($"{how}: no bus is muted", !muted);

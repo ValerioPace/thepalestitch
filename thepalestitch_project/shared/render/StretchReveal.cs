@@ -55,6 +55,10 @@ public partial class StretchReveal : Node3D
         public readonly List<Face> Faces = new();
     }
 
+    /// <summary>Seconds a glimpse still lasts, and of what (<see cref="Glimpse"/>).</summary>
+    private float _glimpse;
+    private readonly HashSet<string> _glimpsed = new();
+
     private readonly List<Part> _parts = new();
     private Part _here;
     private Node3D _player;
@@ -68,6 +72,14 @@ public partial class StretchReveal : Node3D
         foreach (Part part in _parts)
             if (part.Name == name) return part.Shown;
         return 0f;
+    }
+
+    /// <summary>Something that happens elsewhere is seen from here for a while (revision 4: the water in the loop of the pack).</summary>
+    public void Glimpse(IEnumerable<string> parts, float seconds)
+    {
+        _glimpsed.Clear();
+        foreach (string part in parts) _glimpsed.Add(part);
+        _glimpse = seconds;
     }
 
     /// <summary>Whether a place is in what shows now: whoever is elsewhere is in the dark.</summary>
@@ -131,11 +143,12 @@ public partial class StretchReveal : Node3D
         _here = Find(new Vector2(at.X, at.Z)) ?? _here;
         Camera3D camera = GetViewport()?.GetCamera3D();
         bool isometric = camera == null || camera.Projection == Camera3D.ProjectionType.Orthogonal;
+        if (_glimpse > 0f) _glimpse -= (float)delta;
         // The first look, and a cut to the eyes, are whole at once.
         float step = before == null || !isometric ? 1f : (float)delta / Mathf.Max(Seconds, 0.001f);
         foreach (Part part in _parts)
         {
-            float target = !isometric || part == _here || (_here != null && _here.With.Contains(part)) ? 1f : 0f;
+            float target = !isometric || part == _here || (_here != null && _here.With.Contains(part)) || (_glimpse > 0f && _glimpsed.Contains(part.Name)) ? 1f : 0f;
             if (part.Shown != target) Show(part, Mathf.MoveToward(part.Shown, target, step));
             if (part.Shown > 0f) Clear(part, at, isometric ? camera : null, (float)delta);
         }

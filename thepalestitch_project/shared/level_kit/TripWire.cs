@@ -63,7 +63,13 @@ public partial class TripWire : Area3D
 
     public override void _PhysicsProcess(double delta)
     {
-        if (Slack || !CanalRules.Rings(_over.Crouched, _over.GroundSpeed)) return;
+        if (!Slack && CanalRules.Rings(_over.Crouched, _over.GroundSpeed)) Pull();
+    }
+
+    /// <summary>Pulls it, whoever does (M2.16, revision 4: a rat).</summary>
+    public void Pull()
+    {
+        if (Down) return;
         Down = true;
         _over = null;
         SetPhysicsProcess(false);
