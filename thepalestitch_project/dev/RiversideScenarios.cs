@@ -304,8 +304,20 @@ public static partial class Scenarios
         level = await LoadBank(c);
         level.WatchAfterSeconds = 0f;
         PutOnBank(c, BankMouth);
-        await Pass(c, () => level.WatchThere, 5);
-        PutOnBank(c, BankCircle);
+        // On foot: out of sight, the silent men follow where he has walked.
+        Vector3[] way = level.GetNode<PatrolRoute>("Way").Points;
+        int next = 1;
+        await Pass(c, () =>
+        {
+            Vector3 me = c.Player.GlobalPosition;
+            if (next < way.Length - 1 && ScenarioContext.Flat(me, way[next]) < 0.6f) next++;
+            Vector3 to = (next < way.Length - 1 ? way[next] : BankCircle) - me;
+            to.Y = 0f;
+            PressTowards(to.Normalized());
+            return ScenarioContext.Flat(me, BankCircle) < 0.3f;
+        }, 25);
+        ReleaseMovement();
+        c.Check("he walked to the light", ScenarioContext.Flat(c.Player.GlobalPosition, BankCircle) < 0.6f, $"{c.Player.GlobalPosition}");
         Input.ParseInputEvent(new InputEventAction { Action = InputActions.Interact, Pressed = false });
         await Pass(c, () => System.Linq.Enumerable.Any(level.Men.Silent, m => ScenarioContext.Flat(m.GlobalPosition, BankStone) < 4.2f), 15);
         level.GetNode<PickupItem>("Yield").HoldSeconds = 100f;
