@@ -62,4 +62,10 @@ public partial class Sleeper : Actor
         Pose.Take(SleeperPose.Sitting);
         Get<MarkComponent>()?.Scream();
     }
+
+    /// <summary>The <c>!</c> of her scream in the trap goes out (M2.23).</summary>
+    public void EndTheScreamSign()
+    {
+        if (ScreamedInTheTrap) Get<MarkComponent>()?.Clear();
+    }
 }
