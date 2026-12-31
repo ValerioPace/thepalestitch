@@ -93,6 +93,19 @@ public abstract partial class MeleeFoe : CharacterBody3D, IMeleeFoe
         if (_keepTrail > 0) _keepTrail--;
     }
 
+    /// <summary>The crumb he is making for, −1 while he goes straight.</summary>
+    protected int OnCrumb => _crumb;
+
+    /// <summary>Along the trail up to crumb <paramref name="last"/>, without looking for the man; true once there, or with no way there.</summary>
+    protected bool Retrace(int last, float speed, float dt)
+    {
+        if (_crumb < 0 || !Ring.Kept(_crumb)) _crumb = Ring.CrumbSeenFrom(GlobalPosition, last);
+        if (_crumb < 0 || _crumb > last) return true;
+        if (ToFlat(Ring.Crumb(_crumb) - GlobalPosition).Length() < AtCrumb && ++_crumb > last) return true;
+        Go(Ring.Crumb(_crumb), speed, dt);
+        return false;
+    }
+
     /// <summary>Goes after the target; false if there is no way he knows.</summary>
     protected bool Pursue(float speed, float dt)
     {

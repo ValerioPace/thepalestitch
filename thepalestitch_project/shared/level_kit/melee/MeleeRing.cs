@@ -121,6 +121,10 @@ public partial class MeleeRing : Node3D
         Target ??= FindTarget();
         if (Target == null) return;
         Vector3 feet = Target.Feet;
+        int upon = 0;
+        for (int i = 0; i < _foes.Count; i++)
+            if (!_foes[i].IsMan && _foes[i].Standing && _foes[i].Roused && _foes[i].Place.DistanceSquaredTo(feet) <= Def.SwarmMetres * Def.SwarmMetres) upon++;
+        Target.Hamper(RatRules.Pace(Halted ? 0 : upon, Def.SwarmCount, Def.SwarmPace));
         if (_crumbs > 0 && Crumb(_crumbs - 1).DistanceSquaredTo(feet) < Def.TrailSpacing * Def.TrailSpacing) return;
         _trail[_crumbs % _trail.Length] = feet;
         _crumbs++;
@@ -143,11 +147,29 @@ public partial class MeleeRing : Node3D
     public Vector3 Crumb(int number) => _trail[number % _trail.Length];
 
     /// <summary>The newest crumb he sees from <paramref name="feet"/>, or −1.</summary>
-    public int CrumbSeenFrom(Vector3 feet)
+    public int CrumbSeenFrom(Vector3 feet) => CrumbSeenFrom(feet, Newest);
+
+    /// <summary>The same, none newer than <paramref name="last"/>.</summary>
+    public int CrumbSeenFrom(Vector3 feet, int last)
     {
-        for (int i = Newest; Kept(i); i--)
+        for (int i = Math.Min(last, Newest); Kept(i); i--)
             if (Clear(feet, Crumb(i))) return i;
         return -1;
+    }
+
+    /// <summary>Corners of the trail from crumb <paramref name="number"/> to the target.</summary>
+    public int CornersFrom(int number)
+    {
+        const float degrees = 50f;
+        var held = System.Numerics.Vector2.Zero;
+        int corners = 0;
+        // Two crumbs at a time: a man who sways turns no corner.
+        for (int i = Math.Max(number, _crumbs - _trail.Length); Kept(i + 2); i++)
+        {
+            Vector3 step = Crumb(i + 2) - Crumb(i);
+            if (RatRules.Turns(ref held, new System.Numerics.Vector2(step.X, step.Z), degrees)) corners++;
+        }
+        return corners;
     }
 
     /// <summary>Whether nothing of the world stands between two pairs of feet.</summary>

@@ -176,17 +176,26 @@ public sealed class StaffArm
         return best;
     }
 
-    /// <summary>The blow: everyone in the sweep, with no wall in between.</summary>
+    /// <summary>The blow: every man in the sweep with no wall in between, and of the animals the nearest; the others draw back (M2.16, revision 4).</summary>
     private void Land(Vector3 feet)
     {
         Blew = true;
         Flat from = ToFlat(feet);
+        IMeleeFoe prey = null;
         for (int i = 0; i < Ring.Foes.Count; i++)
         {
             IMeleeFoe foe = Ring.Foes[i];
-            Vector3 place = foe.Place;
-            if (!foe.Standing || Mathf.Abs(place.Y - feet.Y) > HeightSlack) continue;
-            if (!MeleeRules.Sweeps(from, _aim, ToFlat(place), _def.Reach, _def.ArcDegrees) || !Ring.Clear(feet, place)) continue;
+            if (!foe.IsMan && Meets(foe, feet, from) && (prey == null || foe.Place.DistanceSquaredTo(feet) < prey.Place.DistanceSquaredTo(feet))) prey = foe;
+        }
+        for (int i = 0; i < Ring.Foes.Count; i++)
+        {
+            IMeleeFoe foe = Ring.Foes[i];
+            if (!Meets(foe, feet, from)) continue;
+            if (!foe.IsMan && foe != prey)
+            {
+                foe.Flinch(feet);
+                continue;
+            }
             StruckNow++;
             Hits++;
             if (!foe.Struck(feet, _blow with { Chosen = ReferenceEquals(foe, _open) }) || !foe.IsMan) continue;
@@ -198,6 +207,10 @@ public sealed class StaffArm
             }
         }
     }
+
+    private bool Meets(IMeleeFoe foe, Vector3 feet, Flat from) =>
+        foe.Standing && Mathf.Abs(foe.Place.Y - feet.Y) <= HeightSlack
+        && MeleeRules.Sweeps(from, _aim, ToFlat(foe.Place), _def.Reach, _def.ArcDegrees) && Ring.Clear(feet, foe.Place);
 
     private static Flat ToFlat(Vector3 v) => new(v.X, v.Z);
 }

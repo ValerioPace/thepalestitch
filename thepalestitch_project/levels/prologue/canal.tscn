@@ -19,6 +19,8 @@
 [ext_resource type="PackedScene" path="res://shared/level_kit/melee/StaffPickup.tscn" id="staff"]
 [ext_resource type="PackedScene" path="res://shared/level_kit/rats/RatNest.tscn" id="nest"]
 [ext_resource type="Resource" path="res://levels/prologue/rat_pack.tres" id="pack_def"]
+[ext_resource type="Resource" path="res://levels/prologue/rat_den.tres" id="den_def"]
+[ext_resource type="Script" path="res://levels/prologue/RatSounds.cs" id="ratsounds"]
 [ext_resource type="Script" path="res://shared/audio/SoundBoard.cs" id="soundboard"]
 [ext_resource type="Resource" path="res://levels/prologue/canal_sounds.tres" id="sounds"]
 [ext_resource type="Script" path="res://shared/player/CameraRig.cs" id="rig"]
@@ -2287,6 +2289,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0, 3)
 [node name="NestDen" parent="Rats" instance=ExtResource("nest")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85, -4, 17)
 RingPath = NodePath("../../Fight")
+Def = ExtResource("den_def")
 
 [node name="D1" type="Marker3D" parent="Rats/NestDen"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, -1.9)
@@ -2336,6 +2339,19 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -94.65, -3, 24.55)
 script = ExtResource("soundboard")
 Bank = ExtResource("sounds")
 LockPath = NodePath("../DamLock")
+
+[node name="RatSounds" type="Node" parent="."]
+editor_description = "What he hears of the rats: paws, silence, shriek. Not a noise of the game."
+script = ExtResource("ratsounds")
+RatsPath = NodePath("../Rats")
+BoardPath = NodePath("../Audio")
+PlayerPath = NodePath("../Player")
+NearMetres = 4.0
+FallDb = 5.0
+SideMetres = 7.0
+RoundStep = 0.3
+RunStep = 0.13
+RestStep = 1.7
 
 [node name="Player" parent="." instance=ExtResource("player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -3.95, -13)

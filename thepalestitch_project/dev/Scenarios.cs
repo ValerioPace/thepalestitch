@@ -192,7 +192,9 @@ public static partial class Scenarios
         new("canal_resume", "M2.16, CR-065, CR-006, A7", CanalResume),
         new("canal_sounds", "M2.16, CR-065, A6", CanalSounds),
         new("canal_moments", "M2.16, CR-065, revision 4", CanalMoments),
-        // Revision 4 made it a new level: threads, water, watch, rats and the bench come back with its deliveries 2-4.
+        new("canal_rats", "M2.16, CR-065, revision 4 §3", CanalRats),
+        new("canal_pack", "M2.16, CR-065, revision 4, R1, R2", CanalPack),
+        // Revision 4 made it a new level: threads, water, watch and the bench come back with its deliveries 3-4.
         // end M2.16
         // M2.20
         new("staff_needs_a_staff", "M2.20, CR-070, A1", StaffNeedsAStaff),

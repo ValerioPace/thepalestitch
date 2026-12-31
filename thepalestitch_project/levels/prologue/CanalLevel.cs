@@ -359,6 +359,7 @@ public partial class CanalLevel : Node3D
         FloodWave flood = _floods.First(f => f.Name == thread.Name);
         flood.Release();
         float seconds = flood.SilentSeconds + flood.RumbleSeconds + flood.SurgeSeconds;
+        if (thread.Name == "Den") GetNode<RatNest>(DenPath).Notice();
         ForEach<HoldRing>(_rings, r => r.Enabled = true);
         if (_byRat)
         {

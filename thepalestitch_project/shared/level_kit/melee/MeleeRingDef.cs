@@ -18,4 +18,8 @@ public partial class MeleeRingDef : Resource
     /// <summary>Metres between two crumbs of the trail the target leaves, and how many are kept.</summary>
     [Export] public float TrailSpacing { get; set; }
     [Export] public int TrailLength { get; set; }
+    /// <summary>With so many of them upon the target, within so many metres, his pace is only this share (M2.16, revision 4); 0 = never.</summary>
+    [Export] public int SwarmCount { get; set; }
+    [Export] public float SwarmMetres { get; set; }
+    [Export] public float SwarmPace { get; set; }
 }
