@@ -40,7 +40,7 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.22 | La serva si deve notare (dal playtest) | Gameplay | A | 3 | **Approvato** il 31 dicembre 2026, `task/m2.22-la-serva-si-nota` | **Chiuso** il 31 dicembre 2026, unito nella milestone (verify completo con M2.21) |
 | M2.23 | I difetti visti nel video | Livelli | C | 3 | **Approvato** il 31 dicembre 2026, `task/m2.23-difetti-dal-video` | **Passo 1 nella milestone** dal 31 dicembre 2026; restano il `!` della serva, le immagini e il rapporto |
 | M2.24 | La trappola si chiude davvero (CR-060) | Gameplay | A | 3 | **Approvato** il 31 dicembre 2026, `task/m2.24-la-trappola` | Dopo M2.22 e il difetto 2 di M2.23 |
-| M2.25 | Tetti e mercato: suono, corpo, conseguenze | Livelli | B | 3 | **Approvato** il 31 dicembre 2026, `task/m2.25-tetti-e-mercato` | Dopo M2.16 |
+| M2.25 | Tetti e mercato: suono, corpo, conseguenze | Livelli | C | 3 | **Approvato** il 31 dicembre 2026, `task/m2.25-tetti-e-mercato` | **Parte 1 in esecuzione** dal 31 dicembre 2026 (C) |
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.9-sensi-su-piu-piani` | **Chiuso** il 13 dicembre 2026 (`0f239fc`); playtest da fare |
 | M2.10 | Suono minimo | Livelli | B | 1–2, dopo M2.4 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.10-suono-minimo` | **Chiuso** il 13 dicembre 2026 (`3c459ea`); ascolto in cuffia sul PC da fare |
 | M2.11 | Interni visibili in graybox (piani che si scoperchiano, sagoma) | Resa | C | 1 | **Approvato** il 16 dicembre 2026 (S1 approvata), `task/m2.11-interni-visibili` | **Chiuso** il 16 dicembre 2026 (`7610e13`); muri interni da decidere (D-1 del rapporto); aspetto da guardare sul PC |
