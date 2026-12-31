@@ -29,7 +29,7 @@ public partial class PauseMenu : Control
         GetTree().Paused = paused;
         if (paused)
         {
-            _mouseBefore = Input.MouseMode;
+            _mouseBefore = Mouse.Wanted;
             Mouse.SetMode(Input.MouseModeEnum.Visible);
             GetNode<Button>("%Resume").GrabFocus();
         }
