@@ -133,6 +133,9 @@ public static partial class Scenarios
         {
             var at = await BankGames(c, "va subito", trade, runs, s => GoesToTheStone(c, s, 0));
             var late = await BankGames(c, "aspetta 8 s", trade, runs, s => GoesToTheStone(c, s, 8));
+            // Not judged: how long the choice stays open.
+            if (trade == BenchTrades().First() && runs >= JudgedRuns)
+                foreach (double wait in new[] { 2.0, 3.0, 4.0, 5.0 }) await BankGames(c, FormattableString.Invariant($"aspetta {wait:0} s"), trade, runs, s => GoesToTheStone(c, s, wait));
             float good = 100f * at.Count(g => g.Yielded) / runs, bad = 100f * late.Count(g => g.Yielded) / runs;
             if (runs < JudgedRuns)
             {

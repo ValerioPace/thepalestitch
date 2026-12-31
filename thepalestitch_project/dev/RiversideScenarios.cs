@@ -195,6 +195,79 @@ public static partial class Scenarios
         }
     }
 
+    // ------------------------------------------------ drain_to_cell
+
+    /// <summary>
+    /// A8. From the drain of the market to the title of chapter one in one game,
+    /// never through the menu: the channel, the dam, the bank (a new checkpoint, the
+    /// staff in his hands, no suggestion), a death there that starts again there,
+    /// the surrender, the cell. Inside the channel he is put before the dam: its way is judged by
+    /// its own bench. With <c>--negative</c> he never opens the dam.
+    /// </summary>
+    private static async Task DrainToCell(ScenarioContext c)
+    {
+        if (!BeginSaveScenario(c, out SavedGameState state)) return;
+        try
+        {
+            SaveStore.WritingEnabled = true;
+            RooftopsLevel market = await LoadMarket(c, RooftopsLevel.SectionDrain, 2);
+            market.CalmTheStreet();
+            await OpenDrain(c);
+            c.Check("the drain leads to the channel", await AwaitScene(c, CanalLevel.ScenePath), c.Scene?.SceneFilePath);
+            await SettleRouter(c);
+            if (c.Scene is not CanalLevel canal) return;
+            var dam = canal.GetNode<LockInteraction>("DamLock");
+            PutInCanal(c, canal.GetNode<LevelAttempt>("Attempt").FindSection(CanalLevel.SectionSluice).GlobalPosition);
+            await c.Frames(6);
+            if (!ScenarioContext.Negative) dam.Interact(c.Player);
+            await HoldInteract(c, 8, () => canal.Escaped);
+            c.Check("the dam leads to the bank", await AwaitScene(c, RiversideLevel.ScenePath), c.Scene?.SceneFilePath);
+            await SettleRouter(c);
+            if (c.Scene is not RiversideLevel bank) return;
+            await c.Frames(4);
+            c.Check("with the staff in his hands, whole, and nobody suggests anything", c.Player.HasStaff && c.Player.HealthValue == c.Player.HealthMax && c.Hud.VisibleHintKey == "", c.Hud.VisibleHintKey);
+            c.Check("the save names the bank", SaveStore.TryLoad(out SaveGame save) && save.ScenePath == RiversideLevel.ScenePath && save.SectionId == RiversideLevel.SectionRiverside);
+            c.Check("no deaths on it yet", RiversideLevel.Deaths == 0);
+
+            ulong before = bank.GetInstanceId();
+            c.Player.Wound(1000f, 0f);
+            await Pass(c, () => c.Scene is RiversideLevel now && now.GetInstanceId() != before, 8);
+            await SettleRouter(c);
+            bank = c.Scene as RiversideLevel;
+            c.Check("dead there, he starts again there with the staff", bank != null && bank.GetInstanceId() != before && RiversideLevel.Deaths == 1 && c.Player.HasStaff, $"{RiversideLevel.Deaths}");
+            if (bank == null) return;
+
+            Vector3[] way = bank.GetNode<PatrolRoute>("Way").Points;
+            int next = 1;
+            await Pass(c, () =>
+            {
+                Vector3 me = c.Player.GlobalPosition;
+                if (next < way.Length - 1 && ScenarioContext.Flat(me, way[next]) < 0.6f) next++;
+                Vector3 to = (next < way.Length - 1 ? way[next] : BankCircle) - me;
+                to.Y = 0f;
+                PressTowards(to.Normalized());
+                return ScenarioContext.Flat(me, BankCircle) < 0.3f;
+            }, 25);
+            ReleaseMovement();
+            await Pass(c, () => bank.WatchThere, 4);
+            await c.Frames(6);
+            await HoldInteract(c, 3, () => bank.Yielded);
+            c.Check("he gives himself up, and wakes in the cell", await AwaitScene(c, CellLevel.ScenePath), c.Scene?.SceneFilePath);
+            await SettleRouter(c);
+            if (c.Scene is not CellLevel cell) return;
+            await Pass(c, () => cell.Ended, 40);
+            c.Check("chapter one, and the prologue is over", cell.Ended && c.Hud.GetNode<Label>("%BannerTitle").Text == "CHAPTER_ONE_TITLE" && !SaveStore.TryLoad(out _));
+            c.Check("only now the menu", await AwaitScene(c, Frontend.Routes.MainMenu), c.Scene?.SceneFilePath);
+        }
+        finally
+        {
+            ReleaseMovement();
+            RoofBot.Interact(false);
+            await SettleRouter(c);
+            EndSaveScenario(state);
+        }
+    }
+
     // ------------------------------------------------ riverside_pictures
 
     /// <summary>
@@ -219,6 +292,7 @@ public static partial class Scenarios
             }
         }
         c.Check("the bank is there", level.WatchThere);
+        if (window) await RiversideMoments(c);
         await c.Load(CellLevel.ScenePath);
         if (window)
         {
@@ -230,6 +304,47 @@ public static partial class Scenarios
             }
         }
         c.Check("the cell is there", c.Scene is CellLevel);
+    }
+
+    /// <summary>A6: whole frames of the three moments, as they come in play, in the four rotations.</summary>
+    private static async Task RiversideMoments(ScenarioContext c)
+    {
+        for (int turn = 0; turn < 4; turn++)
+        {
+            RiversideLevel level = await LoadBank(c);
+            CameraRig.Current.TurnTo(45f + 90f * turn, atOnce: true);
+            Vector3[] way = level.GetNode<PatrolRoute>("Way").Points;
+            int next = 1;
+            async Task WalkUntil(System.Func<bool> there)
+            {
+                await Pass(c, () =>
+                {
+                    Vector3 me = c.Player.GlobalPosition;
+                    if (next < way.Length - 1 && ScenarioContext.Flat(me, way[next]) < 0.6f) next++;
+                    Vector3 to = (next < way.Length - 1 ? way[next] : BankCircle) - me;
+                    to.Y = 0f;
+                    PressTowards(to.Normalized());
+                    return there();
+                }, 25);
+                ReleaseMovement();
+            }
+            await WalkUntil(() => level.SilentThere);
+            await c.Wait(1.5);
+            await Shot(c, $"1-silenziosi-{turn}");
+            await WalkUntil(() => level.Shouted);
+            await Pass(c, () => level.WatchThere, 4);
+            await c.Wait(0.4);
+            await Shot(c, $"2-ronda-{turn}");
+            await WalkUntil(() => ScenarioContext.Flat(c.Player.GlobalPosition, BankCircle) < 0.3f);
+            await c.Frames(3);
+            Input.ParseInputEvent(new InputEventAction { Action = InputActions.Interact, Pressed = true });
+            await Pass(c, () => level.Yielded, 4);
+            Input.ParseInputEvent(new InputEventAction { Action = InputActions.Interact, Pressed = false });
+            await c.Wait(1.6);
+            await Shot(c, $"3-resa-{turn}");
+            await Pass(c, () => c.Scene is CellLevel, 6);
+            await SettleRouter(c);
+        }
     }
 
     // ------------------------------------------------ riverside_two_groups

@@ -169,6 +169,8 @@ public partial class RiversideLevel : Node3D
         if (_attempt.Section.Length == 0) _attempt.EnterSection(SectionRiverside);
         // The staff of the channel is still in his hands; starting again from here he has it all the same.
         _player.TakeStaff(_ring);
+        // The keys were told in the channel; here nobody suggests anything.
+        _hud?.Dismiss("HINT_STAFF");
         _hud?.SetObjective("");
         _loading = false;
     }
@@ -293,6 +295,13 @@ public partial class RiversideLevel : Node3D
         _hud?.SetProgress(-1f);
         _player.InputLocked = true;
         _ring.Halt();
+    }
+
+    /// <summary>From the level that leads here, alive: the bank for the first time, no deaths on it yet.</summary>
+    public static bool ReachedFrom(LevelAttempt attempt, float fadeSeconds)
+    {
+        Forget();
+        return attempt.LeaveTo(ScenePath, SectionRiverside, fadeSeconds);
     }
 
     /// <summary>For the scenarios: the bank as if it were reached for the first time.</summary>

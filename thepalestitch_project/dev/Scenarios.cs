@@ -233,6 +233,7 @@ public static partial class Scenarios
         new("riverside_playability", "CR-070, D-09, A3, A4", RiversidePlayability),
         new("riverside_no_victory", "CR-070, A2", RiversideNoVictory),
         new("cell_ends_the_prologue", "CR-065, A8", CellEndsThePrologue),
+        new("drain_to_cell", "CR-065, CR-070, A8", DrainToCell),
         new("riverside_pictures", "CR-065, A6 (window)", RiversidePictures),
         // end M2.21
         // M2.22
