@@ -14,7 +14,7 @@ Riferimento: [Design n. 9](../../design/09-fogne-e-fiume.md) §5.
 
 ## 1. Obiettivo
 
-I malviventi hanno sbarrato il Canale con una **diga improvvisata**, tavole e sacchi, e l'hanno resa una trappola: dietro c'è tutta l'acqua, e una corda tesa la tiene. Il ladro deve **farla defluire** scassinando le saracinesche degli scarichi, poi **disinnescare** la corda. Conta la mano, non l'indovinello. E gli inseguitori arrivano.
+I malviventi hanno sbarrato il Canale con una **diga improvvisata**, tavole e sacchi, e l'hanno resa una trappola: l'acqua si ferma lì, **dalla parte del ladro**, e una corda tesa tiene tutto. *(Corretto il 31 dicembre 2026: con la corrente non può stare oltre le tavole.)* La sala è due gradini più bassa e allagata fino alla vita. Il ladro deve **farla defluire** scassinando le saracinesche degli scarichi, poi **disinnescare** la corda. Conta la mano, non l'indovinello. E gli inseguitori arrivano.
 
 ## 2. La scelta
 
@@ -24,7 +24,7 @@ I malviventi hanno sbarrato il Canale con una **diga improvvisata**, tavole e sa
 | Uno | Ondata: danno 50, a meno di aggrapparsi (25) | Danno 80 |
 | Due | **Passa pulito** | Danno 25 |
 
-Il giocatore decide quando ha fatto abbastanza. Aprire tutto è sicuro ma lento; rischiare con uno scarico solo salva tempo. **Il livello dell'acqua dietro le tavole si vede scendere**: è l'unica spiegazione.
+Il giocatore decide quando ha fatto abbastanza. Aprire tutto è sicuro ma lento; rischiare con uno scarico solo salva tempo. **Il livello nella sala si vede scendere**, sul muro e sul corpo: 1,0 → 0,6 → 0,2 m. È l'unica spiegazione. Con l'acqua alta si cammina più piano (×0,6 e ×0,8). Se la diga cede, la piena trascina il ladro giù con sé.
 
 ## 3. Lo scasso (componente nuovo, `GrooveLock`)
 
