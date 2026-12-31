@@ -43,3 +43,26 @@ Tutti quelli dell'ordine, invariati. Quelli che l'ordine non dava, scelti io: il
 - **Tempo limite**: nel banco uso 60 s, provvisori. Quello vero sono gli inseguitori del passo 2.
 - **Suoni mai ascoltati**: nel cloud verifico che partano, non come suonano.
 - **Da che parte sta l'acqua.** Il Canale scende verso il fiume e il ladro cammina con la corrente: una diga davanti a lui terrebbe l'acqua dalla sua parte, non dietro le tavole. Per il passo 2 serve una ragione, per esempio un ramo laterale che si getta oltre la diga.
+
+## Aggiunta del 31 dicembre 2026: il banco a 50 semi
+
+Il banco completo **non conferma** i numeri parziali: 11 criteri passati, 5 no. Limite 60 s, provvisorio.
+
+| | Tagliaborse | Strangolatore | Avvelenatore | Topo di Tetto |
+|---|---|---|---|---|
+| Attento, media (35–55 s) | **30,7 no** | **32,4 no** | **30,6 no** | **33,9 no** |
+| Attento entro 60 s (≥ 90 %) | 100 % | 98 % | 98 % | 98 % |
+| Impreciso (55–80 %) | **84 % no** | 60 % | 76 % | 78 % |
+| Tiene premuto e basta (≤ 5 %) | 0/20 | 0/20 | 0/20 | 0/20 |
+
+**Da dove veniva 38,1 s.** Non dai semi. Ho rifatto gli stessi 20 semi con lo Strangolatore:
+
+| Numeri | Attento | Impreciso entro 60 s |
+|---|---|---|
+| Quelli consegnati | 31,2 s | 14/20 |
+| `PushSeconds` 1,5 | 34,2 s | 15/20 |
+| `PushSeconds` 1,5 e grimaldello lento (22 e 70 °/s) | 40,6 s | 16/20 |
+
+Con i numeri consegnati 38,1 non esce. È un valore da prove di taratura, quando numeri e giocatore del banco cambiavano ancora: la combinazione esatta non l'ho conservata, quindi non posso indicarla. L'errore è stato riportarlo come misura del passo. Vale la tabella a 50 semi.
+
+La ritaratura si fa al passo 2, con l'acqua dalla parte del ladro, giudicando sull'arrivo degli inseguitori (decisione del PM). La terza riga qui sopra è un buon punto di partenza.
