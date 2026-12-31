@@ -37,8 +37,8 @@ git show origin/milestone/m2-prologo-completo:docs/tasks/STATO.md
 | M2.20 | Bastone, ratti, spada | Gameplay | C | 3 | **Approvato** il 27 dicembre 2026, `task/m2.20-bastone-ratti-spada` | **Chiuso** il 31 dicembre 2026; si gioca davvero quando arriva il Canale |
 | M2.19 | La diga: scasso degli scarichi e disinnesco (D-62) | Livelli | C | 3 | **Approvato**, `task/m2.19-la-diga` | **In esecuzione** nel cloud dal 31 dicembre 2026: passo 1 subito, in una scena di prova; il passo 2 quando M2.16 è chiuso |
 | M2.21 | La riva, la resa, la cella | Gameplay | A o C | 3 | **Approvato**, `task/m2.21-la-riva` | **In esecuzione** nel cloud dal 28 dicembre 2026 (A): passo 1 subito, i passi 2–4 dopo **S-15** (M2.20 nella milestone) |
-| M2.22 | La serva si deve notare (dal playtest) | Gameplay | A | 3 | **Approvato** il 31 dicembre 2026, `task/m2.22-la-serva-si-nota` | **In esecuzione** nel cloud; M2.21 riprende subito dopo |
-| M2.23 | I difetti visti nel video | Livelli | C | 3 | **Approvato** il 31 dicembre 2026, `task/m2.23-difetti-dal-video` | **In esecuzione** nel cloud, dopo il passo 1 di M2.19 |
+| M2.22 | La serva si deve notare (dal playtest) | Gameplay | A | 3 | **Approvato** il 31 dicembre 2026, `task/m2.22-la-serva-si-nota` | **Chiuso** il 31 dicembre 2026, unito nella milestone (verify completo con M2.21) |
+| M2.23 | I difetti visti nel video | Livelli | C | 3 | **Approvato** il 31 dicembre 2026, `task/m2.23-difetti-dal-video` | **Passo 1 nella milestone** dal 31 dicembre 2026; restano il `!` della serva, le immagini e il rapporto |
 | M2.24 | La trappola si chiude davvero (CR-060) | Gameplay | A | 3 | **Approvato** il 31 dicembre 2026, `task/m2.24-la-trappola` | Dopo M2.22 e il difetto 2 di M2.23 |
 | M2.25 | Tetti e mercato: suono, corpo, conseguenze | Livelli | B | 3 | **Approvato** il 31 dicembre 2026, `task/m2.25-tetti-e-mercato` | Dopo M2.16 |
 | M2.9 | Sensi su più piani, `NoiseBus`, sotto-scene visive degli attori | Gameplay | A | 1, dopo M2.6 | **Approvato** il 13 dicembre 2026 (S1–S4), `task/m2.9-sensi-su-piu-piani` | **Chiuso** il 13 dicembre 2026 (`0f239fc`); playtest da fare |
