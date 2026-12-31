@@ -36,6 +36,6 @@ Che gli scenari falliscano sulla milestone di partenza l'ho provato per il 4; gl
 
 ## Dubbi, scelte lasciate aperte, rischi
 
-- **La lama di luna può ingannare.** Chi ci sta dentro sembra in luce, ma il sensore dice buio. L'ho tenuta bassa; se confonde, si toglie la pozza e resta il fondo.
+- **La lama di luna non segue la regola R1** (la luce che si vede è quella che conta): chi ci sta dentro sembra in luce, ma il sensore dice buio. Qui resta bassa e solo visiva, come chiede l'ordine; per decisione del PM (31 dicembre 2026) in **M2.24** diventa luce vera per il sensore, perché lì le partite della trappola cambiano comunque.
 - **Un segno in una scena senza piani** si vede sempre, come prima.
 - Le partite registrate di casa e trappola restano **identiche** anche con le assi: non serve rigenerarle.
