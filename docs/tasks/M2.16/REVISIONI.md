@@ -96,14 +96,20 @@ Angoli retti, tratti da 6 m, larghi 2 m (2,6 dove si combatte), pavimento a y �
 | F | −89,6 · 16,25 | Per chi ha suonato il filo ed è scappato in avanti |
 | G | −96,9 · 24,3 | Nella sala della diga, per M2.19 |
 
-Nella corsa (tra 3 e 4) **non ci sono fili né anelli**: lì salva solo la strada giusta. L'ondata parte 12 m a monte del filo e corre a valle fino alla diga; i rami ciechi si riempiono, il cunicolo asciutto no.
+Nella corsa (tra 3 e 4) **non ci sono fili né anelli**: lì salva solo la strada giusta. I rami ciechi si riempiono, il cunicolo asciutto no.
+
+**Da dove viene l'acqua.** Il filo del branco la fa scendere **dal pozzo**: si allagano il tratto di A, l'anello dei ratti e la strada fino a D. Il filo della tana la fa partire da (−73; 11): si allagano il tratto di E, la tana e la strada fino alla diga.
+
+**Il posto d'osservazione.** A (−63,5; −6,2) un gradino di pietra rialzato, buio e **asciutto**: da lì si aspetta che il branco svolti, e da lì si guarda la prima ondata senza rischiare.
+
+**Affogare il branco si può** (domanda del committente): entrare nell'anello, far scattare il filo, reggersi a B o a C. È la mossa più audace, ed è premiata: tre ratti in meno per sempre. **Ma la corsa resta:** la campana e il crollo della grata chiamano le guardie, che senza ratti da temere arrivano **subito**, 6 s dopo lo schianto, con le lanterne. Chi ha lasciato vivo il branco è inseguito dai ratti, e le guardie arrivano dopo 75 s. Una caccia c'è sempre; cambia chi la fa. Il filo scatta una volta sola: se l'ha già fatto un ratto, questa strada non c'è più.
 
 ### 2. La sequenza
 
 | # | Che cosa succede | Ritmo |
 |---|---|---|
 | **1 · Il pozzo** | Buio e silenzio. A (−61; −10) un cavafango annegato, la mano ancora chiusa su un anello, i capelli mossi dall'acqua | Quiete |
-| **2 · Il branco** | Si sentono le zampe prima di vederli. **Tre ratti girano nell'anello**, si fermano ad annusare agli angoli. Si aspetta nel buio che svoltino, e si passa in furtivo alle loro spalle. La prima volta che passano sul lato nord uno fa scattare il filo: campanella, silenzio, acqua. Si vede da lontano che cosa fa | **Furtività** |
+| **2 · Il branco** | Si sentono le zampe prima di vederli. **Tre ratti girano nell'anello**, si fermano ad annusare agli angoli. Si aspetta nel buio che svoltino, e si passa in furtivo alle loro spalle. Al **terzo giro**, se nessuno l'ha toccato, uno di loro fa scattare il filo: campanella, silenzio, acqua. Chi aspetta sul gradino vede che cosa fa; e un ratto annega (ne restano due) | **Furtività** |
 | **3 · La corsa** | A (−73; −1) la grata alle spalle cede con uno schianto. I ratti arrivano da dietro, tutti. Sei svolte, quattro bivi, e ogni ramo cieco costa caro. Niente fili qui | **Corsa** |
 | **4 · Il bastone** | A (−73; 11), in una nicchia, accanto a chi lo portava. Ora ci si gira | Rivalsa |
 | **5 · La tana** | Cinque ratti che dormono o frugano. **Tre soluzioni**: passare in furtivo lungo il muro; il cunicolo asciutto, stretto, trovato da chi guarda; oppure **svegliarli, farsi inseguire fino al filo e aggrapparsi: l'acqua li porta via**. Combatterli tutti insieme è la scelta peggiore | **Ingegno** |
@@ -144,6 +150,7 @@ Totale **otto** come sempre. Correndo dritto si seminano ancora: 5,6 contro 3,8 
 | R4 | La tana: furtivo ≥ 75 %; acqua ≥ 65 %; cinque ratti in campo aperto ≤ 40 % |
 | R5 | Canale intero, attento ≥ 80 % per mestiere, ripartendo dalle sezioni; chi corre sempre ≤ 10 %; chi sceglie i bivi a caso ≤ 25 % |
 | R6 | In fotogrammi interi: l'acqua che scorre e quella ferma si distinguono a 1280 × 720 |
+| R8 | Affogare il branco a B o a C: riesce 45–70 % a chi ci prova; poi la corsa con le guardie alle spalle riesce ≥ 75 % con la strada giusta |
 | R7 | Mai due cose nuove nello stesso tratto |
 
 Delega ±30 % sui numeri miei, non su: otto ratti, un colpo un ratto, bastone dopo la corsa. Stima: **4 giornate**.
