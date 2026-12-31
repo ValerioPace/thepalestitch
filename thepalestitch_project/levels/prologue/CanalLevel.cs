@@ -37,10 +37,8 @@ namespace ThePaleStitch.Levels.Prologue;
 /// <item>rats sleep at two forks (<see cref="RatNest"/>, M2.20); the thread before the dam wakes those of the
 /// basin. A staff leans in the niche; starting again from the dam he has it;</item>
 /// <item>the dam gives to a plain lock of the kit until M2.19
-/// (<see cref="LockInteraction"/>). Open, it raises <see cref="Finished"/> once:
-/// the provisional end of the graybox. The attempt ends
-/// (<see cref="LevelAttempt.End"/> deletes the save), the banner shows and the
-/// game goes home after <see cref="EndSeconds"/>, as the drain did before M2.16.</item>
+/// (<see cref="LockInteraction"/>). Open, it raises <see cref="Finished"/> once and
+/// the game goes on to the river bank (<see cref="RiversideLevel"/>, M2.21), with no menu in between.</item>
 /// </list>
 /// </summary>
 public partial class CanalLevel : Node3D
@@ -86,9 +84,7 @@ public partial class CanalLevel : Node3D
     [Export] public float FloodHeight = 0.95f;
     /// <summary>How deep he sinks in the pit, metres (presentation).</summary>
     [Export] public float PitDepth = 0.85f;
-    /// <summary>Seconds the end banner stays before the menu.</summary>
-    [Export] public double EndSeconds = 7.0;
-    /// <summary>Seconds of each half of the fade to the menu after the end banner.</summary>
+    /// <summary>Seconds of each half of the fade to the river bank.</summary>
     [Export] public float EndFade = 1.2f;
 
     /// <summary>The scene of the channel, for the level that leads here (the drain of the market).</summary>
@@ -110,8 +106,6 @@ public partial class CanalLevel : Node3D
     private const string BellCue = "thread_bell", FloodCue = "flood", ShoutCue = SoundBoard.ShoutKey;
     /// <summary>How fast he sinks and climbs, 1/s (presentation).</summary>
     private const float SinkRate = 9f;
-    private const string EndTitle = "PROLOGUE_DAM_END_TITLE";
-    private const string EndBody = "PROLOGUE_DAM_END_BODY";
 
     private PlayerController _player;
     private CameraRig _rig;
@@ -420,19 +414,16 @@ public partial class CanalLevel : Node3D
         _hud?.SetProgress(-1f);
     }
 
-    /// <summary>The dam gives, in the physics step: the provisional end of the graybox (until M2.19).</summary>
+    /// <summary>The dam gives, in the physics step: out on the river bank (M2.21), with the staff he found.</summary>
     private void OnDamOpened()
     {
         if (_attempt.Over) return;
         Escaped = true;
         Finished?.Invoke();
-        _attempt.End();
         Still();
-        if (_hud == null) return;
-        _hud.SetProgress(-1f);
-        _hud.SetContextHint("");
-        _hud.ShowBanner(EndTitle, EndBody);
-        After(EndSeconds, () => SceneRouter.Instance?.GoHome(EndFade));
+        _hud?.SetProgress(-1f);
+        _hud?.SetContextHint("");
+        RiversideLevel.ReachedFrom(_attempt, EndFade);
     }
 
     // ------------------------------------------------ the end of an attempt
