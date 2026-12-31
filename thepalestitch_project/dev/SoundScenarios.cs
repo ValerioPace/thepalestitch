@@ -228,10 +228,10 @@ public static partial class Scenarios
         }
         await c.Frames(2);
 
-        var scrape = board?.GetNodeOrNull<AudioStreamPlayer3D>(SoundBoard.ScrapeKey);
+        Vector3? scrape = board != null && board.Origins.TryGetValue(SoundBoard.ScrapeKey, out Vector3 scraped) ? scraped : null;
         c.Check("a scrape for every Tool noise of the lock, where it was made", tools >= 1 && Played(board, SoundBoard.ScrapeKey) == tools
-            && scrape != null && scrape.GlobalPosition.DistanceTo(last) < 0.01f,
-            $"{tools} Tool noises, {Played(board, SoundBoard.ScrapeKey)} scrapes, player at {scrape?.GlobalPosition}");
+            && scrape is { } at && at.DistanceTo(last) < 0.01f,
+            $"{tools} Tool noises, {Played(board, SoundBoard.ScrapeKey)} scrapes, made at {scrape}");
         c.Check("the latch clicks once when the lock opens", lockNode.IsOpen && Played(board, SoundBoard.LatchKey) == 1,
             $"open {lockNode.IsOpen} after {t:0.00} s, {Played(board, SoundBoard.LatchKey)} clicks");
 
@@ -253,10 +253,11 @@ public static partial class Scenarios
             NoiseBus.Emit(origin, 12f, NoiseKind.Voice, null);
             await c.Frames(2);
         }
-        var shout = board?.GetNodeOrNull<AudioStreamPlayer3D>(SoundBoard.ShoutKey);
+        var shout = board?.GetNodeOrNull<AudioStreamPlayer>(SoundBoard.ShoutKey);
+        Vector3? shouted = board != null && board.Origins.TryGetValue(SoundBoard.ShoutKey, out Vector3 from) ? from : null;
         c.Check("a shout for every Voice noise, where it was made", Played(board, SoundBoard.ShoutKey) == origins.Length
-            && shout != null && shout.GlobalPosition.DistanceTo(origins[^1]) < 0.01f && shout.Bus == "Voice",
-            $"{Played(board, SoundBoard.ShoutKey)} shouts of {origins.Length}, player at {shout?.GlobalPosition} on {shout?.Bus}");
+            && shout != null && shouted is { } there && there.DistanceTo(origins[^1]) < 0.01f && shout.Bus == "Voice",
+            $"{Played(board, SoundBoard.ShoutKey)} shouts of {origins.Length}, made at {shouted} on {shout?.Bus}");
 
         Node actor = c.Scene.GetNode("Camera");
         GameEvents.Alarm(actor);

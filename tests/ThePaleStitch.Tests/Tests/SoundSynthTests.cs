@@ -163,6 +163,16 @@ public class SoundSynthTests
         }
     }
 
+    [Theory]
+    [InlineData(6f, -1.9382)]     // at the unit size: only the fade towards the end, 1 - 6/30
+    [InlineData(12f, -10.4576)]   // twice as far: 6 dB less, and the fade
+    [InlineData(30f, double.NegativeInfinity)]
+    public void A_sound_far_away_is_softer(float metres, double db)
+    {
+        double got = SoundSynth.DistanceDb(metres, 6f, 30f);
+        Assert.True(double.IsNegativeInfinity(db) ? double.IsNegativeInfinity(got) : Math.Abs(got - db) < 0.01, $"{got:0.000} dB");
+    }
+
     [Fact]
     public void Variants_of_a_footstep_differ()
     {

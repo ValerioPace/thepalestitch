@@ -75,6 +75,18 @@ public static class SoundSynth
     public static bool Loops(SoundGenerator generator) => generator == SoundGenerator.Bell;
 
     /// <summary>
+    /// How much softer a sound made <paramref name="metres"/> away is, dB: the inverse
+    /// distance from <paramref name="unitSize"/> on, down to nothing at <paramref name="maxDistance"/>
+    /// (the curve of the engine's placed player, M2.25). −∞ from there on.
+    /// </summary>
+    public static float DistanceDb(float metres, float unitSize, float maxDistance)
+    {
+        if (metres >= maxDistance) return float.NegativeInfinity;
+        float near = Math.Min(1f, unitSize / Math.Max(metres, 1e-3f));
+        return 20f * MathF.Log10(near * (1f - metres / maxDistance));
+    }
+
+    /// <summary>
     /// The PCM samples of <paramref name="generator"/> with <paramref name="p"/>.
     /// <paramref name="variant"/> (0, 1, 2…) changes the noise and nudges the
     /// pitch, so that four steps in a row are not the same step.
