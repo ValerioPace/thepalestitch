@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using ThePaleStitch.Audio;
 using ThePaleStitch.Core;
 using ThePaleStitch.LevelKit;
 using ThePaleStitch.Levels.Prologue;
@@ -506,6 +507,65 @@ public static partial class Scenarios
         PutInCanal(c, CanalNodes[1].At);
         for (double t = 0; t < 40 && !lost; t += ScenarioContext.Step) await c.Frames(1);
         c.Check("standing among them he dies, and starts again", lost && !c.Player.Alive);
+        await SettleRouter(c);
+    }
+
+    // ------------------------------------------------ canal_sounds
+
+    /// <summary>
+    /// The channel is heard, coming down from the drain of the market as well as starting again
+    /// from a section: steps on stone and in water, the thread's bell, the flood, the shout, the
+    /// dam; no bus is muted. With <c>--write-movie</c> the sound track is written too: the real
+    /// proof. With <c>--negative</c> the board is taken away: the checks must fail.
+    /// </summary>
+    private static async Task CanalSounds(ScenarioContext c)
+    {
+        foreach (bool fromTheDrain in new[] { true, false })
+        {
+            string how = fromTheDrain ? "from the drain" : "from a section";
+            CanalLevel level;
+            if (fromTheDrain)
+            {
+                RooftopsLevel market = await LoadMarket(c, RooftopsLevel.SectionDrain, 2);
+                market.CalmTheStreet();
+                await OpenDrain(c);
+                if (!await AwaitScene(c, CanalLevel.ScenePath)) { c.Check($"{how}: the channel is loaded", false); return; }
+                await SettleRouter(c);
+                level = (CanalLevel)c.Scene;
+                level.GetNode<RoofPursuit>("Pursuit").Halt();
+                level.GetNode<MeleeRing>("Fight").Halt();
+            }
+            else level = await LoadCanal(c, CanalLevel.SectionCanal);
+            var board = level.GetNodeOrNull<SoundBoard>("Audio");
+            if (ScenarioContext.Negative) { board.Free(); board = null; }
+            WrittenRoute way = CanalWay(level);
+            int Heard(string key) => board != null && board.Played.TryGetValue(key, out int n) && board.LastVolumeDb[key] > -40f ? n : 0;
+
+            await c.Wait(0.5);
+            PutInCanal(c, way.Beside(3.5f, -0.8f));
+            await c.Frames(4);
+            await WalkInCanal(c, way.Beside(9f, -0.8f), false);
+            int stone = Heard("step_cobble");
+            PutInCanal(c, way.Beside(3.5f, 0.6f));
+            await c.Frames(4);
+            await WalkInCanal(c, way.Beside(9f, 0.6f), false);
+            int water = Heard("step_water");
+            c.Check($"{how}: steps on stone and in water", stone >= 3 && water >= 3, $"{stone}, {water}");
+            PutInCanal(c, way.At(19.4f, out _));
+            await c.Frames(4);
+            await WalkInCanal(c, way.At(21.8f, out _), false);
+            c.Check($"{how}: the bell of the thread, and the flood at once", Heard("thread_bell") == 1 && Heard("flood") == 1, $"{Heard("thread_bell")}, {Heard("flood")}");
+            for (double t = 0; t < 8 && level.GetNode<FloodWave>("Flood").Running; t += ScenarioContext.Step) await c.Frames(1);
+            var grate = level.GetNode<GratePatrol>("Patrols/GrateNorth");
+            PutInCanal(c, grate.GlobalPosition);
+            for (double t = 0; t < 16 && !grate.Seen; t += ScenarioContext.Step) await c.Frames(1);
+            c.Check($"{how}: the shout from the grating", Heard("guard_shout") >= 1, $"{Heard("guard_shout")}");
+            bool muted = false;
+            for (int i = 0; i < AudioServer.BusCount; i++) muted |= AudioServer.IsBusMute(i) || AudioServer.GetBusVolumeDb(i) < -40f;
+            c.Check($"{how}: no bus is muted", !muted);
+            await OpenDam(c);
+            c.Check($"{how}: the dam gives with a sound", Heard("lock_open") == 1, $"{Heard("lock_open")}");
+        }
         await SettleRouter(c);
     }
 }

@@ -30,6 +30,8 @@ public static partial class Scenarios
     private const float CanalNotice = 0.3f, CanalNoticeSpread = 0.15f;
     /// <summary>How often the careful one misses a thread, and the boards.</summary>
     private const double MissThread = 0.15, MissBoards = 0.1;
+    /// <summary><c>--late</c>: twice as slow, and twice as absent-minded (a measure, not a criterion).</summary>
+    private static double Slower => OS.GetCmdlineUserArgs().Contains("--late") ? 2.0 : 1.0;
     /// <summary>Nobody is that slow, seconds.</summary>
     private const double CanalLimit = 150.0;
 
@@ -89,9 +91,9 @@ public static partial class Scenarios
             _basin = level.GetNode<RatNest>("Rats/NestH3");
             _staff = level.GetNode<StaffPickup>("StickNiche");
             _rings = level.GetNode("Rings").GetChildren().OfType<HoldRing>().ToArray();
-            _threads = level.GetNode("Threads").GetChildren().OfType<TripWire>().Select(t => (_way.Nearest(t.GlobalPosition, out _), _hand.NextDouble() < MissThread)).ToArray();
+            _threads = level.GetNode("Threads").GetChildren().OfType<TripWire>().Select(t => (_way.Nearest(t.GlobalPosition, out _), _hand.NextDouble() < MissThread * Slower)).ToArray();
             _grates = level.GetNode("Patrols").GetChildren().OfType<GratePatrol>().Select(g => (g, _way.Nearest(g.GlobalPosition, out _))).ToArray();
-            _missesBoards = _hand.NextDouble() < MissBoards;
+            _missesBoards = _hand.NextDouble() < MissBoards * Slower;
             _error = (float)(_hand.NextDouble() * 2 - 1);
             foreach (TripWire t in level.GetNode("Threads").GetChildren().OfType<TripWire>()) t.Rang += w => { Pulled++; Log($"{w.Name} rings"); };
             foreach ((GratePatrol g, float _) in _grates) g.Spotted += w => { Shouts++; Log($"seen at {w.Name}"); };
@@ -103,7 +105,7 @@ public static partial class Scenarios
             _attempt.Caught += _ => _lost = true;
         }
 
-        private double Late() => CanalNotice + _hand.NextDouble() * CanalNoticeSpread;
+        private double Late() => (CanalNotice + _hand.NextDouble() * CanalNoticeSpread) * Slower;
 
         private void Log(string what) => _story.Add(FormattableString.Invariant($"{Time:0.0} {what} ({_way.Nearest(Me.GlobalPosition, out _):0.0} m)"));
 
@@ -372,7 +374,7 @@ public static partial class Scenarios
     /// <summary>
     /// A3. The careful way down gets through at least 80 % of the times, for every
     /// trade, the best no more than 10 points over the worst; from <c>basin</c> and <c>sluice</c> too. <c>--runs</c>, <c>--from=</c>, <c>--trade=</c>,
-    /// <c>--stories</c> as for the market. With <c>--negative</c> he runs straight: the checks must fail.
+    /// <c>--stories</c> as for the market; <c>--late</c> makes him slow and absent-minded. With <c>--negative</c> he runs straight: the checks must fail.
     /// </summary>
     private static async Task CanalReference(ScenarioContext c)
     {

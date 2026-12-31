@@ -197,6 +197,7 @@ public static partial class Scenarios
         new("canal_patrols", "M2.16, CR-065", CanalPatrols),
         new("canal_watch", "M2.16, CR-065", CanalWatch),
         new("canal_rats", "M2.16, CR-065, CR-070", CanalRats),
+        new("canal_sounds", "M2.16, CR-065, A6", CanalSounds),
         new("canal_reference", "M2.16, CR-065, D-09, A3", CanalReference),
         new("canal_careless", "M2.16, CR-065, D-09, A4", CanalCareless),
         // end M2.16
