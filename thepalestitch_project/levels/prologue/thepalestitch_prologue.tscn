@@ -35,6 +35,7 @@
 [ext_resource type="PackedScene" path="res://levels/prologue/trap_guards.tscn" id="trap_guards"]
 [ext_resource type="PackedScene" path="res://shared/actors/Maid.tscn" id="maid"]
 [ext_resource type="Script" path="res://levels/prologue/MaidSounds.cs" id="maidsounds"]
+[ext_resource type="Script" path="res://levels/prologue/TrapSounds.cs" id="trapsounds"]
 
 [sub_resource type="NavigationMesh" id="navmesh"]
 geometry_parsed_geometry_type = 1
@@ -1479,6 +1480,22 @@ WarnBefore = 5.0
 StaggerMax = 3.0
 
 [node name="HuntPoints" type="Node3D" parent="Trap"]
+editor_description = "The order of these markers is the order of the search (M2.24, HuntsInOrder): the study, where the dead man is, then the chamber, the rest of the floor, and downstairs last."
+
+[node name="StudyDesk" type="Marker3D" parent="Trap/HuntPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.6, 3, -10)
+
+[node name="ChamberChest" type="Marker3D" parent="Trap/HuntPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.3, 3, -13.2)
+
+[node name="ChamberBed" type="Marker3D" parent="Trap/HuntPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.4, 3, -11)
+
+[node name="Corridor" type="Marker3D" parent="Trap/HuntPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 3, -14.6)
+
+[node name="StairHead" type="Marker3D" parent="Trap/HuntPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.75, 3, -14.75)
 
 [node name="StoreroomBales" type="Marker3D" parent="Trap/HuntPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.4, 0, -13.8)
@@ -1489,17 +1506,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, -10)
 [node name="Kitchen" type="Marker3D" parent="Trap/HuntPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -13)
 
-[node name="StairHead" type="Marker3D" parent="Trap/HuntPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.75, 3, -14.75)
-
-[node name="Corridor" type="Marker3D" parent="Trap/HuntPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 3, -14.6)
-
-[node name="StudyDesk" type="Marker3D" parent="Trap/HuntPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.6, 3, -10)
-
-[node name="Chamber" type="Marker3D" parent="Trap/HuntPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 3, -11.6)
+[node name="StairCover" type="Marker3D" parent="Trap"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.2, 3, -14.75)
 
 [node name="Visual" parent="." instance=ExtResource("visual")]
 
@@ -1516,3 +1524,11 @@ MaidPath = NodePath("../House/Maid")
 BoardPath = NodePath("../Audio")
 PlayerPath = NodePath("../Player")
 NearMetres = 4.0
+
+[node name="TrapSounds" type="Node" parent="."]
+script = ExtResource("trapsounds")
+ArrivalPath = NodePath("../Trap/Arrival")
+BoardPath = NodePath("../Audio")
+PlayerPath = NodePath("../Player")
+NearMetres = 4.0
+StrideMetres = 0.8

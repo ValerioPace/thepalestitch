@@ -174,6 +174,7 @@ public partial class PrologueLevel : Node3D
         ForEachHint(t => t.Triggered += OnHint);
         _rig.ViewChanged += OnViewChanged;
         _arrival.Warned += OnTrapWarned;
+        _arrival.Entered += OnTrapEntered;
         _shutterForce.Started += OnShutterStarted;
         _shutterForce.Progress += OnLockProgress;
         _shutterForce.Cancelled += OnShutterCancelled;
@@ -209,7 +210,11 @@ public partial class PrologueLevel : Node3D
         if (_tutorial != null) ForEachHint(t => t.Triggered -= OnHint);
         if (_objective != null) _objective.Changed -= OnObjectiveChanged;
         if (_rig != null) _rig.ViewChanged -= OnViewChanged;
-        if (_arrival != null) _arrival.Warned -= OnTrapWarned;
+        if (_arrival != null)
+        {
+            _arrival.Warned -= OnTrapWarned;
+            _arrival.Entered -= OnTrapEntered;
+        }
         if (_firstRoom != null) _firstRoom.Entered -= OnFirstRoom;
         if (_shutterForce != null)
         {
@@ -388,6 +393,17 @@ public partial class PrologueLevel : Node3D
         _hud.SetContextHint("");
         _shutter.Open();
         _dormer.Enabled = true;
+    }
+
+    /// <summary>
+    /// The first of them sets foot in the house: the bell stops dead (M2.24, D-64), and does not
+    /// toll again in this attempt. From here on every noise is heard, the shutter first of all.
+    /// </summary>
+    private void OnTrapEntered(Node man)
+    {
+        if (!_bell.Hammering) return;
+        _bell.StopHammer();
+        _bell.SetPhysicsProcess(false);
     }
 
     /// <summary>A few seconds before they come in, the guards shout at the door (S4); the shouts inside are the actors' own.</summary>

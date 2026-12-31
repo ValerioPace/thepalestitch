@@ -10,10 +10,12 @@ editor_description = "The two guards of the trap (M2.5, moment F): instantiated 
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.6, 0.05, -10.6)
 Archetype = ExtResource("archetype")
 SearchPath = NodePath("../../../HuntPoints")
+CoverPath = NodePath("../../../StairCover")
 StartsHunting = true
 
 [node name="TrapGuardB" parent="." instance=ExtResource("watchman")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.75, 0.05, -9.4)
 Archetype = ExtResource("archetype")
 SearchPath = NodePath("../../../HuntPoints")
+CoverPath = NodePath("../../../StairCover")
 StartsHunting = true

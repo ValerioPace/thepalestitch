@@ -54,15 +54,7 @@ public partial class MaidSounds : Node
     }
 
     /// <summary>How much softer than its own volume the breath reaches the player, dB.</summary>
-    public float BreathGainDb()
-    {
-        Vector3 pillow = _maid.Perception.Eyes, ear = _player.Head.GlobalPosition;
-        float distance = pillow.DistanceTo(ear);
-        // The share of a noise that the walls between let through: the rule of the game, read and not emitted.
-        var breath = new NoiseEvent(pillow - Vector3.Up, 1f, NoiseKind.Voice, _maid);
-        float walls = NoiseBus.AudibleRadius(_player.GetWorld3D().DirectSpaceState, breath, ear, _probe);
-        return 20f * Mathf.Log(walls * NearMetres / Mathf.Max(NearMetres, distance)) / Mathf.Log(10f);
-    }
+    public float BreathGainDb() => HeardThroughWalls.GainDb(_player, _maid.Perception.Eyes - Vector3.Up, _maid, NearMetres, _probe);
 
     private void OnBreath() => _board.Cue(BreathKey, BreathGainDb());
 

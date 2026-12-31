@@ -309,7 +309,41 @@ Positional = false
 UnitSize = 0.0
 MaxDistance = 0.0
 
+[sub_resource type="Resource" id="trap_door"]
+script = ExtResource("2_sound")
+Key = "trap_door"
+Generator = 0
+Seconds = 0.9
+Pitch = 48.0
+PitchEnd = 0.0
+Tone = 0.35
+Grain = 0.7
+Body = 1.0
+Variants = 1
+Bus = "Effects"
+VolumeDb = 0.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
+[sub_resource type="Resource" id="trap_boot"]
+script = ExtResource("2_sound")
+Key = "trap_boot"
+Generator = 0
+Seconds = 0.26
+Pitch = 85.0
+PitchEnd = 0.0
+Tone = 0.45
+Grain = 0.15
+Body = 0.95
+Variants = 1
+Bus = "Effects"
+VolumeDb = 0.0
+Positional = false
+UnitSize = 0.0
+MaxDistance = 0.0
+
 [resource]
 script = ExtResource("1_bank")
 ReferenceRadius = 9.0
-Sounds = Array[ExtResource("2_sound")]([SubResource("step_cobble"), SubResource("step_straw"), SubResource("step_gravel"), SubResource("step_wood"), SubResource("step_mud"), SubResource("step_creakingwood"), SubResource("step_wallwood"), SubResource("step_tiles"), SubResource("bell_toll"), SubResource("lock_scrape"), SubResource("lock_open"), SubResource("door_open"), SubResource("guard_shout"), SubResource("alarm_sting"), SubResource("maid_breath"), SubResource("maid_turns"), SubResource("maid_candle"), SubResource("maid_scream")])
+Sounds = Array[ExtResource("2_sound")]([SubResource("step_cobble"), SubResource("step_straw"), SubResource("step_gravel"), SubResource("step_wood"), SubResource("step_mud"), SubResource("step_creakingwood"), SubResource("step_wallwood"), SubResource("step_tiles"), SubResource("bell_toll"), SubResource("lock_scrape"), SubResource("lock_open"), SubResource("door_open"), SubResource("guard_shout"), SubResource("alarm_sting"), SubResource("maid_breath"), SubResource("maid_turns"), SubResource("maid_candle"), SubResource("maid_scream"), SubResource("trap_door"), SubResource("trap_boot")])

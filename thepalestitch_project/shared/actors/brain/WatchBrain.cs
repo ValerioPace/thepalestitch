@@ -206,7 +206,9 @@ public partial class WatchBrain : Brain
         // A noise near the edge of hearing is a doubt; one close by is nearly a
         // certainty. Hearing never lowers suspicion and never raises the alarm.
         Awareness.Hear(distance, noise.Radius);
-        Investigate(noise.Origin);
+        // M2.24: one goes to see, the other keeps the way out.
+        bool covers = Def.CoversTheWay && Post?.CoverPoint is not null && Body.Allies != null && Body.Allies.CompanionNearer(noise.Origin);
+        Investigate(covers ? Post.CoverPoint.Value : noise.Origin);
         LookAt(noise.Origin + Vector3.Up, Gaze.Profile.HearingHoldScale);
     }
 
@@ -327,7 +329,8 @@ public partial class WatchBrain : Brain
 
     /// <summary>The hunt cycle from where he stands: every hiding place, nearest first (CR-026).</summary>
     internal int PlanHunt(int[] order, bool[] used) =>
-        Def.HuntTieMetres > 0f
+        Def.HuntsInOrder ? ReconRules.ListedCycle(_placesOnGround, order, Def.HuntTieMetres, Body.Random)
+        : Def.HuntTieMetres > 0f
             ? ReconRules.HuntCycle(_placesOnGround, OnGround(Body.GlobalPosition), order, used, Def.HuntTieMetres, Body.Random)
             : ReconRules.HuntCycle(_placesOnGround, OnGround(Body.GlobalPosition), order, used);
 
@@ -348,4 +351,6 @@ public interface IWatchPost
     Vector3 PostPosition { get; }
     IEnumerable<Vector3> RoundPoints();
     IEnumerable<Vector3> HidingPlaces();
+    /// <summary>Where he stands to keep the way out while a companion goes to a noise (M2.24); null if there is none.</summary>
+    Vector3? CoverPoint { get; }
 }

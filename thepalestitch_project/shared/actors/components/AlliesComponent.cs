@@ -187,6 +187,18 @@ public partial class AlliesComponent : Node, IActorComponent
         return true;
     }
 
+    /// <summary>
+    /// Whether a companion who shares the work (<c>CoversTheWay</c>) stands nearer to <paramref name="where"/>
+    /// than he does. Asked while a noise is being heard: nobody moves meanwhile, so the order does not matter (G8).
+    /// </summary>
+    public bool CompanionNearer(Vector3 where)
+    {
+        float mine = _actor.GlobalPosition.DistanceSquaredTo(where);
+        foreach (AlliesComponent other in AlertNetwork.Of(_joined))
+            if (other != this && other._actor is { Archetype.CoversTheWay: true } companion && companion.GlobalPosition.DistanceSquaredTo(where) < mine) return true;
+        return false;
+    }
+
     // ------------------------------------------------------------ seeing companions
 
     /// <summary>

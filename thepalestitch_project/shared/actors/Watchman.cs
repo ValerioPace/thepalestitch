@@ -21,6 +21,8 @@ public partial class Watchman : Actor, IWatchPost
     [Export] public NodePath PatrolPath;
     /// <summary>A Node3D whose Marker3D children are the hiding places worth checking (D-08).</summary>
     [Export] public NodePath SearchPath;
+    /// <summary>Where he keeps the way out while a companion goes to a noise (M2.24, <c>CoversTheWay</c>); empty: nowhere.</summary>
+    [Export] public NodePath CoverPath;
     /// <summary>
     /// Forces a post where placed instead of the round; still glances, investigates
     /// and searches. The usual way to make a sentry is the archetype
@@ -83,6 +85,8 @@ public partial class Watchman : Actor, IWatchPost
 
     public IEnumerable<Vector3> RoundPoints() => Children(PatrolPath);
     public IEnumerable<Vector3> HidingPlaces() => Children(SearchPath);
+
+    public Vector3? CoverPoint => CoverPath is { IsEmpty: false } && GetNodeOrNull<Node3D>(CoverPath) is { } point ? point.GlobalPosition : null;
 
     private IEnumerable<Vector3> Children(NodePath path)
     {

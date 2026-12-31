@@ -65,6 +65,16 @@ public partial class ArchetypeDef : Resource
     /// </summary>
     [Export] public float HuntTieMetres { get; set; }
     /// <summary>
+    /// He hunts through the hiding places in the order the level lists them, and called away he goes on
+    /// where he was (M2.24, the trap). False: from the nearest, anew each time.
+    /// </summary>
+    [Export] public bool HuntsInOrder { get; set; }
+    /// <summary>
+    /// Of two who hear the same noise the nearer goes straight to it and the other to
+    /// his <see cref="IWatchPost.CoverPoint"/>, if the level gives him one: the way out (M2.24).
+    /// </summary>
+    [Export] public bool CoversTheWay { get; set; }
+    /// <summary>
     /// Metres of height within which a place is on his storey (ORDINE M2.9, S2):
     /// he has reached a stop, a point of the round or the point of interest only
     /// when he stands within this height of it, and a search takes only the hiding

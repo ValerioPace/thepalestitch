@@ -158,4 +158,24 @@ public static class ReconRules
         }
         return n;
     }
+
+    /// <summary>
+    /// The cycle of a search that has an order (M2.24, D-64: first where the dead man is, then
+    /// room by room): the places as they are listed. Two neighbours in the list
+    /// closer than <paramref name="tie"/> metres are the same corner of the house:
+    /// <paramref name="random"/> tells which of the two comes first, never the first place of all.
+    /// No allocation.
+    /// </summary>
+    public static int ListedCycle(ReadOnlySpan<Vector2> places, Span<int> order, float tie, Random random)
+    {
+        int n = places.Length;
+        for (int i = 0; i < n; i++) order[i] = i;
+        for (int i = 1; i + 1 < n; i++)
+        {
+            if (Vector2.Distance(places[i], places[i + 1]) > tie || random.Next(2) == 0) continue;
+            (order[i], order[i + 1]) = (order[i + 1], order[i]);
+            i++;
+        }
+        return n;
+    }
 }

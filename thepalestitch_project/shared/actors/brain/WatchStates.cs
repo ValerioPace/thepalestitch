@@ -241,13 +241,14 @@ public sealed class HuntState : WatchState
     /// <summary>A companion's shout is pending: he checks its point before going on with the cycle (CR-034).</summary>
     public bool Called => _called;
 
-    /// <summary>A new cycle from where he stands.</summary>
+    /// <summary>A new cycle from where he stands; whoever hunts in order goes on where he was called away.</summary>
     public override void Enter()
     {
-        _count = Brain.PlanHunt(_cycle, _used);
-        _next = 0;
         _called = false;
         Wait = Brain.SearchSweep;
+        if (Brain.Def.HuntsInOrder && _count > 0) return;
+        _count = Brain.PlanHunt(_cycle, _used);
+        _next = 0;
     }
 
     /// <summary>
