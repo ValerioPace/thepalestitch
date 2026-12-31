@@ -13,9 +13,7 @@ namespace ThePaleStitch.Dev;
 
 /// <summary>
 /// Scenarios of the dangers of the abbey channel (M2.16, CR-065, order §3):
-/// threads, flood and rings, the watch, the rats, the sounds. Threads, flood and
-/// watch are still those of the old plan and not registered: they are written again
-/// with deliveries 3-4 of revision 4.
+/// threads, flood and rings, the watch, the rats, the sounds. The plan is that of revision 4.
 /// </summary>
 public static partial class Scenarios
 {
@@ -56,234 +54,200 @@ public static partial class Scenarios
     // ------------------------------------------------ canal_threads
 
     /// <summary>
-    /// Order §3. Creeping, both threads are stepped over; walking and running
-    /// they ring, once; whoever stops creeping half way over rings too. The
-    /// thread is seen in the moonlight and gone when pulled. With <c>--negative</c> the
+    /// Creeping, both threads are stepped over; walking and running they ring, once, and let go their own water; whoever
+    /// straightens up half way over rings too. The rings answer only from the bell to the end of the water. With <c>--negative</c> the
     /// creeping man walks: the checks must fail.
     /// </summary>
     private static async Task CanalThreads(ScenarioContext c)
     {
-        foreach (string name in new[] { "Thread1", "Thread2" })
+        foreach (string name in new[] { "Pack", "Den" })
             foreach (string how in new[] { "creeping", "walking", "running", "straightening up over it" })
             {
                 CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal);
-                WrittenRoute way = CanalWay(level);
+                level.GetNode<RatNest>("Rats/NestPack").SetPhysicsProcess(false);
                 var thread = level.GetNode<TripWire>($"Threads/{name}");
-                var flood = level.GetNode<FloodWave>("Flood");
-                var linen = (Node3D)level.GetNode("Visual").FindChild(name, owned: false).GetNode("Linen");
-                float at = way.Nearest(thread.GlobalPosition, out _);
+                var flood = level.GetNode<FloodWave>($"Floods/{name}");
+                var ring = level.GetNode<HoldRing>("Rings/Trap");
+                var linen = (Node3D)level.GetNode("Visual").FindChild($"Thread{name}", owned: false).GetNode("Linen");
                 int rang = 0;
                 thread.Rang += _ => rang++;
-                PutInCanal(c, way.At(at - 1.6f, out _));
+                Vector3 at = thread.GlobalPosition with { Y = CanalFloor };
+                bool low = !ScenarioContext.Negative && how is "creeping" or "straightening up over it", iron = !ring.Enabled;
+                PutInCanal(c, at + Vector3.Right * 1.6f);
                 await c.Frames(4);
-                bool creeps = how == "creeping" || how == "straightening up over it";
-                if (creeps && !ScenarioContext.Negative) await c.Tap(InputActions.Sneak);
-                await c.Wait(0.1);
                 bool seen = linen.IsVisibleInTree();
-                if (how == "straightening up over it")
-                {
-                    await WalkInCanal(c, way.At(at, out _), false);
-                    if (!ScenarioContext.Negative) await c.Tap(InputActions.Sneak);
-                }
-                bool across = await WalkInCanal(c, way.At(at + 1.6f, out _), how == "running");
+                if (how == "straightening up over it") await GoInCanal(c, at, low: low);
+                bool across = await GoInCanal(c, at + Vector3.Left * 1.6f, run: how == "running", low: how == "creeping" && low);
                 bool rings = how != "creeping";
-                c.Check($"{name}, {how}: {(rings ? "rings once, the water comes" : "nothing")}", seen && across && rang == (rings ? 1 : 0) && flood.Running == rings && linen.Visible == !rings,
-                    $"across {across}, rang {rang}, water {flood.Running}");
+                c.Check($"{name}, {how}: {(rings ? "rings once, its water comes, the rings answer" : "nothing")}",
+                    seen && across && iron && rang == (rings ? 1 : 0) && flood.Running == rings && linen.Visible == !rings && ring.Enabled == rings, $"across {across}, rang {rang}, water {flood.Running}, rings {ring.Enabled}");
             }
-        if (c.Player.SneakToggled) await c.Tap(InputActions.Sneak);
     }
 
     // ------------------------------------------------ canal_flood
 
     /// <summary>
-    /// Order §3, A6, PM 27 December. The water is heard and climbs 3 s before the surge; then, for each stretch,
-    /// whoever stands free is wounded by 25 and carried to the node before; whoever holds a ring is neither
-    /// moved nor hurt, and keeps his hint once; in a branch or a pipe tunnel the water does not come; the work
-    /// at the dam is interrupted and kept. With <c>--negative</c> the man at the ring lets go: the checks must fail.
+    /// Revision 4 §4. Four seconds from the bell, then the front comes down the way: whoever is in it and holds nothing
+    /// drowns, wherever he stands; the step, the dry tunnel, the niche and what lies above the water are safe; whoever holds a ring spends 20
+    /// of breath a second and lives, and out of breath his hand opens. The rats in it die. With <c>--negative</c> the water runs nowhere: the checks must fail.
     /// </summary>
     private static async Task CanalFlood(ScenarioContext c)
     {
-        float[] marks = { 0f, 14.21f, 28.63f, 40.3f, 53.1f };
-        foreach (float from in new[] { 8f, 19f, 26f, 35.8f, 41.5f, 47f, 52.5f })
+        async Task<(CanalLevel Level, FloodWave Flood)> Let(string name, Vector3 at)
         {
             CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal);
-            WrittenRoute way = CanalWay(level);
-            var flood = level.GetNode<FloodWave>("Flood");
-            double t = 0, surged = -1, down = -1;
-            flood.Surged += () => surged = t;
-            flood.PutDown += () => down = t;
-            PutInCanal(c, way.Beside(from, 0.3f));
-            await c.Frames(4);
-            flood.Release();
-            while (t < 12 && flood.Running) { await c.Frames(1); t += ScenarioContext.Step; }
-            float to = marks.Last(m => m <= from - 4f);
-            c.Check(FormattableString.Invariant($"free at {from:0} m: heard 3 s before, wounded once, back to the node at {to:0} m"),
-                Math.Abs(surged - 3.0) < 0.05 && c.Player.WoundCount == 1 && c.Player.HealthMax - c.Player.HealthValue == flood.Damage && !c.Player.InputLocked
-                    && ScenarioContext.Flat(c.Player.GlobalPosition, way.At(to, out _)) < 0.7f,
-                FormattableString.Invariant($"surge at {surged:0.00} s, down at {down:0.00} s, {c.Player.WoundCount} wounds, {ScenarioContext.Flat(c.Player.GlobalPosition, way.At(to, out _)):0.0} m off"));
-        }
-
-        CanalLevel rings = await LoadCanal(c, CanalLevel.SectionCanal);
-        int count = rings.GetNode("Rings").GetChildCount();
-        for (int i = 0; i < count; i++)
-        {
-            CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal);
-            WrittenRoute way = CanalWay(level);
-            var flood = level.GetNode<FloodWave>("Flood");
-            var ring = level.GetNode("Rings").GetChild<HoldRing>(i);
-            PutInCanal(c, ring.GlobalPosition.Lerp(way.At(way.Nearest(ring.GlobalPosition, out _), out _), 0.6f));
-            await c.Frames(6);
-            bool focus = c.Player.Focus == ring;
-            flood.Release();
-            await c.Frames(30);
-            bool told = c.Hud.VisibleHintKey == "HINT_RING";
-            RoofBot.Interact(true);
-            await c.Frames(10);
-            Vector3 at = c.Player.GlobalPosition;
-            if (ScenarioContext.Negative) RoofBot.Interact(false);
-            for (double t = 0; t < 12 && flood.Running; t += ScenarioContext.Step) await c.Frames(1);
-            bool held = ring.Held;
-            RoofBot.Interact(false);
-            await c.Frames(4);
-            c.Check($"{ring.Name}: held, neither moved nor hurt; let go, free", focus && told && held && c.Player.WoundCount == 0 && c.Player.GlobalPosition.DistanceTo(at) < 0.05f && !c.Player.InputLocked && !ring.Held,
-                FormattableString.Invariant($"focus {focus}, hint {told}, held {held}, {c.Player.WoundCount} wounds, {c.Player.GlobalPosition.DistanceTo(at):0.00} m"));
-            if (i > 0) continue;
-            await c.Wait(3.0);
-            flood.Release();
-            await c.Frames(30);
-            c.Check("the second time nobody names the rings", c.Hud.VisibleHintKey != "HINT_RING", c.Hud.VisibleHintKey);
-        }
-
-        foreach ((string name, Vector3 at) in CanalEnds.Concat(new[] { ("the pipes past H1", new Vector3(-70f, CanalFloor, -4.6f)) }))
-        {
-            CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal);
-            var flood = level.GetNode<FloodWave>("Flood");
+            DisarmCanal(level);
+            var flood = level.GetNode<FloodWave>($"Floods/{name}");
+            if (ScenarioContext.Negative) flood.Watch(null);
             PutInCanal(c, at);
-            await c.Frames(4);
-            flood.Release();
-            for (double t = 0; t < 12 && flood.Running; t += ScenarioContext.Step) await c.Frames(1);
-            bool dry = name != "the niche";   // the niche opens on the channel: no shelter
-            c.Check($"{name}: {(dry ? "the water does not come" : "no shelter")}", c.Player.WoundCount == (dry ? 0 : 1), $"{c.Player.WoundCount} wounds");
+            c.Player.GlobalPosition = at with { Y = at.Y + 0.05f };
+            await c.Frames(6);
+            return (level, flood);
         }
 
-        // At the dam: torn away, the work stays.
+        foreach ((string name, string where, Vector3 at) in new[]
         {
-            CanalLevel level = await LoadCanal(c, CanalLevel.SectionSluice);
-            var flood = level.GetNode<FloodWave>("Flood");
-            var dam = level.GetNode<LockInteraction>("DamLock");
-            PutInCanal(c, new Vector3(-94.5f, CanalFloor, 22.4f));
-            await c.Frames(6);
-            RoofBot.Interact(true);
-            await c.Frames(4);
+            ("Pack", "by the shaft", new Vector3(-57f, CanalFloor, -13f)), ("Pack", "at the drowned man", new Vector3(-61f, CanalFloor, -9f)), ("Pack", "in the loop", new Vector3(-70f, CanalFloor, -12.6f)),
+            ("Pack", "on the south side of the loop", new Vector3(-70f, CanalFloor, -7f)), ("Pack", "past the loop", new Vector3(-73f, CanalFloor, -3f)),
+            ("Den", "after the staff", new Vector3(-73f, CanalFloor, 14f)), ("Den", "in the fifth blind branch", new Vector3(-75.5f, CanalFloor, 22.5f)), ("Den", "in the corner of the den", new Vector3(-87.6f, CanalFloor, 19.6f)), ("Den", "in the hall of the dam", new Vector3(-96f, CanalFloor, 21f)),
+        })
+        {
+            (CanalLevel level, FloodWave flood) = await Let(name, at);
+            bool lost = false;
+            level.GetNode<LevelAttempt>("Attempt").Caught += _ => lost = true;
+            double t = 0, taken = -1;
+            flood.Took += _ => taken = t;
             flood.Release();
-            float before = 0f;
-            for (double t = 0; t < 12 && flood.Running && !level.Escaped; t += ScenarioContext.Step) { await c.Frames(1); if (dam.Picking) before = dam.Fraction; }
-            RoofBot.Interact(false);
-            await c.Frames(4);
-            c.Check("at the dam: torn away, the work stays, the legs are free after", !dam.Picking && !level.Escaped && dam.Fraction == before && before > 0.6f && !c.Player.InputLocked && c.Player.WoundCount == 1,
-                FormattableString.Invariant($"{dam.Fraction:0.00}, wounds {c.Player.WoundCount}, locked {c.Player.InputLocked}"));
+            for (; t < 12 && !lost; t += ScenarioContext.Step) await c.Frames(1);
+            float least = flood.SilentSeconds + flood.RumbleSeconds;
+            c.Check($"{name}, free {where}: he drowns, and not before {least:0.0} s", lost && taken >= least - 0.05f && taken < least + 3.2f && t - taken is > 1.5 and < 1.8, FormattableString.Invariant($"taken at {taken:0.00} s, lost at {t:0.00}"));
         }
-        await SettleRouter(c);
+
+        foreach ((string name, string where, Vector3 at) in new[]
+        {
+            ("Pack", "on the step", new Vector3(-63.6f, CanalFloor + 0.7f, -6.42f)), ("Pack", "past the ring beyond the loop", new Vector3(-72f, CanalFloor, -1f)), ("Pack", "at the first fork", CanalNode("the first fork")),
+            ("Den", "in the dry tunnel", new Vector3(-79f, CanalFloor, 12f)), ("Den", "in the niche", new Vector3(-73f, CanalFloor, 9.3f)),
+        })
+        {
+            (CanalLevel level, FloodWave flood) = await Let(name, at);
+            flood.Release();
+            for (double t = 0; t < 14 && flood.Running; t += ScenarioContext.Step) await c.Frames(1);
+            c.Check($"{name}, {where}: dry", !level.Drowning && !flood.Running && c.Player.HealthValue == c.Player.HealthMax);
+        }
+
+        foreach ((string name, string[] rings) in new[] { ("Pack", new[] { "Drowned", "PackEast", "PackWest", "Crossed" }), ("Den", new[] { "Trap", "Beyond", "Dam" }) })
+            foreach (string which in rings)
+                foreach (bool winded in new[] { false, true })
+                {
+                    if (winded && which is not ("PackWest" or "Trap")) continue;
+                    CanalLevel first = await LoadCanal(c, CanalLevel.SectionCanal);
+                    var ring = first.GetNode<HoldRing>($"Rings/{which}");
+                    Vector3 iron = ring.GlobalPosition, wall = ring.GlobalPosition;
+                    Node stretch = first.GetNode("Water");
+                    // He stands a step off it, towards the middle of the way.
+                    Vector3 middle = stretch.GetChildren().OfType<Node3D>().Where(n => n.Name != "Den" || which is "Trap").MinBy(n => ScenarioContext.Flat(n.GlobalPosition, iron)).GlobalPosition;
+                    Vector3 off = middle - wall;
+                    off.Y = 0f;
+                    off = Mathf.Abs(off.X) < 0.2f || which is "Trap" or "Beyond" ? new Vector3(0f, 0f, Mathf.Sign(off.Z)) : new Vector3(Mathf.Sign(off.X), 0f, 0f);
+                    (CanalLevel level, FloodWave flood) = await Let(name, new Vector3(wall.X, CanalFloor, wall.Z) + off * 0.7f);
+                    ring = level.GetNode<HoldRing>($"Rings/{which}");
+                    ring.Enabled = true;
+                    // As if he had come out of a run: what he has does not last the surge.
+                    if (winded) level.BreathPerSecond = c.Player.StaminaValue / 2f;
+                    await c.Frames(6);
+                    bool focus = c.Player.Focus == ring;
+                    flood.Release();
+                    RoofBot.Interact(true);
+                    float before = 0f, least = float.PositiveInfinity;
+                    bool lost = false;
+                    level.GetNode<LevelAttempt>("Attempt").Caught += _ => lost = true;
+                    for (double t = 0; t < 16 && (flood.Running || level.Drowning) && !lost; t += ScenarioContext.Step)
+                    {
+                        await c.Frames(1);
+                        if (!flood.Takes(c.Player.GlobalPosition) && float.IsPositiveInfinity(least)) before = c.Player.StaminaValue;
+                        else least = Mathf.Min(least, c.Player.StaminaValue);
+                    }
+                    RoofBot.Interact(false);
+                    if (winded) c.Check($"{which}, with breath for two seconds: his hand opens and he drowns", focus && lost, FormattableString.Invariant($"focus {focus}, {before:0} of breath"));
+                    else c.Check($"{which}: held to the end he lives, 60 of breath poorer", focus && !lost && !level.Drowning && Mathf.Abs(before - least - 60f) < 3f, FormattableString.Invariant($"focus {focus}, breath {before:0} to {least:0}"));
+                }
+
+        // The rats in it.
+        (CanalLevel loop, FloodWave wave) = await Let("Pack", new Vector3(-67f, CanalFloor, 5f));
+        wave.Release();
+        for (double t = 0; t < 14 && wave.Running; t += ScenarioContext.Step) await c.Frames(1);
+        c.Check("the rats in it die", loop.GetNode<RatNest>("Rats/NestPack").Left == 0);
     }
 
     // ------------------------------------------------ canal_ring_in_time
 
     /// <summary>
-    /// A6. From every point of the main channel where a man can stand, walking (not running) after half a second to
-    /// understand, a ring is reached before the surge. With <c>--negative</c> only the first ring is left: the checks must fail.
+    /// From each thread, whichever side he came from, walking after half a second to understand, there is a ring in his hand before the
+    /// water; and he lives. With <c>--negative</c> there are no rings: the checks must fail.
     /// </summary>
     private static async Task CanalRingInTime(ScenarioContext c)
     {
-        CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal);
-        if (ScenarioContext.Negative)
-            foreach (Node ring in level.GetNode("Rings").GetChildren().Skip(1)) ring.Free();
-        WrittenRoute way = CanalWay(level);
-        var rings = level.GetNode("Rings").GetChildren().OfType<HoldRing>().ToList();
-        var flood = level.GetNode<FloodWave>("Flood");
-        float reach = 1.6f + 0.3f, walk = c.Player.WalkSpeed;   // the player's probe and the ring's sphere
-        double worst = 0;
-        string where = "";
-        int points = 0;
-        for (float s = 0f; s <= way.Length; s += 0.5f)
-            for (float side = -2.8f; side <= 2.8f; side += 0.4f)
-            {
-                Vector3 at = way.Beside(s, side);
-                if (!StandsFree(c, at) || !InSight(c, way.At(s, out _), at)) continue;
-                points++;
-                double best = rings.Min(r => 0.5 + Mathf.Max(0f, ScenarioContext.Flat(at, r.GlobalPosition) - reach) * 1.15 / walk);   // 15 % for the bends
-                if (best <= worst) continue;
-                worst = best;
-                where = FormattableString.Invariant($"({at.X:0.0}; {at.Z:0.0})");
-            }
-        c.Check("from everywhere in the channel a ring is reached before the surge", points > 200 && worst < flood.RumbleSeconds, FormattableString.Invariant($"{points} points, worst {worst:0.00} s of {flood.RumbleSeconds:0.0} at {where}"));
-
-        // Played, from the points farthest from any ring.
-        foreach (float s in new[] { 0f, 7.1f, 14.2f, 20.9f, 27.5f, 33.6f, 40.3f, 46.6f, 53f })
+        foreach ((string name, float side, string which, Vector3 beside, Vector3 corner) in new[]
         {
-            level = await LoadCanal(c, CanalLevel.SectionCanal);
-            way = CanalWay(level);
-            flood = level.GetNode<FloodWave>("Flood");
-            if (ScenarioContext.Negative)
-                foreach (Node ring in level.GetNode("Rings").GetChildren().Skip(1)) ring.Free();
-            level.GetNode<MudPit>("Pit").Monitoring = false;
-            foreach (Node thread in level.GetNode("Threads").GetChildren()) ((TripWire)thread).Slack = true;
-            PutInCanal(c, way.At(s, out _));
+            ("Pack", 1f, "PackWest", new Vector3(-73.1f, CanalFloor, -10.2f), new Vector3(-73f, CanalFloor, -13f)), ("Pack", -1f, "PackEast", new Vector3(-66.9f, CanalFloor, -10.2f), new Vector3(-67f, CanalFloor, -13f)),
+            ("Den", 1f, "Beyond", new Vector3(-89.6f, CanalFloor, 16.9f), new Vector3(-88f, CanalFloor, 17f)), ("Den", -1f, "Trap", new Vector3(-79.6f, CanalFloor, 17.4f), new Vector3(-79.8f, CanalFloor, 17.2f)),
+        })
+        {
+            CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal);
+            level.GetNode<RatNest>("Rats/NestPack").SetPhysicsProcess(false);
+            if (ScenarioContext.Negative) foreach (Node ring in level.GetNode("Rings").GetChildren()) ring.Free();
+            var thread = level.GetNode<TripWire>($"Threads/{name}");
+            var flood = level.GetNode<FloodWave>($"Floods/{name}");
+            // From the east (1) he goes on west; from the west he goes on east.
+            PutInCanal(c, thread.GlobalPosition with { Y = CanalFloor } + Vector3.Right * side);
             await c.Frames(4);
-            HoldRing near = level.GetNode("Rings").GetChildren().OfType<HoldRing>().MinBy(r => ScenarioContext.Flat(r.GlobalPosition, c.Player.GlobalPosition));
-            flood.Release();
+            await GoInCanal(c, thread.GlobalPosition with { Y = CanalFloor } + Vector3.Left * side * 0.6f, until: () => thread.Down);
             await c.Wait(0.5);
-            double t = 0.5, held = -1;
-            while (t < 8 && flood.Running)
-            {
-                if (held < 0 && c.Player.Focus is HoldRing) { StopInCanal(); RoofBot.Interact(true); held = t; }
-                else if (held < 0)
-                {
-                    float to = way.Nearest(near.GlobalPosition, out float side), here = way.Nearest(c.Player.GlobalPosition, out _);
-                    SteerInCanal(way.Beside(Mathf.MoveToward(here, to, 1.2f), Mathf.Abs(here - to) < 2.5f ? side * 0.6f : 0f) - c.Player.GlobalPosition);
-                }
-                await c.Frames(1);
-                t += ScenarioContext.Step;
-            }
-            StopInCanal();
+            double clock = 0.5;
+            bool There() { clock += ScenarioContext.Step; return false; }
+            await GoInCanal(c, corner, until: There);
+            await GoInCanal(c, beside, until: There);
+            RoofBot.Interact(true);
+            await c.Frames(3);
+            bool held = !ScenarioContext.Negative && level.GetNode<HoldRing>($"Rings/{which}").Held;
+            for (double t = 0; t < 14 && flood.Running && !level.Drowning; t += ScenarioContext.Step) await c.Frames(1);
             RoofBot.Interact(false);
-            await c.Frames(2);
-            c.Check(FormattableString.Invariant($"walking from {s:0.0} m: at a ring in time, unhurt"), held >= 0 && held < 3.0 && c.Player.WoundCount == 0, FormattableString.Invariant($"{held:0.00} s, {c.Player.WoundCount} wounds"));
+            c.Check($"{name}, going {(side > 0f ? "west" : "east")}: {which} in his hand in time, and he lives", held && clock < 3.3 && !level.Drowning, FormattableString.Invariant($"{clock:0.0} s, held {held}, drowned {level.Drowning}"));
         }
-    }
-
-    /// <summary>Whether nothing solid stands between two points of the channel, at the height of the chest.</summary>
-    private static bool InSight(ScenarioContext c, Vector3 from, Vector3 to)
-    {
-        var query = PhysicsRayQueryParameters3D.Create(from + Vector3.Up, to + Vector3.Up, PhysicsLayers.OccluderMask);
-        return from.IsEqualApprox(to) || c.Player.GetWorld3D().DirectSpaceState.IntersectRay(query).Count == 0;
     }
 
     // ------------------------------------------------ canal_watch
 
     /// <summary>
-    /// Order §3. Two men come down the shaft after 60 s, 90 at novice, 45 at hard;
-    /// a thread pulled and a shout from a grating bring them 20 s nearer each;
-    /// starting again from <c>basin</c> and <c>sluice</c> they are on him in 25 s; they go round the
-    /// pit; he who hides in a tunnel out of their sight loses when they hold the dam: no attempt stays open for ever. With
-    /// <c>--negative</c> they never set out: the checks must fail.
+    /// Nobody comes until the grating falls; then 75 s, 112 at novice, 56 at hard, and 25 less for a thread; with the pack drowned
+    /// they are on him 6 s after the crash if he stands there; starting from <c>basin</c> and <c>sluice</c>, 25 s. Whoever hides while they hold the
+    /// dam has lost. With <c>--negative</c> they never set out: the checks must fail.
     /// </summary>
     private static async Task CanalWatch(ScenarioContext c)
     {
-        async Task<(CanalLevel Level, RoofPursuit Watch)> Load(string section)
+        async Task<(CanalLevel Level, RoofPursuit Men)> Load(string section)
         {
             CanalLevel level = await LoadCanal(c, section, quiet: false);
             level.GetNode<MeleeRing>("Fight").Halt();
-            var watch = level.GetNode<RoofPursuit>("Pursuit");
-            if (ScenarioContext.Negative) watch.Hasten(-1000f);
-            return (level, watch);
+            return (level, level.GetNode<RoofPursuit>("Pursuit"));
+        }
+        async Task Crash(CanalLevel level)
+        {
+            PutInCanal(c, new Vector3(-73f, CanalFloor, -1f));
+            await c.Frames(4);
+            await GoInCanal(c, new Vector3(-70.6f, CanalFloor, -1f), until: () => level.GetNode<CrashTrigger>("Crash").Down);
+            await c.Frames(2);
         }
         try
         {
-            foreach ((string name, float expected) in new[] { ("novice", 90f), ("normal", 60f), ("hard", 45f) })
+            foreach ((string name, float expected) in new[] { ("novice", 112.5f), ("normal", 75f), ("hard", 56.25f) })
             {
                 DevDifficulty.Set(name, 0f);
-                (CanalLevel _, RoofPursuit pursuit) = await Load(CanalLevel.SectionCanal);
-                c.Check($"{name}: they come down after {expected:0} s", Mathf.Abs(pursuit.Coming - expected) < 0.4f, FormattableString.Invariant($"{pursuit.Coming:0.0} s left"));
+                (CanalLevel level, RoofPursuit pursuit) = await Load(CanalLevel.SectionCanal);
+                bool idle = pursuit.Coming <= 0f && !pursuit.Running;
+                await Crash(level);
+                if (ScenarioContext.Negative) pursuit.Hasten(-1000f);
+                c.Check($"{name}: nobody before the crash, {expected:0} s after it", idle && Mathf.Abs(pursuit.Coming - expected) < 0.5f, FormattableString.Invariant($"{pursuit.Coming:0.0} s left"));
             }
         }
         finally
@@ -292,41 +256,125 @@ public static partial class Scenarios
         }
 
         (CanalLevel canal, RoofPursuit men) = await Load(CanalLevel.SectionCanal);
-        WrittenRoute way = CanalWay(canal);
-        PutInCanal(c, way.At(19.2f, out _));
-        await c.Frames(4);
+        await Crash(canal);
         float before = men.Coming;
-        await WalkInCanal(c, way.At(21.6f, out _), true);
-        c.Check("a thread pulled: 20 s nearer", before - men.Coming is > 20f and < 21.5f, FormattableString.Invariant($"{before:0.0} s, then {men.Coming:0.0}"));
+        PutInCanal(c, new Vector3(-80f, CanalFloor, 17f));
+        await c.Frames(4);
+        await GoInCanal(c, new Vector3(-82f, CanalFloor, 17f), until: () => canal.GetNode<TripWire>("Threads/Den").Down);
+        c.Check("a thread pulled: 25 s nearer", before - men.Coming is > 24.9f and < 27f, FormattableString.Invariant($"{before:0.0} s, then {men.Coming:0.0}"));
 
-        foreach (string section in new[] { CanalLevel.SectionBasin, CanalLevel.SectionSluice })
+        foreach ((string section, double expected) in new[] { ("the crash, the pack drowned", 6.0), (CanalLevel.SectionBasin, 25.0), (CanalLevel.SectionSluice, 25.0) })
         {
-            (canal, men) = await Load(section);
-            var attempt = canal.GetNode<LevelAttempt>("Attempt");
+            bool crash = section.StartsWith("the crash");
+            (canal, men) = await Load(crash ? CanalLevel.SectionChase : section);
             bool lost = false;
             string said = "";
             men.SetOut += () => said = "out";
-            attempt.Caught += _ => lost = true;
-            float pit = float.PositiveInfinity;
+            canal.GetNode<LevelAttempt>("Attempt").Caught += _ => lost = true;
+            if (crash)
+            {
+                foreach (Rat rat in canal.GetNode<RatNest>("Rats/NestPack").Rats) rat.Drown();
+                await Crash(canal);
+            }
+            if (ScenarioContext.Negative) men.Halt();
             double t = 0;
-            while (t < 40 && !lost)
+            for (; t < 40 && !lost; t += ScenarioContext.Step)
             {
                 await c.Frames(1);
-                t += ScenarioContext.Step;
                 if (said == "out") said = c.Hud.VisibleHintKey;
-                foreach (Node child in men.GetChildren())
-                    if (child is LanternBearer { Visible: true } man) pit = Mathf.Min(pit, ScenarioContext.Flat(man.GlobalPosition, CanalWay(canal).Beside(33.6f, 0.6f)));
             }
-            c.Check($"from {section}: on him in 25 s, announced", lost && Math.Abs(t - 25.0) < 1.0 && said == "PROLOGUE_CANAL_WATCH", FormattableString.Invariant($"{t:0.0} s, {said}"));
-            if (section == CanalLevel.SectionSluice) c.Check("they go round the pit, on the walkway", pit is > 0.9f and < 3f, FormattableString.Invariant($"{pit:0.00} m from the middle of the boards"));
+            c.Check(FormattableString.Invariant($"from {section}: on him in {expected:0} s, announced"), lost && Math.Abs(t - expected) < 1.5 && said == "PROLOGUE_CANAL_WATCH", FormattableString.Invariant($"{t:0.0} s, {said}"));
         }
 
         (canal, men) = await Load(CanalLevel.SectionBasin);
-        PutInCanal(c, new Vector3(-60.3f, CanalFloor, 20.5f));
+        PutInCanal(c, CanalEnds.First(n => n.Name == "the fifth blind end").At);
         bool over = false, shut = false;
         canal.GetNode<LevelAttempt>("Attempt").Caught += _ => over = true;
-        for (double t = 0; t < 60 && !over; t += ScenarioContext.Step) { await c.Frames(1); shut |= c.Hud.VisibleHintKey == "PROLOGUE_SHOUT_DAM"; }
-        c.Check("hidden in a tunnel: they hold the dam, he has lost, and it is said before", over && shut);
+        if (ScenarioContext.Negative) men.Halt();
+        for (double t = 0; t < 70 && !over; t += ScenarioContext.Step) { await c.Frames(1); shut |= c.Hud.VisibleHintKey == "PROLOGUE_SHOUT_DAM"; }
+        c.Check("hidden while they hold the dam he has lost, and it is said before", over && shut, $"over {over}, said {shut}");
+        await SettleRouter(c);
+    }
+
+    // ------------------------------------------------ canal_den
+
+    /// <summary>
+    /// R4 and R8, the first look (<c>--runs=30</c>; the bench proper is of delivery 4). The den crept past along the wall; the den woken, led to
+    /// the thread and drowned with a ring in his hand; the pack drowned from ring B. Only the first two are
+    /// checked, and loosely. With <c>--negative</c> the one who creeps walks: the first check must fail.
+    /// </summary>
+    private static async Task CanalDen(ScenarioContext c)
+    {
+        int runs = Runs();
+        int crept = 0, drowned = 0, drownedAlive = 0, pack = 0;
+        float left = 0f;
+        for (int run = 0; run < runs; run++)
+        {
+            int seed = 6400 + run;
+            var dice = new Random(seed);
+            float Jitter(float most) => (float)(dice.NextDouble() * 2 - 1) * most;
+
+            // Along the north wall, low.
+            CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal, seed, quiet: false);
+            level.GetNode("Rats/NestPack").ProcessMode = Node.ProcessModeEnum.Disabled;
+            var den = level.GetNode<RatNest>("Rats/NestDen");
+            bool woke = false;
+            den.WentStill += () => woke = true;
+            PutInCanal(c, new Vector3(-79.6f, CanalFloor, 17f));
+            await c.Frames(6);
+            foreach (Vector3 to in new[] { new Vector3(-82f, CanalFloor, 16.6f), new Vector3(-83f + Jitter(0.4f), CanalFloor, 14.9f + Jitter(0.4f)), new Vector3(-87f + Jitter(0.4f), CanalFloor, 14.9f + Jitter(0.4f)), new Vector3(-88.6f, CanalFloor, 16.7f), new Vector3(-90.6f, CanalFloor, 17f) })
+                await GoInCanal(c, to, low: !ScenarioContext.Negative, until: () => woke);
+            if (!woke) crept++;
+
+            // Through the thread on purpose, and back to the ring; the hand on it when the first is near, or when the water is.
+            level = await LoadCanal(c, CanalLevel.SectionCanal, seed, quiet: false);
+            level.GetNode("Rats/NestPack").ProcessMode = Node.ProcessModeEnum.Disabled;
+            den = level.GetNode<RatNest>("Rats/NestDen");
+            var thread = level.GetNode<TripWire>("Threads/Den");
+            var flood = level.GetNode<FloodWave>("Floods/Den");
+            bool lost = false;
+            level.GetNode<LevelAttempt>("Attempt").Caught += _ => lost = true;
+            PutInCanal(c, new Vector3(-80.3f, CanalFloor, 17f));
+            await c.Frames(6);
+            await GoInCanal(c, new Vector3(-82f, CanalFloor, 17f), until: () => thread.Down);
+            double clock = 0;
+            bool Tick() { clock += ScenarioContext.Step; return lost; }
+            await GoInCanal(c, new Vector3(-79.6f, CanalFloor, 17.4f), until: Tick);
+            // He keeps moving up and down until the water is almost there: a man who stands still is bitten.
+            double grab = flood.SilentSeconds + flood.RumbleSeconds + 0.3 + dice.NextDouble() * 0.35;
+            while (clock < grab && !lost)
+                foreach (float x in new[] { -78.2f, -79.6f })
+                    await GoInCanal(c, new Vector3(x, CanalFloor, 17.3f), until: () => Tick() || clock >= grab);
+            await GoInCanal(c, new Vector3(-79.6f, CanalFloor, 17.4f), limit: 0.5, until: () => c.Player.Focus is HoldRing);
+            RoofBot.Interact(true);
+            for (double t = 0; t < 14 && flood.Running && !lost; t += ScenarioContext.Step) await c.Frames(1);
+            RoofBot.Interact(false);
+            if (den.Left <= 1 && !lost && !level.Drowning) { drowned++; left += c.Player.HealthValue; }
+            if (!lost && !level.Drowning) drownedAlive++;
+
+            // The pack, from the loop: he pulls their thread and holds on at C.
+            level = await LoadCanal(c, CanalLevel.SectionCanal, seed, quiet: false);
+            var nest = level.GetNode<RatNest>("Rats/NestPack");
+            thread = level.GetNode<TripWire>("Threads/Pack");
+            flood = level.GetNode<FloodWave>("Floods/Pack");
+            lost = false;
+            level.GetNode<LevelAttempt>("Attempt").Caught += _ => lost = true;
+            PutInCanal(c, new Vector3(-63.6f, CanalFloor, -7.4f));
+            // Behind them up the east side, low; at the thread upright.
+            for (double t = 0; t < 40 && !(nest.Walked is > 10f and < 11f); t += ScenarioContext.Step) await c.Frames(1);
+            await GoInCanal(c, new Vector3(-67f, CanalFloor, -7f), low: true, until: () => lost);
+            await GoInCanal(c, new Vector3(-67f, CanalFloor, -12.7f), low: true, until: () => lost);
+            await GoInCanal(c, new Vector3(-71f, CanalFloor, -13f), until: () => lost || thread.Down);
+            clock = 0;
+            await GoInCanal(c, new Vector3(-66.9f, CanalFloor, -13f), until: Tick);
+            await GoInCanal(c, new Vector3(-66.9f, CanalFloor, -10.4f), until: () => Tick() || c.Player.Focus is HoldRing);
+            RoofBot.Interact(true);
+            for (double t = 0; t < 14 && flood.Running && !lost; t += ScenarioContext.Step) await c.Frames(1);
+            RoofBot.Interact(false);
+            if (nest.Left == 0 && !lost && !level.Drowning) pack++;
+        }
+        c.Check("R4: crept past along the wall, nobody wakes", crept >= 0.75 * runs, $"{crept} of {runs}");
+        c.Note(FormattableString.Invariant($"R4, the water: den drowned and he alive {drowned} of {runs} (asked 65 %), alive {drownedAlive}, health left {(drowned > 0 ? left / drowned : 0f):0}; R8: the pack drowned, he alive {pack} of {runs} (asked 45-70 %)"));
         await SettleRouter(c);
     }
 

@@ -29,71 +29,16 @@ public class LevelKitCanalTests
         Assert.Equal(surges, CanalRules.Surges(clock, 3f, 2f));
 
     [Fact]
-    public void The_water_climbs_through_the_rumble_and_falls_after_the_surge()
+    public void The_water_climbs_everywhere_and_the_front_comes_later_farther_down()
     {
-        Near(0f, CanalRules.Height(0f, 3f, 2f, 1.5f, 0.4f));
-        Near(0.2f, CanalRules.Height(1.5f, 3f, 2f, 1.5f, 0.4f));
-        Near(1f, CanalRules.Height(3f, 3f, 2f, 1.5f, 0.4f));
-        Near(1f, CanalRules.Height(4.9f, 3f, 2f, 1.5f, 0.4f));
-        Near(0.5f, CanalRules.Height(5.75f, 3f, 2f, 1.5f, 0.4f));
-        Near(0f, CanalRules.Height(9f, 3f, 2f, 1.5f, 0.4f));
-        Near(0f, CanalRules.Height(5f, 3f, 2f, 0f, 0.4f));
-    }
-
-    [Theory]
-    [InlineData(25f, 14f)]
-    [InlineData(30f, 14f)]
-    [InlineData(33f, 28f)]
-    [InlineData(14f, 0f)]
-    [InlineData(2f, 0f)]
-    public void The_surge_carries_back_to_the_node_before(float along, float to) =>
-        Near(to, CanalRules.CarriedTo(new[] { 0f, 14f, 28f, 40f }, along, 4f));
-
-    [Fact]
-    public void Nobody_is_carried_forward()
-    {
-        Near(1f, CanalRules.CarriedTo(new[] { 3f, 14f }, 1f, 4f));
-        Near(0f, CanalRules.CarriedTo(Array.Empty<float>(), 9f, 4f));
-    }
-
-    [Theory]
-    [InlineData(0f, 0f)]
-    [InlineData(2.4f, 0f)]
-    [InlineData(2.7f, 0.5f)]
-    [InlineData(3f, 1f)]
-    [InlineData(7f, 1f)]
-    public void Out_of_the_pit_in_three_seconds_the_climb_last(float clock, float climbed) =>
-        Near(climbed, CanalRules.Climbed(clock, 3f, 0.6f));
-
-    [Fact]
-    public void Without_a_climb_he_is_out_when_the_time_is_up()
-    {
-        Near(0f, CanalRules.Climbed(2.9f, 3f, 0f));
-        Near(1f, CanalRules.Climbed(3f, 3f, 0f));
-    }
-
-    [Theory]
-    [InlineData(0f, 0f, false)]
-    [InlineData(9.9f, 0f, false)]
-    [InlineData(10.5f, 0.5f, false)]
-    [InlineData(11f, 1f, true)]
-    [InlineData(13.9f, 1f, true)]
-    [InlineData(14f, 0f, false)]
-    [InlineData(25.5f, 1f, true)]
-    public void The_lantern_comes_every_fourteen_seconds_announced(float clock, float glow, bool shines)
-    {
-        float is_ = CanalRules.Glow(clock, 14f, 3f, 1f);
-        Near(glow, is_);
-        Assert.Equal(shines, CanalRules.Shines(is_));
-    }
-
-    [Fact]
-    public void Three_seconds_in_fourteen_the_lantern_shines()
-    {
-        int lit = 0;
-        for (int i = 0; i < 1400; i++) if (CanalRules.Shines(CanalRules.Glow(i * 0.01f, 14f, 3f, 1f))) lit++;
-        Assert.True(Math.Abs(lit - 300) <= 1, $"{lit}");
-        Near(0f, CanalRules.Glow(5f, 0f, 3f, 1f));
+        Near(0f, CanalRules.Height(0f, 0f, 3f, 2f, 1.5f, 0.4f));
+        Near(0.2f, CanalRules.Height(1.5f, 1.5f, 3f, 2f, 1.5f, 0.4f));
+        Near(1f, CanalRules.Height(3f, 3f, 3f, 2f, 1.5f, 0.4f));
+        Near(0.4f, CanalRules.Height(2f, 4f, 3f, 2f, 1.5f, 0.4f));   // the front is still to come here
+        Near(1f, CanalRules.Height(3f, 5f, 3f, 2f, 1.5f, 0.4f));
+        Near(0.5f, CanalRules.Height(5.75f, 6f, 3f, 2f, 1.5f, 0.4f));
+        Near(0f, CanalRules.Height(9f, 9f, 3f, 2f, 1.5f, 0.4f));
+        Near(0f, CanalRules.Height(5f, 5f, 3f, 2f, 0f, 0.4f));
     }
 
     [Fact]

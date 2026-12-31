@@ -154,7 +154,7 @@ public partial class RatNest : Node3D
         Sensed();
         if (_hush > 0f) return;
         bool idle = false;
-        foreach (Rat rat in Rats) idle |= rat.Now is Rat.Mood.Asleep or Rat.Mood.Roaming or Rat.Mood.Searching or Rat.Mood.GoingHome;
+        foreach (Rat rat in Rats) idle |= rat.Now is Rat.Mood.Asleep or Rat.Mood.Roaming or Rat.Mood.Searching or Rat.Mood.GoingHome or Rat.Mood.Fleeing;
         if (!idle) return;
         foreach (Rat rat in Rats) rat.Hush();
         _hush = Def.HushSeconds;

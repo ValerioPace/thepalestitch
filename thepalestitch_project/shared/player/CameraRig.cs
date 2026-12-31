@@ -36,6 +36,9 @@ public partial class CameraRig : Node3D
     private PlayerController _player;
     private float _targetYaw;
 
+    /// <summary>Goes nearer, or back, in so many seconds: the end of somebody (M2.16). <paramref name="share"/> of the usual width of the view.</summary>
+    public void CloseIn(float share, float seconds) => CreateTween().TweenProperty(_iso, "size", OrthoSize * share, seconds).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+
     /// <summary>For now it looks so far aside of him, metres: a level has something to show. Presentation only: his keys do not change.</summary>
     public Vector3 Aside { get; set; }
     private bool _scripted;

@@ -115,6 +115,9 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
     /// <summary>What the rats upon him leave of his pace (M2.16, revision 4).</summary>
     public float PaceShare { get; private set; } = 1f;
 
+    /// <summary>Breath he loses under water, points per second, whatever he does; 0 = he is not (M2.16, revision 4 §4).</summary>
+    public float Drain { get; set; }
+
     public void Hamper(float paceShare) => PaceShare = paceShare;
 
     /// <summary>Wounds taken in this attempt (scenarios).</summary>
@@ -551,6 +554,7 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
             StaminaRules.RestGain(Stamina.RestGainPerSecond, _roofRestScale, JumpEnabled));
         // Nobody gets his breath back while he swings or springs away (M2.20).
         if (_arm is { Now: not StaffArm.Phase.Ready }) rate = Mathf.Min(rate, 0f);
+        if (Drain > 0f) rate = -Drain;
         StaminaValue = StaminaRules.Advance(StaminaValue, StaminaMax, rate, dt);
         TakeSecondWind();
         Exhausted = StaminaRules.Exhausted(Exhausted, StaminaValue, Stamina.RecoverAt);

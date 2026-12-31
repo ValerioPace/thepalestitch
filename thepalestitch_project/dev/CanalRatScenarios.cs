@@ -115,7 +115,7 @@ public static partial class Scenarios
             if (!seen) c.Player.GlobalPosition = at with { Y = CanalFloor + 0.75f };
             bool noticed = false;
             pack.WentStill += () => noticed = true;
-            await c.Wait(28);
+            for (double t = 0; t < 28 && !noticed; t += ScenarioContext.Step) await c.Frames(1);
             c.Check($"{name}: {(seen ? "they see him" : "they pass by")}", noticed == seen);
         }
 
