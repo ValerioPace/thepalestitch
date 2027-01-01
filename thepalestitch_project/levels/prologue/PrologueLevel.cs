@@ -68,6 +68,8 @@ public partial class PrologueLevel : Node3D
     [Export] public NodePath MaidPath;
     /// <summary>Seconds from the start of the trap to her scream, after the hint of the bell (M2.8): only a line of text.</summary>
     [Export] public float MaidScreamAfter = 7f;
+    /// <summary>Seconds the <c>!</c> stays over the maid once the trap has woken her (M2.23).</summary>
+    [Export] public float MaidSignSeconds = 3f;
     /// <summary>What the player hears of her (M2.22).</summary>
     [Export] public NodePath MaidSoundsPath;
     /// <summary>The first room of the house (an <see cref="InteriorZone"/>): entering it, he hears that someone sleeps.</summary>
@@ -339,6 +341,9 @@ public partial class PrologueLevel : Node3D
         var tween = CreateTween().SetProcessMode(Tween.TweenProcessMode.Physics);
         tween.TweenInterval(MaidScreamAfter);
         tween.TweenCallback(Callable.From(OnMaidScreamed));
+        var sign = CreateTween().SetProcessMode(Tween.TweenProcessMode.Physics);
+        sign.TweenInterval(MaidSignSeconds);
+        sign.TweenCallback(Callable.From(_maid.EndTheScreamSign));
     }
 
     /// <summary>The first time in the house: someone sleeps in the kitchen. It does not say what to do (D-56).</summary>

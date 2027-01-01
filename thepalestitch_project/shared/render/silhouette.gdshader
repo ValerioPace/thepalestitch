@@ -13,13 +13,19 @@ uniform float rim = 0.55;
 // Dash period in pixels.
 uniform float dash_px = 6.0;
 
+// What hides him must be nearer than him by this much, metres: his own arm in
+// front of his chest is no wall (M2.25).
+uniform float own_depth = 0.6;
+
 void fragment() {
     float scene = texture(depth_tex, SCREEN_UV).r;
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-    bool hidden = FRAGCOORD.z > scene + 0.00002;
+    vec3 ndc = vec3(SCREEN_UV, scene) * 2.0 - 1.0;
 #else
-    bool hidden = FRAGCOORD.z < scene - 0.00002;
+    vec3 ndc = vec3(SCREEN_UV * 2.0 - 1.0, scene);
 #endif
+    vec4 view = INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
+    bool hidden = VERTEX.z < view.z / view.w - own_depth;
     if (!hidden) {
         discard;
     }

@@ -21,6 +21,13 @@ namespace ThePaleStitch.Audio;
 /// footsteps in turn, one per other sound. No node is created per sound, no
 /// pool. The listener is the active camera.
 ///
+/// No <c>AudioStreamPlayer3D</c>, and no volume changed while a player plays (M2.25). A
+/// placed player hands the engine new volumes at every physics step, and the engine frees
+/// the old ones two frames later, trusting the audio thread to be done with them. A
+/// scenario runs a frame in a fraction of a millisecond: the audio thread can read freed
+/// memory, and the program dies. So how far a sound is counts once, when it starts
+/// (<see cref="SoundSynth.DistanceDb"/>, the engine's own curve).
+///
 /// <list type="table">
 /// <item><term><c>GameEvents.PlayerChanged</c></term><description>remembers the surface underfoot</description></item>
 /// <item><term><c>NoiseBus.Emitted</c>, Footstep</term><description>a step of that surface, 20·log10(radius / ReferenceRadius) dB</description></item>
@@ -65,7 +72,8 @@ public partial class SoundBoard : Node
 
     private readonly Dictionary<string, AudioStreamWav[]> _streams = new();
     private readonly Dictionary<string, SoundDef> _defs = new();
-    private readonly Dictionary<string, Node> _players = new();
+    private readonly Dictionary<string, AudioStreamPlayer> _players = new();
+    private readonly Dictionary<string, Vector3> _origins = new();
     private readonly Dictionary<string, string> _stepKeys = new();
     private readonly Dictionary<string, int> _played = new();
     private readonly Dictionary<string, float> _lastVolumeDb = new();
@@ -76,6 +84,7 @@ public partial class SoundBoard : Node
     private LockInteraction _lock;
     private string _surfaceKey;
     private string _stepKey;
+    private string _stepsAs;
     private int _nextStep;
     private int _stepCount;
     private bool _bellRinging;
@@ -87,6 +96,9 @@ public partial class SoundBoard : Node
 
     /// <summary>The volume in dB each key was last played or set at (for the scenarios).</summary>
     public IReadOnlyDictionary<string, float> LastVolumeDb => _lastVolumeDb;
+
+    /// <summary>Where each placed sound was last made (for the scenarios).</summary>
+    public IReadOnlyDictionary<string, Vector3> Origins => _origins;
 
     /// <summary>Milliseconds the synthesis took when the node became ready (budget 50 ms, S2).</summary>
     public double SynthesisMs { get; private set; }
@@ -152,13 +164,12 @@ public partial class SoundBoard : Node
     /// <summary>The bell follows the mask: it is as loud as it covers (periodic or hammering).</summary>
     public override void _Process(double delta)
     {
-        if (!_live || !_players.TryGetValue(BellKey, out Node node)) return;
-        var bell = (AudioStreamPlayer)node;
+        if (!_live || !_players.TryGetValue(BellKey, out AudioStreamPlayer bell)) return;
         float mask = NoiseBus.AmbientMask;
         if (mask > 0f || _bellRinging)
         {
             float db = _defs[BellKey].VolumeDb + LinearDb(mask);
-            bell.VolumeDb = db;
+            if (bell.VolumeDb != db) bell.VolumeDb = db;   // only when the mask changes, not at every frame
             _lastVolumeDb[BellKey] = db;
             if (mask > 0f && !bell.Playing) bell.Play();
         }
@@ -184,8 +195,8 @@ public partial class SoundBoard : Node
         switch (noise.Kind)
         {
             case NoiseKind.Footstep: Step(noise.Radius); break;
-            case NoiseKind.Tool: PlayAt(ScrapeKey, noise.Origin); break;
-            case NoiseKind.Voice: PlayAt(ShoutKey, noise.Origin); break;
+            case NoiseKind.Tool: CueAt(ScrapeKey, noise.Origin); break;
+            case NoiseKind.Voice: CueAt(ShoutKey, noise.Origin); break;
         }
     }
 
@@ -193,9 +204,9 @@ public partial class SoundBoard : Node
     {
         if (!_live) return;
         _bellRinging = ringing;
-        if (!ringing || !_players.TryGetValue(BellKey, out Node node)) return;
+        if (!ringing || !_players.TryGetValue(BellKey, out AudioStreamPlayer bell)) return;
         // Each toll starts from its first stroke.
-        var bell = (AudioStreamPlayer)node;
+        bell.Stop();
         bell.VolumeDb = _defs[BellKey].VolumeDb + LinearDb(NoiseBus.AmbientMask);
         bell.Play();
         Count(BellKey, bell.VolumeDb);
@@ -219,55 +230,68 @@ public partial class SoundBoard : Node
     /// </summary>
     public void Cue(string key, float gainDb = 0f)
     {
-        if (!_live || !_players.TryGetValue(key, out Node node)) return;
-        float db = Math.Max(SilentDb, _defs[key].VolumeDb + gainDb);
-        if (node is AudioStreamPlayer flat) flat.VolumeDb = db;
-        else if (node is AudioStreamPlayer3D placed) placed.VolumeDb = db;
-        Play(key);
-        _lastVolumeDb[key] = db;
+        if (_live && _players.ContainsKey(key)) Start(key, _defs[key].VolumeDb + gainDb);
     }
+
+    /// <summary>The same, heard from where it happens (M2.25): an arrow, a shout.</summary>
+    public void CueAt(string key, Vector3 origin, float gainDb = 0f)
+    {
+        if (_live && _players.ContainsKey(key)) Start(key, _defs[key].VolumeDb + gainDb + Far(key, origin));
+    }
+
+    /// <summary>
+    /// The steps sound as <paramref name="key"/> whatever the surface is called, until null
+    /// (M2.25): on the roofs the lead of the top and the tiles of the edge are one surface for the game.
+    /// </summary>
+    public void StepsAs(string key) => _stepsAs = key;
 
     /// <summary>Cuts a sound short: the breath that stops (M2.22).</summary>
     public void Hush(string key)
     {
-        if (!_live || !_players.TryGetValue(key, out Node node)) return;
-        if (node is AudioStreamPlayer flat) flat.Stop();
-        else if (node is AudioStreamPlayer3D placed) placed.Stop();
+        if (_live && _players.TryGetValue(key, out AudioStreamPlayer player)) player.Stop();
     }
 
     // ---- Playing --------------------------------------------------------------
 
     private void Step(float radius)
     {
-        if (!_streams.TryGetValue(_stepKey, out AudioStreamWav[] variants)) return;
+        string key = _stepsAs ?? _stepKey;
+        if (!_streams.TryGetValue(key, out AudioStreamWav[] variants)) return;
         // The radius is already masked by the bell: a louder step sounds louder (CR-007).
-        float db = _defs[_stepKey].VolumeDb + 20f * MathF.Log10(Math.Max(radius, 1e-3f) / Bank.ReferenceRadius);
+        float db = _defs[key].VolumeDb + 20f * MathF.Log10(Math.Max(radius, 1e-3f) / Bank.ReferenceRadius);
         AudioStreamPlayer player = _steps[_nextStep];
         _nextStep = (_nextStep + 1) % StepPlayers;
+        player.Stop();
         player.Stream = variants[_stepCount % variants.Length];
         _stepCount++;
         player.VolumeDb = db;
         player.Play();
-        Count(_stepKey, db);
+        Count(key, db);
     }
 
     private void Play(string key)
     {
-        if (!_live || !_players.TryGetValue(key, out Node node)) return;
-        float db = _defs[key].VolumeDb;
-        switch (node)
-        {
-            case AudioStreamPlayer flat: flat.Play(); break;
-            case AudioStreamPlayer3D placed: placed.Play(); break;
-        }
+        if (_live && _players.ContainsKey(key)) Start(key, _defs[key].VolumeDb);
+    }
+
+    /// <summary>The volume is written while the player is still: see the note of the class.</summary>
+    private void Start(string key, float db)
+    {
+        db = Math.Max(SilentDb, db);
+        AudioStreamPlayer player = _players[key];
+        player.Stop();
+        player.VolumeDb = db;
+        player.Play();
         Count(key, db);
     }
 
-    private void PlayAt(string key, Vector3 origin)
+    /// <summary>How much softer a placed sound is from there to the camera, dB.</summary>
+    private float Far(string key, Vector3 origin)
     {
-        if (!_players.TryGetValue(key, out Node node)) return;
-        if (node is AudioStreamPlayer3D placed) placed.GlobalPosition = origin;
-        Play(key);
+        _origins[key] = origin;
+        SoundDef def = _defs[key];
+        if (!def.Positional || GetViewport()?.GetCamera3D() is not { } ear) return 0f;
+        return SoundSynth.DistanceDb(ear.GlobalPosition.DistanceTo(origin), def.UnitSize, def.MaxDistance);
     }
 
     private void Count(string key, float db)
@@ -326,15 +350,7 @@ public partial class SoundBoard : Node
                 continue;
             }
             AudioStreamWav stream = _streams[key][0];
-            Node player;
-            if (def.Positional)
-                player = new AudioStreamPlayer3D
-                {
-                    Stream = stream, Bus = def.Bus, VolumeDb = def.VolumeDb,
-                    UnitSize = def.UnitSize, MaxDistance = def.MaxDistance,
-                };
-            else
-                player = new AudioStreamPlayer { Stream = stream, Bus = def.Bus, VolumeDb = def.VolumeDb };
+            var player = new AudioStreamPlayer { Stream = stream, Bus = def.Bus, VolumeDb = def.VolumeDb };
             player.Name = key;
             AddChild(player);
             _players[key] = player;
@@ -348,12 +364,8 @@ public partial class SoundBoard : Node
         _live = false;
         foreach (AudioStreamPlayer step in _steps)
             if (step != null && IsInstanceValid(step)) { step.Stop(); step.Stream = null; }
-        foreach (Node node in _players.Values)
-        {
-            if (!IsInstanceValid(node)) continue;
-            if (node is AudioStreamPlayer flat) { flat.Stop(); flat.Stream = null; }
-            else if (node is AudioStreamPlayer3D placed) { placed.Stop(); placed.Stream = null; }
-        }
+        foreach (AudioStreamPlayer player in _players.Values)
+            if (IsInstanceValid(player)) { player.Stop(); player.Stream = null; }
         // A stopped playback is dropped by the audio thread at its next mix, a few
         // milliseconds later; until then it holds its stream. Wait for it (only
         // when something was still playing, at most ReleaseWaitMs), or a program

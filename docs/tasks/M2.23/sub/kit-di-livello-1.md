@@ -4,8 +4,8 @@
 |---|---|
 | Branch | `sub/m2.23/kit-di-livello-1` |
 | Base | `task/m2.23-difetti-dal-video` a `cbfe12f` |
-| Passo dell'ordine | 1 · I sette difetti (manca lo spegnimento del `!` della serva, che aspetta M2.22) |
-| Verifica | controllo rapido su copia pulita: esito nel rapporto |
+| Passo dell'ordine | 1 · I sette difetti (il `!` della serva: [passo 1b](#passo-1b)) |
+| Verifica | controllo rapido VERDE su copia pulita (`4d5725c`): 921 test, 152 controlli |
 
 ## Che cosa ho fatto
 
@@ -23,11 +23,7 @@ Che gli scenari falliscano sulla milestone di partenza l'ho provato per il 4; gl
 
 ## Immagini
 
-| Studio, prima | Studio, dopo |
-|---|---|
-| ![](../img/5-studio-prima.jpg) | ![](../img/5-studio-dopo.jpg) |
-
-![Freccia piantata, dopo](../img/3-freccia-dopo.jpg)
+Prima e dopo, intere: nel briefing [qualita-2](qualita-2.md).
 
 ## Righe proposte per il Changelog
 
@@ -39,3 +35,7 @@ Che gli scenari falliscano sulla milestone di partenza l'ho provato per il 4; gl
 - **La lama di luna non segue la regola R1** (la luce che si vede è quella che conta): chi ci sta dentro sembra in luce, ma il sensore dice buio. Qui resta bassa e solo visiva, come chiede l'ordine; per decisione del PM (31 dicembre 2026) in **M2.24** diventa luce vera per il sensore, perché lì le partite della trappola cambiano comunque.
 - **Un segno in una scena senza piani** si vede sempre, come prima.
 - Le partite registrate di casa e trappola restano **identiche** anche con le assi: non serve rigenerarle.
+
+## Passo 1b
+
+Branch `sub/m2.23/kit-di-livello-1b`, dopo M2.22 nella milestone. Il `!` della serva si spegne 3 s dopo che la campana l'ha svegliata (`PrologueLevel.MaidSignSeconds`) e non torna, nemmeno con la riga del grido. Scenario `maid_sign_goes_out`. Controllo rapido VERDE su copia pulita (`a593d69`): 87 controlli.

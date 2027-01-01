@@ -163,6 +163,10 @@ public static partial class Scenarios
         new("roofs_arrow_reuse", "M2.14, CR-059, A6", RoofsArrowReuse),
         new("roofs_no_shortcut", "CR-050, D-54, A4", RoofsNoShortcut),
         new("roofs_restart_time", "CR-050, A5", RoofsRestartTime),
+        new("roofs_are_heard", "M2.25, CR-069, A1", RoofsAreHeard),
+        new("roofs_danger_is_heard", "M2.25, CR-069, A1", RoofsDangerIsHeard),
+        new("roofs_body_reads", "M2.25, CR-072, A2", RoofsBodyReads),
+        new("roofs_watch_looks_at_him", "M2.25, CR-072", RoofsWatchLooksAtHim),
         new("roofs_resume", "CR-050, CR-006, A6", RoofsResume),
         // M2.15
         new("market_is_closed", "M2.15, CR-050, A5", MarketIsClosed),
@@ -242,6 +246,7 @@ public static partial class Scenarios
         new("maid_is_seen", "CR-003, A2, A3", MaidIsSeen),
         // end M2.22
         // M2.23
+        new("maid_sign_goes_out", "M2.23, FIX-022", MaidSignGoesOut),
         new("signs_stay_on_their_storey", "M2.23, FIX-022, A3", SignsStayOnTheirStorey),
         new("first_floor_is_boards", "M2.23, FIX-022, A2", FirstFloorIsBoards),
         new("stuck_arrows_fade", "M2.23, FIX-022", StuckArrowsFade),

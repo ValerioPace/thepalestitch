@@ -139,11 +139,11 @@ Avanzamento: **6 di 8 task chiusi**, circa 13½ giornate su 18½ stimate (M1.6 p
 | M2.18 | Il Topo di Tetto è di casa sui tetti (D-59) | **Unito** il 27 dic 2026 (`151245a`) | ½ g | 27 dic 2026 | Gameplay (A), in cloud |
 | M2.20 | Bastone, ratti, spada | **Chiuso** il 31 dic 2026 ([rapporto](tasks/M2.20/RAPPORTO.md)) | 3 g | — | Gameplay (C), in cloud |
 | M2.22 | La serva si deve notare (playtest del 31 dic) | **Chiuso** il 31 dic 2026 ([rapporto](tasks/M2.22/RAPPORTO.md)) | ½ g | — | Gameplay (A), in cloud |
-| M2.23 | I difetti visti nel video | **In corso** | 1 g | — | Livelli (C), in cloud |
+| M2.23 | I difetti visti nel video | **Chiuso** | 1 g | — | Livelli (C), in cloud |
 | M2.24 | La trappola si chiude davvero | Pronto | 2 g | — | Gameplay (A) |
 | M2.25 | Tetti e mercato: suono, corpo, conseguenze | **In corso**, parte 1 | 3 g | — | Livelli (C) |
 
-Avanzamento: **17 task chiusi su 25** (con M2.19–M2.21 aggiunti il 27 dicembre 2026, D-60). In corso M2.16, M2.19, M2.21 e M2.23; pronti M2.24 e M2.25; M2.2 e M2.3 in attesa.
+Avanzamento: **19 task chiusi su 25** (con M2.19–M2.21 aggiunti il 27 dicembre 2026, D-60). In corso M2.16, M2.19, M2.24 e M2.25; M2.2 e M2.3 in attesa.
 
 ---
 
@@ -594,6 +594,7 @@ D-16, D-17, D-18, D-19 e D-21 sono state prese il 28 novembre 2026 con le raccom
 | D-64 | Dal video del 31 dicembre 2026 | La guardia della strada resta com'è: la cattura era giusta. La trappola invece deve diventare una prova vera (CR-060): la campana tace quando le guardie entrano in casa, e l'imposta le richiama. L'uscita si deve vedere | 31 dicembre 2026 |
 | D-65 | Tetti e mercato | Il rumore ha conseguenze: chi corre dà la direzione agli arcieri anche nell'ombra. Nel mercato le guardie si seminano in silenzio. Vicino al bordo delle tegole camminare non basta | 31 dicembre 2026 |
 | D-66 | Il Canale come labirinto | I rami ciechi devono ingannare. Strada giusta tortuosa, svolte improvvise. Una parte furtiva (aspettare che i ratti svoltino), una corsa, **poi** il bastone. L'ondata annega chi non si aggrappa. Una bastonata, un ratto | 31 dicembre 2026 |
+| D-67 | Tetti, mercato e chiusura | Al mercato gli arcieri sentono solo la corsa continuata, e poco: la difficoltà e i tempi sono già giusti. Sui tetti c'è ombra vera. Poi si chiude il prologo fino alla cella, milestone finale, e si passa al restyling globale | 1 gennaio 2027 |
 | — | Ordini della corsia Resa | Approvate come raccomandate: M2.1 revisioni 2 e 3; M2.2 S3 (`ScriptedBeat` in `shared/cinematics/`), S4 (testi del cartello del §8) e revisione (cartello come intermezzo del cambio di scena, contratto `GamePause`); M2.3 S2 (soglia decorativa 1,0), S3 (tolleranza 2 %/10 %), S4 (niente sagome delle guardie ai piani coperti) e revisione (copie «solo ombra», `LightCoherenceTests` anche su `shared/`, ombre obbligatorie per le luci di gioco, sagoma dal gruppo `player`) | 13 dicembre 2026 |
 | D-37 | Costo della qualità | Verifica a due livelli (controllo rapido a ogni passo, `verify` completo una volta per task); banco in due tempi (30 semi appaiati, 50 nella zona grigia, nell'accettazione dei cambi di gameplay, alla chiusura delle milestone e tra piattaforme); «prima» del banco riusato dal registro di `STATO.md` §5; Opus solo per la verifica indipendente finale; tempi divisi tra produzione e qualità, obiettivo qualità < 35 % del tempo dei subagenti. Motivo: in M1.6 la qualità ha preso il 56 % del tempo e il 48 % dei token dei subagenti. Regole in `CLAUDE.md` §5; in vigore per M1.7 e M1.8 con S-5 e S-6 | 12 dicembre 2026 |
 
