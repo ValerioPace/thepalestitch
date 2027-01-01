@@ -35,3 +35,4 @@ SwimSpeedScale = 0.7
 SwimWarnScale = 2.0
 StaffWarnScale = 1.0
 StaffPauseScale = 1.0
+StaffAttackers = 0

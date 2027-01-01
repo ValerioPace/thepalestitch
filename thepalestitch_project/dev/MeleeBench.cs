@@ -60,6 +60,10 @@ public static partial class Scenarios
         private Vector3 _heading;
         private float _strafe = 1f;
         private bool _resting;
+        /// <summary>He holds this place and lets them come: he springs away, but not down the next stretch. Null = the yard, where he goes after them.</summary>
+        public Vector3? Ground { get; init; }
+        private bool Stays => Ground != null;
+        private float Strayed(Vector3 at) => Ground is { } ground ? Mathf.Max(0f, ScenarioContext.Flat(at, ground) - 1.6f) : 0f;
         private int _wounds, _held, _felt;
 
         public Fighter(ScenarioContext c, MeleeRing ring, int seed, bool attentive, bool patient = false)
@@ -126,7 +130,7 @@ public static partial class Scenarios
             _held = 3;
         }
 
-        private IMeleeFoe Nearest() => _ring.Foes.Where(f => f.Standing && !(f is Rat { Now: Rat.Mood.Asleep or Rat.Mood.GoingHome }))
+        private IMeleeFoe Nearest() => _ring.Foes.Where(f => f.Standing && !(f is Rat { Now: Rat.Mood.Asleep or Rat.Mood.GoingHome }) && !(Stays && ScenarioContext.Flat(f.Place, Me.GlobalPosition) > 7f))
             .OrderBy(f => ScenarioContext.Flat(f.Place, Me.GlobalPosition)).FirstOrDefault();
 
         private void Flail()
@@ -149,6 +153,11 @@ public static partial class Scenarios
         /// <summary>They have gone home: he goes after them, by the bend if he is in the court.</summary>
         private void GoBack(Vector3 me)
         {
+            if (Ground is { } ground)
+            {
+                if (Strayed(me) > 0f && _ring.Clear(me, ground)) Walk(ground - me); else ReleaseMovement();
+                return;
+            }
             if (_ring.Foes.FirstOrDefault(f => f.Standing) is not { } foe) { ReleaseMovement(); return; }
             Vector3 goal = _ring.Clear(me, foe.Place) ? foe.Place : me.Z > 8.5f && Mathf.Abs(me.X + 4f) > 0.6f ? new Vector3(-4f, 0f, 9f) : new Vector3(-4f, 0f, 0f);
             Walk(goal - me);
@@ -229,6 +238,7 @@ public static partial class Scenarios
             }
             if (_resting && far < 2f) Walk(Escape(me, 1f));   // standing still the breath comes back sooner
             else if (far < 1f) Walk(-to);
+            else if (far > 2.6f && Strayed(me) > 0.8f) GoBack(me);
             else if (far > 2.6f || angle > 40f) Walk(to);
             else ReleaseMovement();
         }
@@ -265,7 +275,7 @@ public static partial class Scenarios
                 Vector3 way = Vector3.Forward.Rotated(Vector3.Up, Mathf.Tau * i / 8f);
                 float room = Room(me, way, metres);
                 Vector3 end = me + way * room;
-                float s = room * 0.5f;
+                float s = room * 0.5f - 0.7f * Strayed(end);
                 foreach (Danger d in _dangers) if (d.Threatens(end, 0.1f)) s -= 5f;
                 foreach (IMeleeFoe foe in _ring.Foes)
                     if (foe.Standing) s -= Mathf.Max(0f, 1.5f - ScenarioContext.Flat(foe.Place, end)) * 0.6f;

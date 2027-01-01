@@ -92,7 +92,7 @@ public static partial class Scenarios
             for (double t = 0; t < limit && !Over && until?.Invoke() != true; t += ScenarioContext.Step)
             {
                 if (ScenarioContext.Flat(Me.GlobalPosition, to) < 0.35f) { StopInCanal(); return true; }
-                if (Me.HasStaff && Near(3.2f) != null) { await Fight(); if (Over) return false; }
+                if (Me.HasStaff && !Water && Near(3.2f) != null) { await Fight(); if (Over) return false; }
                 if (run) Input.ActionPress(InputActions.Run); else Input.ActionRelease(InputActions.Run);
                 SteerInCanal(to - Me.GlobalPosition);
                 await Step();
@@ -100,6 +100,9 @@ public static partial class Scenarios
             StopInCanal();
             return false;
         }
+
+        /// <summary>A bell has rung: with the water on its way nobody stops to fight.</summary>
+        private bool Water => Level.GetNode<FloodWave>("Floods/Den").Running || Level.GetNode<FloodWave>("Floods/Pack").Running;
 
         private Rat Near(float metres) => _ring.Foes.OfType<Rat>().Where(r => r.Standing && r.Now is Rat.Mood.Running or Rat.Mood.Gathering or Rat.Mood.Leaping or Rat.Mood.Pausing or Rat.Mood.Flinching)
             .Where(r => r.Standing && ScenarioContext.Flat(r.Place, Me.GlobalPosition) < metres).MinBy(r => ScenarioContext.Flat(r.Place, Me.GlobalPosition));
@@ -111,14 +114,14 @@ public static partial class Scenarios
             if (Me.SneakToggled) await _c.Tap(InputActions.Sneak);
             Input.ActionRelease(InputActions.Run);
             double calm = 0;
-            var fighter = new Fighter(_c, _ring, _hand.Next(), attentive: true);
+            var fighter = new Fighter(_c, _ring, _hand.Next(), attentive: true) { Ground = Me.GlobalPosition };
             await fighter.Fight(() =>
             {
                 calm = Near(6f) == null ? calm + ScenarioContext.Step : 0;
                 return Over || calm > 1.0;
             });
             Time += fighter.Time;
-            Say(FormattableString.Invariant($"health {Me.HealthValue:0}, {Pack.Left}+{Den.Left} rats left"));
+            Say(FormattableString.Invariant($"health {Me.HealthValue:0}, {Pack.Left}+{Den.Left} rats left, at ({Me.GlobalPosition.X:0.0}; {Me.GlobalPosition.Z:0.0})"));
             StopInCanal();
         }
 
@@ -133,7 +136,7 @@ public static partial class Scenarios
                 RoofBot.Interact(false);
                 for (int k = 0; k < 6; k++) await Step();
             }
-            Say(Me.HasStaff ? "has the staff" : "no staff");
+            Say(FormattableString.Invariant($"{(Me.HasStaff ? "has the staff" : "no staff")}, health {Me.HealthValue:0}"));
         }
 
         // ---- the parts of the way

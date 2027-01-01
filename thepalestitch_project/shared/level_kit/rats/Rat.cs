@@ -68,6 +68,7 @@ public partial class Rat : MeleeFoe
     public bool Swims { get; set; }
     /// <summary>How long it gathers itself, seconds: longer before a staff, and while it swims.</summary>
     public float Warning => Def.WarnSeconds * (Swims ? Def.SwimWarnScale : 1f) * (Ring.Target is { Armed: true } ? Def.StaffWarnScale : 1f);
+    private bool MayLeap() => Def.StaffAttackers > 0 && Ring.Target is { Armed: true } ? Ring.Ask(this, Def.StaffAttackers) : Ring.Ask(this);
     private float Rest => Ring.Target is { Armed: true } ? Def.StaffPauseScale : 1f;
     private float Speed => Def.RunSpeed * (Swims ? Def.SwimSpeedScale : 1f);
     /// <summary>Whether it walks a round instead of sleeping.</summary>
@@ -300,14 +301,14 @@ public partial class Rat : MeleeFoe
         // He has run out of its reach: somebody else may try.
         if (Far > Def.HoldMetres + Def.Girth) Ring.Release(this);
         Vector3 way = Meeting();
-        if (Sees && way.LengthSquared() <= Def.LeapFrom * Def.LeapFrom && Ring.Ask(this))
+        if (Sees && way.LengthSquared() <= Def.LeapFrom * Def.LeapFrom && MayLeap())
         {
             _way = way.LengthSquared() > 1e-4f ? way.Normalized() : -GlobalBasis.Z;
             Turn(Mood.Gathering);
             return;
         }
         // No turn for it: it waits a little farther off, out of the staff's reach.
-        if (Sees && Far <= Def.HoldMetres && !Ring.Ask(this))
+        if (Sees && Far <= Def.HoldMetres && !MayLeap())
         {
             Vector3 off = GlobalPosition - Ring.Target.Feet;
             off.Y = 0f;

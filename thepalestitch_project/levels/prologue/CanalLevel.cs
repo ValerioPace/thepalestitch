@@ -81,6 +81,8 @@ public partial class CanalLevel : Node3D
     [Export] public float LessonToMetres = 18f;
     /// <summary>Breath he spends under water, points per second (revision 4 §4).</summary>
     [Export] public float BreathPerSecond = 20f;
+    /// <summary>Share of his breath he has again when he takes the staff, at the end of the run.</summary>
+    [Export] public float StaffBreath = 0.8f;
     /// <summary>Seconds a shout stays on screen.</summary>
     [Export] public float ShoutSeconds = 3f;
     /// <summary>Seconds of each half of the fade to the river bank.</summary>
@@ -197,6 +199,7 @@ public partial class CanalLevel : Node3D
         _pack = GetNode<RatNest>(PackPath);
         _packBehind = GetNode<Node3D>(PackBehindPath);
         _staff = GetNodeOrNull<Node3D>("StickNiche");
+        if (_staff is PickupItem pickup) pickup.Taken += OnStaffTaken;
         _pack.AtCorner += OnPackAtCorner;
         _sound = GetNodeOrNull<SoundBoard>(SoundPath);
         LookRound();
@@ -252,6 +255,7 @@ public partial class CanalLevel : Node3D
         if (_rings != null) ForEach<HoldRing>(_rings, r => { r.Grabbed -= OnRingHeld; r.LetGo -= OnRingLeft; });
         if (_crash != null) _crash.Fell -= OnCrash;
         if (_pack != null) _pack.AtCorner -= OnPackAtCorner;
+        if (IsInstanceValid(_staff) && _staff is PickupItem pickup) pickup.Taken -= OnStaffTaken;
         if (_pursuit == null) return;
         _pursuit.SetOut -= OnWatchComesDown;
         _pursuit.Caught -= OnReached;
@@ -492,6 +496,9 @@ public partial class CanalLevel : Node3D
         _pursuit.Begin(_player, state?.Difficulty?.Resolve(state.Progression).DescentDelayScale ?? 1f);
         SendThePack(_packBehind.GlobalPosition, Vector3.Forward);
     }
+
+    /// <summary>He has run all the way here; with the staff in his hands he turns, and breathes (revision 4: the revenge).</summary>
+    private void OnStaffTaken() => _player.CatchBreath(StaffBreath);
 
     /// <summary>A pale cloud where it has fallen (presentation).</summary>
     private void Dust()

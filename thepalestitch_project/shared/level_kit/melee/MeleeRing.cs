@@ -95,10 +95,13 @@ public partial class MeleeRing : Node3D
     }
 
     /// <summary>May he attack now? The turn is his until <see cref="Release"/>.</summary>
-    public bool Ask(IMeleeFoe foe)
+    public bool Ask(IMeleeFoe foe) => Ask(foe, Def.MostAttackers);
+
+    /// <summary>The same, if no more than <paramref name="most"/> would have it.</summary>
+    public bool Ask(IMeleeFoe foe, int most)
     {
         if (_attacking.Contains(foe)) return true;
-        if (!Live || !MeleeRules.MayAttack(_attacking.Count, Def.MostAttackers)) return false;
+        if (!Live || !MeleeRules.MayAttack(_attacking.Count, Math.Min(most, Def.MostAttackers))) return false;
         _attacking.Add(foe);
         MostSeenAttacking = Math.Max(MostSeenAttacking, _attacking.Count);
         return true;

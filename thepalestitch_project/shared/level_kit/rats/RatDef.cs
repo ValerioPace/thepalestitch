@@ -60,6 +60,8 @@ public partial class RatDef : Resource
     /// <summary>Before a man with a staff it thinks twice: × the seconds it needs to gather itself, and × its rest after a leap; 1 = it does not care (M2.16, revision 4).</summary>
     [Export] public float StaffWarnScale { get; set; }
     [Export] public float StaffPauseScale { get; set; }
+    /// <summary>Before a staff no more than so many come at a time; 0 = as many as the fight allows.</summary>
+    [Export] public int StaffAttackers { get; set; }
     /// <summary>With the water rising round it, it swims: × its speed, and × the seconds it needs to gather itself (M2.16, revision 4).</summary>
     [Export] public float SwimSpeedScale { get; set; }
     [Export] public float SwimWarnScale { get; set; }

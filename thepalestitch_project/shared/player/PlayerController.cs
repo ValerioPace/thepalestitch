@@ -115,6 +115,13 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
     /// <summary>What the rats upon him leave of his pace (M2.16, revision 4).</summary>
     public float PaceShare { get; private set; } = 1f;
 
+    /// <summary>He gets his breath back at once, up to this share of all he has; never less than what he has now.</summary>
+    public void CatchBreath(float share)
+    {
+        StaminaValue = Mathf.Max(StaminaValue, StaminaMax * share);
+        Exhausted = StaminaRules.Exhausted(Exhausted, StaminaValue, Stamina.RecoverAt);
+    }
+
     /// <summary>Breath he loses under water, points per second, whatever he does; 0 = he is not (M2.16, revision 4 §4).</summary>
     public float Drain { get; set; }
 
