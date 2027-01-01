@@ -256,6 +256,9 @@ public static partial class Scenarios
         new("pointer_is_hidden_in_play", "M2.23, FIX-022", PointerIsHiddenInPlay),
         // end M2.23
         // M2.24
+        new("trap_bell_falls_silent", "M2.24, D-64", TrapBellFallsSilent),
+        new("trap_shutter_calls_them", "M2.24, D-64, A6", TrapShutterCallsThem),
+        new("trap_search_has_an_order", "M2.24, D-64", TrapSearchHasAnOrder),
         new("trap_playability", "M2.24, D-64, D-09, A2, A3, A4, A5", TrapPlayability),
         new("house_runner_is_heard", "M2.23 A2, M2.24", HouseRunnerIsHeard),
         // end M2.24

@@ -477,4 +477,128 @@ public static partial class Scenarios
         }
         c.Check("house, before moment E: no guard of the trap, no hammering", !guards && !hammer && !TrapArrival(c).Called, $"guards {guards}, hammer {hammer}");
     }
+
+    // ------------------------------------------------ trap_bell_falls_silent
+
+    /// <summary>
+    /// M2.24, D-64. The bell hammers until the first guard sets foot in the house, then stops dead and never
+    /// tolls again in the attempt: no cover, no note on the HUD. The door and the boots are heard by the player, and no
+    /// noise of the game comes of them. Negative: the hammering is started again.
+    /// </summary>
+    private static async Task TrapBellFallsSilent(ScenarioContext c)
+    {
+        await LoadTrap(c);
+        await PlayerAside(c);
+        var bell = TrapBell(c);
+        var arrival = TrapArrival(c);
+        var board = c.Scene.GetNode<Audio.SoundBoard>("Audio");
+        int boots = 0;
+        void Count(NoiseEvent n) { if (n.Kind == NoiseKind.Footstep && n.Source is Watchman) boots++; }
+        NoiseBus.Emitted += Count;
+        try
+        {
+            bool before = true;
+            for (int i = 0; i < 40 * Engine.PhysicsTicksPerSecond && TrapGuards(c).Count == 0; i++)
+            {
+                before &= bell.Hammering;
+                await c.Frames(1);
+            }
+            if (ScenarioContext.Negative) { bell.SetPhysicsProcess(true); bell.Hammer(); }
+            await c.Frames(1);
+            c.Check("it hammers until they come in", before);
+            c.Check("the door was heard", Played(board, "trap_door") == 1, $"{Played(board, "trap_door")}");
+            c.Check("silence when the first sets foot in", !bell.Ringing && NoiseBus.AmbientMask == 0f, $"mask {NoiseBus.AmbientMask:0.00}");
+            bool rang = false;
+            for (int i = 0; i < 40 * Engine.PhysicsTicksPerSecond && !c.Scene.GetNode<LevelAttempt>("Attempt").Over; i++)
+            {
+                rang |= bell.Ringing || NoiseBus.AmbientMask > 0f;
+                await c.Frames(1);
+            }
+            c.Check("and it does not toll again", !rang);
+            c.Check("their boots are heard, by him alone", Played(board, "trap_boot") > 10 && boots == 0, $"{Played(board, "trap_boot")} boots, {boots} noises");
+        }
+        finally { NoiseBus.Emitted -= Count; }
+    }
+
+    // ------------------------------------------------ trap_shutter_calls_them
+
+    /// <summary>
+    /// M2.24, A6. Both upstairs, the shutter shrieks once: the nearer goes straight to it, the other to the head of
+    /// the stairs; neither moves before the <c>?</c> has shown for 0.6 s. Negative: the bell still hammers, and nobody hears.
+    /// </summary>
+    private static async Task TrapShutterCallsThem(ScenarioContext c)
+    {
+        var level = await LoadTrap(c);
+        await PlayerAside(c);
+        var guards = await UntilTrapGuards(c);
+        // Both in the study, the nearer by its door.
+        (Vector3 near, Vector3 far) = (new Vector3(22.2f, 3.05f, -12.3f), new Vector3(24.2f, 3.05f, -10.2f));
+        foreach (var (g, at) in new[] { (guards[0], near), (guards[1], far) }) { g.GlobalPosition = at; g.Velocity = Vector3.Zero; g.ResetPhysicsInterpolation(); }
+        if (ScenarioContext.Negative) { TrapBell(c).SetPhysicsProcess(true); TrapBell(c).Hammer(); await c.Wait(2.5); }
+        await c.Frames(3);
+        Vector3 shutter = level.GetNode<LockInteraction>("House/DormerForce").GlobalPosition;
+        Vector3 cover = level.GetNode<Node3D>("Trap/StairCover").GlobalPosition;
+        NoiseBus.Emit(shutter, 20f, NoiseKind.Tool, c.Player);
+        double t = 0;
+        var signAt = new double[] { -1, -1 };
+        var movedAt = new double[] { -1, -1 };
+        var nearest = new float[] { 99f, 99f };
+        for (; t < 8 && !level.GetNode<LevelAttempt>("Attempt").Over; t += ScenarioContext.Step)
+        {
+            await c.Frames(1);
+            for (int i = 0; i < 2; i++)
+            {
+                Watchman g = guards[i];
+                if (signAt[i] < 0 && g.Current == StateKind.Investigate) signAt[i] = t;
+                if (signAt[i] >= 0 && movedAt[i] < 0 && Planar.Flat(g.Velocity).Length() > 0.3f) movedAt[i] = t;
+                nearest[i] = Mathf.Min(nearest[i], ScenarioContext.Flat(g.GlobalPosition, i == 0 ? shutter : cover));
+            }
+        }
+        c.Check("the shutter is heard next door", signAt.All(s => s >= 0), string.Join(" ", signAt.Select(s => $"{s:0.00}")));
+        c.Check("the nearer goes straight to it", nearest[0] < 2f, $"{nearest[0]:0.0} m");
+        c.Check("the other keeps the stairs", nearest[1] < 1.5f, $"{nearest[1]:0.0} m");
+        c.Check("a sign first, 0.6 s (A6)", signAt.Zip(movedAt).All(p => p.First >= 0 && p.Second - p.First >= 0.6 - ScenarioContext.Step), string.Join(" ", signAt.Zip(movedAt).Select(p => $"{p.Second - p.First:0.00}")));
+    }
+
+    // ------------------------------------------------ trap_search_has_an_order
+
+    /// <summary>
+    /// M2.24, D-64. Nobody seen, nothing heard: each of them looks in the study first, then the chamber, then the rest
+    /// of the floor, and goes downstairs only after all of it. Called away by a noise he goes on where he was. Negative: the old hunt, from the nearest.
+    /// </summary>
+    private static async Task TrapSearchHasAnOrder(ScenarioContext c)
+    {
+        var level = await LoadTrap(c);
+        // Out of their way: on the roof over their heads.
+        c.Player.ProcessMode = Node.ProcessModeEnum.Disabled;
+        c.Player.GlobalPosition = new Vector3(22f, 30f, -12f);
+        var places = level.GetNode("Trap/HuntPoints").GetChildren().OfType<Node3D>().ToList();
+        void Old(Node entered)
+        {
+            if (entered is not Watchman g) return;
+            var def = (ArchetypeDef)g.Archetype.Duplicate();
+            def.HuntsInOrder = false;
+            g.Archetype = def;
+        }
+        if (ScenarioContext.Negative) TrapArrival(c).Entered += Old;
+        var guards = await UntilTrapGuards(c);
+        var seen = guards.ToDictionary(g => g, _ => new List<string>());
+        bool called = false;
+        for (double t = 0; t < 75; t += ScenarioContext.Step)
+        {
+            await c.Frames(1);
+            foreach (Watchman g in guards)
+                if (g.Watch.HidingPlacesSwept > seen[g].Count && places.FirstOrDefault(p => p.GlobalPosition.DistanceTo(g.Watch.LastHidingPlace) < 0.05f) is { } place) seen[g].Add(place.Name);
+            if (called || seen[guards[0]].Count < 2) continue;
+            called = true;
+            NoiseBus.Emit(guards[0].GlobalPosition + Vector3.Right, 2f, NoiseKind.Tool, null);
+        }
+        foreach (Watchman g in guards)
+        {
+            string way = string.Join(">", seen[g]);
+            int up = seen[g].TakeWhile(n => places.First(p => p.Name == n).GlobalPosition.Y > 1.5f).Distinct().Count();
+            c.Check($"{g.Name}: the study, then the chamber", seen[g].Count >= 3 && seen[g][0] == "StudyDesk" && seen[g].Skip(1).Take(2).All(n => n.StartsWith("Chamber")), way);
+            c.Check($"{g.Name}: the whole floor before going down", up == 5 || up == seen[g].Count && up >= 4, way);
+        }
+    }
 }

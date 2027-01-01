@@ -78,7 +78,9 @@ public static partial class Scenarios
         bool bed = hand.Next(2) == 0;
         b.Log(bed ? "si nasconde dietro il letto" : "si nasconde dietro la cassa");
         b.Phase = "to the hiding place";
+        await b.SetCreeping(false);   // he has heard the door: on his feet, not running
         if (!await t.Walk(new[] { TrapStudyDoorIn, new Vector3(22.0f, 3f, -14.0f), TrapCorridorWall, TrapChamberDoor, new Vector3(19.3f, 3f, -13.2f), new(19.4f, 3f, -11.0f), bed ? BehindTheBed : BehindTheChest }, TrapLimit)) return t.Result(seed);
+        await b.SetCreeping(true);
         double patience = 1.0 + hand.NextDouble() * 2;
         while (!t.Shutter.IsOpen)
         {
@@ -151,7 +153,7 @@ public static partial class Scenarios
             Input.ActionRelease(InputActions.Run);
             ReleaseMovement();
         }
-        return new Attempt(seed, trap && !b.Caught, b.Time, trap && !b.Caught ? b.Story + " al registro di corsa" : $"✗ {(b.Caught ? "preso" : "tempo scaduto")} in {b.Phase}, serva {b.Maid?.Current}, a ({b.Player.GlobalPosition.X:0.0}, {b.Player.GlobalPosition.Y:0.0}, {b.Player.GlobalPosition.Z:0.0})");
+        return new Attempt(seed, trap && !b.Caught, b.Time, trap && !b.Caught ? $"al registro di corsa, serva {b.Maid?.Sleep.NoisesHeard} rumori, svegliata {b.Maid?.Sleep.Wakings}" : $"✗ {(b.Caught ? "preso" : "tempo scaduto")} in {b.Phase}, serva {b.Maid?.Current}, a ({b.Player.GlobalPosition.X:0.0}, {b.Player.GlobalPosition.Y:0.0}, {b.Player.GlobalPosition.Z:0.0})");
     }
 
     private static int Won(List<Attempt> attempts) => attempts.Count(a => a.Succeeded);

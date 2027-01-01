@@ -279,4 +279,21 @@ public class ReconRulesTests
         ReconRules.HuntCycle(HuntPlaces, new Vector2(0.4f, 0.4f), randomOrder, used, 0f, new System.Random(7));
         Assert.Equal(string.Join(",", fixedOrder), string.Join(",", randomOrder));
     }
+
+    /// <summary>M2.24: the listed order is kept, and only neighbours within the tie may swap; the first place never moves.</summary>
+    [Fact]
+    public void A_search_with_an_order_keeps_it()
+    {
+        var order = new int[HuntPlaces.Length];
+        Assert.Equal(HuntPlaces.Length, ReconRules.ListedCycle(HuntPlaces, order, 0f, new System.Random(1)));
+        Assert.Equal("0,1,2,3,4", string.Join(",", order));
+        var seen = new System.Collections.Generic.HashSet<string>();
+        for (int seed = 0; seed < 50; seed++)
+        {
+            ReconRules.ListedCycle(HuntPlaces, order, 2f, new System.Random(seed));
+            seen.Add(string.Join(",", order));
+        }
+        Assert.Equal(2, seen.Count);
+        Assert.True(seen.Contains("0,1,2,3,4") && seen.Contains("0,2,1,3,4"));
+    }
 }
