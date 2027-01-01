@@ -427,14 +427,14 @@ public static partial class Scenarios
     /// </summary>
     private static async Task CanalPackMoment(ScenarioContext c)
     {
-        foreach ((string name, float walked, int seen) in new[] { ("too early", 9.6f, 2), ("the right moment", 14f, 0) })
+        foreach ((string name, float walked, int seen) in new[] { ("too early", 9.4f, 2), ("the right moment", 14f, 0) })
         {
             CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal, quiet: false);
             var nest = level.GetNode<RatNest>("Rats/NestPack");
             if (ScenarioContext.Negative) nest.SetPhysicsProcess(false);
             c.Player.InputLocked = false;
             await c.Tap(InputActions.Sneak);
-            for (double t = 0; t < 30 && nest.Walked < walked - 1f; t += ScenarioContext.Step) await c.Frames(1);
+            for (double t = 0; t < 30 && nest.Walked < walked - 0.4f; t += ScenarioContext.Step) await c.Frames(1);
             PutInCanal(c, new Vector3(-66.8f, CanalFloor, -12.4f));
             c.Player.Visual.Rotation = new Vector3(0f, Mathf.Pi / 2f, 0f);
             for (double t = 0; t < 6 && nest.Walked < walked; t += ScenarioContext.Step) await c.Frames(1);

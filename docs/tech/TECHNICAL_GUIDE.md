@@ -2190,8 +2190,6 @@ La serva (`House/Maid`, `shared/actors/Maid.tscn`) è un `Actor` con un `Sleeper
 
 La scena è `levels/prologue/canal.tscn` (gioco) con `canal_visual.tscn` (resa, nodo `Visual`) e lo script `CanalLevel.cs`. È un labirinto ad angoli retti, tratti di 6 m larghi 2; coordinate di Harrowmere, pavimento a quota −4. Pianta e ragioni: `docs/tasks/M2.16/REVISIONI.md`, revisione 4.
 
-> **Stato: consegna 3 (pianta, sequenza, ratti, acqua e tana).** Il banco e la taratura arrivano con la consegna 4.
-
 | Nodo | Che cos'è |
 |---|---|
 | `World` | Un solo suolo e un muro per ogni lato del contorno (`Wall<tratto><n>`), alto 2,2 m, spesso 0,5: prismi che si toccano a bisettrice. `Step` è il gradino asciutto e buio da cui si osserva il branco |
@@ -2222,7 +2220,22 @@ Chi aggiunge un muro lo mette in `World` e, nel gruppo del suo tratto, come zocc
    - *Che cosa notano.* Un rumore che li raggiunge, smorzato dai muri (`HearScale`); chi è in luce entro 4 m davanti a loro; chi hanno a contatto. Se ne accorge uno, se ne accorge la tana: `RatNest.Notice()`.
    - *Come arrivano.* Fermi e zitti tutti insieme per `HushSeconds` (0,5 s, evento `WentStill`), poi lo squittio (`Shrieked`) e la corsa.
    - *Come si perdono.* Due angoli da quando l'hanno visto l'ultima volta (`LostCorners`) e 2 s senza vederlo né sentirlo (`LostSeconds`). Vanno all'ultimo punto noto, frugano per `SearchSeconds`, poi tornano al giro o a dormire.
-   - *Quanto pesano.* Un morso 20. In tre entro `SwarmMetres` gli tolgono un quarto del passo (`ring.tres`, `IMeleeTarget.Hamper`). Una bastonata prende solo il più vicino; gli altri nell'arco arretrano (`IMeleeFoe.Flinch`).
+   - *Quanto pesano.* In tre entro `SwarmMetres` gli tolgono un quarto del passo (`IMeleeTarget.Hamper`). Una bastonata prende solo il più vicino; gli altri nell'arco arretrano (`IMeleeFoe.Flinch`).
+   - *Nell'acqua che sale nuotano* (`Rat.Swims`, `FloodWave.Rises`): più lenti e più lenti a saltare. È ciò che rende possibile attirarli e reggere all'anello.
+   - *Davanti al bastone* il branco esita (`Staff…Scale`) e viene uno alla volta (`StaffAttackers`); la tana no.
+
+   Il branco è affamato e fa la corsa; la tana è numerosa e punisce chi la affronta in campo aperto. Ogni numero sta **solo** nel suo `.tres`; questa tabella li mette a confronto:
+
+   | Campo | Branco, `rat_pack.tres` | Tana, `rat_den.tres` |
+   |---|---|---|
+   | `BiteDamage` | 26 | 20 |
+   | `RunSpeed` · `HearScale` | 4,9 m/s · 1,3 | 4,8 m/s · 1 |
+   | `WarnSeconds` · `LeapSeconds` · `PauseSeconds` | 0,3 · 0,15 · 0,7 s | 0,28 · 0,15 · 0,7 s |
+   | `BiteMetres` · `FlinchSeconds` | 0,58 m · 0,5 s | 0,58 m · 0,35 s |
+   | `SwimSpeedScale` · `SwimWarnScale` | 0,7 · 1,4 | 0,7 · 3 |
+   | `StaffWarnScale` · `StaffPauseScale` · `StaffAttackers` | 2 · 1,8 · 1 | 1 · 1 · 0 (nessun limite) |
+
+   Il combattimento del Canale è `ring_canal.tres`: `MostAttackers` 5, cioè tutti quelli che ci sono.
    - *Che cosa si sente (`RatSounds`).* Zampe e squittii bassi da due tratti di distanza, più forti quando si avvicinano (`SoundBoard.Cue` con il volume calcolato alla partenza: nessun suono 3D); quando si accorgono di qualcosa il suono si ferma di colpo (`Hush`). È solo per l'orecchio di chi gioca.
    - `rat.tres`, del cortile di prova, ha `HearScale` e `LostCorners` a 0: quei ratti dormono finché non ci si avvicina, come in M2.20.
 2. **Filo teso (`TripWire`).** `Rang` una volta sola, per chi lo passa e non è in furtivo; `Pull()` lo fa scattare per mano d'altri. Al giro `ThreadOnRound` (3) del branco, se nessuno l'ha toccato, l'ultimo ratto fa scattare quello dell'anello e annega; gli altri scappano dall'acqua lungo `Flight` e poi tornano. `StretchReveal.Glimpse` mostra da lontano quei tratti e `CameraRig.Aside` sposta un poco lo sguardo. Quello della tana sveglia i cinque ratti: è la trappola.
@@ -2231,6 +2244,7 @@ Chi aggiunge un muro lo mette in `World` e, nel gruppo del suo tratto, come zocc
    - *Chi prende.* `Takes(punto)` dice se lì ora l'acqua porta via. Chi non si tiene solleva `Took`: il livello lo fa andare con l'acqua per 1,6 s, stringe la vista (`CameraRig.CloseIn`) e il tentativo è perso. I ratti presi muoiono.
    - *Come si vede.* `flood.gdshader` calcola l'altezza in ogni punto con la stessa regola del gioco (`CanalRules.Height`): chi cambia l'una cambi anche l'altra.
 4. **Anello (`HoldRing`).** Risponde solo da una campanella a quando l'acqua è passata (revisione 3). Sott'acqua si spendono `BreathPerSecond` (20) di fiato al secondo (`PlayerController.Drain`); finito il fiato la mano si apre (`LetSlip`). I ratti mordono anche chi si tiene.
+   Prendere il bastone ridà il fiato fino a `StaffBreath` (0,8): chi arriva dalla corsa è senza.
 5. **La grata (`CrashTrigger`).** `Fell` una volta sola. Il branco arriva da dietro e la ronda dopo 75 s, × `DescentDelayScale`; ogni filo la avvicina di `HurrySeconds` (25). Se del branco non resta nessuno, la ronda gli è addosso dopo `WatchInsteadSeconds` (6).
 6. **I suoni.** `canal_sounds.tres`; `SoundBoard.Cue(chiave)` per ciò che accade solo qui: campanella, ondata, schianto, grido.
 7. **La fine degli inseguitori.** Se arrivano alla diga e lui è nascosto altrove, gridano e dopo `ShutInSeconds` il tentativo è perso.
@@ -2524,10 +2538,13 @@ godot --headless --fixed-fps 144 --path thepalestitch_project res://dev/Scenario
 | `canal_shows_only_here` | M2.16, revisione 2 | Da cinque luoghi si vedono solo i tratti giusti, con la sfumatura; tutto in prima persona; nessuna luce di gioco spenta |
 | `canal_water` | M2.16, revisione 4 | Acqua che scorre nel verso della strada giusta, ferma nei cinque ciechi; ×1,5 sotto i piedi, salvo nel cunicolo asciutto |
 | `canal_rats` | M2.16, revisione 4 §3 | Zampe prima di vederli; mezzo secondo di silenzio, poi lo squittio; morso 20; traccia persa e ritorno al giro; buio e luce; una bastonata, un ratto; tre addosso, passo a 0,75 |
-| `canal_pack` | M2.16, R1 e R2 | Prima misura (`--runs=30`): chi aspetta e chi attraversa camminando. R3 solo annotata |
+| `canal_pack` | M2.16, R1 e R2 | Chi aspetta il branco e chi attraversa camminando |
 | `canal_threads` · `canal_flood` · `canal_ring_in_time` | M2.16, revisione 4 §4 | Fili in furtivo e no; annega chi è libero, in nove punti; asciutti gradino, cunicolo e nicchia; i sette anelli e il fiato; da ogni filo un anello in tempo |
 | `canal_watch` | M2.16, revisione 4 §2 | Nessuno prima dello schianto; 75 s ai tre gradi, 25 in meno per filo, 6 s se il branco è annegato; 25 s dalle sezioni; perso chi si nasconde |
-| `canal_den` | M2.16, R4 e R8 | Prima misura: tana in furtivo; tana e branco affogati, solo annotati |
+| `canal_den` | M2.16, R4 | La tana in furtivo, affogata al filo, affrontata in campo aperto con il bastone |
+| `canal_pack_drowned` · `canal_pack_moment` | M2.16, R8 | Il branco affogato da chi guarda prima di partire e, solo annotato, da chi parte a caso; il momento giusto e quello sbagliato si vedono |
+| `canal_run` | M2.16, R3 e R8 | La corsa con zero, uno e due rami ciechi, davanti al branco e davanti alle guardie |
+| `canal_reference` · `canal_careless` | M2.16, R5, D-09 | Il Canale intero: l'attento per mestiere, chi corre sempre, chi sceglie i bivi a caso. `--runs`, `--from=`, `--trade=`, `--stories`; `--pack=Campo:valore` e `--den=` provano un numero senza toccare le risorse. `--from=200` in poi: semi mai usati per tarare |
 | `canal_moments` | M2.16, revisione 4 | La sequenza una volta, grezza: gradino, giro, filo tirato da un ratto, corsa, bastone, cunicolo, diga. Con `--write-movie` mostra ogni momento |
 | `canal_dam` | M2.16 | Dal chiusino al Canale con il salvataggio; la diga in 4 s anche in due volte; fine, slot cancellato, menu |
 | `canal_resume` | M2.16, A7 | «Riprendi» da ogni sezione, ripartenza sotto 2 s |
