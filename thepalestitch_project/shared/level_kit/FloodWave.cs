@@ -136,6 +136,9 @@ public partial class FloodWave : Node3D
     /// <summary>Whether the surge is at a point now, and takes whoever holds on to nothing there.</summary>
     public bool Takes(Vector3 point) => Running && Runs(point) && CanalRules.Surges(ClockAt(point), RumbleSeconds, SurgeSeconds);
 
+    /// <summary>Whether the water has begun to rise at a point: a man wades, a rat swims.</summary>
+    public bool Rises(Vector3 point) => Running && _clock > 0f && Runs(point);
+
     /// <summary>How high the water stands at a point, 0..1 (presentation).</summary>
     public float HeightAt(Vector3 point) => _way == null ? 0f : CanalRules.Height(ClockAt(point), _clock, RumbleSeconds, SurgeSeconds, EbbSeconds, Brim);
 

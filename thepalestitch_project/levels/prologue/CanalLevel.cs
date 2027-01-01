@@ -409,13 +409,18 @@ public partial class CanalLevel : Node3D
     private void Water()
     {
         bool under = false;
+        foreach (RatNest nest in _allNests)
+            foreach (Rat rat in nest.Rats) rat.Swims = false;
         foreach (FloodWave flood in _floods)
         {
             if (!flood.Running) continue;
             under |= flood.Holding && flood.Takes(_player.GlobalPosition);
             foreach (RatNest nest in _allNests)
                 foreach (Rat rat in nest.Rats)
+                {
+                    rat.Swims |= flood.Rises(rat.GlobalPosition);
                     if (rat.Standing && flood.Takes(rat.GlobalPosition)) rat.Drown();
+                }
         }
         _player.Drain = under ? BreathPerSecond : 0f;
         if (under && _player.StaminaValue <= 0f) ForEach<HoldRing>(_rings, r => r.LetSlip());

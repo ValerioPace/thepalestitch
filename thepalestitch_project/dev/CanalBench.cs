@@ -13,7 +13,7 @@ namespace ThePaleStitch.Dev;
 
 /// <summary>
 /// The bench of the abbey channel (M2.16, revision 4 §6): R1–R5 and R8, played by a man who errs a little. Coordinates are those
-/// of <see cref="CanalNodes"/>. <c>--runs</c>, <c>--trade=</c>, <c>--stories</c>; to try a number without touching the scene,
+/// of <see cref="CanalNodes"/>. <c>--runs</c>, <c>--from=</c> (100 and more: seeds never used to tune the numbers), <c>--trade=</c>, <c>--stories</c>; to try a number without touching the scene,
 /// <c>--pack=HearScale:1.5,RunSpeed:4.2</c> and <c>--den=</c> change a <see cref="RatDef"/> for that run, <c>--behind=-6</c> where the pack comes from.
 /// </summary>
 public static partial class Scenarios
@@ -36,7 +36,6 @@ public static partial class Scenarios
         private readonly MeleeRing _ring;
         private readonly double _reflex;
         private readonly float _error;
-        private double _readyAt;
 
         public CanalMan(ScenarioContext c, CanalLevel level, int seed)
         {
@@ -105,44 +104,22 @@ public static partial class Scenarios
         private Rat Near(float metres) => _ring.Foes.OfType<Rat>().Where(r => r.Standing && r.Now is Rat.Mood.Running or Rat.Mood.Gathering or Rat.Mood.Leaping or Rat.Mood.Pausing or Rat.Mood.Flinching)
             .Where(r => r.Standing && ScenarioContext.Flat(r.Place, Me.GlobalPosition) < metres).MinBy(r => ScenarioContext.Flat(r.Place, Me.GlobalPosition));
 
-        /// <summary>He faces the nearest and strikes when it is in reach; out of the way of a leap if he sees it in time.</summary>
+        /// <summary>He fights as the attentive man of the bench of the staff does (<c>melee_rats</c>), until nobody has been near for a while.</summary>
         public async Task Fight()
         {
             Say("fights");
             if (Me.SneakToggled) await _c.Tap(InputActions.Sneak);
+            Input.ActionRelease(InputActions.Run);
             double calm = 0;
-            for (double t = 0; t < 25 && !Over && calm < 1.2; t += ScenarioContext.Step)
+            var fighter = new Fighter(_c, _ring, _hand.Next(), attentive: true);
+            await fighter.Fight(() =>
             {
-                Input.ActionRelease(InputActions.Run);
-                Rat foe = Near(6f);
-                calm = foe == null ? calm + ScenarioContext.Step : 0;
-                ReleaseMovement();
-                if (foe != null)
-                {
-                    float far = ScenarioContext.Flat(foe.Place, Me.GlobalPosition);
-                    Vector3 to = foe.Place - Me.GlobalPosition;
-                    if (Me.Arm.Now == StaffArm.Phase.Ready && Time >= _readyAt)
-                    {
-                        if (far < 1.7f)
-                        {
-                            SteerInCanal(to);
-                            await Step();
-                            await Press(InputActions.Attack);
-                            _readyAt = Time + _reflex * 0.5;
-                        }
-                        else if (far > 2.4f) SteerInCanal(to);
-                    }
-                }
-                await Step();
-            }
+                calm = Near(6f) == null ? calm + ScenarioContext.Step : 0;
+                return Over || calm > 1.0;
+            });
+            Time += fighter.Time;
+            Say(FormattableString.Invariant($"health {Me.HealthValue:0}, {Pack.Left}+{Den.Left} rats left"));
             StopInCanal();
-        }
-
-        private async Task Press(StringName key)
-        {
-            Input.ActionPress(key);
-            await Step();
-            Input.ActionRelease(key);
         }
 
         /// <summary>The staff leaning in the niche.</summary>
@@ -315,8 +292,8 @@ public static partial class Scenarios
                 var ends = new List<string>();
                 for (int run = 0; run < runs; run++)
                 {
-                    CanalLevel level = await LoadCanal(c, CanalLevel.SectionChase, 7300 + run, quiet: false);
-                    var man = new CanalMan(c, level, 7300 + run);
+                    CanalLevel level = await LoadCanal(c, CanalLevel.SectionChase, 7300 + FirstRun() + run, quiet: false);
+                    var man = new CanalMan(c, level, 7300 + FirstRun() + run);
                     int wounds = 0;
                     foreach (Rat rat in man.Pack.Rats)
                     {
@@ -380,7 +357,7 @@ public static partial class Scenarios
     private static async Task<List<CanalTry>> TryAll(ScenarioContext c, string trade, CanalWay4 way, int runs)
     {
         var all = new List<CanalTry>();
-        for (int i = 0; i < runs; i++) all.Add(await TryCanal(c, trade, 8100 + i, way));
+        for (int i = 0; i < runs; i++) all.Add(await TryCanal(c, trade, 8100 + FirstRun() + i, way));
         c.Note(FormattableString.Invariant($"{way}, {trade}: {all.Count(t => t.Through)}/{runs}, {string.Join(", ", all.GroupBy(t => t.End).Select(g => $"{g.Key} {g.Count()}"))}; {all.Average(t => t.Seconds):0} s, {all.Average(t => t.Bites):0.0} bites, health of who is through {all.Where(t => t.Through).Select(t => t.Health).DefaultIfEmpty().Average():0}"));
         return all;
     }

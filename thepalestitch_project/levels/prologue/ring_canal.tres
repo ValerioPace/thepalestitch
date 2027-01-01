@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_script")
-MostAttackers = 3
+MostAttackers = 5
 TrailSpacing = 0.5
 TrailLength = 64
 SwarmCount = 3

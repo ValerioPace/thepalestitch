@@ -158,7 +158,7 @@ public static partial class Scenarios
     }
 
     /// <summary>
-    /// R1 and R2, the first look (30 seeds with <c>--runs=30</c>; the bench proper is of delivery 4). He comes when he comes: the
+    /// R1 and R2 (<c>--runs</c>, <c>--from</c>). He comes when he comes: the
     /// pack is anywhere on its round. Whoever waits in the dark until they have turned the corner and creeps behind them is not noticed (85 %);
     /// whoever walks straight across is (80 %). With <c>--negative</c> the one who waits does not wait: the first check must fail.
     /// </summary>
@@ -169,7 +169,7 @@ public static partial class Scenarios
         foreach (bool careful in new[] { true, false })
             for (int run = 0; run < runs; run++)
             {
-                int seed = 5200 + run;
+                int seed = 5200 + FirstRun() + run;
                 CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal, seed, quiet: false);
                 var pack = level.GetNode<RatNest>("Rats/NestPack");
                 bool noticed = false;

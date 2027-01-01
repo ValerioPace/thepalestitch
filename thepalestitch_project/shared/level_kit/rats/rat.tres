@@ -31,3 +31,5 @@ LostSeconds = 0.0
 SearchSeconds = 0.0
 FlinchSeconds = 0.5
 FlinchSpeed = 2.0
+SwimSpeedScale = 0.7
+SwimWarnScale = 2.0

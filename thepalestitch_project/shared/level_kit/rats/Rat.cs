@@ -64,6 +64,9 @@ public partial class Rat : MeleeFoe
     public override bool Standing => Now != Mood.Out;
     public override bool IsMan => false;
     public override bool Roused => Now is Mood.Running or Mood.Gathering or Mood.Leaping or Mood.Pausing;
+    /// <summary>The water has risen round it: it swims (the level says so).</summary>
+    public bool Swims { get; set; }
+    private float Speed => Def.RunSpeed * (Swims ? Def.SwimSpeedScale : 1f);
     /// <summary>Whether it walks a round instead of sleeping.</summary>
     private bool Roams => Home is { HasRound: true };
     private bool Hunts => Home != null && Def.LostCorners > 0;
@@ -306,16 +309,16 @@ public partial class Rat : MeleeFoe
             Vector3 off = GlobalPosition - Ring.Target.Feet;
             off.Y = 0f;
             Vector3 spot = Ring.Target.Feet + (off.LengthSquared() > 1e-4f ? off.Normalized() : Vector3.Right) * Def.HoldMetres;
-            Go(spot, Def.RunSpeed, dt);
+            Go(spot, Speed, dt);
             Face(-off, dt);
             return;
         }
-        if (Pursue(Def.RunSpeed, dt)) _lost = 0f;
+        if (Pursue(Speed, dt)) _lost = 0f;
         // No trail in sight, but he is about the round: along it, the short way.
         else if (Roams && Home.TowardsOnRound(GlobalPosition, Ring.Target.Feet, out Vector3 next))
         {
             _lost = 0f;
-            Go(next, Def.RunSpeed, dt);
+            Go(next, Speed, dt);
         }
         else if ((_lost += dt) >= LostAfter) GiveUp();
     }
@@ -332,7 +335,7 @@ public partial class Rat : MeleeFoe
     {
         Halt(dt);
         Rotation = new Vector3(0f, Mathf.Atan2(-_way.X, -_way.Z), 0f);
-        if (_clock < Def.WarnSeconds) return;
+        if (_clock < Def.WarnSeconds * (Swims ? Def.SwimWarnScale : 1f)) return;
         _bit = false;
         Turn(Mood.Leaping);
     }

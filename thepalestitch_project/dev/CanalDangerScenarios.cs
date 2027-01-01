@@ -299,18 +299,17 @@ public static partial class Scenarios
     // ------------------------------------------------ canal_den
 
     /// <summary>
-    /// R4 and R8, the first look (<c>--runs=30</c>; the bench proper is of delivery 4). The den crept past along the wall; the den woken, led to
-    /// the thread and drowned with a ring in his hand; the pack drowned from ring B. Only the first two are
-    /// checked, and loosely. With <c>--negative</c> the one who creeps walks: the first check must fail.
+    /// R4. The den crept past along the wall; the den woken, led to the thread and drowned with a ring in his hand; five rats in the open, with
+    /// the staff. <c>--runs</c>, <c>--from</c>. With <c>--negative</c> the one who creeps walks: that check must fail.
     /// </summary>
     private static async Task CanalDen(ScenarioContext c)
     {
         int runs = Runs();
-        int crept = 0, drowned = 0, drownedAlive = 0, fought = 0, pack = 0;
+        int crept = 0, drowned = 0, drownedAlive = 0, fought = 0;
         float left = 0f;
-        for (int run = 0; run < runs; run++)
+        for (int run = 0; run < (OS.GetCmdlineUserArgs().Contains("--open-only") ? 0 : runs); run++)
         {
-            int seed = 6400 + run;
+            int seed = 6400 + FirstRun() + run;
             var dice = new Random(seed);
             float Jitter(float most) => (float)(dice.NextDouble() * 2 - 1) * most;
 
@@ -351,50 +350,99 @@ public static partial class Scenarios
             RoofBot.Interact(false);
             if (den.Left <= 1 && !lost && !level.Drowning) { drowned++; left += c.Player.HealthValue; }
             if (!lost && !level.Drowning) drownedAlive++;
-
-            // The pack, from the loop: he pulls their thread and holds on at B.
-            level = await LoadCanal(c, CanalLevel.SectionCanal, seed, quiet: false);
-            var nest = level.GetNode<RatNest>("Rats/NestPack");
-            thread = level.GetNode<TripWire>("Threads/Pack");
-            flood = level.GetNode<FloodWave>("Floods/Pack");
-            lost = false;
-            level.GetNode<LevelAttempt>("Attempt").Caught += _ => lost = true;
-            PutInCanal(c, new Vector3(-63.6f, CanalFloor, -7.4f));
-            // Behind them up the east side, low; at the thread upright.
-            // When he sets out is his own guess: the first of them has passed the thread, or they are already up the other side.
-            float set = 9f + 4f * (float)dice.NextDouble();
-            for (double t = 0; t < 40 && !(nest.Walked > set && nest.Walked < set + 1f); t += ScenarioContext.Step) await c.Frames(1);
-            await GoInCanal(c, new Vector3(-67f, CanalFloor, -7f), low: true, until: () => lost);
-            await GoInCanal(c, new Vector3(-67f, CanalFloor, -12.7f), low: true, until: () => lost);
-            await GoInCanal(c, new Vector3(-71f, CanalFloor, -13f), until: () => lost || thread.Down);
-            clock = 0;
-            for (double wait = 0.2 + dice.NextDouble() * 0.6; clock < wait; Tick()) await c.Frames(1);
-            await GoInCanal(c, new Vector3(-66.9f, CanalFloor, -13f), until: Tick);
-            await GoInCanal(c, new Vector3(-66.9f, CanalFloor, -10.4f), until: () => Tick() || c.Player.Focus is HoldRing);
-            RoofBot.Interact(true);
-            for (double t = 0; t < 14 && flood.Running && !lost; t += ScenarioContext.Step) await c.Frames(1);
-            RoofBot.Interact(false);
-            if (nest.Left == 0 && !lost && !level.Drowning) pack++;
-            if (OS.GetCmdlineUserArgs().Contains("--stories")) c.Note(FormattableString.Invariant($"R8 {seed}: at the ring after {clock:0.0} s, {c.Player.WoundCount} bites, health {c.Player.HealthValue:0}, pack left {nest.Left}, over {lost}"));
         }
         // Five in the open, with the staff in hand.
+        int wounds = 0;
+        float whole = 0f;
         for (int run = 0; run < runs; run++)
         {
-            CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal, 6400 + run, quiet: false);
+            CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal, 6400 + FirstRun() + run, quiet: false);
             level.GetNode("Rats/NestPack").ProcessMode = Node.ProcessModeEnum.Disabled;
             c.Player.TakeStaff(level.GetNode<MeleeRing>("Fight"));
-            var man = new CanalMan(c, level, 6400 + run);
+            var man = new CanalMan(c, level, 6400 + FirstRun() + run);
             PutInCanal(c, new Vector3(-85f, CanalFloor, 16.2f));
             await c.Frames(6);
             man.Den.Notice();
             await man.Wait(0.6);
             for (int i = 0; i < 4 && !man.Over && man.Den.Left > 0; i++) await man.Fight();
-            if (!man.Over && man.Den.Left == 0) fought++;
+            if (!man.Over && man.Den.Left == 0) { fought++; whole += c.Player.HealthValue; }
+            wounds += c.Player.WoundCount;
         }
-        c.Check("R4: five in the open, with the staff: 40 % at most", fought <= 0.4 * runs, $"{fought} of {runs}");
+        c.Check("R4: five in the open, with the staff: 40 % at most", fought <= 0.4 * runs, FormattableString.Invariant($"{fought} of {runs}, {(float)wounds / runs:0.0} bites each, health left {(fought > 0 ? whole / fought : 0f):0}"));
         c.Check("R4: crept past along the wall, nobody wakes", crept >= 0.75 * runs, $"{crept} of {runs}");
-        c.Note(FormattableString.Invariant($"R4, the water: den drowned and he alive {drowned} of {runs} (asked 65 %), alive {drownedAlive}, health left {(drowned > 0 ? left / drowned : 0f):0}; R8: the pack drowned, he alive {pack} of {runs} (asked 45-70 %)"));
+        c.Check("R4: the den drowned with a ring in his hand, and he lives (65 %)", drowned >= 0.65 * runs, FormattableString.Invariant($"{drowned} of {runs}, alive {drownedAlive}, health left {(drowned > 0 ? left / drowned : 0f):0}"));
         await SettleRouter(c);
+    }
+
+    // ------------------------------------------------ canal_pack_drowned
+
+    /// <summary>
+    /// R8. The pack drowned: into their loop behind them, their thread, back to ring B, and he holds on until the water is gone. The bell calls
+    /// them: all depends on when he sets out. Who looks goes along the north side when they have left the thread (45 to 70 %); who sets out by chance is only
+    /// written down. With <c>--negative</c> he never holds on: the check must fail.
+    /// </summary>
+    private static async Task CanalPackDrowned(ScenarioContext c)
+    {
+        int runs = Runs();
+        foreach (bool looks in new[] { true, false })
+        {
+            int drowned = 0;
+            float left = 0f;
+            var ends = new List<string>();
+            for (int run = 0; run < runs; run++)
+            {
+                int seed = 6900 + FirstRun() + run;
+                CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal, seed, quiet: false);
+                var nest = level.GetNode<RatNest>("Rats/NestPack");
+                var thread = level.GetNode<TripWire>("Threads/Pack");
+                var flood = level.GetNode<FloodWave>("Floods/Pack");
+                var man = new CanalMan(c, level, seed);
+                PutInCanal(c, new Vector3(-63.6f, CanalFloor, -7.4f));
+                float set = looks ? 9f + 4f * man.Dice() : 24f * man.Dice();
+                await man.Wait(60, () => nest.Walked > set && nest.Walked < set + 1f);
+                await man.Go(new Vector3(-67f, CanalFloor, -7f), low: true);
+                await man.Go(new Vector3(-67f, CanalFloor, -12.7f), low: true);
+                await man.Go(new Vector3(-71f, CanalFloor, -13f), until: () => thread.Down);
+                await man.Wait(0.2 + man.Dice() * 0.6);
+                await man.Go(new Vector3(-66.9f, CanalFloor, -13f));
+                await man.Go(new Vector3(-66.9f, CanalFloor, -10.4f), until: () => c.Player.Focus is HoldRing);
+                if (!ScenarioContext.Negative) RoofBot.Interact(true);
+                await man.Wait(14, () => !flood.Running && !level.Drowning);
+                RoofBot.Interact(false);
+                bool won = nest.Left == 0 && !man.Over && !level.Drowning;
+                if (won) { drowned++; left += c.Player.HealthValue; }
+                ends.Add(won ? "drowned them" : man.End.Length > 0 ? man.End : $"{nest.Left} left");
+            }
+            string told = FormattableString.Invariant($"{drowned} of {runs}, health left {(drowned > 0 ? left / drowned : 0f):0}; {string.Join(", ", ends.GroupBy(e => e).Select(g => $"{g.Key} {g.Count()}"))}");
+            if (looks) c.Check("R8: the pack drowned by who looks before he sets out (45 to 70 %)", drowned >= 0.45 * runs && drowned <= 0.7 * runs, told);
+            else c.Note($"R8, by who sets out by chance: {told}");
+        }
+    }
+
+    // ------------------------------------------------ canal_pack_moment
+
+    /// <summary>
+    /// Whoever does not know the rule can see the moment: from the corner of the loop, with the pack still at the thread, their backs are there before him; once they have
+    /// gone up the other side the way to the thread is empty. Run it with a window and <c>--write-movie</c> for the pictures. With <c>--negative</c> the pack does not walk: the checks must fail.
+    /// </summary>
+    private static async Task CanalPackMoment(ScenarioContext c)
+    {
+        foreach ((string name, float walked, int seen) in new[] { ("too early", 9.6f, 2), ("the right moment", 14f, 0) })
+        {
+            CanalLevel level = await LoadCanal(c, CanalLevel.SectionCanal, quiet: false);
+            var nest = level.GetNode<RatNest>("Rats/NestPack");
+            if (ScenarioContext.Negative) nest.SetPhysicsProcess(false);
+            c.Player.InputLocked = false;
+            await c.Tap(InputActions.Sneak);
+            for (double t = 0; t < 30 && nest.Walked < walked - 1f; t += ScenarioContext.Step) await c.Frames(1);
+            PutInCanal(c, new Vector3(-66.8f, CanalFloor, -12.4f));
+            c.Player.Visual.Rotation = new Vector3(0f, Mathf.Pi / 2f, 0f);
+            for (double t = 0; t < 6 && nest.Walked < walked; t += ScenarioContext.Step) await c.Frames(1);
+            // What he sees: the rats in the four metres of the mouth.
+            int there = nest.Rats.Count(r => ScenarioContext.Flat(r.GlobalPosition, new Vector3(-67f, CanalFloor, -13f)) < 3.7f);
+            await c.Wait(0.3);
+            c.Check($"{name}: {(seen > 0 ? "their backs before him" : "the way to the thread is empty")}", seen > 0 ? there >= seen : there == 0 && nest.Walked >= walked, FormattableString.Invariant($"{there} rats, pack at {nest.Walked:0.0}"));
+        }
     }
 
     // ------------------------------------------------ canal_sounds
