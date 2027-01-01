@@ -36,6 +36,8 @@ Resta da fare: Backlog con CR-014 e FIX-007 *In corso* (M1.8) e CR-034, CR-035 *
 
 ## Prossima azione
 
+**1° gennaio 2027, 09:30.** Verify completo sull'insieme **verde** su `a49c6bc` (1.769 controlli): M2.21 chiuso, M2.25 parte 1 nella milestone. D-67: udito leggero degli arcieri al mercato, ombra sui tetti, poi chiusura della milestone e **restyling globale del prologo**. Il limite d'uso ha fermato i Team Leader nella notte. Restano: A M2.24, B M2.16 consegna 4, C M2.25 parte 2 e poi M2.19 passo 2; infine verify, banco a 50 semi e `verify.ps1` sul PC del committente.
+
 **31 dicembre 2026, 23:00 (briefing).** M2.23 **chiuso** e nella milestone (rapido verde, 287 controlli). M2.25 parte 1 pronta (`88fddfa`): il PM la unisce e lancia nella notte **un solo verify completo sulla milestone**, che vale anche per M2.21. M2.16: consegne 1–2 nel task, 3 in chiusura, 4 è la taratura (oggi: due rami ciechi quasi mai mortali, bastone troppo forte contro cinque ratti, branco affogato troppo facile). A passa a M2.24. **Dal committente:** direzione dei suoni con i bus (1 g), fondo di vento, ascolto dei suoni, puntatore sul PC.
 
 **31 dicembre 2026, 21:55.** Il prologo **si gioca fino alla cella** nella milestone (M2.21, passi 1–3; rapido verde, 223 controlli). In mezzo c'è ancora il Canale vecchio: B sta facendo il labirinto (M2.16 rev. 4, consegna 2). C: chiude M2.23, poi M2.25; un crash del motore nel thread audio (raro, solo negli scenari veloci) si corregge calcolando il volume senza `AudioStreamPlayer3D`; si perde destra/sinistra, **decisione del committente** se rifarlo con i bus. Manca un verify intero sull'insieme.
