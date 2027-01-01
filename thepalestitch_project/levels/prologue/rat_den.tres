@@ -32,4 +32,6 @@ SearchSeconds = 3.0
 FlinchSeconds = 0.35
 FlinchSpeed = 2.0
 SwimSpeedScale = 0.7
-SwimWarnScale = 2.0
+SwimWarnScale = 3.0
+StaffWarnScale = 1.0
+StaffPauseScale = 1.0

@@ -66,6 +66,9 @@ public partial class Rat : MeleeFoe
     public override bool Roused => Now is Mood.Running or Mood.Gathering or Mood.Leaping or Mood.Pausing;
     /// <summary>The water has risen round it: it swims (the level says so).</summary>
     public bool Swims { get; set; }
+    /// <summary>How long it gathers itself, seconds: longer before a staff, and while it swims.</summary>
+    public float Warning => Def.WarnSeconds * (Swims ? Def.SwimWarnScale : 1f) * (Ring.Target is { Armed: true } ? Def.StaffWarnScale : 1f);
+    private float Rest => Ring.Target is { Armed: true } ? Def.StaffPauseScale : 1f;
     private float Speed => Def.RunSpeed * (Swims ? Def.SwimSpeedScale : 1f);
     /// <summary>Whether it walks a round instead of sleeping.</summary>
     private bool Roams => Home is { HasRound: true };
@@ -335,7 +338,7 @@ public partial class Rat : MeleeFoe
     {
         Halt(dt);
         Rotation = new Vector3(0f, Mathf.Atan2(-_way.X, -_way.Z), 0f);
-        if (_clock < Def.WarnSeconds * (Swims ? Def.SwimWarnScale : 1f)) return;
+        if (_clock < Warning) return;
         _bit = false;
         Turn(Mood.Leaping);
     }
@@ -356,7 +359,7 @@ public partial class Rat : MeleeFoe
         }
         if (_clock < Def.LeapSeconds - 1e-4f) return;
         Velocity = Vector3.Zero;
-        Turn(Mood.Pausing, Def.PauseSeconds + Dice.NextSingle() * Def.PauseSpread);
+        Turn(Mood.Pausing, (Def.PauseSeconds + Dice.NextSingle() * Def.PauseSpread) * Rest);
     }
 
     /// <summary>How far ahead of him it will leap next time.</summary>

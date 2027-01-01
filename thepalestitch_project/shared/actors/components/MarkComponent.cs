@@ -38,4 +38,7 @@ public partial class MarkComponent : Label3D, IActorComponent, IActorPresenter
         Text = "!";
         Modulate = Alarm;
     }
+
+    /// <summary>The sign of a scream goes out, for who is not presented any more (M2.23).</summary>
+    public void Clear() => Text = "";
 }

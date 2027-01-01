@@ -57,6 +57,9 @@ public partial class RatDef : Resource
     /// <summary>Another was struck beside it: it draws back for so long, seconds, at so much, m/s.</summary>
     [Export] public float FlinchSeconds { get; set; }
     [Export] public float FlinchSpeed { get; set; }
+    /// <summary>Before a man with a staff it thinks twice: × the seconds it needs to gather itself, and × its rest after a leap; 1 = it does not care (M2.16, revision 4).</summary>
+    [Export] public float StaffWarnScale { get; set; }
+    [Export] public float StaffPauseScale { get; set; }
     /// <summary>With the water rising round it, it swims: × its speed, and × the seconds it needs to gather itself (M2.16, revision 4).</summary>
     [Export] public float SwimSpeedScale { get; set; }
     [Export] public float SwimWarnScale { get; set; }

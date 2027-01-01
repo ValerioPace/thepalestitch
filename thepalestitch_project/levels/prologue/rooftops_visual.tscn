@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bq7m2ktd5rx3h"]
 
+[ext_resource type="Script" path="res://shared/render/LooseTiles.cs" id="loose_tiles"]
 [ext_resource type="Script" uid="uid://cvegwf1ifcr2s" path="res://shared/render/SilhouetteApplier.cs" id="silhouette"]
 [ext_resource type="PackedScene" path="res://levels/prologue/rooftops_dressing_visual.tscn" id="dressing"]
 [ext_resource type="ArrayMesh" path="res://levels/prologue/rooftops_dressing/cat_plank.res" id="cat_plank"]
@@ -1723,3 +1724,9 @@ editor_description = "M2.11, D-01: the player's silhouette through walls (silhou
 script = ExtResource("silhouette")
 
 [node name="Dressing" parent="." instance=ExtResource("dressing")]
+
+[node name="LooseTiles" type="Node3D" parent="."]
+editor_description = "Tiles that come loose under whoever slides (M2.25). Looks only."
+script = ExtResource("loose_tiles")
+Every = 0.4
+Seconds = 2.0

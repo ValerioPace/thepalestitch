@@ -637,6 +637,7 @@ public static partial class Scenarios
     /// <summary>A target that is out of the cut as soon as <see cref="Man"/> raises his sword.</summary>
     private sealed class Dodger : IMeleeTarget
     {
+        public bool Armed => false;
         public Vector3 Place { get; init; }
         public Swordsman Man { get; set; }
         public Vector3 Feet => Man is { Now: Swordsman.Mood.Raising } ? Place + Man.BlowWay.Rotated(Vector3.Up, Mathf.Pi / 2f) * 1.5f : Place;
@@ -649,6 +650,7 @@ public static partial class Scenarios
     /// <summary>A target that stands still and only counts what it loses.</summary>
     private sealed class Sham : IMeleeTarget
     {
+        public bool Armed => false;
         public Vector3 Place { get; init; }
         public Vector3 Feet => Place;
         public Vector3 Motion => Vector3.Zero;

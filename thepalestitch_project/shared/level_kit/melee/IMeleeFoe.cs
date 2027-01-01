@@ -48,6 +48,8 @@ public interface IMeleeTarget
     float BiteScale { get; }
     /// <summary>Health lost, points, and the seconds of stagger before the trade's factor.</summary>
     void Wound(float damage, float staggerSeconds);
+    /// <summary>He has a staff in his hands.</summary>
+    bool Armed { get; }
     /// <summary>They are upon him: only this share of his pace is left, 1 = all of it.</summary>
     void Hamper(float paceShare) { }
 }

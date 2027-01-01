@@ -277,6 +277,7 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
 
     /// <summary>Whether he holds a staff: only then he can strike and step back.</summary>
     public bool HasStaff => _arm != null;
+    public bool Armed => HasStaff;
 
     /// <summary>The staff in his hands, or null.</summary>
     public StaffArm Arm => _arm;
@@ -317,6 +318,12 @@ public partial class PlayerController : CharacterBody3D, IPerceivable, ISurfaceW
 
     /// <summary>The drift of the tiles (IRoofWalker): only its horizontal part counts, × the trade's factor (D-54).</summary>
     public void SetSlip(Vector3 velocity) => _slip = new Vector3(velocity.X, 0f, velocity.Z) * _slipScale;
+
+    /// <summary>The drift he stands in now, m/s, on the flat; zero off the tiles (presentation, M2.25).</summary>
+    public Vector3 Drift => _slip;
+
+    /// <summary>Whether the tiles carry him.</summary>
+    public bool Sliding => _slip != Vector3.Zero;
 
     // IArrowTarget (M2.14): what an archer sees, and what an arrow does.
     public Vector3 Feet => GlobalPosition;
